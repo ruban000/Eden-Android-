@@ -650,6 +650,8 @@
     <string name="rescale_hack_description">Enables a legacy handling for the rescale configuration pass for games by using a quick rescale path</string>
     <string name="renderer_asynchronous_shaders">Use asynchronous shaders</string>
     <string name="renderer_asynchronous_shaders_description">Compiles shaders asynchronously. This may reduce stutters but may also introduce glitches.</string>
+    <string name="async_texture_unswizzle">Async Texture Unswizzle</string>
+    <string name="async_texture_unswizzle_description">Large 3D textures (sparse ones, as in Metroid Prime 4) are unswizzled by the GPU in batches over the next frames instead of all at once, so loading them does not stall a frame. Turn off if such textures stay wrong.</string>
     <string name="gpu_unswizzle_settings">GPU Unswizzle Settings</string>
     <string name="gpu_unswizzle_settings_description">Configure GPU-based texture unswizzling parameters or disable it entirely. Adjust these settings to balance performance and texture loading quality.</string>
     <string name="gpu_unswizzle_enable">Enable GPU Unswizzle</string>
