@@ -561,7 +561,7 @@ class SettingsFragmentPresenter(
             add(BooleanSetting.RENDERER_ASYNCHRONOUS_SHADERS.key)
             add(IntSetting.ANDROID_PIPELINE_WORKERS.key)
             add(BooleanSetting.RENDERER_ASYNCHRONOUS_GPU_EMULATION.key)
-            add(SettingsItem.GPU_UNSWIZZLE_COMBINED)
+            add(BooleanSetting.ASYNC_TEXTURE_UNSWIZZLE.key)
 
             add(HeaderSetting(R.string.extensions))
 
