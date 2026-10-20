@@ -724,6 +724,11 @@ struct Values {
     SwitchableSetting<bool> async_texture_unswizzle{linkage, true, "async_texture_unswizzle",
                                                     Category::RendererHacks};
 
+    SwitchableSetting<DescriptorMaxCount, true> mp4_hack{linkage,
+                                                        DescriptorMaxCount::Count512,
+                                                        "mp4_hack",
+                                                        Category::RendererHacks};
+
     SwitchableSetting<ExtendedDynamicState> dyna_state{linkage,
 #if defined(__ANDROID__)
                                            ExtendedDynamicState::Disabled,
