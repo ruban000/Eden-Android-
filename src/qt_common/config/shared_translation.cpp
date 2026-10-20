@@ -297,6 +297,10 @@ std::unique_ptr<TranslationMap> InitializeTranslations(QObject* parent) {
     INSERT(Settings, enable_buffer_history, tr("Enable buffer history"),
            tr("Enables access to previous buffer states.\nThis option may improve rendering "
               "quality and performance consistency in some games."));
+    INSERT(Settings, mp4_hack, tr("Adjustable Descriptor Size"),
+           tr("How many textures a shader's indexed texture array can hold (8 to 1024). A smaller "
+              "size may fix missing graphics or performance in some games (Metroid Prime 4: 128; "
+              "Tomodachi Life: 512)."));
     INSERT(Settings, fix_bloom_effects, tr("Fix bloom effects"), tr("Removes bloom in Burnout."));
 
     // Renderer (Extensions)
@@ -392,6 +396,17 @@ std::unique_ptr<ComboboxTranslationMap> ComboboxEnumeration(QObject* parent) {
 #define PAIR(ENUM, VALUE, TRANSLATION) {static_cast<u32>(Settings::ENUM::VALUE), (TRANSLATION)}
 
     // Intentionally skipping VSyncMode to let the UI fill that one out
+    translations->insert({Settings::EnumMetadata<Settings::DescriptorMaxCount>::Index(),
+                          {
+                              PAIR(DescriptorMaxCount, Count8, tr("8")),
+                              PAIR(DescriptorMaxCount, Count32, tr("32")),
+                              PAIR(DescriptorMaxCount, Count64, tr("64")),
+                              PAIR(DescriptorMaxCount, Count128, tr("128")),
+                              PAIR(DescriptorMaxCount, Count256, tr("256")),
+                              PAIR(DescriptorMaxCount, Count512, tr("512")),
+                              PAIR(DescriptorMaxCount, Count1024, tr("1024")),
+                          }});
+
     translations->insert({Settings::EnumMetadata<Settings::AppletMode>::Index(),
                           {
                               PAIR(AppletMode, HLE, tr("Custom Frontend")),

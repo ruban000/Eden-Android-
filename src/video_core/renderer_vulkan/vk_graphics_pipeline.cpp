@@ -415,7 +415,7 @@ bool GraphicsPipeline::ConfigureImpl(bool is_indexed) {
                 return TexturePair(attribute_handle, via_header_index);
             }
             ASSERT(cbufs[desc.cbuf_index].enabled);
-            const u32 index_offset{index << desc.size_shift};
+            const u32 index_offset{index * desc.stride};
             u32 offset{desc.cbuf_offset + index_offset};
             if constexpr (std::is_same_v<decltype(desc), const Shader::TextureDescriptor&>) {
                 if (desc.has_index_cbuf) {

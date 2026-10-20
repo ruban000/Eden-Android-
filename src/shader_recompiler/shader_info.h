@@ -203,7 +203,7 @@ struct TextureBufferDescriptor {
     u32 secondary_cbuf_offset;
     u32 secondary_shift_left;
     u32 count;
-    u32 size_shift;
+    u32 stride; ///< Bytes between the handles of an array
     u32 mask = 0xffffffff;
     u32 secondary_mask = 0xffffffff;
 
@@ -219,7 +219,7 @@ struct ImageBufferDescriptor {
     u32 cbuf_index;
     u32 cbuf_offset;
     u32 count;
-    u32 size_shift;
+    u32 stride; ///< Bytes between the handles of an array
 
     auto operator<=>(const ImageBufferDescriptor&) const = default;
 };
@@ -238,7 +238,7 @@ struct TextureDescriptor {
     u32 secondary_cbuf_offset;
     u32 secondary_shift_left;
     u32 count;
-    u32 size_shift;
+    u32 stride; ///< Bytes between the handles of an array
     /// The handle offset is moved by a constant buffer value read when drawing
     bool has_index_cbuf;
     u32 index_cbuf_index;
@@ -260,7 +260,7 @@ struct ImageDescriptor {
     u32 cbuf_index;
     u32 cbuf_offset;
     u32 count;
-    u32 size_shift;
+    u32 stride; ///< Bytes between the handles of an array
 
     auto operator<=>(const ImageDescriptor&) const = default;
 };
