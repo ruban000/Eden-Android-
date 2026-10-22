@@ -55,6 +55,8 @@ VK_DEFINE_HANDLE(VmaAllocator)
     FEATURE(EXT, BorderColorSwizzle, BORDER_COLOR_SWIZZLE, border_color_swizzle)                   \
     FEATURE(EXT, ColorWriteEnable, COLOR_WRITE_ENABLE, color_write_enable)                         \
     FEATURE(EXT, CustomBorderColor, CUSTOM_BORDER_COLOR, custom_border_color)                      \
+    FEATURE(KHR, FragmentShaderBarycentric, FRAGMENT_SHADER_BARYCENTRIC,                           \
+            fragment_shader_barycentric)                                                           \
     FEATURE(EXT, DepthBiasControl, DEPTH_BIAS_CONTROL, depth_bias_control)                         \
     FEATURE(EXT, DepthClipControl, DEPTH_CLIP_CONTROL, depth_clip_control)                         \
     FEATURE(EXT, DepthClipEnable, DEPTH_CLIP_ENABLE, depth_clip_enable)                            \
@@ -523,6 +525,11 @@ FN_MAX_LIMIT_LIST
         return features.features.shaderStorageImageReadWithoutFormat;
     }
 
+    /// Returns true if the device supports geometry shaders.
+    bool SupportsGeometryShader() const {
+        return features.features.geometryShader;
+    }
+
     /// Returns true if shader int64 is supported.
     bool IsShaderInt64Supported() const {
         return features.features.shaderInt64;
@@ -586,6 +593,11 @@ FN_MAX_LIMIT_LIST
     /// Returns true if VK_KHR_shader_float_controls is enabled.
     bool IsKhrShaderFloatControlsSupported() const {
         return extensions.shader_float_controls;
+    }
+
+    /// Returns true if the device supports VK_KHR_fragment_shader_barycentric.
+    bool IsKhrFragmentShaderBarycentricSupported() const {
+        return extensions.fragment_shader_barycentric;
     }
 
     /// Returns true if the device supports VK_KHR_workgroup_memory_explicit_layout.

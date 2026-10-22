@@ -279,6 +279,7 @@ GraphicsPipeline::GraphicsPipeline(
                             std::ranges::any_of(info->image_descriptors,
                                                 [](const auto& d) { return d.is_written; });
         uses_pointer_windows |= info->uses_pointer_windows;
+        uses_host_viewport |= info->uses_host_viewport;
         stage_infos[stage] = *info;
         enabled_uniform_buffer_masks[stage] = info->constant_buffer_mask;
         std::ranges::copy(info->constant_buffer_used_sizes, uniform_buffer_sizes[stage].begin());
@@ -576,10 +577,15 @@ bool GraphicsPipeline::ConfigureImpl(bool is_indexed) {
     RenderAreaPushConstant render_area;
     const VideoCommon::SamplerId* samplers_it{samplers.data()};
     const VideoCommon::ImageViewInOut* views_it{views.data()};
+    // (Collected only when the draw can read its own writes, so other draws do no extra work:
+    // see ResolveFeedbackLoop)
+    SampledImageEntries sampled_entries;
+    SampledImageEntries* const sampled_entries_ptr{
+        texture_cache.CanOverlapItself() ? &sampled_entries : nullptr};
     const auto prepare_stage{[&](size_t stage) LAMBDA_FORCEINLINE {
         buffer_cache.BindHostStageBuffers(stage);
         PushImageDescriptors(texture_cache, guest_descriptor_queue, stage_infos[stage], rescaling,
-                             samplers_it, views_it);
+                             samplers_it, views_it, sampled_entries_ptr);
         const auto& info{stage_infos[stage]};
         if (info.uses_render_area) {
             render_area.uses_render_area = true;
@@ -607,8 +613,24 @@ bool GraphicsPipeline::ConfigureImpl(bool is_indexed) {
         buffer_cache.any_buffer_uploaded = false;
     }
     texture_cache.UpdateRenderTargets(false);
+    // After the render targets are updated: IsRescaling describes this draw's targets only from
+    // here on. Before, a pass right after a draw to unscaled targets got the 1x viewport while
+    // gl_FragCoord is scaled, and full-screen passes came out at 1x in the top left corner.
+    if (uses_host_viewport) {
+        host_viewport_words = GetHostViewport0(device, regs, texture_cache.IsRescaling());
+    }
     texture_cache.CheckFeedbackLoop(std::span<const VideoCommon::ImageViewInOut>{views.data(),
                                                                                  views.size()});
+    // Textures that the draw also writes as color targets sample a copy taken before it
+    // (Xenoblade Chronicles 2 composites its cloud sea reading and writing the same target)
+    for (const SampledImageEntry& sampled : sampled_entries) {
+        const VideoCommon::ImageViewId snapshot_id{
+            texture_cache.ResolveFeedbackLoop(sampled.view->id)};
+        if (snapshot_id != sampled.view->id) {
+            sampled.entry->image.imageView =
+                texture_cache.GetImageView(snapshot_id).Handle(sampled.type);
+        }
+    }
     if (IsBuilt() && !pipeline) {
         return false;
     }
@@ -764,10 +786,18 @@ bool GraphicsPipeline::ConfigureDraw(const RescalingPushConstant& rescaling,
     }
 
     const VkDeviceAddress storage_buffer_table{buffer_cache.runtime.UploadStorageBufferAddresses()};
+    // Per-draw table: host viewport 0, then the pointer windows (DRAW_TABLE_*_OFFSET)
     VkDeviceAddress pointer_windows_table{};
-    if (uses_pointer_windows) {
-        const auto ref{buffer_cache.runtime.UploadStagingBuffer(sizeof(pointer_window_words))};
-        std::memcpy(ref.mapped_span.data(), pointer_window_words.data(), sizeof(pointer_window_words));
+    if (uses_pointer_windows || uses_host_viewport) {
+        constexpr size_t viewport_offset{Shader::Backend::SPIRV::DRAW_TABLE_HOST_VIEWPORT_OFFSET};
+        constexpr size_t windows_offset{Shader::Backend::SPIRV::DRAW_TABLE_POINTER_WINDOWS_OFFSET};
+        static_assert(viewport_offset + sizeof(host_viewport_words) <= windows_offset);
+        const auto ref{buffer_cache.runtime.UploadStagingBuffer(windows_offset +
+                                                                sizeof(pointer_window_words))};
+        std::memcpy(ref.mapped_span.data() + viewport_offset, host_viewport_words.data(),
+                    sizeof(host_viewport_words));
+        std::memcpy(ref.mapped_span.data() + windows_offset, pointer_window_words.data(),
+                    sizeof(pointer_window_words));
         pointer_windows_table = ref.device_address + ref.offset;
     }
     scheduler.RequestRenderpass(texture_cache.GetFramebuffer());
@@ -810,7 +840,7 @@ bool GraphicsPipeline::ConfigureDraw(const RescalingPushConstant& rescaling,
                       tiling_data = rescaling.TilingData(),
                       update_rescaling, uses_render_area = render_area.uses_render_area,
                       render_area_data = render_area.words,
-                      uses_windows = uses_pointer_windows](vk::CommandBuffer cmdbuf) {
+                      uses_draw_table = uses_pointer_windows || uses_host_viewport](vk::CommandBuffer cmdbuf) {
         if (bind_descriptor_buffer) {
             const VkDescriptorBufferBindingInfoEXT binding_info{
                 descriptor_buffer_ring.BindingInfo(descriptor_buffer_chunk)};
@@ -831,7 +861,7 @@ bool GraphicsPipeline::ConfigureDraw(const RescalingPushConstant& rescaling,
         cmdbuf.PushConstants(*pipeline_layout, VK_SHADER_STAGE_ALL_GRAPHICS,
                              Shader::Backend::SPIRV::STORAGE_BUFFER_TABLE_OFFSET,
                              sizeof(storage_buffer_table), &storage_buffer_table);
-        if (uses_windows) {
+        if (uses_draw_table) {
             cmdbuf.PushConstants(*pipeline_layout, VK_SHADER_STAGE_ALL_GRAPHICS,
                                  Shader::Backend::SPIRV::POINTER_WINDOWS_TABLE_OFFSET,
                                  sizeof(pointer_windows_table), &pointer_windows_table);

@@ -509,6 +509,13 @@ EmitContext::EmitContext(const Profile& profile_, const RuntimeInfo& runtime_inf
     DefineAttributeMemAccess(program.info);
     DefineWriteStorageCasLoopFunction(program.info);
     DefineRescalingInput(program.info);
+    if (program.info.uses_host_viewport && (!profile.support_large_storage_buffers ||
+                                            program.info.storage_buffers_descriptors.empty())) {
+        // The host viewport is read from the per-draw table through its device address
+        AddExtension("SPV_KHR_physical_storage_buffer");
+        AddCapability(spv::Capability::PhysicalStorageBufferAddresses);
+        SetMemoryModel(spv::AddressingModel::PhysicalStorageBuffer64, spv::MemoryModel::GLSL450);
+    }
     if (profile.support_large_storage_buffers &&
         !program.info.storage_buffers_descriptors.empty()) {
         AddExtension("SPV_KHR_physical_storage_buffer");
@@ -636,8 +643,10 @@ void EmitContext::DefineCommonTypes(const Info& info) {
         U16 = Name(TypeInt(16, false), "u16");
         S16 = Name(TypeInt(16, true), "s16");
     }
-    if (profile.support_int64 && (info.uses_int64 || (profile.support_large_storage_buffers &&
-                                                      !info.storage_buffers_descriptors.empty()))) {
+    // (The host viewport is read through a 64-bit device address of the per-draw table)
+    if (profile.support_int64 && (info.uses_int64 || info.uses_host_viewport ||
+                                  (profile.support_large_storage_buffers &&
+                                   !info.storage_buffers_descriptors.empty()))) {
         AddCapability(spv::Capability::Int64);
         U64 = Name(TypeInt(64, false), "u64");
     }
@@ -1059,7 +1068,8 @@ void EmitContext::DefineGlobalMemoryFunctions(const Info& info) {
                 const Id table{OpLoad(U64, table_pointer)};
                 const Id window_address{OpIAdd(
                     U64, table,
-                    Constant(U64, u64{ssbo.cbuf_offset} * NUM_POINTER_WINDOW_WORDS * sizeof(u32)))};
+                    Constant(U64, u64{DRAW_TABLE_POINTER_WINDOWS_OFFSET} +
+                                      u64{ssbo.cbuf_offset} * NUM_POINTER_WINDOW_WORDS * sizeof(u32)))};
                 const Id window_pointer{OpConvertUToPtr(
                     TypePointer(spv::StorageClass::PhysicalStorageBuffer, U32[4]), window_address)};
                 const Id window{OpLoad(U32[4], window_pointer, spv::MemoryAccessMask::Aligned,
@@ -1169,7 +1179,7 @@ void EmitContext::DefineRescalingInput(const Info& info) {
     }
     if (profile.unified_descriptor_binding) {
         if (info.uses_rescaling_uniform || info.uses_render_area || uses_tiling ||
-            info.uses_pointer_windows ||
+            info.uses_pointer_windows || info.uses_host_viewport ||
             (profile.support_large_storage_buffers && !info.storage_buffers_descriptors.empty())) {
             DefineRescalingInputPushConstant(info);
         }
@@ -1210,7 +1220,7 @@ void EmitContext::DefineRescalingInputPushConstant(const Info& info) {
     Decorate(tiling_words, spv::Decoration::ArrayStride, 4u);
     members.push_back(tiling_words);
     texture_tiling_member_index = member_index++;
-    if (info.uses_pointer_windows) {
+    if (info.uses_pointer_windows || info.uses_host_viewport) {
         members.push_back(U64);
         pointer_windows_table_member_index = member_index++;
     }
@@ -1220,7 +1230,7 @@ void EmitContext::DefineRescalingInputPushConstant(const Info& info) {
     MemberDecorate(push_constant_struct, texture_tiling_member_index, spv::Decoration::Offset,
                    TEXTURE_TILING_OFFSET);
     MemberName(push_constant_struct, texture_tiling_member_index, "texture_tiling");
-    if (info.uses_pointer_windows) {
+    if (info.uses_pointer_windows || info.uses_host_viewport) {
         MemberDecorate(push_constant_struct, pointer_windows_table_member_index,
                        spv::Decoration::Offset, POINTER_WINDOWS_TABLE_OFFSET);
         MemberName(push_constant_struct, pointer_windows_table_member_index,
@@ -1731,10 +1741,15 @@ void EmitContext::DefineInputs(const IR::Program& program) {
             continue;
         }
         const Id type{GetAttributeType(*this, input_type)};
-        const Id id{DefineInput(*this, type, true)};
+        const bool per_vertex{stage == Stage::Fragment &&
+                              info.interpolation[index] == Interpolation::PerVertex};
+        const Id id{per_vertex ? DefineVariable(*this, TypeArray(type, Const(3U)), std::nullopt,
+                                                spv::StorageClass::Input)
+                               : DefineInput(*this, type, true)};
         Decorate(id, spv::Decoration::Location, static_cast<u32>(index));
         Name(id, std::format("in_attr{}", index));
         input_generics[index] = GetAttributeInfo(*this, input_type, id);
+        input_generics[index].per_vertex = per_vertex;
 
         if (info.passthrough.Generic(index) && profile.support_geometry_shader_passthrough) {
             Decorate(id, spv::Decoration::PassthroughNV);
@@ -1752,6 +1767,11 @@ void EmitContext::DefineInputs(const IR::Program& program) {
                 break;
             case Interpolation::NoPerspective:
                 Decorate(id, spv::Decoration::NoPerspective);
+                break;
+            case Interpolation::PerVertex:
+                AddExtension("SPV_KHR_fragment_shader_barycentric");
+                AddCapability(spv::Capability::FragmentBarycentricKHR);
+                Decorate(id, spv::Decoration::PerVertexKHR);
                 break;
             case Interpolation::Flat:
                 Decorate(id, spv::Decoration::Flat);

@@ -5,11 +5,13 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <algorithm>
+#include <atomic>
 #include <cstddef>
 #include <fstream>
 #include <iostream>
 #include <memory>
 #include <span>
+#include <string_view>
 #include <thread>
 #include <vector>
 #include <bit>
@@ -55,6 +57,7 @@ namespace {
 using Shader::Backend::SPIRV::EmitSPIRV;
 using Shader::Maxwell::ConvertLegacyToGeneric;
 using Shader::Maxwell::GenerateGeometryPassthrough;
+using Shader::Maxwell::GeneratePerVertexGeometry;
 using Shader::Maxwell::MergeDualVertexPrograms;
 using Shader::Maxwell::TranslateProgram;
 using VideoCommon::ComputeEnvironment;
@@ -62,7 +65,7 @@ using VideoCommon::FileEnvironment;
 using VideoCommon::GenericEnvironment;
 using VideoCommon::GraphicsEnvironment;
 
-constexpr u32 CACHE_VERSION = 19;
+constexpr u32 CACHE_VERSION = 20;
 constexpr size_t VULKAN_CACHE_FLUSH_PIPELINES = 128;
 constexpr size_t VULKAN_CACHE_FLUSH_MIN_SECONDS = 30;
 constexpr std::array<char, 8> VULKAN_CACHE_MAGIC_NUMBER{'y', 'u', 'z', 'u', 'v', 'k', 'c', 'h'};
@@ -475,6 +478,19 @@ PipelineCache::PipelineCache(Tegra::MaxwellDeviceMemoryManager& device_memory_,
         .max_per_stage_descriptor_sampled_images = device.GetMaxPerStageDescriptorSampledImages(),
         .max_per_stage_resources = device.GetMaxPerStageResources(),
         .max_descriptor_set_samplers = device.GetMaxDescriptorSetSamplers(),
+        // Hosts other than NVIDIA interpolate the varyings of huge clipped primitives less
+        // precisely than the guest, see PositionVaryingPass. Barycentrics for quad draws without
+        // face culling only (Xenoblade 2's cloud quad and box): on most other draws they cost GPU
+        // time for nothing visible (Steam Deck: +4 points of GPU busy in TotK, ~+7 in BotW)
+        .support_barycentric_varyings = driver_id != VK_DRIVER_ID_NVIDIA_PROPRIETARY &&
+                                        device.IsKhrFragmentShaderBarycentricSupported(),
+        .support_position_varyings = driver_id != VK_DRIVER_ID_NVIDIA_PROPRIETARY,
+        // Without barycentrics (RDNA1 and older on RADV), a generated geometry shader stands in
+        // for them, for quad draws without face culling only: Xenoblade 2's cloud quad and box,
+        // while other geometry, where a geometry shader costs the most, keeps the position pass
+        .support_geometry_varyings = driver_id != VK_DRIVER_ID_NVIDIA_PROPRIETARY &&
+                                     !device.IsKhrFragmentShaderBarycentricSupported() &&
+                                     device.SupportsGeometryShader(),
         .max_descriptor_set_uniform_buffers = device.GetMaxDescriptorSetUniformBuffers(),
         .max_descriptor_set_uniform_buffers_dynamic = device.GetMaxDescriptorSetUniformBuffersDynamic(),
         .max_descriptor_set_storage_buffers = device.GetMaxDescriptorSetStorageBuffers(),
@@ -497,6 +513,13 @@ PipelineCache::PipelineCache(Tegra::MaxwellDeviceMemoryManager& device_memory_,
         .support_attribute_texture_handle = true,
     };
     host_info.ApplyDescriptorLimitPolicy();
+    if (!profile.support_large_storage_buffers) {
+        // The varying passes read the host viewport from the per-draw table, through its device
+        // address: without buffer device address and 64-bit integers they stay off
+        host_info.support_position_varyings = false;
+        host_info.support_barycentric_varyings = false;
+        host_info.support_geometry_varyings = false;
+    }
     // Only graphics pipelines bind pointer windows; their metadata uses device addresses.
     graphics_host_info = host_info;
     graphics_host_info.support_pointer_windows = profile.support_large_storage_buffers;
@@ -542,6 +565,8 @@ PipelineCache::PipelineCache(Tegra::MaxwellDeviceMemoryManager& device_memory_,
         dynamic_features.has_extended_dynamic_state_3_enables &&
         device.SupportsDynamicState3DepthClampEnable();
     dynamic_features.has_depth_clip_enable = device.IsExtDepthClipEnableSupported();
+    dynamic_features.has_per_vertex_varyings =
+        host_info.support_barycentric_varyings || host_info.support_geometry_varyings;
     dynamic_features.has_dynamic_state3_logic_op_enable =
         dynamic_features.has_extended_dynamic_state_3_enables &&
         device.SupportsDynamicState3LogicOpEnable();
@@ -839,6 +864,8 @@ std::unique_ptr<GraphicsPipeline> PipelineCache::CreateGraphicsPipeline(
 
     // Layer passthrough generation for devices without VK_EXT_shader_viewport_index_layer
     Shader::IR::Program* layer_source_program{};
+    // A generated geometry shader stands in for fragment shader barycentrics
+    bool per_vertex_geometry{};
 
     for (size_t index = 0; index < Maxwell::MaxShaderProgram; ++index) {
         const bool is_emulated_stage = layer_source_program != nullptr &&
@@ -882,6 +909,61 @@ std::unique_ptr<GraphicsPipeline> PipelineCache::CreateGraphicsPipeline(
             layer_source_program = &programs[index];
         }
     }
+    // Rebuild clip space position varyings in the fragment shader when the vertex shader feeds it
+    // directly
+    const bool has_tessellation_or_geometry{key.unique_hashes[2] != 0 ||
+                                            key.unique_hashes[3] != 0 ||
+                                            key.unique_hashes[4] != 0 || layer_source_program};
+    if (host_info.support_position_varyings && !has_tessellation_or_geometry &&
+        key.unique_hashes[1] != 0 && key.unique_hashes[5] != 0) {
+        const bool is_triangle_list_or_strip{[&] {
+            switch (key.state.topology) {
+            case Maxwell::PrimitiveTopology::Triangles:
+            case Maxwell::PrimitiveTopology::TriangleStrip:
+            case Maxwell::PrimitiveTopology::TriangleFan:
+            case Maxwell::PrimitiveTopology::Quads:
+            case Maxwell::PrimitiveTopology::QuadStrip:
+            case Maxwell::PrimitiveTopology::Polygon:
+                return true;
+            default:
+                return false;
+            }
+        }()};
+        const bool is_fill{FixedPipelineState::UnpackPolygonMode(key.state.polygon_mode) ==
+                           Maxwell::PolygonMode::Fill};
+        // The per-vertex passes cost GPU time on every draw they change, so only draws whose key
+        // bit is set take them (unculled quads: Xenoblade 2's cloud quad and box). Every other draw
+        // keeps the cheap position pass.
+        const bool per_vertex{is_triangle_list_or_strip && is_fill &&
+                              key.state.per_vertex_varyings != 0};
+        static std::atomic<u32> per_vertex_pipelines{0};
+        const auto count_per_vertex = [](std::string_view path) {
+            const u32 count{++per_vertex_pipelines};
+            if (count == 1 || count == 10 || count == 100 || count % 1000 == 0) {
+                LOG_INFO(Render_Vulkan, "Per-vertex varyings ({}): {} pipelines so far", path,
+                         count);
+            }
+        };
+        if (host_info.support_barycentric_varyings && per_vertex) {
+            if (Shader::Optimization::BarycentricVaryingPass(programs[1], programs[5])) {
+                count_per_vertex("barycentrics");
+            }
+        } else if (host_info.support_geometry_varyings && per_vertex &&
+                   key.state.xfb_enabled == 0 &&
+                   Shader::Optimization::BarycentricVaryingPass(programs[1], programs[5], true)) {
+            // No barycentrics: a generated geometry shader hands over the three vertices' values
+            const auto copies{
+                Shader::Optimization::LowerPerVertexVaryings(programs[1], programs[5])};
+            ASSERT(std::ranges::none_of(programs[5].info.interpolation, [](auto mode) {
+                return mode == Shader::Interpolation::PerVertex;
+            }));
+            programs[4] = GeneratePerVertexGeometry(pools.inst, pools.block, programs[1], copies);
+            per_vertex_geometry = true;
+            count_per_vertex("geometry shader");
+        } else {
+            Shader::Optimization::PositionVaryingPass(programs[1], programs[5]);
+        }
+    }
     std::array<const Shader::Info*, Maxwell::MaxShaderStage> infos{};
     std::array<vk::ShaderModule, Maxwell::MaxShaderStage> modules;
 
@@ -889,7 +971,7 @@ std::unique_ptr<GraphicsPipeline> PipelineCache::CreateGraphicsPipeline(
     Shader::Backend::Bindings binding;
     for (size_t index = uses_vertex_a && uses_vertex_b ? 1 : 0; index < Maxwell::MaxShaderProgram;
          ++index) {
-        const bool is_emulated_stage = layer_source_program != nullptr &&
+        const bool is_emulated_stage = (layer_source_program != nullptr || per_vertex_geometry) &&
                                        index == static_cast<u32>(Maxwell::ShaderType::Geometry);
         if (key.unique_hashes[index] == 0 && !is_emulated_stage) {
             continue;
@@ -900,7 +982,12 @@ std::unique_ptr<GraphicsPipeline> PipelineCache::CreateGraphicsPipeline(
         const size_t stage_index{index - 1};
         infos[stage_index] = &program.info;
 
-        const auto runtime_info{MakeRuntimeInfo(programs, key, program, previous_stage, device)};
+        auto runtime_info{MakeRuntimeInfo(programs, key, program, previous_stage, device)};
+        if (per_vertex_geometry && program.stage == Shader::Stage::VertexB) {
+            // The generated geometry shader is the last stage before rasterization: it converts
+            // the depth, the vertex shader must not as well
+            runtime_info.convert_depth_mode = false;
+        }
         ConvertLegacyToGeneric(program, runtime_info);
         const std::vector<u32> code{EmitSPIRV(profile, runtime_info, program, binding)};
         device.SaveShader(code);

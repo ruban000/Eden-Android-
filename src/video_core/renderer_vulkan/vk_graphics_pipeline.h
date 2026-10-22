@@ -33,6 +33,10 @@ class ShaderNotify;
 
 namespace Vulkan {
 
+/// Host viewport 0 (x, y, width, height) as recorded for the current Maxwell state
+std::array<f32, 4> GetHostViewport0(const Device& device,
+                                    const Tegra::Engines::Maxwell3D::Regs& regs, bool is_rescaling);
+
 struct GraphicsPipelineCacheKey {
     std::array<u64, 6> unique_hashes;
     FixedPipelineState state;
@@ -223,6 +227,8 @@ private:
     std::array<u32, Shader::Backend::SPIRV::NUM_POINTER_WINDOW_WORDS * Shader::NUM_POINTER_WINDOWS>
         pointer_window_words{};
     std::vector<u64> pointer_table_scratch;
+    bool uses_host_viewport{false};
+    std::array<f32, 4> host_viewport_words{};
     VkDeviceSize last_descriptor_buffer_offset{};
     u32 last_descriptor_buffer_chunk{};
     u64 last_descriptor_buffer_generation{};

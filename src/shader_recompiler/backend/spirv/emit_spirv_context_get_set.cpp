@@ -8,6 +8,7 @@
 #include <tuple>
 #include <utility>
 
+#include "shader_recompiler/backend/spirv/emit_spirv.h"
 #include "shader_recompiler/backend/spirv/emit_spirv_instructions.h"
 #include "shader_recompiler/backend/spirv/spirv_emit_context.h"
 
@@ -313,7 +314,9 @@ Id EmitGetAttribute(EmitContext& ctx, IR::Attribute attr, Id vertex) {
             return ctx.Const(element == 3 ? 1.0f : 0.0f);
         }
         const Id pointer{
-            AttrPointer(ctx, generic.pointer_type, vertex, generic.id, ctx.Const(element))};
+            generic.per_vertex
+                ? ctx.OpAccessChain(generic.pointer_type, generic.id, vertex, ctx.Const(element))
+                : AttrPointer(ctx, generic.pointer_type, vertex, generic.id, ctx.Const(element))};
         const Id value{ctx.OpLoad(generic.component_type, pointer)};
         return [&ctx, generic, value]() {
             switch (generic.load_op) {
@@ -621,6 +624,21 @@ Id EmitRenderArea(EmitContext& ctx) {
     } else {
         throw NotImplementedException("SPIR-V Instruction");
     }
+}
+
+Id EmitHostViewport(EmitContext& ctx) {
+    if (!ctx.profile.unified_descriptor_binding) {
+        throw NotImplementedException("SPIR-V Instruction");
+    }
+    // Host viewport 0 is the first entry of the per-draw table (see DRAW_TABLE_HOST_VIEWPORT_OFFSET)
+    const Id table_pointer{ctx.OpAccessChain(
+        ctx.TypePointer(spv::StorageClass::PushConstant, ctx.U64), ctx.rescaling_push_constants,
+        ctx.Const(ctx.pointer_windows_table_member_index))};
+    const Id address{ctx.OpIAdd(ctx.U64, ctx.OpLoad(ctx.U64, table_pointer),
+                                ctx.Constant(ctx.U64, u64{DRAW_TABLE_HOST_VIEWPORT_OFFSET}))};
+    const Id pointer{ctx.OpConvertUToPtr(
+        ctx.TypePointer(spv::StorageClass::PhysicalStorageBuffer, ctx.F32[4]), address)};
+    return ctx.OpLoad(ctx.F32[4], pointer, spv::MemoryAccessMask::Aligned, 16U);
 }
 
 Id EmitLoadLocal(EmitContext& ctx, Id word_offset) {
