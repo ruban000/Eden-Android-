@@ -158,6 +158,7 @@ struct InputGenericInfo {
     Id pointer_type;
     Id component_type;
     InputGenericLoadOp load_op;
+    bool per_vertex{}; ///< Indexed by the vertex of the triangle (PerVertexKHR)
 };
 
 struct GenericElementInfo {

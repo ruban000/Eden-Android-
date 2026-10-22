@@ -21,6 +21,10 @@ struct HostTranslateInfo {
     u32 max_per_stage_descriptor_sampled_images{}; ///< maximum sampled descriptors per stage
     u32 max_per_stage_resources{};                 ///< maximum resources per stage
     u32 max_descriptor_set_samplers{};
+    bool support_barycentric_varyings{}; ///< True when varyings may be interpolated in the shader
+    bool support_position_varyings{}; ///< True when position varyings may be rebuilt from FragCoord
+    bool support_geometry_varyings{}; ///< True when a generated geometry shader may hand the
+                                      ///< fragment shader the vertices' varyings (no barycentrics)
     bool support_pointer_windows{}; ///< True when global memory reached through loaded pointers
                                     ///< can be emulated with host-managed storage buffer windows
     u32 max_descriptor_set_uniform_buffers{};
