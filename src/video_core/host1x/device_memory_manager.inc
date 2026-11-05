@@ -615,6 +615,18 @@ void DeviceMemoryManager<Traits>::UpdatePagesCachedCountNoLock(DAddr addr, size_
 }
 
 template <typename Traits>
+bool DeviceMemoryManager<Traits>::IsRegionCached(DAddr addr, size_t size) const {
+    const size_t page_end = Common::DivCeil(addr + size, Memory::YUZU_PAGESIZE);
+    for (size_t page = addr >> Memory::YUZU_PAGEBITS; page < page_end; ++page) {
+        if (cached_pages->at(page >> subentries_shift).Count(page).load(std::memory_order_relaxed) !=
+            0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+template <typename Traits>
 void DeviceMemoryManager<Traits>::UpdatePagesCachedCount(DAddr addr, size_t size, s32 delta) {
     Common::ScopedRangeLock lk(counter_guard, addr, size);
     UpdatePagesCachedCountNoLock(addr, size, delta);

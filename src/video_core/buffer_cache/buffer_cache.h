@@ -7,6 +7,7 @@
 #pragma once
 
 #include <algorithm>
+#include <cstring>
 #include <memory>
 #include <numeric>
 
@@ -858,6 +859,7 @@ void BufferCache<P>::BindHostVertexBuffers() {
 #endif
 
     if (use_optimized_vertex_buffers) {
+        const u64 cpu_write_epoch = memory_tracker.CpuWriteEpoch();
         auto& flags = maxwell3d->dirty.flags;
         u32 enabled_mask = enabled_vertex_buffers_mask;
         HostBindings<Buffer> bindings{};
@@ -877,7 +879,22 @@ void BufferCache<P>::BindHostVertexBuffers() {
             const Binding& binding = VertexBufferSlot(index);
             Buffer& buffer = slot_buffers[binding.buffer_id];
             TouchBuffer(buffer, binding.buffer_id);
-            SynchronizeBuffer(buffer, binding.device_addr, binding.size);
+            // Looking for CPU writes again is pointless while no memory was written or newly
+            // tracked and no buffer came or went since this same binding was synchronized
+            VertexBufferSync& sync = vertex_buffer_syncs[index];
+            if (sync.cpu_write_epoch != cpu_write_epoch ||
+                sync.buffer_generation != buffer_generation ||
+                sync.buffer_id != binding.buffer_id || sync.device_addr != binding.device_addr ||
+                sync.size != binding.size) {
+                SynchronizeBuffer(buffer, binding.device_addr, binding.size);
+                sync = VertexBufferSync{
+                    .buffer_id = binding.buffer_id,
+                    .device_addr = binding.device_addr,
+                    .size = binding.size,
+                    .cpu_write_epoch = cpu_write_epoch,
+                    .buffer_generation = buffer_generation,
+                };
+            }
             if (!flags[Dirty::VertexBuffer0 + index]) {
                 flush_bindings();
                 continue;
@@ -1018,6 +1035,18 @@ void BufferCache<P>::BindHostGraphicsUniformBuffer(size_t stage, u32 index, u32 
         }
         channel_state->fast_bound_uniform_buffers[stage] |= 1u << binding_index;
         channel_state->uniform_buffer_binding_sizes[stage][binding_index] = size;
+        if constexpr (!IS_OPENGL) {
+            // Most uniform buffers fit in a device page: copy them straight from guest memory
+            // instead of walking it block by block
+            if (IsRangeGranular(device_addr, size)) {
+                if (const u8* const guest = device_memory.template GetPointer<u8>(device_addr)) {
+                    const std::span<u8> span =
+                        runtime.BindMappedUniformBuffer(stage, binding_index, size);
+                    std::memcpy(span.data(), guest, size);
+                    return;
+                }
+            }
+        }
         // Stream buffer path to avoid stalling on non-Nvidia drivers or Vulkan
         const std::span<u8> span = runtime.BindMappedUniformBuffer(stage, binding_index, size);
         device_memory.ReadBlockUnsafe(device_addr, span.data(), size);
@@ -1420,10 +1449,13 @@ void BufferCache<P>::UpdateVertexBuffer(u32 index) {
     const auto& limit = maxwell3d->regs.vertex_stream_limits[index];
     const GPUVAddr gpu_addr_begin = array.Address();
     const GPUVAddr gpu_addr_end = limit.Address() + 1;
-    const std::optional<DAddr> device_addr = gpu_memory->GpuToCpuAddress(gpu_addr_begin);
     const u32 address_size = static_cast<u32>(gpu_addr_end - gpu_addr_begin);
     u32 size = address_size; // TODO: Analyze stride and number of vertices
-    if (array.enable == 0 || size == 0 || !device_addr) {
+    // Disabled streams always bind NULL_BINDING, so skip the translation for them.
+    const std::optional<DAddr> device_addr =
+        array.enable != 0 && size != 0 ? gpu_memory->GpuToCpuAddress(gpu_addr_begin)
+                                       : std::nullopt;
+    if (!device_addr) {
         channel_state->vertex_buffers[index] = NULL_BINDING;
         UpdateVertexBufferSlot(index, NULL_BINDING);
         return;
@@ -1756,6 +1788,7 @@ void BufferCache<P>::Unregister(BufferId buffer_id) {
 template <class P>
 template <bool insert>
 void BufferCache<P>::ChangeRegister(BufferId buffer_id) {
+    ++buffer_generation;
     Buffer& buffer = slot_buffers[buffer_id];
     const auto size = buffer.SizeBytes();
     if (insert) {

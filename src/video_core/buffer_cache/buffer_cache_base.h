@@ -21,6 +21,7 @@
 #include <boost/container/static_vector.hpp>
 #include <boost/container/small_vector.hpp>
 
+#include "common/adaptive_recursive_mutex.h"
 #include "common/common_types.h"
 #include "common/div_ceil.h"
 #include "common/literals.h"
@@ -380,7 +381,7 @@ public:
         } while (channel_state->has_deleted_buffers);
     }
 
-    std::recursive_mutex mutex;
+    Common::AdaptiveRecursiveMutex mutex;
     Runtime& runtime;
     bool any_buffer_uploaded = false;
 
@@ -576,6 +577,19 @@ private:
     boost::container::small_vector<BufferCopy, 4> upload_copies;
 
     MemoryTracker memory_tracker;
+
+    /// Last upload synchronization of each vertex buffer slot, skipped while nothing changed
+    /// (no CPU write, no new tracked region, no buffer created or deleted, same binding)
+    struct VertexBufferSync {
+        BufferId buffer_id{};
+        DAddr device_addr = 0;
+        u32 size = 0;
+        u64 cpu_write_epoch = 0;
+        u64 buffer_generation = 0;
+    };
+    std::array<VertexBufferSync, NUM_VERTEX_BUFFERS> vertex_buffer_syncs{};
+    /// Incremented when a buffer is registered or unregistered
+    u64 buffer_generation = 1;
     Common::RangeSet<DAddr> uncommitted_gpu_modified_ranges;
     Common::RangeSet<DAddr> gpu_modified_ranges;
     std::deque<Common::RangeSet<DAddr>> committed_gpu_modified_ranges;

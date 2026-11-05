@@ -7,6 +7,7 @@
 #pragma once
 
 #include <algorithm>
+#include <cstring>
 #include <vector>
 
 #include "common/alignment.h"
@@ -37,7 +38,17 @@ public:
         DEBUG_ASSERT(index <= current_limit);
         const GPUVAddr gpu_addr = current_gpu_addr + index * sizeof(T);
         std::pair<T, bool> result;
-        gpu_memory.ReadBlockUnsafe(gpu_addr, std::addressof(result.first), sizeof(T));
+        // Fast path: a descriptor inside one device page needs a single translation and a
+        // fixed-size copy instead of the generic page walk.
+        const u8* const ptr = (gpu_addr & (Core::DEVICE_PAGESIZE - 1)) + sizeof(T) <=
+                                      Core::DEVICE_PAGESIZE
+                                  ? gpu_memory.GetPointer(gpu_addr)
+                                  : nullptr;
+        if (ptr) [[likely]] {
+            std::memcpy(std::addressof(result.first), ptr, sizeof(T));
+        } else {
+            gpu_memory.ReadBlockUnsafe(gpu_addr, std::addressof(result.first), sizeof(T));
+        }
         if ((read_descriptors[index / 64] & (1ULL << (index % 64))) != 0) {
             result.second = result.first != descriptors[index];
         } else {

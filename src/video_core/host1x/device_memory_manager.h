@@ -120,6 +120,9 @@ public:
 
     void UpdatePagesCachedCount(DAddr addr, size_t size, s32 delta);
 
+    /// Whether any page of the range is registered by a GPU cache (UpdatePagesCachedCount)
+    [[nodiscard]] bool IsRegionCached(DAddr addr, size_t size) const;
+
     // New batch API to update multiple ranges with a single lock acquisition.
     void UpdatePagesCachedBatch(std::span<const std::pair<DAddr, size_t>> ranges, s32 delta);
 

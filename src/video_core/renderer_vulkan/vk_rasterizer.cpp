@@ -10,6 +10,7 @@
 #include <mutex>
 
 #include <format>
+#include <boost/container/small_vector.hpp>
 
 #include "video_core/renderer_vulkan/renderer_vulkan.h"
 
@@ -999,6 +1000,15 @@ void RasterizerVulkan::FlushRegion(DAddr addr, u64 size, VideoCommon::CacheType 
     if (addr == 0 || size == 0) {
         return;
     }
+    // The texture and buffer caches register the pages of everything they track, and GPU
+    // modified data is always tracked. Memory that no cache registers, like the pushbuffers read
+    // with a safe read for every segment, has nothing for them to download.
+    if (!device_memory.IsRegionCached(addr, size)) {
+        if (True(which & VideoCommon::CacheType::QueryCache)) {
+            query_cache.FlushRegion(addr, size);
+        }
+        return;
+    }
     if (True(which & VideoCommon::CacheType::TextureCache)) {
         std::scoped_lock lock{texture_cache.mutex};
         texture_cache.DownloadMemory(addr, size);
@@ -1066,23 +1076,34 @@ void RasterizerVulkan::InvalidateRegion(DAddr addr, u64 size, VideoCommon::Cache
 }
 
 void RasterizerVulkan::InnerInvalidation(std::span<const std::pair<DAddr, std::size_t>> sequences) {
-    {
-        std::scoped_lock lock{texture_cache.mutex};
-        for (const auto& [addr, size] : sequences) {
-            texture_cache.WriteMemory(addr, size);
+    // The texture, buffer and shader caches register the pages of everything they track. Memory
+    // none of them registers, like the constant buffers the pushbuffer writes before every draw,
+    // has nothing for them to invalidate. The query cache does not register pages.
+    boost::container::small_vector<std::pair<DAddr, std::size_t>, 16> tracked;
+    for (const auto& sequence : sequences) {
+        if (device_memory.IsRegionCached(sequence.first, sequence.second)) {
+            tracked.push_back(sequence);
         }
     }
-    {
-        std::scoped_lock lock{buffer_cache.mutex};
-        for (const auto& [addr, size] : sequences) {
-            buffer_cache.WriteMemory(addr, size);
+    if (!tracked.empty()) {
+        {
+            std::scoped_lock lock{texture_cache.mutex};
+            for (const auto& [addr, size] : tracked) {
+                texture_cache.WriteMemory(addr, size);
+            }
         }
-    }
-    {
-        for (const auto& [addr, size] : sequences) {
-            query_cache.InvalidateRegion(addr, size);
+        {
+            std::scoped_lock lock{buffer_cache.mutex};
+            for (const auto& [addr, size] : tracked) {
+                buffer_cache.WriteMemory(addr, size);
+            }
+        }
+        for (const auto& [addr, size] : tracked) {
             pipeline_cache.InvalidateRegion(addr, size);
         }
+    }
+    for (const auto& [addr, size] : sequences) {
+        query_cache.InvalidateRegion(addr, size);
     }
 }
 
@@ -1273,7 +1294,7 @@ void RasterizerVulkan::AccelerateInlineToMemory(GPUVAddr address, size_t copy_si
     }
     gpu_memory->WriteBlockUnsafe(address, memory.data(), copy_size);
     {
-        std::unique_lock<std::recursive_mutex> lock{buffer_cache.mutex};
+        std::unique_lock lock{buffer_cache.mutex};
         if (!buffer_cache.InlineMemory(*cpu_addr, copy_size, memory)) {
             buffer_cache.WriteMemory(*cpu_addr, copy_size);
         }
@@ -1323,7 +1344,8 @@ void RasterizerVulkan::FlushWork() {
     static constexpr u32 CHECK_MASK = 3;
 #else
     static constexpr u32 DRAWS_TO_DISPATCH = 4096;
-    static constexpr u32 CHECK_MASK = 7;
+    // Each dispatch wakes the worker thread: every 8 draws was ~14k a second in TotK on the Deck.
+    static constexpr u32 CHECK_MASK = 31;
 #endif // __ANDROID__
 
     static_assert(DRAWS_TO_DISPATCH % (CHECK_MASK + 1) == 0);
