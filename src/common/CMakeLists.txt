@@ -22,6 +22,7 @@ include(GenerateSCMRev)
 add_library(
     common STATIC
     address_space.cpp
+    adaptive_recursive_mutex.h
     address_space.h
     algorithm.h
     alignment.h

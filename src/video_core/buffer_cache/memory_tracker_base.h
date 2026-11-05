@@ -7,6 +7,7 @@
 #pragma once
 
 #include <algorithm>
+#include <atomic>
 #include <bit>
 #include <deque>
 #include <limits>
@@ -75,6 +76,7 @@ public:
         IteratePages<true>(dirty_cpu_addr, query_size, [keep_tracking](Manager* manager, u64 offset, size_t size) {
             manager->ChangeRegionState(Type::CPU, true, manager->cpu_addr + offset, size, keep_tracking);
         });
+        cpu_write_epoch.fetch_add(1, std::memory_order_release);
     }
 
     /// Unmark region as CPU modified, notifying the device_tracker about this change
@@ -127,13 +129,24 @@ public:
         IteratePages<false>(query_cpu_addr, query_size, [](Manager* manager, [[maybe_unused]] u64 offset, [[maybe_unused]] size_t size) {
             manager->FlushCachedWrites();
         });
+        cpu_write_epoch.fetch_add(1, std::memory_order_release);
     }
 
     void FlushCachedWrites() noexcept {
+        if (cached_pages.empty()) {
+            return;
+        }
         for (auto id : cached_pages) {
             top_tier[id]->FlushCachedWrites();
         }
         cached_pages.clear();
+        cpu_write_epoch.fetch_add(1, std::memory_order_release);
+    }
+
+    /// Changes after any region may have become CPU modified (written, or newly tracked: a new
+    /// region starts CPU modified). A range found clean is still clean while it stays the same.
+    [[nodiscard]] u64 CpuWriteEpoch() const noexcept {
+        return cpu_write_epoch.load(std::memory_order_acquire);
     }
 
     /// Call 'func' for each CPU modified range and unmark those pages as CPU modified
@@ -237,6 +250,7 @@ private:
     void CreateRegion(std::size_t page_index) {
         const VAddr base_cpu_addr = page_index << HIGHER_PAGE_BITS;
         top_tier[page_index] = GetNewManager(base_cpu_addr);
+        cpu_write_epoch.fetch_add(1, std::memory_order_release);
     }
 
     Manager* GetNewManager(VAddr base_cpu_address) {
@@ -258,6 +272,8 @@ private:
     std::deque<std::array<Manager, MANAGER_POOL_SIZE>> manager_pool;
     std::deque<Manager*> free_managers;
     ::Common::unordered_set<u32> cached_pages;
+
+    std::atomic<u64> cpu_write_epoch{1};
     DeviceTracker* device_tracker = nullptr;
 };
 
