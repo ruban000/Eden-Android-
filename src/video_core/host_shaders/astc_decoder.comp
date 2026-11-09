@@ -33,6 +33,7 @@ UNIFORM(3) uint block_size;
 UNIFORM(4) uint x_shift;
 UNIFORM(5) uint block_height;
 UNIFORM(6) uint block_height_mask;
+UNIFORM(7) uint is_srgb;
 END_PUSH_CONSTANTS
 
 struct EncodingData {
@@ -960,9 +961,9 @@ void ComputeEndpoints(out uvec4 ep1, out uvec4 ep2, uint color_endpoint_mode, ui
 uint UnquantizeTexelWeight(EncodingData val) {
     uint encoding = Encoding(val), bitlen = NumBits(val), bitval = BitValue(val);
     if (encoding == JUST_BITS) {
-        return (bitlen >= 1 && bitlen <= 5)
-            ? uint(floor(0.5f + float(bitval) * 64.0f / float((1 << bitlen) - 1)))
-            : FastReplicateTo6(bitval, bitlen);
+        // Bit replication to 6 bits, then values above 32 move up by one (ASTC spec C.2.17)
+        const uint res = FastReplicateTo6(bitval, bitlen);
+        return res + (res > 32 ? 1 : 0);
     } else if (encoding == TRIT || encoding == QUINT) {
         uint B = 0, C = 0, D = 0;
         uint b_mask = (0x3100 >> (bitlen * 4)) & 0xf;
@@ -1097,7 +1098,7 @@ int FindLayout(uint mode) {
 void FillError(ivec3 coord) {
     for (uint j = 0; j < block_dims.y; j++) {
         for (uint i = 0; i < block_dims.x; i++) {
-            imageStore(dest_image, coord + ivec3(i, j, 0), vec4(0.0, 0.0, 0.0, 0.0));
+            imageStore(dest_image, coord + ivec3(i, j, 0), vec4(1.0, 0.0, 1.0, 1.0));
         }
     }
 }
@@ -1307,6 +1308,17 @@ void DecompressBlock(ivec3 coord) {
         }
     }
 
+    // More than 18 colour values, or fewer colour bits than the smallest range needs, is an
+    // illegal block (ASTC spec C.2.22)
+    uint num_color_values = 0;
+    for (uint i = 0; i < num_partitions; i++) {
+        num_color_values += ((color_endpoint_mode[i] >> 2) + 1) << 1;
+    }
+    if (num_color_values > 18 || color_data_bits < (13 * num_color_values + 4) / 5) {
+        FillError(coord);
+        return;
+    }
+
     uvec4 endpoints0[4];
     uvec4 endpoints1[4];
     {
@@ -1381,11 +1393,14 @@ void DecompressBlock(ivec3 coord) {
                     p.x = float(Ca) / 65535.0f;
                 }
             } else {
-                const uvec4 C0 = ReplicateByteTo16(endpoints0[local_partition]);
-                const uvec4 C1 = ReplicateByteTo16(endpoints1[local_partition]);
-                const vec4 Cf =
-                    vec4((C0 * (uvec4(64) - weight_vec) + C1 * weight_vec + uvec4(32)) / 64);
-                p = Cf / 65535.0f;
+                // Endpoints widen to 16 bits (sRGB: the low byte is 0x80) and the texel is the top
+                // 8 bits of the interpolation (ASTC spec C.2.19)
+                const uvec4 e0 = endpoints0[local_partition];
+                const uvec4 e1 = endpoints1[local_partition];
+                const uvec4 C0 = is_srgb != 0u ? ((e0 << 8u) | uvec4(0x80u)) : ReplicateByteTo16(e0);
+                const uvec4 C1 = is_srgb != 0u ? ((e1 << 8u) | uvec4(0x80u)) : ReplicateByteTo16(e1);
+                const uvec4 C = (C0 * (uvec4(64) - weight_vec) + C1 * weight_vec + uvec4(32)) / 64u;
+                p = vec4(C >> 8u) / 255.0f;
             }
 
             imageStore(dest_image, coord + ivec3(i, j, 0), clamp(p, 0.0f, 1.0f).gbar);
