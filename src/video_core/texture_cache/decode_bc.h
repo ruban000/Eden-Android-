@@ -16,4 +16,8 @@ namespace VideoCommon {
 void DecompressBCn(std::span<const u8> input, std::span<u8> output, BufferImageCopy& copy,
                    VideoCore::Surface::PixelFormat pixel_format);
 
+/// Decodes ETC2 and EAC blocks for hosts without them: RGBA8, or R8/RG8 for EAC
+void DecompressEtc2(std::span<const u8> input, std::span<u8> output, BufferImageCopy& copy,
+                    VideoCore::Surface::PixelFormat pixel_format);
+
 } // namespace VideoCommon

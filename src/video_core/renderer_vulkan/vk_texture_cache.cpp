@@ -2028,6 +2028,10 @@ Image::Image(TextureCacheRuntime& runtime_, const ImageInfo& info_, GPUVAddr gpu
         flags |= VideoCommon::ImageFlagBits::Converted;
         flags |= VideoCommon::ImageFlagBits::CostlyLoad;
     }
+    if (IsPixelFormatETC2(info.format) && !runtime->device.IsOptimalEtc2Supported()) {
+        flags |= VideoCommon::ImageFlagBits::Converted;
+        flags |= VideoCommon::ImageFlagBits::CostlyLoad;
+    }
     // Sparse ones, and any of 16 MiB or more: done at once, those stall the frame they load in
     if (IsPixelFormatBCn(info.format) && info.type == ImageType::e3D && info.resources.levels == 1 && info.resources.layers == 1 && (info.is_sparse || guest_size_bytes >= (16ULL << 20))) {
         flags |= VideoCommon::ImageFlagBits::SparseUpload;
