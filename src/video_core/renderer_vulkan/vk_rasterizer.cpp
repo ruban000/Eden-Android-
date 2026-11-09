@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <memory>
 #include <mutex>
 
@@ -823,12 +824,23 @@ void RasterizerVulkan::Clear(u32 layer_count) {
         VkClearValue clear_value{};
         if (!is_integer) {
             std::memcpy(clear_value.color.float32, regs.clear_color.data(), regs.clear_color.size() * sizeof(f32));
-        } else if (!is_signed) {
-            for (size_t i = 0; i < 4; i++)
-                clear_value.color.uint32[i] = u32(f32(u64(int_size) << 1U) * regs.clear_color[i]);
         } else {
-            for (size_t i = 0; i < 4; i++)
-                clear_value.color.int32[i] = s32(f32(s64(int_size - 1) << 1) * (regs.clear_color[i] - 0.5f));
+            // For an integer target the clear registers hold the integer's bits: each channel
+            // keeps its low bits (sign-extended for a signed format)
+            for (size_t i = 0; i < 4; i++) {
+                size_t bits = int_size == 0 ? 32 : int_size;
+                if (format == VideoCore::Surface::PixelFormat::A2B10G10R10_UINT && i == 3) {
+                    bits = 2;
+                }
+                const u32 raw = std::bit_cast<u32>(regs.clear_color[i]);
+                const u32 mask = bits >= 32 ? ~u32{0} : (u32{1} << bits) - 1;
+                if (!is_signed) {
+                    clear_value.color.uint32[i] = raw & mask;
+                } else {
+                    const u32 sign = bits >= 32 ? 0 : u32{1} << (bits - 1);
+                    clear_value.color.int32[i] = s32(((raw & mask) ^ sign) - sign);
+                }
+            }
         }
 
         if (color_full_channels) {
