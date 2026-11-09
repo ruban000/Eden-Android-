@@ -2187,7 +2187,14 @@ void Image::UploadMemory(VkBuffer buffer, VkDeviceSize offset,
 
     scheduler->RequestOutsideRenderPassOperationContext();
     auto vk_copies = TransformBufferImageCopies(copies, offset, aspect_mask);
-    if (linear_tile_height) {
+    if (stencil_split_offset != 0 &&
+        aspect_mask == (VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT)) {
+        // Split upload: the stencil bytes sit in their own region, as in a split download
+        for (size_t i = 0; i < copies.size(); ++i) {
+            vk_copies[copies.size() + i].bufferOffset =
+                offset + stencil_split_offset + copies[i].buffer_offset / 4;
+        }
+    } else if (linear_tile_height) {
         vk_copies = TileLinearCopies(std::span(vk_copies.data(), vk_copies.size()), info.size.height,
                                     linear_tile_height, true);
     }

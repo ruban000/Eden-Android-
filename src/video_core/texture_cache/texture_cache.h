@@ -1482,10 +1482,61 @@ void TextureCache<P>::UploadImageContents(Image& image, StagingBuffer& staging) 
         auto copies = UnswizzleImage(*gpu_memory, gpu_addr, image.info, swizzle_data, unswizzle_data_buffer);
         ConvertImage(unswizzle_data_buffer, image.info, mapped_span, copies);
         image.UploadMemory(staging, copies);
+    } else if (image.CanSplitDepthStencil()) {
+        UploadDepthStencil(image, swizzle_data);
     } else {
         const auto copies = UnswizzleImage(*gpu_memory, gpu_addr, image.info, swizzle_data, mapped_span);
         image.UploadMemory(staging, copies);
     }
+}
+
+template <class P>
+void TextureCache<P>::UploadDepthStencil(Image& image, std::span<const u8> swizzle_data) {
+    // The guest's packed 32-bit D24S8 words become the host's depth (4 bytes per texel: D24 in
+    // the low 24 bits, or D32_SFLOAT on hosts without D24S8) and stencil (1 byte per texel) in
+    // separate regions of the staging buffer, the reverse of DownloadDepthStencil.
+    const size_t depth_bytes = image.unswizzled_size_bytes;
+    const size_t split = Common::AlignUp(depth_bytes, 256);
+    auto staging = runtime.UploadStagingBuffer(split + depth_bytes / 4 + 256);
+    u8* const base = staging.mapped_span.data();
+    // Unswizzled into host memory first: the staging buffer is write-combined, and reading every
+    // word back from it cost ~350 ms for one 4 MiB depth buffer on the Steam Deck
+    unswizzle_data_buffer.resize_destructive(depth_bytes);
+    const u8* const unswizzled = unswizzle_data_buffer.data();
+    const auto copies = UnswizzleImage(*gpu_memory, image.gpu_addr, image.info, swizzle_data,
+                                       unswizzle_data_buffer);
+    const bool stencil_low = image.info.format == PixelFormat::S8_UINT_D24_UNORM;
+    const bool depth_float = image.IsDepthFloat();
+    for (const auto& copy : copies) {
+        const u32 width = copy.image_extent.width;
+        const u32 height = copy.image_extent.height;
+        const u32 row = copy.buffer_row_length != 0 ? copy.buffer_row_length : width;
+        const u32 rows = copy.buffer_image_height != 0 ? copy.buffer_image_height : height;
+        const u32 layers =
+            static_cast<u32>(copy.image_subresource.num_layers) * copy.image_extent.depth;
+        for (u32 layer = 0; layer < layers; ++layer) {
+            for (u32 y = 0; y < height; ++y) {
+                for (u32 x = 0; x < width; ++x) {
+                    const size_t texel = (static_cast<size_t>(layer) * rows + y) * row + x;
+                    const size_t word_offset = copy.buffer_offset + texel * 4;
+                    u32 word;
+                    std::memcpy(&word, unswizzled + word_offset, sizeof(word));
+                    const u32 d24 = stencil_low ? (word >> 8) : (word & 0x00FFFFFFu);
+                    const u32 s8 = stencil_low ? (word & 0xFFu) : (word >> 24);
+                    u32 depth_word = d24;
+                    if (depth_float) {
+                        const float depth = static_cast<float>(d24 / 16777215.0);
+                        std::memcpy(&depth_word, &depth, sizeof(depth_word));
+                    }
+                    std::memcpy(base + word_offset, &depth_word, sizeof(depth_word));
+                    base[split + copy.buffer_offset / 4 + texel] = static_cast<u8>(s8);
+                }
+            }
+        }
+    }
+    image.stencil_split_offset = split;
+    image.UploadMemory(staging, copies);
+    image.stencil_split_offset = 0;
 }
 
 template <class P>

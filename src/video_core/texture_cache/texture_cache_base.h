@@ -383,6 +383,9 @@ private:
     template <typename StagingBuffer>
     void UploadImageContents(Image& image, StagingBuffer& staging_buffer);
 
+    /// Uploads a packed D24S8 image as split depth and stencil
+    void UploadDepthStencil(Image& image, std::span<const u8> swizzle_data);
+
     /// Create a new image view from a guest descriptor
     [[nodiscard]] ImageViewId CreateImageView(const TICEntry& config);
 
