@@ -1697,22 +1697,31 @@ jstring Java_org_yuzu_yuzu_1emu_NativeLibrary_getSavePath(JNIEnv* env, jobject j
     const auto save_dir = Common::FS::GetEdenPath(Common::FS::EdenPath::SaveDir);
 
     Common::UUID uuid{};
-    std::memcpy(uuid.uuid.data(), user_id->AsU128().data(), sizeof(Common::UUID));
+    const auto uid = user_id->AsU128();
+    std::memcpy(uuid.uuid.data(), uid.data(), sizeof(Common::UUID));
 
-    auto& system = EmulationSession::GetInstance().System();
-    auto vfs_save_dir = system.GetFilesystem()->OpenDirectory(Common::FS::PathToUTF8String(save_dir),
-                                                              FileSys::OpenMode::Read);
-
-    const auto vfs_save_path = FileSys::SaveDataFactory::GetFullPath(
-        {}, vfs_save_dir, FileSys::SaveDataSpaceId::User, FileSys::SaveDataType::Account,
-        program_id, user_id->AsU128(), 0);
-    const auto legacy_host = SaveHostPath(save_dir, vfs_save_path);
     const auto future_rel =
         std::format("user/save/account/{}/{:016X}/0", uuid.RawString(), program_id);
     const auto future_host = SaveHostPath(save_dir, future_rel);
-    const auto& host =
-        Common::FS::Exists(std::filesystem::path{future_host}) ? future_host : legacy_host;
-    return Common::Android::ToJString(env, host);
+    if (Common::FS::Exists(std::filesystem::path{future_host})) {
+        return Common::Android::ToJString(env, future_host);
+    }
+
+    std::string legacy_rel;
+    auto& system = EmulationSession::GetInstance().System();
+    if (const auto* filesystem = system.GetFilesystem(); filesystem != nullptr) {
+        if (auto vfs_save_dir = filesystem->OpenDirectory(Common::FS::PathToUTF8String(save_dir),
+                                                        FileSys::OpenMode::Read)) {
+            legacy_rel = FileSys::SaveDataFactory::GetFullPath(
+                {}, vfs_save_dir, FileSys::SaveDataSpaceId::User, FileSys::SaveDataType::Account,
+                program_id, uid, 0);
+        }
+    }
+    if (legacy_rel.empty()) {
+        legacy_rel = std::format("/user/save/{:016X}/{:016X}{:016X}/{:016X}", 0, uid[1], uid[0],
+                                 program_id);
+    }
+    return Common::Android::ToJString(env, SaveHostPath(save_dir, legacy_rel));
 }
 
 jstring Java_org_yuzu_yuzu_1emu_NativeLibrary_getDefaultProfileSaveDataRoot(JNIEnv* env,
