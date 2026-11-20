@@ -6,6 +6,7 @@
 #include <filesystem>
 #include <optional>
 #include <string>
+#include "common/net/net.h"
 #include "qt_common/abstract/progress.h"
 
 namespace QtCommon::Net {
@@ -31,7 +32,7 @@ enum class DownloadStatus {
 };
 
 /**
- * @brief downloadFile Download a file, write to disk, report progress, and verify its hash
+ * @brief DownloadFile Download a file, write to disk, report progress, and verify its hash
  * @param url URL to download from
  * @param data Write the data to this string pointer. Omit or set to nullptr to disable
  * @param path Path to write to. Omit or set empty to disable file writing
@@ -41,9 +42,11 @@ enum class DownloadStatus {
  * @param max_attempts How many times to retry a failed or corrupted download (default 3)
  * @return True on success
  */
-bool downloadFile(const std::string& url, std::string* data = nullptr,
+bool DownloadFile(const std::string& url, std::string* data = nullptr,
                   std::optional<std::filesystem::path> path = {},
                   std::optional<std::string> expected_hash = {},
                   QtCommon::Frontend::QtProgressDialog* progress = nullptr, int max_attempts = 3);
+
+void DownloadAsset(const Common::Net::Asset& asset);
 
 } // namespace QtCommon::Net
