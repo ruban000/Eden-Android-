@@ -1709,7 +1709,7 @@ jstring Java_org_yuzu_yuzu_1emu_NativeLibrary_getSavePath(JNIEnv* env, jobject j
 
     std::string legacy_rel;
     auto& system = EmulationSession::GetInstance().System();
-    if (const auto* filesystem = system.GetFilesystem(); filesystem != nullptr) {
+    if (const auto& filesystem = system.GetFilesystem(); filesystem != nullptr) {
         if (auto vfs_save_dir = filesystem->OpenDirectory(Common::FS::PathToUTF8String(save_dir),
                                                         FileSys::OpenMode::Read)) {
             legacy_rel = FileSys::SaveDataFactory::GetFullPath(
