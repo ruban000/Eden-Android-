@@ -93,10 +93,5 @@ FirmwareCheckResult VerifyFirmware(Core::System &system);
  * @param system The system to check firmware on.
  * @return A pair of the firmware version format and result code.
  */
-inline std::pair<Service::Set::FirmwareVersionFormat, Result> GetFirmwareVersion(Core::System &system)
-{
-    return Service::Set::GetInstalledFirmwareVersion(system);
-}
-
 // TODO(crueter): GET AS STRING
 }

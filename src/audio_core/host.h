@@ -25,7 +25,9 @@ class KTransferMemory;
 namespace AudioCore {
 class AudioCore;
 
-/// What audio_core needs from the emulated system, implemented by Core::System
+/// What audio_core needs from the emulated system, implemented by Core::System.
+/// audio_core must not include core headers or link against core; when it needs something new
+/// from the system, add it here instead. See docs/Development.md.
 class Host {
 public:
     using TimedCallback = std::function<std::optional<std::chrono::nanoseconds>(

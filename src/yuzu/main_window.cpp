@@ -10425,7 +10425,7 @@ bool MainWindow::CheckFirmwarePresence() {
 }
 
 void MainWindow::SetFirmwareVersion() {
-    const auto pair = FirmwareManager::GetFirmwareVersion(*QtCommon::system.get());
+    const auto pair = Service::Set::GetInstalledFirmwareVersion(*QtCommon::system.get());
     const auto firmware_data = pair.first;
     const auto result = pair.second;
 

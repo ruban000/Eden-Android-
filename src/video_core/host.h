@@ -21,7 +21,9 @@ class Host1x;
 
 namespace VideoCore {
 
-/// What video_core needs from the emulated system, implemented by Core::System
+/// What video_core needs from the emulated system, implemented by Core::System.
+/// video_core must not include core headers or link against core; when it needs something new
+/// from the system, add it here instead. See docs/Development.md.
 class Host {
 public:
     [[nodiscard]] virtual bool IsPoweredOn() const = 0;
