@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <filesystem>
-#include <fstream>
 #include <utility>
 
 #include <QRadioButton>
@@ -18,6 +17,7 @@
 #include "qt_common/abstract/frontend.h"
 #include "qt_common/abstract/progress.h"
 #include "qt_common/util/compress.h"
+#include "qt_common/util/net.h"
 #include "ui_update_dialog.h"
 #include "update_dialog.h"
 
@@ -27,31 +27,8 @@
 #include <openssl/cert.h>
 #endif
 
-#include <openssl/evp.h>
-
 #include <QDesktopServices>
 #include <QProcess>
-
-#undef GetSaveFileName
-
-import hydrocarbon;
-
-static std::string sha256_hash(EVP_MD_CTX* ctx, const std::string& input) {
-    char output[65];
-    unsigned char hash[EVP_MAX_MD_SIZE];
-    unsigned int hash_len;
-
-    EVP_DigestInit_ex(ctx, EVP_sha256(), NULL);
-    EVP_DigestUpdate(ctx, input.c_str(), input.size());
-    EVP_DigestFinal_ex(ctx, hash, &hash_len);
-
-    for (unsigned int i = 0; i < hash_len; i++) {
-        sprintf(output + (i * 2), "%02x", hash[i]);
-    }
-    output[hash_len * 2] = '\0';
-
-    return std::string(output);
-}
 
 UpdateDialog::UpdateDialog(const Common::Net::Release& release, QWidget* parent)
     : QDialog(parent), ui(new Ui::UpdateDialog) {
@@ -69,7 +46,6 @@ UpdateDialog::UpdateDialog(const Common::Net::Release& release, QWidget* parent)
 
     ui->body->setMarkdown(QString::fromStdString(text));
 
-    // TODO(crueter): Find a way to set default
     const auto assets = Common::Net::GetPlatformAssets(release);
 
     if (assets.empty()) {
@@ -106,15 +82,16 @@ UpdateDialog::~UpdateDialog() {
     delete ui;
 }
 
-// TODO: migrate progress callback download to Common::Net?
 // TODO: migrate to QtCommon
 void UpdateDialog::Download() {
     namespace fs = std::filesystem;
-    const auto appDir = fs::path{QCoreApplication::applicationDirPath().toStdString()}.make_preferred();
+    const auto appDir =
+        fs::path{QCoreApplication::applicationDirPath().toStdString()}.make_preferred();
 
     const auto parentDir = appDir.parent_path();
     const auto appDirName = appDir.filename().string();
-    const auto oldDir = parentDir / std::format("{}_{}", appDirName, std::string{Common::g_build_version});
+    const auto oldDir =
+        parentDir / std::format("{}_{}", appDirName, std::string{Common::g_build_version});
     const auto stagingDir = parentDir / std::format("{}_{}", appDirName, "staging");
 
     std::error_code ec;
@@ -141,42 +118,14 @@ void UpdateDialog::Download() {
 
     QGuiApplication::processEvents();
 
-    // NOTE: This loads the entire file content into memory
-    // Since this is always <80MB this is actually fine for now, but is a target for future
-    // optimization (e.g. incr. read from disk) if assets are ever >200MB.
-    // Not that it matters because to be able to run games you need >1GB lol.
-    std::string tmp_data;
+    // now download
     const auto download_res =
-        downloadFile(tmp_data, m_asset.asset.browser_download_url, absFilename, progress.get());
+        QtCommon::Net::downloadFile(m_asset.asset.browser_download_url, nullptr, absFilename,
+                                    m_asset.asset.digest, progress.get());
 
     if (!download_res) {
         progress->close();
         return;
-    }
-
-    // TODO(crueter): Test
-    if (m_asset.asset.digest) {
-        progress->setLabelText(tr("Verifying..."));
-        progress->setValue(0);
-        progress->setMaximum(0);
-
-        auto ctx = EVP_MD_CTX_new();
-        auto actual = std::format("sha256:{}", sha256_hash(ctx, tmp_data));
-        auto expected = m_asset.asset.digest.value();
-
-        EVP_MD_CTX_free(ctx);
-
-        // TODO: auto-retry
-        if (actual != expected) {
-            LOG_ERROR(Frontend, "Hash mismatch, expected {}, got {}", expected, actual);
-            QtCommon::Frontend::Critical(
-                tr("Failed to download file"),
-                tr("File has invalid hash.\nGot:%1\nExpected: %2\nPlease re-launch Eden and try "
-                   "again.")
-                    .arg(QString::fromStdString(expected), QString::fromStdString(actual)));
-
-            return;
-        }
     }
 
     // Download is complete.
@@ -210,13 +159,15 @@ void UpdateDialog::Download() {
         fs::create_directories(stagingDir, st_ec);
 
         if (st_ec) {
-            LOG_ERROR(Frontend, "Could not create staging directory {}: {}", stagingDir.string(), st_ec.message());
+            LOG_ERROR(Frontend, "Could not create staging directory {}: {}", stagingDir.string(),
+                      st_ec.message());
 
             QtCommon::Frontend::Critical(
                 tr("Failed to create staging directory"),
                 tr("Could not create the staging directory %1.\n\nOS returned error: %2\n\nEnsure "
                    "you have write permissions in the current app directory, or try manually "
-                   "updating.").arg(qstaging, QString::fromStdString(st_ec.message())));
+                   "updating.")
+                    .arg(qstaging, QString::fromStdString(st_ec.message())));
 
             return;
         }
@@ -237,15 +188,14 @@ void UpdateDialog::Download() {
         // WARNING
         // close() sets wasCanceled to true, this is not documented but it WILL mess with callback
         // functions like this one!
-        const auto extracted = QtCommon::Compress::extractDir(QString::fromStdString(absFilename.string()),
-                                       qstaging, progress_callback);
+        const auto extracted = QtCommon::Compress::extractDir(
+            QString::fromStdString(absFilename.string()), qstaging, progress_callback);
 
         if (progress->wasCanceled()) {
             progress->close();
 
-            QtCommon::Frontend::Information(
-                tr("Extraction cancelled"),
-                tr("Extraction was cancelled by the user."));
+            QtCommon::Frontend::Information(tr("Extraction cancelled"),
+                                            tr("Extraction was cancelled by the user."));
 
             fs::remove_all(stagingDir, ec);
             return;
@@ -254,7 +204,7 @@ void UpdateDialog::Download() {
         progress->close();
 
         bool found = false;
-        for (const auto &file : std::as_const(extracted)) {
+        for (const auto& file : std::as_const(extracted)) {
             if (file.contains(QStringLiteral("eden.exe"))) {
                 found = true;
                 break;
@@ -262,7 +212,8 @@ void UpdateDialog::Download() {
         }
 
         if (!found) {
-            LOG_ERROR(Frontend, "Extracted no valid files from {}, staging={}", absFilename.string(), stagingDir.string());
+            LOG_ERROR(Frontend, "Extracted no valid files from {}, staging={}",
+                      absFilename.string(), stagingDir.string());
 
             QtCommon::Frontend::Critical(tr("Failed to extract downloaded file"),
                                          tr("No valid files were successfully extracted from %1.")
@@ -293,16 +244,15 @@ void UpdateDialog::Download() {
                 tr("Failed to run updater"),
                 tr("Could not copy the updater executable (%1) to the local cache directory "
                    "(%2).\nOS returned error: %3\n\nThe new release is extracted in %4.")
-                    .arg(qupdater,
-                         qcachedUpdater,
-                         QString::fromStdString(copy_ec.message()),
+                    .arg(qupdater, qcachedUpdater, QString::fromStdString(copy_ec.message()),
                          qstaging));
 
             return;
         }
 
         const auto pid = QString::number(QCoreApplication::applicationPid());
-        const auto keep_old = button == QtCommon::Frontend::Yes ? QStringLiteral("1") : QStringLiteral("0");
+        const auto keep_old =
+            button == QtCommon::Frontend::Yes ? QStringLiteral("1") : QStringLiteral("0");
         const auto pwd = QString::fromStdString(cached_updater.parent_path().string());
 
         // clang-format off
@@ -325,116 +275,4 @@ void UpdateDialog::Download() {
 
         QCoreApplication::exit(0);
     }
-}
-
-bool UpdateDialog::downloadFile(
-    std::string& write_data, const std::string &url, std::optional<std::filesystem::path> path,
-    QtCommon::Frontend::QtProgressDialog *progress) {
-    std::function<bool(std::string_view)> on_data;
-
-    std::ofstream file;
-    std::string filename;
-
-    if (path) {
-        LOG_INFO(Frontend, "Downloading {} to {}", url, path->string());
-
-        filename = path->filename().string();
-        file = std::ofstream(path->string(), std::ios::out | std::ios::binary);
-
-        // write file in chunks
-        on_data = [&write_data, filename, &file](std::string_view t_data) {
-            write_data += t_data;
-
-            try {
-                file.write(t_data.data(), t_data.size());
-            } catch (std::exception& e) {
-                LOG_ERROR(Frontend, "Could not write {} bytes to file {}, error{}=", t_data.size(),
-                          filename, e.what());
-                QtCommon::Frontend::Critical(
-                    tr("Failed to save file"),
-                    tr("Could not write to file %1.").arg(QString::fromStdString(filename)));
-                return false;
-            }
-
-            return true;
-        };
-    } else {
-        LOG_INFO(Frontend, "Downloading {}", url);
-
-        on_data = [&write_data](std::string_view t_data) {
-            write_data += t_data;
-            return true;
-        };
-    }
-
-    auto callback = [&progress, &on_data](const hydro::DownloadState& state) {
-        if (!on_data(state.buffer))
-            return false;
-
-        QGuiApplication::processEvents();
-        if (state.content_length > 0)
-            progress->setValue(int((state.bytes_received * 100) / state.content_length));
-        return !progress->wasCanceled();
-    };
-
-    hydro::RequestOptions opts;
-#ifdef YUZU_BUNDLED_OPENSSL
-    opts.connect.cert = std::string{kCert};
-#endif
-
-    opts.connect.connectionTimeout = std::chrono::milliseconds{10000};
-    opts.callback = callback;
-
-    auto res = hydro::get(url, opts);
-
-    if (progress->wasCanceled()) {
-        LOG_ERROR(Frontend, "URL {} download cancelled by user", url);
-
-        if (path) {
-            try {
-                file.flush();
-                file.close();
-
-                std::error_code ec;
-                std::filesystem::remove_all(path.value());
-            } catch (...) {
-            }
-        }
-
-        QtCommon::Frontend::Information(
-            tr("Download cancelled"),
-            tr("Download was cancelled by the user."));
-        return false;
-    } else if (!res) {
-        LOG_ERROR(Frontend, "URL {} returned error {}", url, res.error());
-
-        QtCommon::Frontend::Critical(
-            tr("Failed to download file"),
-            tr("URL %1 returned error %2.")
-                .arg(QString::fromStdString(url), QString::fromStdString(std::format("{}", res.error()))));
-        return false;
-    } else if (res->status_code < hydro::Status::Ok || res->status_code >= hydro::Status::MultipleChoices) {
-        LOG_ERROR(Frontend, "URL {} returned status {}", url, res->status_code);
-
-        QtCommon::Frontend::Critical(
-            tr("Failed to download file"),
-            tr("URL %1 returned status code %2.")
-                .arg(QString::fromStdString(url), QString::fromStdString(std::format("{}", res->status_code))));
-        return false;
-    }
-
-    if (path) {
-        try {
-            file.flush();
-            file.close();
-        } catch (const std::exception& e) {
-            LOG_WARNING(Frontend, "Could not commit to file {}, OS returned error {}", filename, e.what());
-
-            QtCommon::Frontend::Critical(
-                tr("Failed to save file"),
-                tr("Could not commit to file %1.").arg(QString::fromStdString(filename)));
-        }
-    }
-
-    return true;
 }
