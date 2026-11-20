@@ -600,7 +600,7 @@ class GamePropertiesFragment : Fragment() {
             runSaveDataAction(action, defaultUserIndex)
             return
         }
-        SaveDataUserSelectDialogFragment.newInstance(titleId, defaultUserIndex, action)
+        SaveDataUserSelectDialogFragment.newInstance(titleId, defaultUserIndex, action, args.game)
             .show(childFragmentManager, SaveDataUserSelectDialogFragment.TAG)
     }
 
