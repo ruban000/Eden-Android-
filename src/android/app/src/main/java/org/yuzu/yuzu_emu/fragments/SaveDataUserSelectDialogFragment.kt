@@ -3,11 +3,10 @@
 
 package org.yuzu.yuzu_emu.fragments
 
-import android.app.AlertDialog
 import android.app.Dialog
 import android.content.DialogInterface
 import android.os.Bundle
-import android.view.ViewGroup
+import androidx.appcompat.app.AlertDialog as AppCompatAlertDialog
 import androidx.core.os.bundleOf
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.setFragmentResult
@@ -22,6 +21,7 @@ import org.yuzu.yuzu_emu.utils.SerializableHelper.parcelable
 class SaveDataUserSelectDialogFragment : DialogFragment() {
     private var selectedPosition = 0
     private lateinit var userIndices: IntArray
+    private lateinit var saveExists: BooleanArray
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val game = requireArguments().parcelable<Game>(GAME) ?: return emptyUsersDialog()
@@ -35,17 +35,16 @@ class SaveDataUserSelectDialogFragment : DialogFragment() {
         }
 
         userIndices = IntArray(entries.size) { entries[it].second }
-        fun userSelectable(userIndex: Int) =
-            action == ACTION_IMPORT || File(game.saveDir(userIndex)).exists()
+        saveExists = BooleanArray(entries.size) { i ->
+            action == ACTION_IMPORT || File(game.saveDir(userIndices[i])).exists()
+        }
 
         val defaultIndex = requireArguments().getInt(DEFAULT_USER_INDEX)
         selectedPosition = userIndices.indexOf(defaultIndex).takeIf { it >= 0 } ?: 0
         if (action != ACTION_IMPORT) {
-            userIndices.indices.firstOrNull { userSelectable(userIndices[it]) }?.let {
-                selectedPosition = it
-            }
+            saveExists.indices.firstOrNull { saveExists[it] }?.let { selectedPosition = it }
             userIndices.indexOf(defaultIndex).takeIf {
-                it >= 0 && userSelectable(userIndices[it])
+                it >= 0 && saveExists[it]
             }?.let { selectedPosition = it }
         }
         if (savedInstanceState != null) {
@@ -66,35 +65,33 @@ class SaveDataUserSelectDialogFragment : DialogFragment() {
             .setSingleChoiceItems(
                 entries.map { it.first }.toTypedArray(),
                 selectedPosition
-            ) { alertDialog, position ->
-                if (userSelectable(userIndices[position])) {
-                    selectedPosition = position
-                } else {
-                    val listView = (alertDialog as AlertDialog).listView
-                    listView.setItemChecked(position, false)
-                    listView.setItemChecked(selectedPosition, true)
+            ) { dialogInterface, position ->
+                if (!saveExists[position]) {
+                    (dialogInterface as? AppCompatAlertDialog)?.listView?.let { listView ->
+                        listView.setItemChecked(position, false)
+                        listView.setItemChecked(selectedPosition, true)
+                    }
+                    return@setSingleChoiceItems
                 }
+                selectedPosition = position
             }
             .setNegativeButton(android.R.string.cancel, null)
             .create()
 
         dialog.setOnShowListener {
-            val alert = dialog as AlertDialog
-            val listView = alert.listView
-            listView.setOnHierarchyChangeListener(object : ViewGroup.OnHierarchyChangeListener {
-                override fun onChildViewAdded(parent: android.view.View?, child: android.view.View?) {
-                    val position = listView.getPositionForView(child!!)
-                    if (position !in userIndices.indices || userSelectable(userIndices[position])) {
-                        return
+            val alert = dialog as AppCompatAlertDialog
+            alert.getButton(DialogInterface.BUTTON_POSITIVE)?.isEnabled = saveExists[selectedPosition]
+            val listView = alert.listView ?: return@setOnShowListener
+            listView.post {
+                for (i in saveExists.indices) {
+                    if (saveExists[i]) {
+                        continue
                     }
+                    val child = listView.getChildAt(i) ?: continue
                     child.isEnabled = false
                     child.alpha = 0.38f
                 }
-
-                override fun onChildViewRemoved(parent: android.view.View?, child: android.view.View?) {}
-            })
-            alert.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled =
-                userSelectable(userIndices[selectedPosition])
+            }
         }
         return dialog
     }
