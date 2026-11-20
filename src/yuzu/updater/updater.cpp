@@ -39,9 +39,10 @@ static void launchEden(fs::path app_dir, std::string_view message = "") {
     // TODO search through executables for Qt symbols or something
     if (!fs::exists(exe)) {
         std::println(stderr, "eden.exe does not exist in the new directory.");
+        return;
     }
 
-    std::vector<std::string_view> args;
+    std::vector<std::string> args;
     if (!message.empty()) {
         args.emplace_back("--message");
         args.emplace_back(message);
