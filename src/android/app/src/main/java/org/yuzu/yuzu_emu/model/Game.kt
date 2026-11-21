@@ -60,6 +60,10 @@ class Game(
 
     fun deviceSaveDir(): String = NativeLibrary.getDeviceSavePath(programId)
 
+    /**
+     * True when a save exists under the dedicated device tree (`user/save/device/<title>/0`).
+     * Legacy device saves share the account path and are handled as per-user saves.
+     */
     fun hasDeviceSave(): Boolean {
         val path = deviceSaveDir()
         return path.isNotEmpty() && File(path).exists()
@@ -68,14 +72,17 @@ class Game(
     fun hasAccountSaveForAnyUser(): Boolean =
         SaveDataUserUtil.saveUserIndices().any { File(saveDir(it)).exists() }
 
+    /** Device-title saves with no per-user account folder (e.g. ACNH island). */
+    fun usesDeviceSaveOnly(): Boolean = hasDeviceSave() && !hasAccountSaveForAnyUser()
+
     /** Account or device save path used for export, import, and delete. */
     fun saveDirForOperations(userIndex: Int): String =
-        if (hasDeviceSave()) deviceSaveDir() else saveDir(userIndex)
+        if (usesDeviceSaveOnly()) deviceSaveDir() else saveDir(userIndex)
 
     fun saveZipName(userIndex: Int): String {
         val label = YuzuApplication.appContext.getString(R.string.save_data).lowercase()
         val date = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
-        val profile = if (hasDeviceSave()) {
+        val profile = if (usesDeviceSaveOnly()) {
             YuzuApplication.appContext.getString(R.string.save_data_device_label)
         } else {
             ProfileUtils.usernameForIndex(userIndex).ifEmpty { "User" }

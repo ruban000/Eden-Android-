@@ -600,7 +600,7 @@ class GamePropertiesFragment : Fragment() {
 
     private fun showSaveDataUserSelect(titleId: Int, action: String) {
         val defaultUserIndex = args.game.defaultSaveUserIndex()
-        if (args.game.hasDeviceSave() || !ProfileUtils.shouldPromptForProfileSelection()) {
+        if (args.game.usesDeviceSaveOnly() || !ProfileUtils.shouldPromptForProfileSelection()) {
             runSaveDataAction(action, defaultUserIndex)
             return
         }

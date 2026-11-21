@@ -1732,32 +1732,8 @@ jstring Java_org_yuzu_yuzu_1emu_NativeLibrary_getDeviceSavePath(JNIEnv* env, job
     }
 
     const auto save_dir = Common::FS::GetEdenPath(Common::FS::EdenPath::SaveDir);
-
     const auto future_rel = std::format("user/save/device/{:016X}/0", program_id);
-    const auto future_host = SaveHostPath(save_dir, future_rel);
-    if (Common::FS::Exists(std::filesystem::path{future_host})) {
-        return Common::Android::ToJString(env, future_host);
-    }
-
-    Service::Account::ProfileManager manager;
-    manager.ResetUserSaveFile();
-    const auto user_id = manager.GetUser(static_cast<std::size_t>(0));
-    const u128 uid = user_id ? user_id->AsU128() : u128{};
-
-    std::string legacy_rel;
-    auto& system = EmulationSession::GetInstance().System();
-    if (const auto& filesystem = system.GetFilesystem(); filesystem != nullptr) {
-        if (auto vfs_save_dir = filesystem->OpenDirectory(Common::FS::PathToUTF8String(save_dir),
-                                                        FileSys::OpenMode::Read)) {
-            legacy_rel = FileSys::SaveDataFactory::GetFullPath(
-                {}, vfs_save_dir, FileSys::SaveDataSpaceId::User, FileSys::SaveDataType::Device,
-                program_id, uid, 0);
-        }
-    }
-    if (legacy_rel.empty()) {
-        legacy_rel = future_rel;
-    }
-    return Common::Android::ToJString(env, SaveHostPath(save_dir, legacy_rel));
+    return Common::Android::ToJString(env, SaveHostPath(save_dir, future_rel));
 }
 
 jstring Java_org_yuzu_yuzu_1emu_NativeLibrary_getDefaultProfileSaveDataRoot(JNIEnv* env,
