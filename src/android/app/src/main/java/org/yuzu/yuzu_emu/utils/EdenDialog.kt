@@ -15,10 +15,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.R as MaterialR
 import org.yuzu.yuzu_emu.R
 
-/**
- * Material alert dialogs with EdenCard chrome on every color preset; synthwave
- * [eden_dialog_background] when the Eden static color theme is selected.
- */
+
 object EdenDialog {
     private const val CHROME_APPLIED_TAG_KEY = 0x07E00001
 
@@ -32,11 +29,6 @@ object EdenDialog {
             super.create().also(::scheduleEdenCardChromeBeforeDraw)
     }
 
-    /**
-     * Apply card chrome before the first frame. Master uses stock Material backgrounds with no
-     * post-show mutations; [android.content.DialogInterface.OnShowListener] ran after the
-     * dialog was visible and re-laid out the window, which caused a shake.
-     */
     private fun scheduleEdenCardChromeBeforeDraw(dialog: AlertDialog) {
         val decor = dialog.window?.decorView ?: return
         if (decor.getTag(CHROME_APPLIED_TAG_KEY) == true) return
