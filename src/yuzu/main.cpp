@@ -85,7 +85,7 @@ int main(int argc, char* argv[]) {
     // ditto but title
     QString title;
     const auto title_pos = std::ranges::find(args, "--title");
-    const auto title_next = std::next(msg_pos);
+    const auto title_next = std::next(title_pos);
     if (title_pos != args.end() && title_next != args.end()) {
         title = QString::fromStdString(*title_next);
         args.erase(title_pos, title_next + 1);
