@@ -12,7 +12,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import androidx.fragment.app.DialogFragment
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import org.yuzu.yuzu_emu.utils.EdenDialog
 import org.yuzu.yuzu_emu.R
 import androidx.core.net.toUri
 
@@ -35,7 +35,7 @@ class SetupWarningDialogFragment : DialogFragment() {
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        val builder = MaterialAlertDialogBuilder(requireContext())
+        val builder = EdenDialog.builder(requireContext())
             .setPositiveButton(R.string.warning_skip) { _: DialogInterface?, _: Int ->
                 setupFragment.pageForward()
                 setupFragment.setPageWarned(page)
@@ -64,7 +64,7 @@ class SetupWarningDialogFragment : DialogFragment() {
             }
         }
 
-        return builder.show()
+        return builder.create()
     }
 
     companion object {

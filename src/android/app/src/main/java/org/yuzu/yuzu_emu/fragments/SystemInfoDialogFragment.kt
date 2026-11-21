@@ -9,7 +9,7 @@ import android.content.Context
 import android.os.Build
 import android.os.Bundle
 import androidx.fragment.app.DialogFragment
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import org.yuzu.yuzu_emu.utils.EdenDialog
 import org.yuzu.yuzu_emu.NativeLibrary
 import org.yuzu.yuzu_emu.R
 import org.yuzu.yuzu_emu.databinding.DialogSystemInfoBinding
@@ -23,7 +23,7 @@ class SystemInfoDialogFragment : DialogFragment() {
 
         populateSystemInfo()
 
-        val dialog = MaterialAlertDialogBuilder(requireContext())
+        val dialog = EdenDialog.builder(requireContext())
             .setTitle(R.string.system_information)
             .setPositiveButton(android.R.string.ok, null)
             .create()

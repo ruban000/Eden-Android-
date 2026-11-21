@@ -25,7 +25,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.transition.Transition
 import androidx.transition.TransitionManager
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import org.yuzu.yuzu_emu.utils.EdenDialog
 import com.google.android.material.slider.Slider
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.transition.MaterialSharedAxis
@@ -536,7 +536,7 @@ class OverlayColorActivity : AppCompatActivity() {
         val editor = DialogEditTextBinding.inflate(layoutInflater)
         editor.editText.inputType = InputType.TYPE_CLASS_TEXT
         editor.editText.hint = getString(R.string.overlay_preset_name)
-        MaterialAlertDialogBuilder(this)
+        EdenDialog.builder(this)
             .setTitle(R.string.overlay_preset_save)
             .setView(editor.root)
             .setNegativeButton(android.R.string.cancel, null)
@@ -580,7 +580,7 @@ class OverlayColorActivity : AppCompatActivity() {
             onSave()
             return
         }
-        MaterialAlertDialogBuilder(this)
+        EdenDialog.builder(this)
             .setTitle(R.string.overlay_preset_overwrite)
             .setMessage(getString(R.string.overlay_preset_overwrite_message, name))
             .setNegativeButton(android.R.string.cancel, null)
@@ -596,7 +596,7 @@ class OverlayColorActivity : AppCompatActivity() {
     }
 
     private fun confirmDelete(name: String) {
-        MaterialAlertDialogBuilder(this)
+        EdenDialog.builder(this)
             .setTitle(R.string.overlay_preset_delete)
             .setMessage(getString(R.string.overlay_preset_delete_message, name))
             .setNegativeButton(android.R.string.cancel, null)

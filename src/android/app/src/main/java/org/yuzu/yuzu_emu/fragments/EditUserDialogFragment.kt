@@ -26,7 +26,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import org.yuzu.yuzu_emu.utils.EdenDialog
 import com.google.android.material.transition.MaterialSharedAxis
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -181,7 +181,7 @@ class EditUserDialogFragment : Fragment() {
         val progressLoading = dialogView.findViewById<View>(R.id.progress_loading)
         val textEmpty = dialogView.findViewById<View>(R.id.text_empty)
 
-        val dialog = MaterialAlertDialogBuilder(requireContext())
+        val dialog = EdenDialog.builder(requireContext())
             .setTitle(R.string.profile_firmware_avatars)
             .setView(dialogView)
             .setNegativeButton(android.R.string.cancel, null)
@@ -289,7 +289,7 @@ class EditUserDialogFragment : Fragment() {
             val croppedBitmap = centerCropBitmap(bitmap, 256, 256)
             binding.imageUserAvatar.setImageBitmap(croppedBitmap)
         } catch (e: Exception) {
-            MaterialAlertDialogBuilder(requireContext())
+            EdenDialog.builder(requireContext())
                 .setTitle(R.string.error)
                 .setMessage(getString(R.string.profile_image_load_error, e.message))
                 .setPositiveButton(android.R.string.ok, null)
@@ -411,7 +411,7 @@ class EditUserDialogFragment : Fragment() {
     }
 
     private fun showError(message: String) {
-        MaterialAlertDialogBuilder(requireContext())
+        EdenDialog.builder(requireContext())
             .setTitle(R.string.error)
             .setMessage(message)
             .setPositiveButton(android.R.string.ok, null)

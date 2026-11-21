@@ -51,6 +51,15 @@ object ThemeHelper {
         }
     }
 
+    /** Pink/purple/blue synthwave dialog frame — only when the Eden static color preset is active. */
+    fun usesEdenSynthwaveDialogBorder(): Boolean {
+        when (Theme.from(IntSetting.THEME.getInt())) {
+            Theme.MaterialYou -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) return false
+            Theme.Default -> Unit
+        }
+        return IntSetting.STATIC_THEME_COLOR.getInt(false) == 0
+    }
+
     fun getSelectedStaticThemeStyle(): Int {
         val themeIndex = IntSetting.STATIC_THEME_COLOR.getInt(false)
         val themes = arrayOf(

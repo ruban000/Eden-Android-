@@ -25,7 +25,7 @@ import androidx.fragment.app.activityViewModels
 import androidx.navigation.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import org.yuzu.yuzu_emu.utils.EdenDialog
 import com.google.android.material.transition.MaterialSharedAxis
 import android.app.Activity
 import org.yuzu.yuzu_emu.R
@@ -250,7 +250,7 @@ private fun getPlayerIndex(): Int =
 
     private fun handlePathPickerRequest() {
         if (!hasAllFilesPermission()) {
-            MaterialAlertDialogBuilder(requireContext())
+            EdenDialog.builder(requireContext())
                 .setTitle(R.string.all_files_permission_required)
                 .setMessage(R.string.all_files_permission_required)
                 .setPositiveButton(R.string.grant_permission) { _, _ ->
@@ -320,7 +320,7 @@ private fun getPlayerIndex(): Int =
         }
 
         if (destHasSaves) {
-            MaterialAlertDialogBuilder(requireContext())
+            EdenDialog.builder(requireContext())
                 .setTitle(R.string.migrate_save_data)
                 .setMessage(R.string.destination_has_saves)
                 .setPositiveButton(R.string.confirm) { _, _ ->
@@ -332,7 +332,7 @@ private fun getPlayerIndex(): Int =
                 .setNeutralButton(R.string.cancel, null)
                 .show()
         } else {
-            MaterialAlertDialogBuilder(requireContext())
+            EdenDialog.builder(requireContext())
                 .setTitle(R.string.migrate_save_data)
                 .setMessage(R.string.migrate_save_data_question)
                 .setPositiveButton(R.string.confirm) { _, _ ->
@@ -408,7 +408,7 @@ private fun getPlayerIndex(): Int =
         val currentPath = pathSetting.getCurrentPath()
         val defaultPath = pathSetting.getDefaultPath()
 
-        MaterialAlertDialogBuilder(requireContext())
+        EdenDialog.builder(requireContext())
             .setTitle(R.string.reset_to_nand)
             .setMessage(R.string.migrate_save_data_question)
             .setPositiveButton(R.string.confirm) { _, _ ->

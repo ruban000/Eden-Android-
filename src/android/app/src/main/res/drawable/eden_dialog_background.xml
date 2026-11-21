@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Synthwave gradient frame; Eden static color theme only (see EdenDialog). -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
@@ -7,7 +8,7 @@
                 android:startColor="@color/eden_border_gradient_start"
                 android:endColor="@color/eden_border_gradient_end"
                 android:type="linear" />
-            <corners android:radius="24dp" />
+            <corners android:radius="@dimen/eden_card_corner_radius" />
         </shape>
     </item>
     <item
@@ -17,7 +18,7 @@
         android:top="1dp">
         <shape android:shape="rectangle">
             <solid android:color="@color/eden_card_background" />
-            <corners android:radius="23dp" />
+            <corners android:radius="@dimen/eden_card_inner_corner_radius" />
         </shape>
     </item>
 </layer-list>

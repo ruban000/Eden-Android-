@@ -17,7 +17,7 @@ import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.recyclerview.widget.GridLayoutManager
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import org.yuzu.yuzu_emu.utils.EdenDialog
 import com.google.android.material.transition.MaterialSharedAxis
 import org.yuzu.yuzu_emu.R
 import org.yuzu.yuzu_emu.adapters.FolderAdapter
@@ -95,7 +95,7 @@ class GameFoldersFragment : Fragment() {
                 getString(R.string.external_content)
             )
 
-            MaterialAlertDialogBuilder(requireContext())
+            EdenDialog.builder(requireContext())
                 .setTitle(R.string.add_folders)
                 .setItems(options) { _, which ->
                     when (which) {

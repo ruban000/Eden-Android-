@@ -24,6 +24,7 @@ import androidx.navigation.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.StaggeredGridLayoutManager
 import com.google.android.material.transition.MaterialSharedAxis
+import org.yuzu.yuzu_emu.utils.EdenDialog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -203,7 +204,7 @@ class GamePropertiesFragment : Fragment() {
         minutesInput.setText(minutes.toString())
         secondsInput.setText(seconds.toString())
 
-        val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+        val dialog = EdenDialog.builder(requireContext())
             .setTitle(R.string.edit_playtime)
             .setView(dialogView)
             .setPositiveButton(android.R.string.ok, null)

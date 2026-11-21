@@ -12,7 +12,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import org.yuzu.yuzu_emu.utils.EdenDialog
 import com.google.android.material.snackbar.Snackbar
 import org.yuzu.yuzu_emu.R
 import org.yuzu.yuzu_emu.databinding.ListItemOverlayPresetBinding
@@ -111,7 +111,7 @@ class OverlayColorConfigTransfer(
         }
         if (!matchesBuiltin && !reservedName) {
             if (OverlayPresetLibrary.findSavedByExactName(preset.name) != null) {
-                MaterialAlertDialogBuilder(activity)
+                EdenDialog.builder(activity)
                     .setTitle(R.string.overlay_preset_overwrite)
                     .setMessage(
                         activity.getString(R.string.overlay_preset_overwrite_message, preset.name)
@@ -156,7 +156,7 @@ class OverlayColorConfigTransfer(
                 preset.overrides
             )
         }
-        presetPickDialog = MaterialAlertDialogBuilder(activity)
+        presetPickDialog = EdenDialog.builder(activity)
             .setTitle(titleRes)
             .setView(list)
             .setNegativeButton(android.R.string.cancel, null)

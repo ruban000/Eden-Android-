@@ -24,7 +24,7 @@ import androidx.transition.Fade
 import androidx.transition.TransitionManager
 import androidx.transition.TransitionSet
 import com.google.android.material.color.MaterialColors
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import org.yuzu.yuzu_emu.utils.EdenDialog
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -202,7 +202,7 @@ class ReleaseAdapter(
                         dialogBinding.title.text = context.getString(R.string.installing_driver)
                         dialogBinding.status.text = context.getString(R.string.downloading)
 
-                        val progressDialog = MaterialAlertDialogBuilder(context)
+                        val progressDialog = EdenDialog.builder(context)
                             .setView(dialogBinding.root)
                             .setCancelable(false)
                             .create()
@@ -284,7 +284,7 @@ class ReleaseAdapter(
                             } catch (e: Exception) {
                                 progressDialog.dismiss()
 
-                                MaterialAlertDialogBuilder(context)
+                                EdenDialog.builder(context)
                                     .setTitle(context.getString(R.string.driver_failed_title))
                                     .setMessage(e.message)
                                     .setPositiveButton(R.string.ok) { dialog, _ ->

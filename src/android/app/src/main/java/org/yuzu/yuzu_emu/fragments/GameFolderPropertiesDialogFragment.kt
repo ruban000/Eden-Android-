@@ -12,7 +12,7 @@ import android.os.Bundle
 import android.view.View
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import org.yuzu.yuzu_emu.utils.EdenDialog
 import org.yuzu.yuzu_emu.R
 import org.yuzu.yuzu_emu.databinding.DialogFolderPropertiesBinding
 import org.yuzu.yuzu_emu.model.DirectoryType
@@ -44,7 +44,7 @@ class GameFolderPropertiesDialogFragment : DialogFragment() {
             }
         }
 
-        return MaterialAlertDialogBuilder(requireContext())
+        return EdenDialog.builder(requireContext())
             .setView(binding.root)
             .setTitle(R.string.game_folder_properties)
             .setPositiveButton(android.R.string.ok) { _: DialogInterface, _: Int ->
@@ -60,7 +60,7 @@ class GameFolderPropertiesDialogFragment : DialogFragment() {
                 }
             }
             .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            .create()
     }
 
     override fun onStop() {

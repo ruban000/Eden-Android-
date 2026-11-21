@@ -12,7 +12,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.ViewModelProvider
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import org.yuzu.yuzu_emu.utils.EdenDialog
 import org.yuzu.yuzu_emu.R
 import org.yuzu.yuzu_emu.model.MessageDialogViewModel
 import org.yuzu.yuzu_emu.utils.Log
@@ -62,7 +62,7 @@ class MessageDialogFragment : DialogFragment() {
         val clearPositiveAction = requireArguments().getBoolean(CLEAR_ACTIONS)
         val showNegativeButton = requireArguments().getBoolean(SHOW_NEGATIVE_BUTTON)
 
-        val builder = MaterialAlertDialogBuilder(requireContext())
+        val builder = EdenDialog.builder(requireContext())
 
         if (clearPositiveAction) {
             messageDialogViewModel.positiveAction = null
@@ -90,7 +90,7 @@ class MessageDialogFragment : DialogFragment() {
 
         isCancelable = dismissible
 
-        return builder.show()
+        return builder.create()
     }
 
     private fun openLink(link: String) {

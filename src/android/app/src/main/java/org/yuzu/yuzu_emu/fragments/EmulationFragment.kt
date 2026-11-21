@@ -57,7 +57,7 @@ import androidx.window.layout.FoldingFeature
 import androidx.window.layout.WindowInfoTracker
 import androidx.window.layout.WindowLayoutInfo
 import com.google.android.material.color.MaterialColors
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import org.yuzu.yuzu_emu.utils.EdenDialog
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.textview.MaterialTextView
 import kotlinx.coroutines.CancellationException
@@ -579,7 +579,7 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
                     getString(R.string.custom_intent_launch_message, gameTitle)
                 }
 
-                MaterialAlertDialogBuilder(requireContext())
+                EdenDialog.builder(requireContext())
                     .setTitle(getString(R.string.custom_intent_launch_title))
                     .setMessage(message)
                     .setPositiveButton(getString(R.string.launch)) { _, _ ->
@@ -603,7 +603,7 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
     ): Boolean {
         return suspendCoroutine { continuation ->
             requireActivity().runOnUiThread {
-                MaterialAlertDialogBuilder(requireContext())
+                EdenDialog.builder(requireContext())
                     .setTitle(getString(R.string.custom_settings_failed_title))
                     .setMessage(
                         getString(R.string.custom_settings_failed_message, gameTitle, errorMessage)
@@ -1221,7 +1221,7 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
             layoutManager = LinearLayoutManager(requireContext())
             this.adapter = adapter
         }
-        val dialog = MaterialAlertDialogBuilder(requireContext())
+        val dialog = EdenDialog.builder(requireContext())
             .setTitle(R.string.cheats)
             .setView(dialogBinding.root)
             .setNegativeButton(R.string.disable_all_cheats, null)
@@ -1553,7 +1553,7 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
             return
         }
 
-        MaterialAlertDialogBuilder(requireContext())
+        EdenDialog.builder(requireContext())
             .setTitle(R.string.amiibo_title)
             .setMessage(messageRes)
             .setPositiveButton(R.string.ok, null)
@@ -2219,7 +2219,7 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
                         }?.enabled == true
                     }
 
-                    val dialog = MaterialAlertDialogBuilder(requireContext())
+                    val dialog = EdenDialog.builder(requireContext())
                         .setTitle(R.string.emulation_toggle_controls)
                         .setMultiChoiceItems(
                             R.array.gamepadButtons,
@@ -2347,7 +2347,7 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
             inputOpacityValue.text = "${inputOpacitySlider.value.toInt()}%"
         }
 
-        MaterialAlertDialogBuilder(requireContext())
+        EdenDialog.builder(requireContext())
             .setTitle(R.string.emulation_control_adjust)
             .setView(adjustBinding.root)
             .setPositiveButton(android.R.string.ok) { _: DialogInterface?, _: Int ->

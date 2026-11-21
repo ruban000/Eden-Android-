@@ -24,7 +24,7 @@ import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.preference.PreferenceManager
 import com.google.android.material.color.MaterialColors
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import org.yuzu.yuzu_emu.utils.EdenDialog
 import java.io.File
 import org.yuzu.yuzu_emu.NativeLibrary
 import org.yuzu.yuzu_emu.R
@@ -183,7 +183,7 @@ class MainActivity : AppCompatActivity(), ThemeProvider {
 
     // TODO(crueter): body, "View on Forgejo" button
     private fun showUpdateDialog(release: NativeLibrary.UpdateResult) {
-        MaterialAlertDialogBuilder(this)
+        EdenDialog.builder(this)
             .setTitle(R.string.update_available)
             .setMessage(getString(R.string.update_available_description, release.title))
             .setPositiveButton(android.R.string.ok) { _, _ ->
@@ -273,7 +273,7 @@ class MainActivity : AppCompatActivity(), ThemeProvider {
         progressBar = progressView.findViewById(R.id.download_progress_bar)
         progressMessage = progressView.findViewById(R.id.download_progress_message)
 
-        progressDialog = MaterialAlertDialogBuilder(this)
+        progressDialog = EdenDialog.builder(this)
             .setTitle(R.string.downloading_update)
             .setView(progressView)
             .setCancelable(false)

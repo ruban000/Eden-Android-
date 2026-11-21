@@ -16,6 +16,9 @@
     <dimen name="spacing_bottom_list_fab">96dp</dimen>
     <dimen name="spacing_fab">24dp</dimen>
     <dimen name="dialog_margin">20dp</dimen>
+    <dimen name="eden_card_corner_radius">16dp</dimen>
+    <dimen name="eden_card_inner_corner_radius">15dp</dimen>
+    <dimen name="eden_card_stroke_width">1dp</dimen>
     <dimen name="elevated_app_bar">3dp</dimen>
 
     <dimen name="mapping_anim_size">75dp</dimen>

@@ -9,7 +9,7 @@ import android.os.Bundle
 import android.text.InputFilter
 import android.text.InputType
 import androidx.fragment.app.DialogFragment
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import org.yuzu.yuzu_emu.utils.EdenDialog
 import org.yuzu.yuzu_emu.R
 import org.yuzu.yuzu_emu.applets.keyboard.SoftwareKeyboard
 import org.yuzu.yuzu_emu.applets.keyboard.SoftwareKeyboard.KeyboardConfig
@@ -65,7 +65,7 @@ class KeyboardDialogFragment : DialogFragment() {
         val okText =
             config.ok_text!!.ifEmpty { resources.getString(R.string.submit) }
 
-        return MaterialAlertDialogBuilder(requireContext())
+        return EdenDialog.builder(requireContext())
             .setTitle(headerText)
             .setView(binding.root)
             .setPositiveButton(okText) { _, _ ->

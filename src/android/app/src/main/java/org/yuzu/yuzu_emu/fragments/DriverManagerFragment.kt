@@ -19,6 +19,7 @@ import androidx.navigation.fragment.navArgs
 import androidx.preference.PreferenceManager
 import androidx.recyclerview.widget.GridLayoutManager
 import com.google.android.material.transition.MaterialSharedAxis
+import org.yuzu.yuzu_emu.utils.EdenDialog
 import org.yuzu.yuzu_emu.HomeNavigationDirections
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -262,7 +263,7 @@ class DriverManagerFragment : Fragment() {
     }
 
     private fun showDriverShaderWipeDialog() {
-        com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+        EdenDialog.builder(requireContext())
             .setTitle(R.string.driver_shader_wipe_dialog_title)
             .setMessage(R.string.driver_shader_wipe_dialog_message)
             .setPositiveButton(android.R.string.ok) { _, _ ->
