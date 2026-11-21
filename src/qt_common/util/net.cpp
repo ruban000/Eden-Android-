@@ -75,29 +75,28 @@ static DownloadStatus downloadFileOnce(const std::string& url, std::string* writ
 
     // write data if needed, update digest if needed
     const auto on_data = [&](std::string_view input) {
-        if (write_data)
-            write_data->operator+=(input);
+        try {
+            if (write_data)
+                write_data->operator+=(input);
 
-        if (expected_hash)
-            EVP_DigestUpdate(ctx.get(), input.data(), input.size());
+            if (expected_hash)
+                EVP_DigestUpdate(ctx.get(), input.data(), input.size());
 
-        if (path) {
-            try {
+            if (path)
                 file.write(input.data(), input.size());
-            } catch (std::exception& e) {
-                const std::string filename = path->filename().string();
+        } catch (std::exception& e) {
+            const std::string filename = path->filename().string();
 
-                LOG_ERROR(Frontend, "Could not write {} bytes to file {}, error={}", input.size(),
-                          filename, e.what());
+            LOG_ERROR(Frontend, "Could not write {} bytes to file {}, error={}", input.size(),
+                      filename, e.what());
 
-                QtCommon::Frontend::Critical(
-                    tr("Failed to save file"),
-                    tr("Could not write to file %1.\nOS returned error: %2")
-                        .arg(QString::fromStdString(filename), QString::fromUtf8(e.what())));
+            QtCommon::Frontend::Critical(
+                tr("Failed to save file"),
+                tr("Could not write to file %1.\nOS returned error: %2")
+                    .arg(QString::fromStdString(filename), QString::fromUtf8(e.what())));
 
-                write_failed = true;
-                return false;
-            }
+            write_failed = true;
+            return false;
         }
 
         return true;
@@ -149,18 +148,23 @@ static DownloadStatus downloadFileOnce(const std::string& url, std::string* writ
 
     auto res = hydro::get(url, opts);
 
+    const auto cleanupFile = [&]() {
+        if (!path)
+            return;
+
+        try {
+            file.flush();
+            file.close();
+
+            std::filesystem::remove(path.value());
+        } catch (...) {
+        }
+    };
+
     if (progress && progress->wasCanceled()) {
         LOG_ERROR(Frontend, "URL {} download cancelled by user", url);
 
-        if (path) {
-            try {
-                file.flush();
-                file.close();
-
-                std::filesystem::remove(path.value());
-            } catch (...) {
-            }
-        }
+        cleanupFile();
 
         QtCommon::Frontend::Information(tr("Download cancelled"),
                                         tr("Download was cancelled by the user."));
@@ -169,10 +173,7 @@ static DownloadStatus downloadFileOnce(const std::string& url, std::string* writ
     } else if (!res) {
         LOG_ERROR(Frontend, "URL {} returned error {}", url, res.error());
 
-        if (path) {
-            std::error_code ec;
-            std::filesystem::remove(path.value(), ec);
-        }
+        cleanupFile();
 
         // this is retryable
         return DownloadStatus::NetworkError;
@@ -182,18 +183,12 @@ static DownloadStatus downloadFileOnce(const std::string& url, std::string* writ
 
         // NB: this path (should) never write a file at all
         // This is included for completeness.
-        if (path) {
-            std::error_code ec;
-            std::filesystem::remove(path.value(), ec);
-        }
+        cleanupFile();
 
         // this is retryable
         return DownloadStatus::NetworkError;
     } else if (write_failed) {
-        if (path) {
-            std::error_code ec;
-            std::filesystem::remove(path.value(), ec);
-        }
+        cleanupFile();
 
         file.clear();
 
