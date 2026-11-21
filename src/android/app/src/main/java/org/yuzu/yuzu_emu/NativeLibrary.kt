@@ -659,6 +659,15 @@ object NativeLibrary {
     external fun getSavePath(programId: String, userIndex: Int): String
 
     /**
+     * Host path for the future device save tree (`user/save/device/<title_id>/0`).
+     * Legacy device saves use the same paths as account saves and are not returned here.
+     *
+     * @param programId String representation of a game's program ID
+     * @return Save data path that may not exist yet
+     */
+    external fun getDeviceSavePath(programId: String): String
+
+    /**
      * Gets the root save directory for the default profile as either
      * /user/save/account/<user id raw string> or /user/save/000...000/<user id>
      *
