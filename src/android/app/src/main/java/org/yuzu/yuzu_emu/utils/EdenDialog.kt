@@ -8,6 +8,7 @@ import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.InsetDrawable
 import android.view.View
+import android.view.ViewTreeObserver
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -19,6 +20,8 @@ import org.yuzu.yuzu_emu.R
  * [eden_dialog_background] when the Eden static color theme is selected.
  */
 object EdenDialog {
+    private const val CHROME_APPLIED_TAG_KEY = 0x07E00001
+
     fun builder(context: Context): MaterialAlertDialogBuilder =
         EdenMaterialAlertDialogBuilder(context)
 
@@ -26,9 +29,25 @@ object EdenDialog {
         MaterialAlertDialogBuilder(context) {
 
         override fun create(): AlertDialog =
-            super.create().also { dialog ->
-                dialog.setOnShowListener { applyEdenCardChrome(it as AlertDialog) }
+            super.create().also(::scheduleEdenCardChromeBeforeDraw)
+    }
+
+    /**
+     * Apply card chrome before the first frame. Master uses stock Material backgrounds with no
+     * post-show mutations; [android.content.DialogInterface.OnShowListener] ran after the
+     * dialog was visible and re-laid out the window, which caused a shake.
+     */
+    private fun scheduleEdenCardChromeBeforeDraw(dialog: AlertDialog) {
+        val decor = dialog.window?.decorView ?: return
+        if (decor.getTag(CHROME_APPLIED_TAG_KEY) == true) return
+        decor.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                if (decor.getTag(CHROME_APPLIED_TAG_KEY) == true) return true
+                applyEdenCardChrome(dialog)
+                decor.setTag(CHROME_APPLIED_TAG_KEY, true)
+                return false
             }
+        })
     }
 
     private fun applyEdenCardChrome(dialog: AlertDialog) {
