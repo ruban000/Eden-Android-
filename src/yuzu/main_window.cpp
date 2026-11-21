@@ -780,7 +780,6 @@ MainWindow::MainWindow(bool has_broken_vulkan, const QString &message, const QSt
     QtCommon::Init(this);
 
     // show msg if provided
-    // TODO title?
     if (!message.isEmpty()) {
         QtCommon::Frontend::Information(title.isEmpty() ? tr("Message") : title, message);
     }
