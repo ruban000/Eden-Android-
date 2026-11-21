@@ -58,10 +58,28 @@ class Game(
 
     fun saveDir(userIndex: Int): String = NativeLibrary.getSavePath(programId, userIndex)
 
+    fun deviceSaveDir(): String = NativeLibrary.getDeviceSavePath(programId)
+
+    fun hasDeviceSave(): Boolean {
+        val path = deviceSaveDir()
+        return path.isNotEmpty() && File(path).exists()
+    }
+
+    fun hasAccountSaveForAnyUser(): Boolean =
+        SaveDataUserUtil.saveUserIndices().any { File(saveDir(it)).exists() }
+
+    /** Account or device save path used for export, import, and delete. */
+    fun saveDirForOperations(userIndex: Int): String =
+        if (hasDeviceSave()) deviceSaveDir() else saveDir(userIndex)
+
     fun saveZipName(userIndex: Int): String {
         val label = YuzuApplication.appContext.getString(R.string.save_data).lowercase()
         val date = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
-        val profile = ProfileUtils.usernameForIndex(userIndex).ifEmpty { "User" }
+        val profile = if (hasDeviceSave()) {
+            YuzuApplication.appContext.getString(R.string.save_data_device_label)
+        } else {
+            ProfileUtils.usernameForIndex(userIndex).ifEmpty { "User" }
+        }
         val raw = "$title $profile $label $date.zip"
         return raw.replace(Regex("[\\\\/:*?\"<>|]"), "_")
     }
@@ -71,8 +89,7 @@ class Game(
             ?: ProfileUtils.soleRegisteredUserIndex()
             ?: SaveDataUserUtil.effectiveUserIndex()
 
-    fun hasSaveDataForAnyUser(): Boolean =
-        SaveDataUserUtil.saveUserIndices().any { File(saveDir(it)).exists() }
+    fun hasSaveDataForAnyUser(): Boolean = hasDeviceSave() || hasAccountSaveForAnyUser()
 
     val addonDir: String
         get() = DirectoryInitialization.userDirectory + "/load/" + programIdHex + "/"

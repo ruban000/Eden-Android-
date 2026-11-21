@@ -442,11 +442,15 @@ class GamePropertiesFragment : Fragment() {
                                 SaveDataUserSelectDialogFragment.ACTION_IMPORT
                             )
                         },
-                        {
-                            showSaveDataUserSelect(
-                                R.string.save_data_select_user_export_description,
-                                SaveDataUserSelectDialogFragment.ACTION_EXPORT
-                            )
+                        export = if (args.game.hasSaveDataForAnyUser()) {
+                            {
+                                showSaveDataUserSelect(
+                                    R.string.save_data_select_user_export_description,
+                                    SaveDataUserSelectDialogFragment.ACTION_EXPORT
+                                )
+                            }
+                        } else {
+                            null
                         }
                     )
                 )
@@ -596,7 +600,7 @@ class GamePropertiesFragment : Fragment() {
 
     private fun showSaveDataUserSelect(titleId: Int, action: String) {
         val defaultUserIndex = args.game.defaultSaveUserIndex()
-        if (!ProfileUtils.shouldPromptForProfileSelection()) {
+        if (args.game.hasDeviceSave() || !ProfileUtils.shouldPromptForProfileSelection()) {
             runSaveDataAction(action, defaultUserIndex)
             return
         }
@@ -626,7 +630,7 @@ class GamePropertiesFragment : Fragment() {
                     positiveButtonTitleId = android.R.string.cancel,
                     negativeButtonTitleId = android.R.string.ok,
                     negativeAction = {
-                        File(args.game.saveDir(selectedSaveUserIndex)).deleteRecursively()
+                        File(args.game.saveDirForOperations(selectedSaveUserIndex)).deleteRecursively()
                         Toast.makeText(
                             YuzuApplication.appContext,
                             R.string.save_data_deleted_successfully,
@@ -644,7 +648,7 @@ class GamePropertiesFragment : Fragment() {
                 return@registerForActivityResult
             }
 
-            val savesFolder = File(args.game.saveDir(selectedSaveUserIndex))
+            val savesFolder = File(args.game.saveDirForOperations(selectedSaveUserIndex))
             val cacheSaveDir = File("${requireContext().cacheDir.path}/saves/")
             cacheSaveDir.mkdir()
 
@@ -718,7 +722,7 @@ class GamePropertiesFragment : Fragment() {
             R.string.save_files_exporting,
             false
         ) { _, _ ->
-            val saveLocation = args.game.saveDir(selectedSaveUserIndex)
+            val saveLocation = args.game.saveDirForOperations(selectedSaveUserIndex)
             if (!File(saveLocation).exists()) {
                 return@newInstance getString(R.string.no_save_data_found)
             }

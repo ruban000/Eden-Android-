@@ -99,31 +99,7 @@ class InstallableFragment : Fragment() {
                         positiveAction = { homeViewModel.setOpenImportSaves(true) }
                     ).show(parentFragmentManager, MessageDialogFragment.TAG)
                 },
-                export = {
-                    val oldSaveDataFolder = File(
-                        NativeConfig.getSaveDir() +
-                            NativeLibrary.getDefaultProfileSaveDataRoot(false)
-                    )
-                    val futureSaveDataFolder = File(
-                        NativeConfig.getSaveDir() +
-                            NativeLibrary.getDefaultProfileSaveDataRoot(true)
-                    )
-                    if (!oldSaveDataFolder.exists() && !futureSaveDataFolder.exists()) {
-                        Toast.makeText(
-                            YuzuApplication.appContext,
-                            R.string.no_save_data_found,
-                            Toast.LENGTH_SHORT
-                        ).show()
-                        return@Installable
-                    } else {
-                        exportSaves.launch(
-                            "${getString(R.string.save_data)} " +
-                                LocalDateTime.now().format(
-                                    DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm")
-                                )
-                        )
-                    }
-                }
+                export = globalSaveExportAction()
             ),
             Installable(
                 R.string.install_game_content,
@@ -167,6 +143,24 @@ class InstallableFragment : Fragment() {
         }
 
         setInsets()
+    }
+
+    private fun globalSaveDataExists(): Boolean {
+        val saveRoot = NativeConfig.getSaveDir()
+        return File(saveRoot + NativeLibrary.getDefaultProfileSaveDataRoot(false)).exists() ||
+            File(saveRoot + NativeLibrary.getDefaultProfileSaveDataRoot(true)).exists()
+    }
+
+    private fun globalSaveExportAction(): (() -> Unit)? {
+        if (!globalSaveDataExists()) {
+            return null
+        }
+        return {
+            exportSaves.launch(
+                "${getString(R.string.save_data)} " +
+                    LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"))
+            )
+        }
     }
 
     private fun setInsets() =
