@@ -11,7 +11,7 @@
 #include <jni.h>
 
 #include "common/android/android_common.h"
-#include "common/logging/log.h"
+#include "common/logging.h"
 #include "common/param_package.h"
 #include "common/settings.h"
 #include "hid_core/frontend/emulated_controller.h"
@@ -63,8 +63,8 @@ NpadStyleIndex PlayerStyle(const Core::HID::NpadStyleTag& styles) {
     return NpadStyleIndex::Fullkey;
 }
 
-void Set(EmulatedController* controller, const Common::ParamPackage& device,
-         NpadStyleIndex style, bool connected) {
+void Set(EmulatedController* controller, const Common::ParamPackage& device, NpadStyleIndex style,
+         bool connected) {
     controller->EnableConfiguration();
     if (connected) {
         MapDevice(controller, device);
