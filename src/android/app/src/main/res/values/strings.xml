@@ -13,6 +13,8 @@
     <string name="app_notification_channel_description">Eden Switch emulator notifications</string>
     <string name="app_notification_running">Eden is Running</string>
     <string name="seconds">Seconds</string>
+    <string name="share">Share</string>
+    <string name="error_unknown">Unknown Error</string>
 
     <!-- Spinbox strings -->
     <string name="increment">Increment</string>

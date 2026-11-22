@@ -37,6 +37,9 @@ object DirectoryInitialization {
             return userPath
         }
 
+    val screenshotsDirectory: String
+        get() = "$userDirectory/screenshots"
+
     private fun initializeInternalStorage() {
         try {
             userPath = YuzuApplication.appContext.getExternalFilesDir(null)!!.canonicalPath

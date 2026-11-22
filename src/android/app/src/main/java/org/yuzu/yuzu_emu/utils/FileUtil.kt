@@ -484,7 +484,7 @@ object FileUtil {
         context: Context,
         bitmap: Bitmap,
         programId: String? = null,
-        targetDirectory: String = NativeConfig.getScreenshotsDir()
+        targetDirectory: String = DirectoryInitialization.screenshotsDirectory
     ): Boolean {
         val titleIdHex = run {
             if (!programId.isNullOrBlank()) {

@@ -26,6 +26,7 @@ import org.yuzu.yuzu_emu.utils.ThemeHelper
 
 enum class SettingsSubscreen {
     PROFILE_MANAGER,
+    SCREENSHOTS,
     DRIVER_MANAGER,
     DRIVER_FETCHER,
     FREEDRENO_SETTINGS,
@@ -124,6 +125,7 @@ class SettingsSubscreenActivity : AppCompatActivity() {
     private fun resolveStartDestination(): Int =
         when (args.destination) {
             SettingsSubscreen.PROFILE_MANAGER -> R.id.profileManagerFragment
+            SettingsSubscreen.SCREENSHOTS -> R.id.screenshotsFragment
             SettingsSubscreen.DRIVER_MANAGER -> R.id.driverManagerFragment
             SettingsSubscreen.DRIVER_FETCHER -> R.id.driverFetcherFragment
             SettingsSubscreen.FREEDRENO_SETTINGS -> R.id.freedrenoSettingsFragment

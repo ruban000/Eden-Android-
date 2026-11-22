@@ -15,6 +15,12 @@
     </fragment>
 
     <fragment
+        android:id="@+id/screenshotsFragment"
+        android:name="org.yuzu.yuzu_emu.fragments.ScreenshotsFragment"
+        android:label="@string/screenshots"
+        tools:layout="@layout/fragment_screenshots" />
+
+    <fragment
         android:id="@+id/newUserDialogFragment"
         android:name="org.yuzu.yuzu_emu.fragments.EditUserDialogFragment"
         android:label="NewUserDialogFragment" />
