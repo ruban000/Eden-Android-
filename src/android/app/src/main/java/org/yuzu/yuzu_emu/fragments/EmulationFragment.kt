@@ -679,7 +679,7 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
                     val cropped = getCroppedGameBitmap(bitmap)
                     saveScreenshotAndNotify(cropped)
                 } else {
-                    Log.warning("[EmulationFragment] PixelCopy failed with code $copyResult, falling back to native capture")
+                    Log.warning("[EmulationFragment] PixelCopy failed with code $copyResult")
                     bitmap.recycle()
                     Toast.makeText(context, R.string.screenshot_failed, Toast.LENGTH_SHORT).show()
                 }
@@ -703,7 +703,7 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
             1 -> 4f / 3f
             2 -> 21f / 9f
             3 -> 16f / 10f
-            4 -> null // Stretch / Adjust to window -> no black bars
+            4 -> null // Stretch / Adjust to window
             else -> 16f / 9f
         }
 
@@ -717,13 +717,13 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
         }
 
         val cropRect: Rect = if (currentAspect > targetAspectRatio) {
-            // Surface is wider than target aspect ratio -> Pillbox (black bars on left and right)
+            // Surface is wider than target aspect ratio -> (Black bars on left and right)
             val renderWidth = (bitmapHeight * targetAspectRatio).toInt()
             val left = ((bitmapWidth - renderWidth) / 2).coerceIn(0, bitmapWidth)
             val right = (left + renderWidth).coerceIn(0, bitmapWidth)
             Rect(left, 0, right, bitmapHeight)
         } else {
-            // Surface is taller than target aspect ratio -> Letterbox (black bars on top and bottom)
+            // Surface is taller than target aspect ratio -> (Black bars on top and bottom)
             val renderHeight = (bitmapWidth / targetAspectRatio).toInt()
             val top = ((bitmapHeight - renderHeight) / 2).coerceIn(0, bitmapHeight)
             val bottom = (top + renderHeight).coerceIn(0, bitmapHeight)
