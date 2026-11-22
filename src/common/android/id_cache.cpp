@@ -18,7 +18,6 @@ static jmethodID s_disk_cache_load_progress;
 static jmethodID s_on_emulation_started;
 static jmethodID s_on_emulation_stopped;
 static jmethodID s_on_program_changed;
-static jmethodID s_on_screenshot_captured;
 static jmethodID s_on_capture_button_pressed;
 static jmethodID s_copy_to_storage;
 static jmethodID s_file_exists;
