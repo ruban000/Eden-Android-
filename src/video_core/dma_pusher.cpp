@@ -78,7 +78,13 @@ bool DmaPusher::Step() {
             const auto engine = subchannel_type[dma_state.subchannel];
             const bool kepler_payload = engine == Engines::EngineTypes::KeplerCompute && dma_state.method == ComputeInline && dma_state.non_incrementing;
             const bool macro_payload = engine == Engines::EngineTypes::Maxwell3D && dma_state.method >= MacroRegistersStart;
-            if (kepler_payload || macro_payload) {
+            if (macro_payload) {
+                // Macro arguments fetched from a separate command list (NVN indirect draws) live
+                // in memory the GPU may have just produced. The CPU copy can lag behind GPU writes
+                // (e.g. after an asynchronous download clears the GPU-modified mark), so always
+                // let the macro read them on the GPU instead of trusting the CPU-side values.
+                subchannels[dma_state.subchannel]->current_dirty = true;
+            } else if (kepler_payload) {
                 const size_t words = std::min<size_t>(dma_state.method_count, header.size);
                 subchannels[dma_state.subchannel]->current_dirty = memory_manager.IsMemoryDirty(dma_state.dma_get, words * sizeof(u32));
             }
