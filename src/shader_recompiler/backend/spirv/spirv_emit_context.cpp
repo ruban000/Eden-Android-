@@ -488,8 +488,9 @@ EmitContext::EmitContext(const Profile& profile_, const RuntimeInfo& runtime_inf
     DefineImages(program.info, image_binding, bindings.image_scaling_index);
     DefineAttributeMemAccess(program.info);
     DefineWriteStorageCasLoopFunction(program.info);
-    DefineGlobalMemoryFunctions(program.info);
+    // Pointer windows used by the global memory functions live in the rescaling push constants
     DefineRescalingInput(program.info);
+    DefineGlobalMemoryFunctions(program.info);
     DefineRenderArea(program.info);
 }
 
@@ -951,21 +952,36 @@ void EmitContext::DefineGlobalMemoryFunctions(const Info& info) {
         AddLabel();
         const size_t num_buffers{info.storage_buffers_descriptors.size()};
         for (size_t index = 0; index < num_buffers; ++index) {
-            if (!info.nvn_buffer_used[index]) {
-                continue;
-            }
             const auto& ssbo{info.storage_buffers_descriptors[index]};
-            const Id ssbo_addr_cbuf_offset{Const(ssbo.cbuf_offset / 8)};
-            const Id ssbo_size_cbuf_offset{Const(ssbo.cbuf_offset / 4 + 2)};
-            const Id ssbo_addr_pointer{OpAccessChain(
-                uniform_types.U32x2, cbufs[ssbo.cbuf_index].U32x2, zero, ssbo_addr_cbuf_offset)};
-            const Id ssbo_size_pointer{OpAccessChain(uniform_types.U32, cbufs[ssbo.cbuf_index].U32,
-                                                     zero, ssbo_size_cbuf_offset)};
+            Id ssbo_addr;
+            Id ssbo_size;
+            if (ssbo.is_pointer_window) {
+                // Window base (already aligned by the host) and size come from push constants
+                const Id window_pointer{OpAccessChain(
+                    TypePointer(spv::StorageClass::PushConstant, U32[NUM_POINTER_WINDOW_WORDS]),
+                    rescaling_push_constants, Const(pointer_windows_member_index),
+                    Const(ssbo.cbuf_offset))};
+                const Id window{OpLoad(U32[NUM_POINTER_WINDOW_WORDS], window_pointer)};
+                const Id base_words{OpVectorShuffle(U32[2], window, window, 0, 1)};
+                ssbo_addr = OpBitcast(U64, base_words);
+                ssbo_size = OpUConvert(U64, OpCompositeExtract(U32[1], window, 2U));
+            } else {
+                if (!info.nvn_buffer_used[index]) {
+                    continue;
+                }
+                const Id ssbo_addr_cbuf_offset{Const(ssbo.cbuf_offset / 8)};
+                const Id ssbo_size_cbuf_offset{Const(ssbo.cbuf_offset / 4 + 2)};
+                const Id ssbo_addr_pointer{OpAccessChain(uniform_types.U32x2,
+                                                         cbufs[ssbo.cbuf_index].U32x2, zero,
+                                                         ssbo_addr_cbuf_offset)};
+                const Id ssbo_size_pointer{OpAccessChain(
+                    uniform_types.U32, cbufs[ssbo.cbuf_index].U32, zero, ssbo_size_cbuf_offset)};
 
-            const u64 ssbo_align_mask{~(profile.min_ssbo_alignment - 1U)};
-            const Id unaligned_addr{OpBitcast(U64, OpLoad(U32[2], ssbo_addr_pointer))};
-            const Id ssbo_addr{OpBitwiseAnd(U64, unaligned_addr, Constant(U64, ssbo_align_mask))};
-            const Id ssbo_size{OpUConvert(U64, OpLoad(U32[1], ssbo_size_pointer))};
+                const u64 ssbo_align_mask{~(profile.min_ssbo_alignment - 1U)};
+                const Id unaligned_addr{OpBitcast(U64, OpLoad(U32[2], ssbo_addr_pointer))};
+                ssbo_addr = OpBitwiseAnd(U64, unaligned_addr, Constant(U64, ssbo_align_mask));
+                ssbo_size = OpUConvert(U64, OpLoad(U32[1], ssbo_size_pointer));
+            }
             const Id ssbo_end{OpIAdd(U64, ssbo_addr, ssbo_size)};
             const Id cond{OpLogicalAnd(U1, OpUGreaterThanEqual(U1, addr, ssbo_addr),
                                        OpULessThan(U1, addr, ssbo_end))};
@@ -1022,18 +1038,18 @@ void EmitContext::DefineGlobalMemoryFunctions(const Info& info) {
 }
 
 void EmitContext::DefineRescalingInput(const Info& info) {
-    if (!info.uses_rescaling_uniform) {
+    if (!info.uses_rescaling_uniform && !info.uses_pointer_windows) {
         return;
     }
     if (profile.unified_descriptor_binding) {
-        DefineRescalingInputPushConstant();
-    } else {
+        DefineRescalingInputPushConstant(info);
+    } else if (info.uses_rescaling_uniform) {
         DefineRescalingInputUniformConstant();
     }
 }
 
-void EmitContext::DefineRescalingInputPushConstant() {
-    boost::container::static_vector<Id, 3> members{};
+void EmitContext::DefineRescalingInputPushConstant(const Info& info) {
+    boost::container::static_vector<Id, 4> members{};
     u32 member_index{0};
 
     rescaling_textures_type = TypeArray(U32[1], Const(4u));
@@ -1049,6 +1065,14 @@ void EmitContext::DefineRescalingInputPushConstant() {
     if (stage != Stage::Compute) {
         members.push_back(F32[1]);
         rescaling_downfactor_member_index = member_index++;
+    }
+    if (info.uses_pointer_windows) {
+        const Id windows_type{TypeArray(U32[NUM_POINTER_WINDOW_WORDS],
+                                        Const(static_cast<u32>(NUM_POINTER_WINDOWS)))};
+        Decorate(windows_type, spv::Decoration::ArrayStride,
+                 NUM_POINTER_WINDOW_WORDS * static_cast<u32>(sizeof(u32)));
+        members.push_back(windows_type);
+        pointer_windows_member_index = member_index++;
     }
     const Id push_constant_struct{TypeStruct(std::span(members.data(), members.size()))};
     Decorate(push_constant_struct, spv::Decoration::Block);
@@ -1067,6 +1091,11 @@ void EmitContext::DefineRescalingInputPushConstant() {
                        spv::Decoration::Offset,
                        static_cast<u32>(offsetof(RescalingLayout, down_factor)));
         MemberName(push_constant_struct, rescaling_downfactor_member_index, "down_factor");
+    }
+    if (info.uses_pointer_windows) {
+        MemberDecorate(push_constant_struct, pointer_windows_member_index,
+                       spv::Decoration::Offset, POINTER_WINDOWS_LAYOUT_OFFSET);
+        MemberName(push_constant_struct, pointer_windows_member_index, "pointer_windows");
     }
     const Id pointer_type{TypePointer(spv::StorageClass::PushConstant, push_constant_struct)};
     rescaling_push_constants = AddGlobalVariable(pointer_type, spv::StorageClass::PushConstant);
