@@ -23,8 +23,7 @@ class PathSetting(
     enum class PathType {
         SAVE_DATA,
         NAND,
-        SDMC,
-        SCREENSHOTS
+        SDMC
     }
 
     fun getCurrentPath(): String = currentPathGetter()

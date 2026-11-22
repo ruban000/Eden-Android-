@@ -108,12 +108,6 @@ void AndroidConfig::ReadPathValues() {
     } else {
         Common::FS::SetEdenPath(Common::FS::EdenPath::SaveDir, save_dir_setting);
     }
-
-    const auto screenshots_dir_setting = ReadStringSetting(std::string("screenshots_directory"));
-    if (!screenshots_dir_setting.empty()) {
-        Common::FS::SetEdenPath(Common::FS::EdenPath::ScreenshotsDir, screenshots_dir_setting);
-    }
-
     EndGroup();
 }
 

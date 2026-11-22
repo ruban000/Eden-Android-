@@ -210,6 +210,7 @@ object NativeConfig {
     external fun getSdmcDir(): String
     @Synchronized
     external fun setSdmcDir(path: String)
+
     /**
      * External Content Provider
      */
