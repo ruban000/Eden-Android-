@@ -296,17 +296,6 @@ void AndroidConfig::SavePathValues() {
                            std::make_optional(std::string("")));
     }
 
-    // Save custom screenshots directory
-    const auto screenshots_path = Common::FS::GetEdenPathString(Common::FS::EdenPath::ScreenshotsDir);
-    const auto default_screenshots_path = Common::FS::GetEdenPathString(Common::FS::EdenPath::EdenDir) + "/screenshots";
-    if (screenshots_path == default_screenshots_path) {
-        WriteStringSetting(std::string("screenshots_directory"), std::string(""),
-                           std::make_optional(std::string("")));
-    } else {
-        WriteStringSetting(std::string("screenshots_directory"), screenshots_path,
-                           std::make_optional(std::string("")));
-    }
-
     EndGroup();
 }
 

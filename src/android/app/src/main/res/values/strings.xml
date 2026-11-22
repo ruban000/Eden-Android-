@@ -925,12 +925,6 @@
     <string name="custom_nand_directory_description">Set a custom path for NAND storage</string>
     <string name="custom_sdmc_directory">SD Card Directory</string>
     <string name="custom_sdmc_directory_description">Set a custom path for virtual SD card storage</string>
-    <string name="custom_screenshots_directory">Screenshots Directory</string>
-    <string name="custom_screenshots_directory_description">Set a custom path for captured screenshots</string>
-    <string name="migrate_screenshots">Migrate Screenshots</string>
-    <string name="migrate_screenshots_question">Do you want to copy existing screenshots to the new directory?</string>
-    <string name="screenshots_migration_complete">Screenshots migrated successfully</string>
-    <string name="screenshots_migration_failed">Failed to migrate screenshots</string>
     <string name="path_set">Path set successfully</string>
     <string name="skip_migration">Skip</string>
 
@@ -1438,6 +1432,14 @@
     <string name="profile_image_load_error">Failed to load image: %1$s</string>
     <string name="profile_image_save_error">Failed to save image: %1$s</string>
     <string name="error">Error</string>
+
+    <!-- Screenshots Album -->
+    <string name="screenshots">Screenshots</string>
+    <string name="screenshots_description">View and manage captured screenshots without system applet</string>
+    <string name="no_screenshots_found">No screenshots found</string>
+    <string name="delete_screenshot">Delete screenshot</string>
+    <string name="delete_screenshot_confirmation">Are you sure you want to delete this screenshot?</string>
+    <string name="screenshot_deleted">Screenshot deleted</string>
 
     <!-- Licenses screen strings -->
     <string name="licenses">Licenses</string>
