@@ -61,7 +61,7 @@ There are five primary ways to contribute.
 - Submit pull requests directly to our source tree
   - You must first [create an account](https://git.eden-emu.dev/user/sign_up).
   - You may use an internal account, or you may use a GitHub/Codeberg account linked to our instance.
-  - Please make sure to read our [site policy](https://git.eden-emu.dev/eden-emu/site-policy/src/branch/master).
+  - Please make sure to read our [site policy](./docs/policies/Site-Usage.md).
   - Both your account and your associated fork must be public, *not* limited/private, otherwise our CI workflow will not work on your pull requests.
 - Submit pull requests to our [GitHub mirror](https://github.com/eden-emulator/Issue-Reports)
   - Note that this is subject to being removed by DMCA, so don't rely on this.

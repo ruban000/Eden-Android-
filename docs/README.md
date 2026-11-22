@@ -30,6 +30,7 @@ Policies and information on development.
 
 - **[AI and LLM Usage](./CONTRIBUTING.md#policies)**
 - **[Coding guidelines](./policies/Coding.md)**
+- **[Forgejo site usage policy](./policies/Site-Usage.md)**
 - **[Contributing](../CONTRIBUTING.md)**
 
 ## Externals
