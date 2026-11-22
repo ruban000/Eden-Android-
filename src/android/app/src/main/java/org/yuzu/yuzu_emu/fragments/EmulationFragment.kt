@@ -116,6 +116,9 @@ import android.graphics.ImageDecoder
 import android.graphics.drawable.AnimatedImageDrawable
 import kotlinx.coroutines.flow.combine
 import org.yuzu.yuzu_emu.utils.GameMetadata
+import android.view.PixelCopy
+import android.graphics.Rect
+import androidx.core.graphics.createBitmap
 
 class EmulationFragment : Fragment(), SurfaceHolder.Callback {
     private lateinit var emulationState: EmulationState
@@ -649,8 +652,131 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
             )
             return
         }
-
         completeViewSetup()
+    }
+
+    fun takeScreenshot() {
+        // Ignore on every startup or program change
+        if (!emulationViewModel.emulationStarted.value || !emulationViewModel.areShadersBuilt.value) {
+            return
+        }
+        val binding = _binding ?: return
+        val surfaceView = binding.surfaceEmulation
+        val width = surfaceView.width
+        val height = surfaceView.height
+
+        if (width <= 0 || height <= 0) {
+            Toast.makeText(context, R.string.screenshot_failed, Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val bitmap = createBitmap(width, height)
+        val handler = Handler(Looper.getMainLooper())
+
+        try {
+            PixelCopy.request(surfaceView, bitmap, { copyResult ->
+                if (copyResult == PixelCopy.SUCCESS) {
+                    val cropped = getCroppedGameBitmap(bitmap)
+                    saveScreenshotAndNotify(cropped)
+                } else {
+                    Log.warning("[EmulationFragment] PixelCopy failed with code $copyResult, falling back to native capture")
+                    bitmap.recycle()
+                    Toast.makeText(context, R.string.screenshot_failed, Toast.LENGTH_SHORT).show()
+                }
+            }, handler)
+        } catch (e: Exception) {
+            Log.error("[EmulationFragment] Exception during PixelCopy: ${e.message}")
+            bitmap.recycle()
+            Toast.makeText(context, R.string.screenshot_failed, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun getCroppedGameBitmap(bitmap: Bitmap): Bitmap {
+        val bitmapWidth = bitmap.width
+        val bitmapHeight = bitmap.height
+        if (bitmapWidth <= 0 || bitmapHeight <= 0) return bitmap
+
+        val aspectRatioSetting = IntSetting.RENDERER_ASPECT_RATIO.getInt()
+        // 0: Default (16:9), 1: 4:3, 2: 21:9, 3: 16:10, 4: Stretch (Adjust to window)
+        val targetAspectRatio: Float? = when (aspectRatioSetting) {
+            0 -> 16f / 9f
+            1 -> 4f / 3f
+            2 -> 21f / 9f
+            3 -> 16f / 10f
+            4 -> null // Stretch / Adjust to window -> no black bars
+            else -> 16f / 9f
+        }
+
+        if (targetAspectRatio == null) {
+            return bitmap
+        }
+
+        val currentAspect = bitmapWidth.toFloat() / bitmapHeight.toFloat()
+        if (kotlin.math.abs(currentAspect - targetAspectRatio) < 0.01f) {
+            return bitmap
+        }
+
+        val cropRect: Rect = if (currentAspect > targetAspectRatio) {
+            // Surface is wider than target aspect ratio -> Pillbox (black bars on left and right)
+            val renderWidth = (bitmapHeight * targetAspectRatio).toInt()
+            val left = ((bitmapWidth - renderWidth) / 2).coerceIn(0, bitmapWidth)
+            val right = (left + renderWidth).coerceIn(0, bitmapWidth)
+            Rect(left, 0, right, bitmapHeight)
+        } else {
+            // Surface is taller than target aspect ratio -> Letterbox (black bars on top and bottom)
+            val renderHeight = (bitmapWidth / targetAspectRatio).toInt()
+            val top = ((bitmapHeight - renderHeight) / 2).coerceIn(0, bitmapHeight)
+            val bottom = (top + renderHeight).coerceIn(0, bitmapHeight)
+            Rect(0, top, bitmapWidth, bottom)
+        }
+
+        val croppedWidth = cropRect.width()
+        val croppedHeight = cropRect.height()
+
+        if (croppedWidth <= 0 || croppedHeight <= 0) {
+            return bitmap
+        }
+
+        if (cropRect.left == 0 && cropRect.top == 0 && croppedWidth == bitmapWidth && croppedHeight == bitmapHeight) {
+            return bitmap
+        }
+
+        return try {
+            val cropped = Bitmap.createBitmap(bitmap, cropRect.left, cropRect.top, croppedWidth, croppedHeight)
+            bitmap.recycle()
+            cropped
+        } catch (e: Exception) {
+            Log.error("[EmulationFragment] Failed to crop game bitmap: ${e.message}")
+            bitmap
+        }
+    }
+
+    private fun saveScreenshotAndNotify(bitmap: Bitmap) {
+        lifecycleScope.launch(Dispatchers.IO) {
+            val context = context ?: run {
+                bitmap.recycle()
+                return@launch
+            }
+            val programId = game?.programId
+            val uri = FileUtil.saveScreenshotToGallery(context, bitmap, programId = programId)
+            bitmap.recycle()
+
+            withContext(Dispatchers.Main) {
+                if (uri != null) {
+                    Toast.makeText(
+                        context,
+                        R.string.screenshot_saved,
+                        Toast.LENGTH_SHORT
+                    ).show()
+                } else {
+                    Toast.makeText(
+                        context,
+                        R.string.screenshot_failed,
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }
     }
 
 

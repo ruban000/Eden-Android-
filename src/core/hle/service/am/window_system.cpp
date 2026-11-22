@@ -15,6 +15,9 @@
 #include "core/hle/service/am/event_observer.h"
 #include "core/hle/service/am/process_creation.h"
 #include "core/hle/service/am/window_system.h"
+#ifdef ANDROID
+#include "common/android/id_cache.h"
+#endif
 
 namespace Service::AM {
 
@@ -259,6 +262,13 @@ void WindowSystem::OnSystemButtonPress(SystemButtonType type) {
         break;
     case SystemButtonType::CaptureButtonShortPressing:
         SendButtonAppletMessageLocked(AppletMessage::DetectShortPressingCaptureButton);
+#ifdef ANDROID
+        {
+            auto* env = Common::Android::GetEnvForThread();
+            env->CallStaticVoidMethod(Common::Android::GetNativeLibraryClass(),
+                                      Common::Android::GetOnCaptureButtonPressed());
+        }
+#endif
         break;
     case SystemButtonType::CaptureButtonLongPressing:
         SendButtonAppletMessageLocked(AppletMessage::DetectLongPressingCaptureButton);

@@ -18,6 +18,8 @@ static jmethodID s_disk_cache_load_progress;
 static jmethodID s_on_emulation_started;
 static jmethodID s_on_emulation_stopped;
 static jmethodID s_on_program_changed;
+static jmethodID s_on_screenshot_captured;
+static jmethodID s_on_capture_button_pressed;
 static jmethodID s_copy_to_storage;
 static jmethodID s_file_exists;
 static jmethodID s_file_extension;
@@ -160,6 +162,14 @@ namespace Common::Android {
 
     jmethodID GetOnEmulationStopped() {
         return s_on_emulation_stopped;
+    }
+
+    jmethodID GetOnScreenshotCaptured() {
+        return s_on_screenshot_captured;
+    }
+
+    jmethodID GetOnCaptureButtonPressed() {
+        return s_on_capture_button_pressed;
     }
 
     jmethodID GetOnProgramChanged() {
@@ -471,6 +481,11 @@ void Initialize(JavaVM* vm, JNIEnv *env) {
         env->GetStaticMethodID(s_native_library_class, "onEmulationStopped", "(I)V");
     s_on_program_changed =
         env->GetStaticMethodID(s_native_library_class, "onProgramChanged", "(I)V");
+    s_on_screenshot_captured =
+            env->GetStaticMethodID(s_native_library_class, "onScreenshotCaptured",
+                                   "(Ljava/lang/String;)V");
+    s_on_capture_button_pressed =
+            env->GetStaticMethodID(s_native_library_class, "onCaptureButtonPressed", "()V");
 
     const jclass game_class = env->FindClass("org/yuzu/yuzu_emu/model/Game");
     s_game_class = reinterpret_cast<jclass>(env->NewGlobalRef(game_class));

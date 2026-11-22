@@ -815,6 +815,17 @@ class EmulationActivity : AppCompatActivity(), SensorEventListener, InputManager
         emulationViewModel.setProgramChanged(programIndex)
     }
 
+    fun triggerCapture() {
+        val navHostFragment =
+            supportFragmentManager.findFragmentById(R.id.fragment_container) as? NavHostFragment
+        val childFragmentManager = navHostFragment?.childFragmentManager
+        val emulationFragment =
+            (childFragmentManager?.primaryNavigationFragment as? EmulationFragment)
+                ?: childFragmentManager?.fragments?.firstOrNull { it is EmulationFragment && it.isAdded } as? EmulationFragment
+
+        emulationFragment?.takeScreenshot()
+    }
+
     private fun startMotionSensorListener() {
         val sensorManager = this.getSystemService(Context.SENSOR_SERVICE) as SensorManager
         val gyroSensor = sensorManager.getDefaultSensor(Sensor.TYPE_GYROSCOPE)

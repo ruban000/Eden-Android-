@@ -18,6 +18,10 @@
 #include "core/hle/service/service.h"
 #include "core/hle/service/sm/sm.h"
 
+#ifdef ANDROID
+#include "common/android/id_cache.h"
+#endif
+
 namespace Service::Capture {
 
 AlbumManager::AlbumManager(Core::System& system_) : system{system_} {}
@@ -441,6 +445,16 @@ Result AlbumManager::SaveImage(ApplicationAlbumEntry& out_entry, std::span<const
     if (db_file.Write(png_image) != png_image.size()) {
         return ResultFileCountLimit;
     }
+
+#ifdef ANDROID
+    // Let it know to Kotlin so it mirrors the image into sdcard/Pictures
+    {
+        auto* env = Common::Android::GetEnvForThread();
+        jstring j_path = env->NewStringUTF(file_path.c_str());
+        env->CallStaticVoidMethod(Common::Android::GetNativeLibraryClass(), Common::Android::GetOnScreenshotCaptured(), j_path);
+        env->DeleteLocalRef(j_path);
+    };
+#endif
 
     out_entry = {
         .size = png_image.size(),

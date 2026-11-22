@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright 2025 Eden Emulator Project
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // SPDX-FileCopyrightText: 2023 yuzu Emulator Project
@@ -29,6 +29,17 @@ import java.util.zip.Deflater
 import java.util.zip.ZipOutputStream
 import kotlin.IllegalStateException
 import androidx.core.net.toUri
+import android.content.ContentValues
+import android.content.Context
+import android.graphics.Bitmap
+import android.media.MediaScannerConnection
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
+import java.io.FileOutputStream
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 object FileUtil {
     const val PATH_TREE = "tree"
@@ -464,6 +475,69 @@ object FileUtil {
                 }
             }
             count++
+        }
+    }
+
+    /**
+     * Saves a screenshot [Bitmap] to the device's public Pictures gallery directory
+     * and registers it with MediaStore so it appears in the device's Gallery app.
+     *
+     * Formats filename to match Qt: <program_id>_<yyyy-MM-dd_HH-mm-ss-SSS>.png
+     */
+    fun saveScreenshotToGallery(
+        context: Context,
+        bitmap: Bitmap,
+        programId: String? = null,
+        customFilename: String? = null
+    ): Uri? {
+        val filename = if (!customFilename.isNullOrBlank()) {
+            customFilename
+        } else {
+            val titleIdHex = run {
+                if (!programId.isNullOrBlank()) {
+                    val parsed = programId.toULongOrNull()
+                        ?: programId.toULongOrNull(16)
+                        ?: runCatching { java.lang.Long.parseUnsignedLong(programId) }.getOrNull()?.toULong()
+                    if (parsed != null) {
+                        String.format(Locale.US, "%016x", parsed.toLong())
+                    } else {
+                        programId.lowercase(Locale.US)
+                    }
+                } else {
+                    "0000000000000000"
+                }
+            }
+            val timestamp = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss-SSS", Locale.US).format(Date())
+            "${titleIdHex}_${timestamp}.png"
+        }
+
+        val contentResolver = context.contentResolver
+        val imageCollection = MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        val contentValues = ContentValues().apply {
+            put(MediaStore.Images.Media.DISPLAY_NAME, filename)
+            put(MediaStore.Images.Media.MIME_TYPE, "image/png")
+            put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/Eden")
+            put(MediaStore.Images.Media.IS_PENDING, 1)
+        }
+
+        val uri = contentResolver.insert(imageCollection, contentValues) ?: return null
+
+        try {
+            contentResolver.openOutputStream(uri)?.use { out ->
+                if (!bitmap.compress(Bitmap.CompressFormat.PNG, 100, out)) {
+                    throw IOException("Failed to compress bitmap")
+                }
+            }
+
+            contentValues.clear()
+            contentValues.put(MediaStore.Images.Media.IS_PENDING, 0)
+            contentResolver.update(uri, contentValues, null, null)
+
+            return uri
+        } catch (e: Exception) {
+            Log.error("[FileUtil] Failed to save screenshot: ${e.message}")
+            runCatching { contentResolver.delete(uri, null, null) }
+            return null
         }
     }
 
