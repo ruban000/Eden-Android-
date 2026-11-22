@@ -356,6 +356,7 @@ struct Info {
     /// Storage buffers whose contents are pointers dereferenced by global memory instructions
     boost::container::static_vector<PointerTableDescriptor, 4> pointer_table_descriptors;
     bool uses_pointer_windows{};
+    bool uses_split_textures{};
 
     bool requires_layer_emulation{};
     IR::Attribute emulated_layer{};

@@ -336,12 +336,26 @@ public:
         return words;
     }
 
+    /// Flags textures sampling pitch linear images split in two layers, one bit per descriptor
+    void PushTextureSplit(bool is_split) noexcept {
+        if (split_bit != 0u && is_split) {
+            split_textures |= split_bit;
+        }
+        split_bit <<= 1u;
+    }
+
+    u32 SplitData() const noexcept {
+        return split_textures;
+    }
+
 private:
     std::array<u32, NUM_TEXTURE_AND_IMAGE_SCALING_WORDS> words{};
     u32* texture_ptr{words.data()};
     u32* image_ptr{words.data() + Shader::Backend::SPIRV::NUM_TEXTURE_SCALING_WORDS};
     u32 texture_bit{1u};
     u32 image_bit{1u};
+    u32 split_textures{};
+    u32 split_bit{1u};
 };
 
 class RenderAreaPushConstant {
@@ -361,6 +375,7 @@ inline void PushImageDescriptors(TextureCache& texture_cache,
     views += num_image_buffers;
     for (const auto& desc : info.texture_descriptors) {
         bool is_rescaled{};
+        bool is_split{};
         for (u32 index = 0; index < desc.count; ++index) {
             const VideoCommon::ImageViewId image_view_id{(views++)->id};
             const VideoCommon::SamplerId sampler_id{*(samplers++)};
@@ -375,8 +390,10 @@ inline void PushImageDescriptors(TextureCache& texture_cache,
                                                    sampler.HandleFor(image_view, desc.is_depth));
             const bool element_rescaled{texture_cache.IsRescaling(image_view)};
             is_rescaled |= element_rescaled;
+            is_split |= image_view.is_split_linear;
         }
         rescaling.PushTexture(is_rescaled);
+        rescaling.PushTextureSplit(is_split);
     }
     for (const auto& desc : info.image_descriptors) {
         bool is_rescaled{};

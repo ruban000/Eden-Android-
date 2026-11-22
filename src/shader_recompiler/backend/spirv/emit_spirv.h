@@ -28,6 +28,8 @@ struct RescalingLayout {
     alignas(16) std::array<u32, NUM_TEXTURE_SCALING_WORDS> rescaling_textures;
     alignas(16) std::array<u32, NUM_IMAGE_SCALING_WORDS> rescaling_images;
     u32 down_factor;
+    /// One bit per texture descriptor: the bound texture is a split pitch linear texture
+    u32 split_textures;
     /// Storage buffer windows for global memory reached through loaded pointers
     alignas(16) std::array<u32, NUM_POINTER_WINDOW_WORDS * NUM_POINTER_WINDOWS> pointer_windows;
 };
@@ -36,6 +38,7 @@ struct RenderAreaLayout {
 };
 constexpr u32 RESCALING_LAYOUT_WORDS_OFFSET = offsetof(RescalingLayout, rescaling_textures);
 constexpr u32 RESCALING_LAYOUT_DOWN_FACTOR_OFFSET = offsetof(RescalingLayout, down_factor);
+constexpr u32 SPLIT_TEXTURES_LAYOUT_OFFSET = offsetof(RescalingLayout, split_textures);
 constexpr u32 POINTER_WINDOWS_LAYOUT_OFFSET = offsetof(RescalingLayout, pointer_windows);
 constexpr u32 RENDERAREA_LAYOUT_OFFSET = offsetof(RenderAreaLayout, render_area);
 // The pipeline layout's push constant range is both layouts: keep it within the 128 bytes every

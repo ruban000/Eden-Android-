@@ -7,6 +7,8 @@
 #include <format>
 
 #include "common/assert.h"
+#include "common/div_ceil.h"
+#include "common/logging.h"
 #include "common/settings.h"
 #include "video_core/surface.h"
 #include "video_core/texture_cache/format_lookup_table.h"
@@ -27,6 +29,36 @@ using VideoCore::Surface::SurfaceType;
 
 constexpr u32 RescaleHeightThreshold = 288;
 constexpr u32 DownscaleHeightThreshold = 512;
+
+// Vulkan and most host GPUs cap 2D images at 16384 texels per side.
+constexpr u32 MaxHostImageDimension = 16384;
+
+namespace {
+// Pitch linear surfaces can describe up to 65536 rows, but host APIs cap images at 16384.
+// Creating and sampling a larger image is undefined and hangs some GPUs (e.g. Nintendo Switch
+// Sports' 1024x32768 R8 glyph atlas on RADV). Up to twice the host limit, the surface is stored
+// as two array layers holding the top and bottom halves of its rows, and shaders remap their
+// coordinates for textures flagged as split. Taller surfaces only map the rows the host can
+// represent.
+void FitPitchLinearToHost(ImageInfo& info) {
+    if (info.size.height <= MaxHostImageDimension) {
+        return;
+    }
+    if (info.size.height <= MaxHostImageDimension * 2 && info.resources.layers == 1) {
+        info.size.height = Common::DivCeil(info.size.height, 2U);
+        info.resources.layers = 2;
+        info.layer_stride =
+            info.pitch * Common::DivCeil(info.size.height,
+                                         VideoCore::Surface::DefaultBlockHeight(info.format));
+        info.maybe_unaligned_layer_stride = info.layer_stride;
+        info.is_split_linear = true;
+        return;
+    }
+    LOG_WARNING(HW_GPU, "Clamping pitch linear texture height {} to {}", info.size.height,
+                MaxHostImageDimension);
+    info.size.height = MaxHostImageDimension;
+}
+} // Anonymous namespace
 
 ImageInfo::ImageInfo(const TICEntry& config) noexcept {
     forced_flushed = config.IsPitchLinear() && !Settings::values.use_reactive_flushing.GetValue();
@@ -87,6 +119,9 @@ ImageInfo::ImageInfo(const TICEntry& config) noexcept {
         size.width = config.Width();
         size.height = config.Height();
         resources.layers = config.BaseLayer() + 1;
+        if (type == ImageType::Linear) {
+            FitPitchLinearToHost(*this);
+        }
         break;
     case TextureType::Texture2DArray:
         type = ImageType::e2D;
@@ -158,6 +193,7 @@ ImageInfo::ImageInfo(const Maxwell3D::Regs::RenderTargetConfig& ct,
             .height = ct.height,
             .depth = 1,
         };
+        FitPitchLinearToHost(*this);
         return;
     }
     size.width = ct.width;
@@ -205,6 +241,7 @@ ImageInfo::ImageInfo(const Maxwell3D::Regs::Zeta& zt, const Maxwell3D::Regs::Zet
                Maxwell3D::Regs::TileMode::DimensionControl::DefineArraySize);
         type = ImageType::Linear;
         pitch = size.width * BytesPerBlock(format);
+        FitPitchLinearToHost(*this);
     } else if (zt.tile_mode.dim_control ==
                Maxwell3D::Regs::TileMode::DimensionControl::DefineDepthSize) {
         ASSERT(zt_size.dim_control == Maxwell3D::Regs::ZetaSize::DimensionControl::ArraySizeIsOne);
@@ -240,6 +277,7 @@ ImageInfo::ImageInfo(const Fermi2D::Surface& config) noexcept {
             .depth = 1,
         };
         pitch = config.pitch;
+        FitPitchLinearToHost(*this);
     } else {
         type = config.block_depth > 0 ? ImageType::e3D : ImageType::e2D;
 

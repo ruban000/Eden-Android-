@@ -306,6 +306,7 @@ public:
     u32 texture_rescaling_index{};
     u32 image_rescaling_index{};
     u32 pointer_windows_member_index{};
+    u32 split_textures_member_index{};
 
     Id render_area_push_constant{};
     u32 render_are_member_index{};

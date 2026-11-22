@@ -489,6 +489,9 @@ void VisitUsages(Info& info, IR::Inst& inst) {
     case IR::Opcode::IsImageScaled:
         info.uses_rescaling_uniform = true;
         break;
+    case IR::Opcode::IsTextureSplit:
+        info.uses_split_textures = true;
+        break;
     case IR::Opcode::LaneId:
         info.uses_subgroup_invocation_id = true;
         break;

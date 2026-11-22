@@ -678,6 +678,11 @@ void EmitIsTextureScaled(EmitContext& ctx, IR::Inst& inst, const IR::Value& inde
     ctx.AddU1("{}=(ftou(scaling.x)&{})!=0;", inst, 1u << image_index);
 }
 
+void EmitIsTextureSplit(EmitContext& ctx, IR::Inst& inst, const IR::Value& index) {
+    // Split pitch linear textures are only implemented on Vulkan
+    ctx.AddU1("{}=false;", inst);
+}
+
 void EmitIsImageScaled(EmitContext& ctx, IR::Inst& inst, const IR::Value& index) {
     if (!index.IsImmediate()) {
         throw NotImplementedException("Non-constant texture rescaling");

@@ -495,6 +495,8 @@ PipelineCache::PipelineCache(Tegra::MaxwellDeviceMemoryManager& device_memory_,
         .support_attribute_texture_handle = true,
     };
     host_info.ApplyDescriptorLimitPolicy();
+    // Pitch linear textures taller than the host limit are stored as two layers
+    host_info.support_split_textures = true;
     // Pointer windows are only bound by graphics pipelines and need 64-bit integers in shaders
     graphics_host_info = host_info;
     graphics_host_info.support_pointer_windows = device.IsShaderInt64Supported();

@@ -1038,7 +1038,7 @@ void EmitContext::DefineGlobalMemoryFunctions(const Info& info) {
 }
 
 void EmitContext::DefineRescalingInput(const Info& info) {
-    if (!info.uses_rescaling_uniform && !info.uses_pointer_windows) {
+    if (!info.uses_rescaling_uniform && !info.uses_pointer_windows && !info.uses_split_textures) {
         return;
     }
     if (profile.unified_descriptor_binding) {
@@ -1049,7 +1049,7 @@ void EmitContext::DefineRescalingInput(const Info& info) {
 }
 
 void EmitContext::DefineRescalingInputPushConstant(const Info& info) {
-    boost::container::static_vector<Id, 4> members{};
+    boost::container::static_vector<Id, 5> members{};
     u32 member_index{0};
 
     rescaling_textures_type = TypeArray(U32[1], Const(4u));
@@ -1065,6 +1065,11 @@ void EmitContext::DefineRescalingInputPushConstant(const Info& info) {
     if (stage != Stage::Compute) {
         members.push_back(F32[1]);
         rescaling_downfactor_member_index = member_index++;
+    }
+    // Members in increasing offset order
+    if (info.uses_split_textures) {
+        members.push_back(U32[1]);
+        split_textures_member_index = member_index++;
     }
     if (info.uses_pointer_windows) {
         const Id windows_type{TypeArray(U32[NUM_POINTER_WINDOW_WORDS],
@@ -1091,6 +1096,11 @@ void EmitContext::DefineRescalingInputPushConstant(const Info& info) {
                        spv::Decoration::Offset,
                        static_cast<u32>(offsetof(RescalingLayout, down_factor)));
         MemberName(push_constant_struct, rescaling_downfactor_member_index, "down_factor");
+    }
+    if (info.uses_split_textures) {
+        MemberDecorate(push_constant_struct, split_textures_member_index, spv::Decoration::Offset,
+                       SPLIT_TEXTURES_LAYOUT_OFFSET);
+        MemberName(push_constant_struct, split_textures_member_index, "split_textures");
     }
     if (info.uses_pointer_windows) {
         MemberDecorate(push_constant_struct, pointer_windows_member_index,

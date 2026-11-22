@@ -765,6 +765,23 @@ Id EmitIsTextureScaled(EmitContext& ctx, const IR::Value& index) {
     }
 }
 
+Id EmitIsTextureSplit(EmitContext& ctx, const IR::Value& index) {
+    if (!ctx.profile.unified_descriptor_binding || !index.IsImmediate()) {
+        return ctx.false_value;
+    }
+    const u32 index_value{index.U32() + ctx.texture_rescaling_index};
+    if (index_value >= 32) {
+        // Only the first 32 textures of a pipeline can be flagged as split
+        return ctx.false_value;
+    }
+    const Id push_constant_u32{ctx.TypePointer(spv::StorageClass::PushConstant, ctx.U32[1])};
+    const Id pointer{ctx.OpAccessChain(push_constant_u32, ctx.rescaling_push_constants,
+                                       ctx.Const(ctx.split_textures_member_index))};
+    const Id word{ctx.OpLoad(ctx.U32[1], pointer)};
+    const Id bit{ctx.OpBitwiseAnd(ctx.U32[1], word, ctx.Const(1u << index_value))};
+    return ctx.OpINotEqual(ctx.U1, bit, ctx.u32_zero_value);
+}
+
 Id EmitIsImageScaled(EmitContext& ctx, const IR::Value& index) {
     if (ctx.profile.unified_descriptor_binding) {
         const Id member_index{ctx.Const(ctx.rescaling_images_member_index)};
