@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright 2025 Eden Emulator Project
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 package org.yuzu.yuzu_emu.features.settings.model.view
@@ -23,7 +23,8 @@ class PathSetting(
     enum class PathType {
         SAVE_DATA,
         NAND,
-        SDMC
+        SDMC,
+        SCREENSHOTS
     }
 
     fun getCurrentPath(): String = currentPathGetter()

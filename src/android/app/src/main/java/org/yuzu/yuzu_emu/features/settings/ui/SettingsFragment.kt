@@ -300,9 +300,61 @@ private fun getPlayerIndex(): Int =
             if (oldPath != path) {
                 promptSaveMigration(pathSetting, oldPath, path)
             }
+        } else if (pathSetting.pathType == PathSetting.PathType.SCREENSHOTS) {
+            val oldPath = pathSetting.getCurrentPath()
+            if (oldPath != path) {
+                promptScreenshotsMigration(pathSetting, oldPath, path)
+            }
         } else {
             setPathAndNotify(pathSetting, path)
         }
+    }
+
+    private fun promptScreenshotsMigration(pathSetting: PathSetting, fromPath: String, toPath: String) {
+        val sourceDir = File(fromPath)
+        val destDir = File(toPath)
+        if (!sourceDir.exists() || sourceDir.listFiles()?.isEmpty() != false) {
+            setPathAndNotify(pathSetting, toPath)
+            return
+        }
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.migrate_screenshots)
+            .setMessage(R.string.migrate_screenshots_question)
+            .setPositiveButton(R.string.confirm) { _, _ ->
+                migrateScreenshots(pathSetting, sourceDir, destDir, toPath)
+            }
+            .setNegativeButton(R.string.skip_migration) { _, _ ->
+                setPathAndNotify(pathSetting, toPath)
+            }
+            .setNeutralButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun migrateScreenshots(
+        pathSetting: PathSetting,
+        sourceDir: File,
+        destDir: File,
+        newPath: String
+    ) {
+        Thread {
+            val success = PathUtil.copyDirectory(sourceDir, destDir, overwrite = true)
+            requireActivity().runOnUiThread {
+                if (success) {
+                    setPathAndNotify(pathSetting, newPath)
+                    Toast.makeText(
+                        requireContext(),
+                        R.string.screenshots_migration_complete,
+                        Toast.LENGTH_SHORT
+                    ).show()
+                } else {
+                    Toast.makeText(
+                        requireContext(),
+                        R.string.screenshots_migration_failed,
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }.start()
     }
 
     private fun promptSaveMigration(pathSetting: PathSetting, fromPath: String, toPath: String) {
@@ -407,6 +459,18 @@ private fun getPlayerIndex(): Int =
 
         val currentPath = pathSetting.getCurrentPath()
         val defaultPath = pathSetting.getDefaultPath()
+
+        // Handle Screenshots back
+        if (pathSetting.pathType == PathSetting.PathType.SCREENSHOTS) {
+            val sourceDir = File(currentPath)
+            val destDir = File(defaultPath)
+            if (sourceDir.exists() && sourceDir.listFiles()?.isNotEmpty() == true) {
+                migrateScreenshots(pathSetting, sourceDir, destDir, defaultPath)
+            } else {
+                setPathAndNotify(pathSetting, defaultPath)
+            }
+            return
+        }
 
         MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.reset_to_nand)

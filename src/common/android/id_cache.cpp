@@ -164,10 +164,6 @@ namespace Common::Android {
         return s_on_emulation_stopped;
     }
 
-    jmethodID GetOnScreenshotCaptured() {
-        return s_on_screenshot_captured;
-    }
-
     jmethodID GetOnCaptureButtonPressed() {
         return s_on_capture_button_pressed;
     }
@@ -481,9 +477,6 @@ void Initialize(JavaVM* vm, JNIEnv *env) {
         env->GetStaticMethodID(s_native_library_class, "onEmulationStopped", "(I)V");
     s_on_program_changed =
         env->GetStaticMethodID(s_native_library_class, "onProgramChanged", "(I)V");
-    s_on_screenshot_captured =
-            env->GetStaticMethodID(s_native_library_class, "onScreenshotCaptured",
-                                   "(Ljava/lang/String;)V");
     s_on_capture_button_pressed =
             env->GetStaticMethodID(s_native_library_class, "onCaptureButtonPressed", "()V");
 

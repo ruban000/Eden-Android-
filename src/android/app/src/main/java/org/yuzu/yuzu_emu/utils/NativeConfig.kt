@@ -211,6 +211,15 @@ object NativeConfig {
     @Synchronized
     external fun setSdmcDir(path: String)
 
+    @Synchronized
+    external fun getScreenshotsDir(): String
+
+    @Synchronized
+    external fun getDefaultScreenshotsDir(): String
+
+    @Synchronized
+    external fun setScreenshotsDir(path: String)
+
     /**
      * External Content Provider
      */

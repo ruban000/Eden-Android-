@@ -446,16 +446,6 @@ Result AlbumManager::SaveImage(ApplicationAlbumEntry& out_entry, std::span<const
         return ResultFileCountLimit;
     }
 
-#ifdef ANDROID
-    // Let it know to Kotlin so it mirrors the image into sdcard/Pictures
-    {
-        auto* env = Common::Android::GetEnvForThread();
-        jstring j_path = env->NewStringUTF(file_path.c_str());
-        env->CallStaticVoidMethod(Common::Android::GetNativeLibraryClass(), Common::Android::GetOnScreenshotCaptured(), j_path);
-        env->DeleteLocalRef(j_path);
-    };
-#endif
-
     out_entry = {
         .size = png_image.size(),
         .hash = {},

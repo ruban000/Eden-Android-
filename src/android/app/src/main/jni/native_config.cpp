@@ -619,6 +619,19 @@ void Java_org_yuzu_yuzu_1emu_utils_NativeConfig_setSdmcDir(JNIEnv* env, jobject 
     Common::FS::SetEdenPath(Common::FS::EdenPath::SDMCDir, path);
 }
 
+jstring Java_org_yuzu_yuzu_1emu_utils_NativeConfig_getScreenshotsDir(JNIEnv* env, jobject obj) {
+    return Common::Android::ToJString(env,
+                                      Common::FS::GetEdenPathString(Common::FS::EdenPath::ScreenshotsDir));
+}
+jstring Java_org_yuzu_yuzu_1emu_utils_NativeConfig_getDefaultScreenshotsDir(JNIEnv* env, jobject obj) {
+    return Common::Android::ToJString(env,
+                                      Common::FS::GetEdenPathString(Common::FS::EdenPath::EdenDir) + "/screenshots");
+}
+void Java_org_yuzu_yuzu_1emu_utils_NativeConfig_setScreenshotsDir(JNIEnv* env, jobject obj, jstring jpath) {
+    auto path = Common::Android::GetJString(env, jpath);
+    Common::FS::SetEdenPath(Common::FS::EdenPath::ScreenshotsDir, path);
+}
+
 jobjectArray Java_org_yuzu_yuzu_1emu_utils_NativeConfig_getExternalContentDirs(JNIEnv* env,
                                                                                jobject obj) {
     const auto& dirs = Settings::values.external_content_dirs;

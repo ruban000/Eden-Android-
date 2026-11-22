@@ -44,7 +44,6 @@ jmethodID GetExitEmulationActivity();
 jmethodID GetOnEmulationStarted();
 jmethodID GetOnEmulationStopped();
 jmethodID GetOnProgramChanged();
-jmethodID GetOnScreenshotCaptured();
 jmethodID GetOnCaptureButtonPressed();
 
 jclass GetGameClass();

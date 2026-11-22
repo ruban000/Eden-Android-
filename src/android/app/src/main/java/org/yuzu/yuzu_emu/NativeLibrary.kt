@@ -489,44 +489,6 @@ object NativeLibrary {
     }
 
     /**
-     * Called from native (caps_manager) after a screenshot is saved to private storage.
-     * Mirrors the file with MediaStore so it lands in sdcard/Pictures
-     * and now is visible for every app.
-     */
-    @Keep
-    @JvmStatic
-    fun onScreenshotCaptured(filePath: String) {
-        val context = sEmulationActivity.get() ?: return
-        val sourceFile = java.io.File(filePath)
-        if (!sourceFile.exists()) {
-            Log.warning("[NativeLibrary] (onScreenshotCaptured) File not found: $filePath")
-            return
-        }
-        // Mirror into the public Pictures folder
-        val bitmap = android.graphics.BitmapFactory.decodeFile(filePath) ?: run {
-            Log.error("[NativeLibrary] (onScreenshotCaptured) Failed to decode $filePath")
-            return
-        }
-        val uri = FileUtil.saveScreenshotToGallery(context, bitmap, customFilename = sourceFile.name)
-        bitmap.recycle()
-        android.os.Handler(android.os.Looper.getMainLooper()).post {
-            if (uri != null) {
-                android.widget.Toast.makeText(
-                    context,
-                    context.getString(R.string.screenshot_saved),
-                    android.widget.Toast.LENGTH_SHORT
-                ).show()
-            } else {
-                android.widget.Toast.makeText(
-                    context,
-                    context.getString(R.string.screenshot_failed),
-                    android.widget.Toast.LENGTH_SHORT
-                ).show()
-            }
-        }
-    }
-
-    /**
      * Logs the Yuzu version, Android version and, CPU.
      */
     external fun logDeviceInfo()

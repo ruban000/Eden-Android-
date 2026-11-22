@@ -1611,6 +1611,17 @@ class SettingsFragmentPresenter(
                     pathSetter = { path -> NativeConfig.setSdmcDir(path) }
                 )
             )
+            add(
+                PathSetting(
+                    titleId = R.string.custom_screenshots_directory,
+                    descriptionId = R.string.custom_screenshots_directory_description,
+                    iconId = R.drawable.ic_folder_open,
+                    pathType = PathSetting.PathType.SCREENSHOTS,
+                    defaultPathGetter = { NativeConfig.getDefaultScreenshotsDir() },
+                    currentPathGetter = { NativeConfig.getScreenshotsDir() },
+                    pathSetter = { path -> NativeConfig.setScreenshotsDir(path) }
+                )
+            )
         }
     }
 }
