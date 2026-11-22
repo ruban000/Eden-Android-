@@ -24,10 +24,6 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.R as MaterialR
 import org.yuzu.yuzu_emu.R
 
-/**
- * Material alert dialogs with EdenCard chrome on every color preset; synthwave
- * [R.drawable.eden_dialog_background] when the Eden static color theme is selected.
- */
 object EdenDialog {
     private const val CHROME_APPLIED_TAG_KEY = 0x07E00001
     private const val SYNTHWAVE_ROTATION_MS = 7_000L
@@ -101,9 +97,6 @@ object EdenDialog {
         )
     }
 
-    /**
-     * Programmatic [eden_dialog_background] with a continuous 360° sweep gradient rotation.
-     */
     private class SynthwaveDialogFrameDrawable(
         context: Context,
         private val decor: View,
