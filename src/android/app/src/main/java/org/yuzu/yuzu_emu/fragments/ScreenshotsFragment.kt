@@ -1,6 +1,3 @@
-// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
-// SPDX-License-Identifier: GPL-3.0-or-later
-
 package org.yuzu.yuzu_emu.fragments
 
 import android.content.Intent
@@ -15,15 +12,19 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
-import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.preference.PreferenceManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.transition.MaterialSharedAxis
+import kotlinx.serialization.json.Json
 import org.yuzu.yuzu_emu.R
+import org.yuzu.yuzu_emu.YuzuApplication
 import org.yuzu.yuzu_emu.adapters.ScreenshotAdapter
 import org.yuzu.yuzu_emu.databinding.FragmentScreenshotsBinding
+import org.yuzu.yuzu_emu.layout.AutofitGridLayoutManager
+import org.yuzu.yuzu_emu.model.Game
 import org.yuzu.yuzu_emu.model.Screenshot
 import org.yuzu.yuzu_emu.utils.DirectoryInitialization
-import org.yuzu.yuzu_emu.utils.NativeConfig
+import org.yuzu.yuzu_emu.utils.GameHelper
 import org.yuzu.yuzu_emu.utils.ViewUtils.setVisible
 import org.yuzu.yuzu_emu.utils.ViewUtils.updateMargins
 import java.io.File
@@ -34,6 +35,9 @@ import java.util.Locale
 class ScreenshotsFragment : Fragment() {
     private var _binding: FragmentScreenshotsBinding? = null
     private val binding get() = _binding!!
+
+    private var allScreenshots = listOf<Screenshot>()
+    private var selectedFilterTitle: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -58,39 +62,116 @@ class ScreenshotsFragment : Fragment() {
             requireActivity().onBackPressedDispatcher.onBackPressed()
         }
 
-        binding.listScreenshots.layoutManager = LinearLayoutManager(requireContext())
+        binding.toolbarScreenshots.inflateMenu(R.menu.menu_screenshots)
+        binding.toolbarScreenshots.setOnMenuItemClickListener { item ->
+            if (item.itemId == R.id.action_filter) {
+                showFilterDialog()
+                true
+            } else {
+                false
+            }
+        }
+
+        val columnWidth = resources.getDimensionPixelSize(R.dimen.screenshot_column_width)
+        binding.listScreenshots.layoutManager = AutofitGridLayoutManager(requireContext(), columnWidth)
+
         loadScreenshots()
         setInsets()
     }
 
     private fun loadScreenshots() {
+        val gameTitleMap = buildGameTitleMap()
         val dir = File(DirectoryInitialization.screenshotsDirectory)
         val files = dir.listFiles { _, name -> name.endsWith(".png", ignoreCase = true) }
             ?.sortedByDescending { it.lastModified() }
             ?: emptyList()
 
-        if (files.isEmpty()) {
+        val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+        allScreenshots = files.map { file ->
+            val parts = file.nameWithoutExtension.split("_")
+            val programIdHex = if (parts.isNotEmpty()) parts[0].uppercase(Locale.US) else "0000000000000000"
+            val gameTitle = gameTitleMap[programIdHex] ?: getString(R.string.unknown)
+            val formattedDate = dateFormat.format(Date(file.lastModified()))
+            Screenshot(file, programIdHex, gameTitle, formattedDate)
+        }
+
+        applyCurrentFilter()
+    }
+
+    private fun applyCurrentFilter() {
+        val filteredList = if (selectedFilterTitle != null) {
+            allScreenshots.filter { it.gameTitle == selectedFilterTitle }
+        } else {
+            allScreenshots
+        }
+
+        if (filteredList.isEmpty()) {
             binding.listScreenshots.setVisible(false)
             binding.layoutEmpty.setVisible(true)
-            return
+        } else {
+            binding.listScreenshots.setVisible(true)
+            binding.layoutEmpty.setVisible(false)
+            binding.listScreenshots.adapter = ScreenshotAdapter(
+                filteredList,
+                onShareClick = { screenshot -> shareScreenshot(screenshot) },
+                onDeleteClick = { screenshot -> confirmDeleteScreenshot(screenshot) }
+            )
+        }
+    }
+
+    private fun showFilterDialog() {
+        if (allScreenshots.isEmpty()) return
+
+        val uniqueTitles = allScreenshots.map { it.gameTitle }.distinct().sorted()
+        val filterOptions = listOf(getString(R.string.all_games)) + uniqueTitles
+
+        val selectedIndex = if (selectedFilterTitle == null) {
+            0
+        } else {
+            val idx = uniqueTitles.indexOf(selectedFilterTitle)
+            if (idx >= 0) idx + 1 else 0
         }
 
-        binding.listScreenshots.setVisible(true)
-        binding.layoutEmpty.setVisible(false)
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.filter)
+            .setSingleChoiceItems(filterOptions.toTypedArray(), selectedIndex) { dialog, which ->
+                selectedFilterTitle = if (which == 0) null else filterOptions[which]
+                applyCurrentFilter()
+                dialog.dismiss()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
 
-        val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
-        val screenshots = files.map { file ->
-            val parts = file.nameWithoutExtension.split("_")
-            val programId = if (parts.isNotEmpty()) parts[0].uppercase(Locale.US) else "0000000000000000"
-            val formattedDate = dateFormat.format(Date(file.lastModified()))
-            Screenshot(file, programId, formattedDate)
+    private fun buildGameTitleMap(): Map<String, String> {
+        val games = if (GameHelper.cachedGameList.isNotEmpty()) {
+            GameHelper.cachedGameList
+        } else {
+            val context = YuzuApplication.appContext
+            val preferences = PreferenceManager.getDefaultSharedPreferences(context)
+            val storedGames = preferences.getStringSet(GameHelper.KEY_GAMES, emptySet()) ?: emptySet()
+            storedGames.mapNotNull {
+                try {
+                    Json.decodeFromString<Game>(it)
+                } catch (_: Exception) {
+                    null
+                }
+            }
         }
 
-        binding.listScreenshots.adapter = ScreenshotAdapter(
-            screenshots,
-            onShareClick = { screenshot -> shareScreenshot(screenshot) },
-            onDeleteClick = { screenshot -> confirmDeleteScreenshot(screenshot) }
-        )
+        val map = mutableMapOf<String, String>()
+        games.forEach { game ->
+            if (game.title.isNotBlank()) {
+                val parsed = game.programId.toULongOrNull()
+                    ?: game.programId.toULongOrNull(16)
+                    ?: runCatching { java.lang.Long.parseUnsignedLong(game.programId) }.getOrNull()?.toULong()
+                if (parsed != null && parsed != 0UL) {
+                    val hex = String.format(Locale.US, "%016X", parsed.toLong())
+                    map[hex] = game.title
+                }
+            }
+        }
+        return map
     }
 
     private fun shareScreenshot(screenshot: Screenshot) {

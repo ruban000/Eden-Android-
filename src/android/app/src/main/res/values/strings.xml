@@ -1442,6 +1442,8 @@
     <string name="delete_screenshot">Delete screenshot</string>
     <string name="delete_screenshot_confirmation">Are you sure you want to delete this screenshot?</string>
     <string name="screenshot_deleted">Screenshot deleted</string>
+    <string name="all_games">All Games</string>
+    <string name="filter">Filter</string>
 
     <!-- Licenses screen strings -->
     <string name="licenses">Licenses</string>

@@ -8,5 +8,6 @@ import java.io.File
 data class Screenshot(
     val file: File,
     val programIdHex: String,
+    val gameTitle: String,
     val formattedDate: String
 )

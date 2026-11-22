@@ -23,8 +23,8 @@ class ScreenshotAdapter(
 
     inner class ScreenshotViewHolder(val binding: CardScreenshotBinding) : AbstractViewHolder<Screenshot>(binding) {
         override fun bind(model: Screenshot) {
-            binding.textTitle.text = model.programIdHex
-            binding.textTimestamp.text = model.formattedDate
+            binding.textTitle.text = model.gameTitle
+            binding.textTimestamp.text = "${model.formattedDate} • ${model.programIdHex}"
 
             binding.imageScreenshot.setImageURI(Uri.fromFile(model.file))
 
