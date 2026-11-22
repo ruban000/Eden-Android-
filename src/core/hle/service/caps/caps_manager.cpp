@@ -18,10 +18,6 @@
 #include "core/hle/service/service.h"
 #include "core/hle/service/sm/sm.h"
 
-#ifdef ANDROID
-#include "common/android/id_cache.h"
-#endif
-
 namespace Service::Capture {
 
 AlbumManager::AlbumManager(Core::System& system_) : system{system_} {}
