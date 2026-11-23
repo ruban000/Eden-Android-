@@ -41,12 +41,6 @@ if (GENSHIN_SPOOF)
     add_compile_definitions(GENSHIN_SPOOF)
 endif()
 
-# pch (needed for modules) helps prevent GMF leaks (thank you gcc)
-if (CXX_GCC)
-    add_library(GlobalPCH INTERFACE)
-    target_precompile_headers(GlobalPCH INTERFACE <bits/stdc++.h>)
-endif()
-
 # Build ID (mingw only right now)
 # Pretty much just refers to the CI "target" for this build
 if (NOT BUILD_ID)
@@ -259,6 +253,12 @@ else()
         set(CMAKE_CXX_ARCHIVE_CREATE "<CMAKE_AR> qcTP <TARGET> <LINK_FLAGS> <OBJECTS>")
         set(CMAKE_CXX_ARCHIVE_APPEND "<CMAKE_AR> qTP  <TARGET> <LINK_FLAGS> <OBJECTS>")
     endif()
+endif()
+
+# pch (needed for modules) helps prevent GMF leaks (thank you gcc)
+if (CXX_GCC)
+    add_library(GlobalPCH INTERFACE)
+    target_precompile_headers(GlobalPCH INTERFACE <bits/stdc++.h>)
 endif()
 
 # These externals need their compiler flags to match the rest of the world
