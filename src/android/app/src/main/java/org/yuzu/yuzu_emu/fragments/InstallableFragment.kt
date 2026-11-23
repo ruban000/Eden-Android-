@@ -398,7 +398,12 @@ class InstallableFragment : Fragment() {
             val oldDeviceSaveDataFolder = File(NativeConfig.getSaveDir() +
                     NativeLibrary.getDeviceSaveDataRoot(false))
             if (oldDeviceSaveDataFolder.exists()) {
-                oldDeviceSaveDataFolder.copyRecursively(cacheSaveDir)
+                oldDeviceSaveDataFolder.listFiles()?.forEach { deviceGameFolder ->
+                    val targetInCache = File(cacheSaveDir, deviceGameFolder.name)
+                    if (!targetInCache.exists()) {
+                        deviceGameFolder.copyRecursively(targetInCache)
+                    }
+                }
             }
 
             val futureDeviceSaveDataFolder = File(NativeConfig.getSaveDir() +
