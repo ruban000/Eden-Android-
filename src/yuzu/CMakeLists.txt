@@ -476,11 +476,9 @@ endif()
 target_link_libraries(yuzu PRIVATE OpenSSL::SSL OpenSSL::Crypto SDL3::SDL3)
 
 # pch (needed for modules) helps prevent GMF leaks (thank you gcc)
-if (NOT MSVC)
-    add_library(YuzuPCH INTERFACE)
-    target_precompile_headers(YuzuPCH INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/qt_pch.h)
-    target_link_libraries(yuzu PUBLIC YuzuPCH)
-endif()
+add_library(YuzuPCH INTERFACE)
+target_precompile_headers(YuzuPCH INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/qt_pch.h)
+target_link_libraries(yuzu PUBLIC YuzuPCH)
 
 create_target_directory_groups(yuzu)
 
