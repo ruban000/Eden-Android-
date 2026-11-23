@@ -14,7 +14,7 @@
 #include <QColor>
 #include <QString>
 #include <QWidget>
-#include <qobjectdefs.h>
+
 #include <vulkan/vulkan_core.h>
 #include "common/common_types.h"
 #include "common/settings_enums.h"

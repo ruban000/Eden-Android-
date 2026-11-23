@@ -41,6 +41,12 @@ if (GENSHIN_SPOOF)
     add_compile_definitions(GENSHIN_SPOOF)
 endif()
 
+# pch (needed for modules) helps prevent GMF leaks (thank you gcc)
+if (NOT MSVC)
+    add_library(GlobalPCH INTERFACE)
+    target_precompile_headers(GlobalPCH INTERFACE <bits/stdc++.h>)
+endif()
+
 # Build ID (mingw only right now)
 # Pretty much just refers to the CI "target" for this build
 if (NOT BUILD_ID)

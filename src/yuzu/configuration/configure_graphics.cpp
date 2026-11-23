@@ -19,13 +19,6 @@
 #include <QSlider>
 #include <QStandardItemModel>
 #include <QStringLiteral>
-#include <QtCore/qobjectdefs.h>
-#include <qabstractbutton.h>
-#include <qboxlayout.h>
-#include <qcombobox.h>
-#include <qcoreevent.h>
-#include <qglobal.h>
-#include <qgridlayout.h>
 #include <vulkan/vulkan_core.h>
 
 #include "common/common_types.h"

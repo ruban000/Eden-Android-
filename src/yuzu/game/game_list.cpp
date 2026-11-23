@@ -20,7 +20,6 @@
 #include <QScrollerProperties>
 #include <QToolButton>
 #include <QVariantAnimation>
-#include <qlayoutitem.h>
 
 #include "common/common_types.h"
 #include "core/core.h"

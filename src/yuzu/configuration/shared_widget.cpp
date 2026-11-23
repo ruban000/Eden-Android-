@@ -35,11 +35,7 @@
 #include <QStyle>
 #include <QValidator>
 #include <QVariant>
-#include <QtCore/qglobal.h>
-#include <QtCore/qobjectdefs.h>
 #include <format>
-#include <qglobal.h>
-#include <qnamespace.h>
 
 #include "common/assert.h"
 #include "common/common_types.h"

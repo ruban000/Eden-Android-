@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <QFileInfo>
-#include <qnamespace.h>
+
 #include "mod_select_dialog.h"
 #include "ui_mod_select_dialog.h"
 

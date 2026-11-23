@@ -14,7 +14,7 @@
 #include <QString>
 #include <QStringLiteral>
 #include <QWidget>
-#include <qobjectdefs.h>
+
 #include "qt_common/config/shared_translation.h"
 
 class QCheckBox;
