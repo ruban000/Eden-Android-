@@ -1702,10 +1702,20 @@ jstring Java_org_yuzu_yuzu_1emu_NativeLibrary_getSavePath(JNIEnv* env, jobject j
         is_device_save = (control->GetDefaultNormalSaveSize() == 0 &&
                           control->GetDeviceSaveDataSize() > 0);
     } else {
-        const auto device_save_path = FileSys::SaveDataFactory::GetFullPath(
-                {}, vfsSaveDir, FileSys::SaveDataSpaceId::User, FileSys::SaveDataType::Device,
-                program_id, {}, 0);
-        is_device_save = Common::FS::IsDir(Common::FS::ConcatPathSafe(saveDir, device_save_path));
+        // Check if the user save path exists first
+        const auto user_save_path = FileSys::SaveDataFactory::GetFullPath(
+                {}, vfsSaveDir, FileSys::SaveDataSpaceId::User, FileSys::SaveDataType::Account,
+                program_id, user_id->AsU128(), 0);
+        const bool has_user_save = Common::FS::IsDir(Common::FS::ConcatPathSafe(saveDir, user_save_path));
+        if (has_user_save) {
+            is_device_save = false;
+        } else {
+            // Only treat as device save if user save doesn't exist
+            const auto device_save_path = FileSys::SaveDataFactory::GetFullPath(
+                    {}, vfsSaveDir, FileSys::SaveDataSpaceId::User, FileSys::SaveDataType::Device,
+                    program_id, {}, 0);
+            is_device_save = Common::FS::IsDir(Common::FS::ConcatPathSafe(saveDir, device_save_path));
+        }
     }
     const auto save_data_path = FileSys::SaveDataFactory::GetFullPath(
             {}, vfsSaveDir, FileSys::SaveDataSpaceId::User,
