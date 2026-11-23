@@ -42,7 +42,7 @@ if (GENSHIN_SPOOF)
 endif()
 
 # pch (needed for modules) helps prevent GMF leaks (thank you gcc)
-if (NOT MSVC)
+if (CXX_GCC)
     add_library(GlobalPCH INTERFACE)
     target_precompile_headers(GlobalPCH INTERFACE <bits/stdc++.h>)
 endif()
