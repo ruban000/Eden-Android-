@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <random>
-#include <frozen/string.h>
 #include "common/settings.h"
 #include "common/random.h"
 #include "settings_generator.h"
