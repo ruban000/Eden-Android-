@@ -9,12 +9,13 @@
 #include <array>
 #include <atomic>
 #include <vector>
+
 #include <QByteArray>
 #include <QMetaType>
 #include <QString>
 #include <QStringList>
 #include <QVector>
-#include <qdir.h>
+
 #include "common/common_types.h"
 #include "common/settings.h"
 #include "common/settings_enums.h"

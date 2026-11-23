@@ -19,9 +19,6 @@
 #include <QMessageBox>
 #include <QStyle>
 #include <format>
-#include <qnamespace.h>
-#include <qregularexpression.h>
-#include <qvalidator.h>
 
 QPixmap NewUserDialog::DefaultAvatar() {
     QPixmap icon;

@@ -12,7 +12,6 @@
 #include <glad/glad.h>
 #endif
 
-#include <QtCore/qglobal.h>
 #include "common/settings_enums.h"
 
 #include "qt_common/config/uisettings.h"
@@ -41,7 +40,6 @@
 #include <QStringLiteral>
 #include <QSurfaceFormat>
 #include <QWindow>
-#include <QtCore/qobjectdefs.h>
 
 #ifdef HAS_OPENGL
 #include <QOffscreenSurface>

@@ -24,7 +24,6 @@
 #include <QPushButton>
 #include <QTimer>
 #include <QTranslator>
-#include <qaction.h>
 
 #include "common/common_types.h"
 #include "common/settings_enums.h"

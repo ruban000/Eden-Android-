@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include <qdebug.h>
 #include "core/core.h"
 #include "core/cpu_manager.h"
 #include "emu_thread.h"

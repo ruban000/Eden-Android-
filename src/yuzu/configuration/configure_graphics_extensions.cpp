@@ -8,7 +8,7 @@
 #include <QCheckBox>
 #include <QLabel>
 #include <QSlider>
-#include <qnamespace.h>
+
 #include "common/settings.h"
 #include "core/core.h"
 #include "qt_common/config/shared_translation.h"

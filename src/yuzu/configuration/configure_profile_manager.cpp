@@ -18,8 +18,6 @@
 #include <QMessageBox>
 #include <QStandardItemModel>
 #include <QTreeView>
-#include <qnamespace.h>
-#include <qtreeview.h>
 
 #include "common/assert.h"
 #include "common/fs/path_util.h"
