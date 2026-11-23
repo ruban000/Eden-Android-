@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 # amd64 MSVC cross-comp thru clang-cl + xwin
 # TODO for future: automatically fetch and install xwin
 
