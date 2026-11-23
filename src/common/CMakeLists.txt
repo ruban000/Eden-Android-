@@ -243,7 +243,11 @@ else()
 endif()
 
 target_link_libraries(common PRIVATE OpenSSL::SSL hydro::carbon jacinth::jacinth)
-target_link_libraries(common PUBLIC Boost::filesystem Boost::context GlobalPCH)
+target_link_libraries(common PUBLIC Boost::filesystem Boost::context)
+
+if (CXX_GCC)
+    target_link_libraries(common PUBLIC GlobalPCH)
+endif()
 
 if (lz4_ADDED)
     target_include_directories(common PRIVATE ${lz4_SOURCE_DIR}/lib)

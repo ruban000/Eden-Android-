@@ -94,10 +94,8 @@ if (UNIX AND NOT APPLE)
 endif()
 
 # pch (needed for modules) helps prevent GMF leaks (thank you gcc)
-if (NOT MSVC)
-    add_library(QtCommonPCH INTERFACE)
-    target_precompile_headers(QtCommonPCH INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/qt_pch.h)
-    target_link_libraries(qt_common PUBLIC QtCommonPCH)
-endif()
+add_library(QtCommonPCH INTERFACE)
+target_precompile_headers(QtCommonPCH INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/qt_pch.h)
+target_link_libraries(qt_common PUBLIC QtCommonPCH)
 
 create_target_directory_groups(qt_common)
