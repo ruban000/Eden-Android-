@@ -46,6 +46,12 @@ enum class ImageFlagBits : u32 {
     AsynchronousDecode = 1 << 16,
     IsDecoding = 1 << 17, ///< Is currently being decoded asynchronously.
     SparseUpload = 1 << 18, ///< Marks sparse texture for async or GPU upload.
+
+    ReadProtected = 1 << 19, ///< CPU reads of this image's pages are blocked until it is flushed
+                             ///< (reactive flushing, see TextureCache::ReconcileReadProtect).
+    GpuWritten = 1 << 20,    ///< Written by the GPU since the last flush. Unlike GpuModified this
+                             ///< survives invalidation, so per-frame render targets are not
+                             ///< re-protected every frame.
 };
 DECLARE_ENUM_FLAG_OPERATORS(ImageFlagBits)
 

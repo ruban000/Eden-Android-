@@ -480,6 +480,18 @@ public:
     void RasterizerMarkRegionCached(Common::ProcessAddress vaddr, u64 size, bool cached) override;
 
     /**
+     * Blocks or restores CPU read access to an address range, on top of the cached-page tracking.
+     * Used by reactive flushing so that only pages holding unflushed GPU texture data fault on
+     * CPU reads. Called with reference-counted transitions from the device memory manager.
+     *
+     * @param vaddr   The virtual address of the start of the range.
+     * @param size    The size of the range in bytes.
+     * @param protect True to block CPU reads, false to restore the permissions implied by the
+     *                cached state of each page.
+     */
+    void RasterizerSetReadProtect(Common::ProcessAddress vaddr, u64 size, bool protect) override;
+
+    /**
      * Marks each page within the specified address range as debug or non-debug.
      * Debug addresses are not accessible from fastmem pointers.
      *

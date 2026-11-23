@@ -480,6 +480,10 @@ private:
     /// Queue an asynchronous download of an image the CPU reads back after GPU modifications
     void QueuePreemptiveDownload(ImageId image_id);
 
+    /// Brings the CPU read protection of an image in line with its state (reactive flushing).
+    /// Idempotent: only the image's own ReadProtected flag decides whether the counter changes.
+    void ReconcileReadProtect(ImageBase& image, bool force_release = false);
+
     /// Synchronize image aliases, copying data if needed
     void SynchronizeAliases(ImageId image_id);
 

@@ -126,6 +126,11 @@ public:
     // New batch API to update multiple ranges with a single lock acquisition.
     void UpdatePagesCachedBatch(std::span<const std::pair<DAddr, size_t>> ranges, s32 delta);
 
+    // Reference-counted CPU read protection (used by reactive flushing). Pages whose counter goes
+    // 0 -> 1 lose CPU read access, pages whose counter goes 1 -> 0 get it back. Independent of the
+    // cached-page counter above.
+    void UpdatePagesReadProtectCount(DAddr addr, size_t size, s32 delta);
+
 private:
     struct TranslationEntry {
         DAddr guest_page{};
@@ -234,6 +239,7 @@ private:
         (1ULL << (device_virtual_bits - page_bits)) / subentries;
     using CachedPages = std::array<CounterEntry, num_counter_entries>;
     std::unique_ptr<CachedPages> cached_pages;
+    std::unique_ptr<CachedPages> read_protect_pages;
     Common::RangeMutex counter_guard;
     std::mutex mapping_guard;
 

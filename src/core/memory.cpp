@@ -8,9 +8,11 @@
 #include <algorithm>
 #include <cstring>
 #include <mutex>
+#include <shared_mutex>
 #include <span>
 #include <thread>
 #include <type_traits>
+#include <unordered_set>
 #include <vector>
 
 #include "common/assert.h"
@@ -448,6 +450,87 @@ struct Memory::Impl {
         }
     }
 
+    /// Blocks (protect = true) or restores (protect = false) CPU read access to a region, on top of
+    /// the cached-page tracking. Driven by a reference counter in the device memory manager, so it is
+    /// only called when a page's count crosses 0 <-> 1.
+    void RasterizerSetReadProtect(u64 vaddr, u64 size, bool protect) {
+        if (vaddr == 0 || size == 0 || !AddressSpaceContains(*current_page_table, vaddr, size)) {
+            return;
+        }
+        // Without fastmem the page table already routes every access to a cached page through the
+        // slow path, so there is nothing to do.
+        if (!current_page_table->fastmem_arena) {
+            return;
+        }
+
+        const u64 first_page = vaddr >> YUZU_PAGEBITS;
+        const u64 num_pages = ((vaddr + size - 1) >> YUZU_PAGEBITS) - first_page + 1;
+
+        if (protect) {
+            // Record the pages before blocking them, so that a fault right after the protect call
+            // (NCE) already finds them in the set.
+            {
+                std::unique_lock lock{read_protect_mutex};
+                for (u64 i = 0; i < num_pages; ++i) {
+                    read_protected_pages.insert(first_page + i);
+                }
+            }
+            host_buffer->Protect(vaddr, size, Common::MemoryPermission{});
+            return;
+        }
+
+        // Restore: a page that is still cached stays write protected but readable, any other page
+        // goes back to read/write.
+        current_page_table->entries.CommitRegion(first_page, first_page + num_pages);
+
+        u64 run_begin = 0;
+        u64 run_pages = 0;
+        bool run_cached = false;
+        const auto flush_run = [&] {
+            if (run_pages > 0) {
+                const Common::MemoryPermission perm =
+                    run_cached ? Common::MemoryPermission::Read : Common::MemoryPermission::ReadWrite;
+                host_buffer->Protect(run_begin << YUZU_PAGEBITS, run_pages << YUZU_PAGEBITS, perm);
+            }
+            run_pages = 0;
+        };
+        for (u64 i = 0; i < num_pages; ++i) {
+            const auto& entry = current_page_table->entries.GetUnchecked(first_page + i);
+            const bool cached = entry.Type() == Common::PageType::RasterizerCachedMemory;
+            if (run_pages > 0 && cached != run_cached) {
+                flush_run();
+            }
+            if (run_pages == 0) {
+                run_begin = first_page + i;
+                run_cached = cached;
+            }
+            ++run_pages;
+        }
+        flush_run();
+
+        // Forget the pages only once their permissions are back, so a fault can never miss them.
+        std::unique_lock lock{read_protect_mutex};
+        for (u64 i = 0; i < num_pages; ++i) {
+            read_protected_pages.erase(first_page + i);
+        }
+    }
+
+    /// True if any page of the range is currently blocked by RasterizerSetReadProtect.
+    bool IsReadProtected(u64 vaddr, u64 size) {
+        std::shared_lock lock{read_protect_mutex};
+        if (read_protected_pages.empty()) {
+            return false;
+        }
+        const u64 first_page = vaddr >> YUZU_PAGEBITS;
+        const u64 last_page = (vaddr + (size != 0 ? size - 1 : 0)) >> YUZU_PAGEBITS;
+        for (u64 page = first_page; page <= last_page; ++page) {
+            if (read_protected_pages.contains(page)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     void RasterizerMarkRegionCached(u64 vaddr, u64 size, bool cached) {
         if (vaddr == 0 || !AddressSpaceContains(*current_page_table, vaddr, size)) {
             return;
@@ -455,7 +538,13 @@ struct Memory::Impl {
 
         if (current_page_table->fastmem_arena) {
             Common::MemoryPermission perm{};
-            if (!Settings::values.use_reactive_flushing.GetValue() || !cached) {
+            // Reactive flushing: OpenGL still relies on blocking reads of every cached page (its
+            // GetFlushArea also consults the buffer cache). Other backends keep cached pages
+            // readable and block reads only on pages holding unflushed GPU texture data, see
+            // RasterizerSetReadProtect.
+            const bool block_reads =
+                cached && Settings::values.use_reactive_flushing.GetValue() && Settings::IsOpenGL();
+            if (!block_reads) {
                 perm |= Common::MemoryPermission::Read;
             }
             if (!cached) {
@@ -769,6 +858,8 @@ struct Memory::Impl {
     Common::PageTable* current_page_table = nullptr;
 
     std::array<VideoCore::RasterizerDownloadArea, Core::Hardware::NUM_CPU_CORES> rasterizer_read_areas{};
+    std::shared_mutex read_protect_mutex;
+    std::unordered_set<u64> read_protected_pages;
     std::array<GPUDirtyState, Core::Hardware::NUM_CPU_CORES> rasterizer_write_areas{};
     std::array<Common::ScratchBuffer<u32>, Core::Hardware::NUM_CPU_CORES> scratch_buffers{};
     std::span<Core::GPUDirtyMemoryManager> gpu_dirty_managers;
@@ -961,6 +1052,10 @@ void Memory::RasterizerMarkRegionCached(Common::ProcessAddress vaddr, u64 size, 
     impl->RasterizerMarkRegionCached(GetInteger(vaddr), size, cached);
 }
 
+void Memory::RasterizerSetReadProtect(Common::ProcessAddress vaddr, u64 size, bool protect) {
+    impl->RasterizerSetReadProtect(GetInteger(vaddr), size, protect);
+}
+
 void Memory::MarkRegionDebug(Common::ProcessAddress vaddr, u64 size, bool debug) {
     impl->MarkRegionDebug(GetInteger(vaddr), size, debug);
 }
@@ -984,6 +1079,13 @@ NCEAccessFaultAction Memory::InvalidateNCE(Common::ProcessAddress vaddr, size_t 
 #endif
 
     if (rasterizer) {
+        // Pages blocked by reactive flushing (RasterizerSetReadProtect) fault on every access.
+        // Retrying would fault again forever and invalidating them would drop the GPU data, so the
+        // access has to be emulated: that goes through the slow path, reaches OnCPURead and flushes
+        // the GPU-written data back to guest memory.
+        if (impl->IsReadProtected(GetInteger(vaddr), size)) {
+            return NCEAccessFaultAction::Instruction;
+        }
         if (!impl->TryInvalidateGPUMemory(ptr, size)) {
             return NCEAccessFaultAction::Instruction;
         }
