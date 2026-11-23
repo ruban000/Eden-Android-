@@ -667,6 +667,13 @@ object NativeLibrary {
     external fun getDefaultProfileSaveDataRoot(future: Boolean): String
 
     /**
+     * Gets the root save directory for games that share their save data as
+     * /user/save/000...000/00000000000000... (DeviceSaves)
+     */
+
+    external fun getDeviceSaveDataRoot(future: Boolean): String
+
+    /**
      * Adds a file to the manual filesystem provider in our EmulationSession instance
      * @param path Path to the file we're adding. Can be a string representation of a [Uri] or
      * a normal path

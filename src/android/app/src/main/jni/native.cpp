@@ -1691,10 +1691,36 @@ jstring Java_org_yuzu_yuzu_1emu_NativeLibrary_getSavePath(JNIEnv* env, jobject j
     auto vfsSaveDir = system.GetFilesystem()->OpenDirectory(Common::FS::PathToUTF8String(saveDir),
                                                             FileSys::OpenMode::Read);
 
-    const auto user_save_data_path = FileSys::SaveDataFactory::GetFullPath(
-        {}, vfsSaveDir, FileSys::SaveDataSpaceId::User, FileSys::SaveDataType::Account, program_id,
-        user_id->AsU128(), 0);
-    return Common::Android::ToJString(env, user_save_data_path);
+    // Handles Device Saves
+    bool is_device_save = false;
+
+    // Query NACP metadata from title
+    const FileSys::PatchManager pm{program_id, system.GetFileSystemController(),
+                                   system.GetContentProvider()};
+    const auto control = pm.GetControlMetadata().first;
+    if (control != nullptr) {
+        is_device_save = (control->GetDefaultNormalSaveSize() == 0 &&
+                          control->GetDeviceSaveDataSize() > 0);
+    } else {
+        const auto device_save_path = FileSys::SaveDataFactory::GetFullPath(
+                {}, vfsSaveDir, FileSys::SaveDataSpaceId::User, FileSys::SaveDataType::Device,
+                program_id, {}, 0);
+        is_device_save = Common::FS::IsDir(Common::FS::ConcatPathSafe(saveDir, device_save_path));
+    }
+    const auto save_data_path = FileSys::SaveDataFactory::GetFullPath(
+            {}, vfsSaveDir, FileSys::SaveDataSpaceId::User,
+            is_device_save ? FileSys::SaveDataType::Device : FileSys::SaveDataType::Account,
+            program_id, is_device_save ? u128{} : user_id->AsU128(), 0);
+    return Common::Android::ToJString(env, save_data_path);
+}
+
+jstring Java_org_yuzu_yuzu_1emu_NativeLibrary_getDeviceSaveDataRoot(JNIEnv* env,
+                                                                    jobject jobj,
+                                                                    jboolean jfuture) {
+    if (jfuture) {
+        return Common::Android::ToJString(env, "/user/save/device");
+    }
+    return Common::Android::ToJString(env, "/user/save/0000000000000000/00000000000000000000000000000000");
 }
 
 jstring Java_org_yuzu_yuzu_1emu_NativeLibrary_getDefaultProfileSaveDataRoot(JNIEnv* env,
