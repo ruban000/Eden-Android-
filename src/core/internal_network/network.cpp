@@ -33,7 +33,8 @@
 #include "core/internal_network/network.h"
 #include "core/internal_network/network_interface.h"
 #include "core/internal_network/sockets.h"
-#include "network/network.h"
+
+import network;
 
 namespace Network {
 

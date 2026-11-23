@@ -4,14 +4,20 @@
 // SPDX-FileCopyrightText: Copyright 2017 Citra Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+module;
+
 #include <chrono>
 #include <future>
 #include <utility>
 #include <vector>
-#include "announce_multiplayer_session.h"
+
 #include "common/announce_multiplayer_room.h"
 #include "common/assert.h"
-#include "network/network.h"
+
+module network;
+
+import :session;
+import :network;
 
 namespace Core {
 
@@ -117,7 +123,7 @@ AnnounceMultiplayerSession::~AnnounceMultiplayerSession() {
 }
 
 void AnnounceMultiplayerSession::UpdateBackendData(std::shared_ptr<Network::Room> room) {
-    Network::RoomInformation room_information = room->GetRoomInformation();
+    AnnounceMultiplayerRoom::RoomInformation room_information = room->GetRoomInformation();
     std::vector<AnnounceMultiplayerRoom::Member> memberlist = room->GetRoomMemberList();
     backend->SetRoomInformation(room_information.name, room_information.description,
                                 room_information.port, room_information.member_slots,

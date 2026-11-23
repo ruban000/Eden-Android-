@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
 // SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: Copyright 2017 Citra Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <atomic>
 #include <functional>
@@ -11,15 +12,15 @@
 #include <mutex>
 #include <set>
 #include <thread>
+
 #include "common/announce_multiplayer_room.h"
-#include "common/common_types.h"
 #include "common/thread.h"
 
-namespace Network {
-class Room;
-} // namespace Network
+export module network:session;
 
-namespace Core {
+import :room;
+
+export namespace Core {
 
 /**
  * Instruments AnnounceMultiplayerRoom::Backend.

@@ -1,22 +1,29 @@
 // SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
 // SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: Copyright 2017 Citra Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+module;
+
 #include <algorithm>
 #include <atomic>
-#include <iomanip>
 #include <mutex>
-#include <random>
 #include <regex>
 #include <shared_mutex>
-#include <sstream>
 #include <thread>
+
 #include "common/polyfill_thread.h"
 #include "common/logging.h"
+#include "common/socket_types.h"
+#include "common/announce_multiplayer_room.h"
+
 #include "enet/enet.h"
-#include "network/packet.h"
-#include "network/room.h"
+
+module network;
+
+import :room;
+import :packet;
 
 namespace Network {
 
@@ -25,7 +32,7 @@ public:
     ENetHost* server = nullptr; ///< Network interface.
 
     std::atomic<State> state{State::Closed}; ///< Current state of the room.
-    RoomInformation room_information;        ///< Information about this room.
+    AnnounceMultiplayerRoom::RoomInformation room_information;        ///< Information about this room.
 
     std::string verify_uid;              ///< A GUID which may be used for verification.
     mutable std::mutex verify_uid_mutex; ///< Mutex for verify_uid
@@ -34,8 +41,8 @@ public:
 
     struct Member {
         std::string nickname; ///< The nickname of the member.
-        GameInfo game_info;   ///< The current game of the member
-        IPv4Address fake_ip;  ///< The assigned fake ip address of the member.
+        AnnounceMultiplayerRoom::GameInfo game_info;   ///< The current game of the member
+        Network::IPv4Address fake_ip;  ///< The assigned fake ip address of the member.
         ENetPeer* peer; ///< The remote peer.
     };
     using MemberList = std::vector<Member>;
@@ -93,7 +100,7 @@ public:
      * Returns whether the fake ip address is valid, ie. isn't already taken by someone else in the
      * room.
      */
-    bool IsValidFakeIPAddress(const IPv4Address& address) const;
+    bool IsValidFakeIPAddress(const Network::IPv4Address& address) const;
 
     /**
      * Returns whether a user has mod permissions.
@@ -129,13 +136,13 @@ public:
      * Notifies the member that its connection attempt was successful,
      * and it is now part of the room.
      */
-    void SendJoinSuccess(ENetPeer* client, IPv4Address fake_ip);
+    void SendJoinSuccess(ENetPeer* client, Network::IPv4Address fake_ip);
 
     /**
      * Notifies the member that its connection attempt was successful,
      * and it is now part of the room, and it has been granted mod permissions.
      */
-    void SendJoinSuccessAsMod(ENetPeer* client, IPv4Address fake_ip);
+    void SendJoinSuccessAsMod(ENetPeer* client, Network::IPv4Address fake_ip);
 
     /**
      * Sends a IdHostKicked message telling the client that they have been kicked.
@@ -196,7 +203,7 @@ public:
      * Generates a free MAC address to assign to a new client.
      * The first 3 bytes are the NintendoOUI 0x00, 0x1F, 0x32
      */
-    IPv4Address GenerateFakeIPAddress();
+    Network::IPv4Address GenerateFakeIPAddress();
 
     /**
      * Broadcasts this packet to all members except the sender.
@@ -297,7 +304,7 @@ void Room::RoomImpl::HandleJoinRequest(const ENetEvent* event) {
     std::string nickname;
     packet.Read(nickname);
 
-    IPv4Address preferred_fake_ip;
+    Network::IPv4Address preferred_fake_ip;
     packet.Read(preferred_fake_ip);
 
     u32 client_version;
@@ -543,7 +550,7 @@ bool Room::RoomImpl::IsValidNickname(const std::string& nickname) const {
                        [&nickname](const auto& member) { return member.nickname != nickname; });
 }
 
-bool Room::RoomImpl::IsValidFakeIPAddress(const IPv4Address& address) const {
+bool Room::RoomImpl::IsValidFakeIPAddress(const Network::IPv4Address& address) const {
     // An IP address is valid if it is not already taken by anybody else in the room.
     std::lock_guard lock(member_mutex);
     return std::all_of(members.begin(), members.end(),
@@ -618,7 +625,7 @@ void Room::RoomImpl::SendVersionMismatch(ENetPeer* client) {
     enet_host_flush(server);
 }
 
-void Room::RoomImpl::SendJoinSuccess(ENetPeer* client, IPv4Address fake_ip) {
+void Room::RoomImpl::SendJoinSuccess(ENetPeer* client, Network::IPv4Address fake_ip) {
     Packet packet;
     packet.Write(static_cast<u8>(IdJoinSuccess));
     packet.Write(fake_ip);
@@ -628,7 +635,7 @@ void Room::RoomImpl::SendJoinSuccess(ENetPeer* client, IPv4Address fake_ip) {
     enet_host_flush(server);
 }
 
-void Room::RoomImpl::SendJoinSuccessAsMod(ENetPeer* client, IPv4Address fake_ip) {
+void Room::RoomImpl::SendJoinSuccessAsMod(ENetPeer* client, Network::IPv4Address fake_ip) {
     Packet packet;
     packet.Write(static_cast<u8>(IdJoinSuccessAsMod));
     packet.Write(fake_ip);
@@ -780,17 +787,17 @@ void Room::RoomImpl::BroadcastRoomInformation() {
     enet_host_flush(server);
 }
 
-IPv4Address Room::RoomImpl::GenerateFakeIPAddress() {
+Network::IPv4Address Room::RoomImpl::GenerateFakeIPAddress() {
     // An IP address is valid if it is not already taken by anybody else in the room.
     std::lock_guard lock(member_mutex);
     for (u8 i = 0x01; i < 0xFF; ++i)
         for (u8 j = 0x01; j < 0xFF; ++j) {
-            IPv4Address addr{192, 168, i, j};
+            Network::IPv4Address addr{192, 168, i, j};
             if (std::all_of(members.begin(), members.end(), [&addr](auto const& member) { return member.fake_ip != addr; }))
                 return addr;
         }
     LOG_ERROR(Network, "All addresses are taken");
-    return IPv4Address{192, 168, 0, 0};
+    return Network::IPv4Address{192, 168, 0, 0};
 }
 
 void Room::RoomImpl::HandleProxyPacket(const ENetEvent* event) {
@@ -799,11 +806,11 @@ void Room::RoomImpl::HandleProxyPacket(const ENetEvent* event) {
     in_packet.IgnoreBytes(sizeof(u8)); // Message type
 
     in_packet.IgnoreBytes(sizeof(u8));          // Domain
-    in_packet.IgnoreBytes(sizeof(IPv4Address)); // IP
+    in_packet.IgnoreBytes(sizeof(Network::IPv4Address)); // IP
     in_packet.IgnoreBytes(sizeof(u16));         // Port
 
     in_packet.IgnoreBytes(sizeof(u8)); // Domain
-    IPv4Address remote_ip;
+    Network::IPv4Address remote_ip;
     in_packet.Read(remote_ip);          // IP
     in_packet.IgnoreBytes(sizeof(u16)); // Port
 
@@ -858,9 +865,9 @@ void Room::RoomImpl::HandleLdnPacket(const ENetEvent* event) {
     in_packet.IgnoreBytes(sizeof(u8)); // Message type
 
     in_packet.IgnoreBytes(sizeof(u8));          // LAN packet type
-    in_packet.IgnoreBytes(sizeof(IPv4Address)); // Local IP
+    in_packet.IgnoreBytes(sizeof(Network::IPv4Address)); // Local IP
 
-    IPv4Address remote_ip;
+    Network::IPv4Address remote_ip;
     in_packet.Read(remote_ip); // Remote IP
 
     bool broadcast;
@@ -955,7 +962,7 @@ void Room::RoomImpl::HandleGameInfoPacket(const ENetEvent* event) {
     in_packet.Append(event->packet->data, event->packet->dataLength);
 
     in_packet.IgnoreBytes(sizeof(u8)); // Ignore the message type
-    GameInfo game_info;
+    AnnounceMultiplayerRoom::GameInfo game_info;
     in_packet.Read(game_info.name);
     in_packet.Read(game_info.id);
     in_packet.Read(game_info.version);
@@ -1015,7 +1022,7 @@ Room::~Room() = default;
 bool Room::Create(const std::string& name, const std::string& description,
                   const std::string& server_address, u16 server_port, const std::string& password,
                   const u32 max_connections, const std::string& host_username,
-                  const GameInfo preferred_game,
+                  const AnnounceMultiplayerRoom::GameInfo preferred_game,
                   const Room::BanList& ban_list) {
     ENetAddress address;
     address.host = ENET_HOST_ANY;
@@ -1050,7 +1057,7 @@ Room::State Room::GetState() const {
     return room_impl->state;
 }
 
-const RoomInformation& Room::GetRoomInformation() const {
+const AnnounceMultiplayerRoom::RoomInformation& Room::GetRoomInformation() const {
     return room_impl->room_information;
 }
 
@@ -1064,11 +1071,11 @@ Room::BanList Room::GetBanList() const {
     return {room_impl->username_ban_list, room_impl->ip_ban_list};
 }
 
-std::vector<Member> Room::GetRoomMemberList() const {
-    std::vector<Member> member_list;
+std::vector<AnnounceMultiplayerRoom::Member> Room::GetRoomMemberList() const {
+    std::vector<AnnounceMultiplayerRoom::Member> member_list;
     std::lock_guard lock(room_impl->member_mutex);
     for (const auto& member_impl : room_impl->members) {
-        Member member;
+        AnnounceMultiplayerRoom::Member member;
         member.nickname = member_impl.nickname;
         member.fake_ip = member_impl.fake_ip;
         member.game = member_impl.game_info;

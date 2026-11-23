@@ -25,7 +25,6 @@
 
 #include "common/fs/ryujinx_compat.h"
 #include "main_window.h"
-#include "network/network.h"
 #include "qt_common/discord/discord.h"
 #include "ui_main.h"
 
@@ -353,6 +352,9 @@ __declspec(dllexport) unsigned long NvOptimusEnablement = 0x00000001;
 __declspec(dllexport) int AmdPowerXpressRequestHighPerformance = 1;
 }
 #endif
+
+// Modules
+import network;
 
 constexpr int default_mouse_hide_timeout = 2500;
 constexpr int default_input_update_timeout = 1;

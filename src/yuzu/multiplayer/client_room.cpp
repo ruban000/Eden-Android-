@@ -12,13 +12,14 @@
 #include <QTime>
 #include <QtConcurrentRun>
 #include "common/logging.h"
-#include "network/announce_multiplayer_session.h"
 #include "ui_client_room.h"
 #include "qt_common/game_list/game_list_p.h"
 #include "yuzu/multiplayer/client_room.h"
 #include "yuzu/multiplayer/message.h"
 #include "yuzu/multiplayer/moderation_dialog.h"
 #include "yuzu/multiplayer/state.h"
+
+import network;
 
 ClientRoomWindow::ClientRoomWindow(QWidget* parent)
     : QDialog(parent, Qt::WindowTitleHint | Qt::WindowCloseButtonHint | Qt::WindowSystemMenuHint),
@@ -29,7 +30,7 @@ ClientRoomWindow::ClientRoomWindow(QWidget* parent)
     // setup the callbacks for network updates
     if (auto member = Network::GetRoomMember().lock()) {
         member->BindOnRoomInformationChanged(
-            [this](const Network::RoomInformation& info) { emit RoomInformationChanged(info); });
+            [this](const AnnounceMultiplayerRoom::RoomInformation& info) { emit RoomInformationChanged(info); });
         member->BindOnStateChanged(
             [this](const Network::RoomMember::State& state) { emit StateChanged(state); });
 
@@ -69,7 +70,7 @@ void ClientRoomWindow::RetranslateUi() {
     ui->chat->RetranslateUi();
 }
 
-void ClientRoomWindow::OnRoomUpdate(const Network::RoomInformation& info) {
+void ClientRoomWindow::OnRoomUpdate(const AnnounceMultiplayerRoom::RoomInformation& info) {
     UpdateView();
 }
 

@@ -3,13 +3,16 @@
 // SPDX-FileCopyrightText: Copyright 2017 Citra Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <memory>
-#include "network/room.h"
-#include "network/room_member.h"
 
-namespace Network {
+export module network:network;
+
+import :room;
+import :room_member;
+
+export namespace Network {
 
 /// Initializes and registers the network device, the room, and the room member.
 bool Init();

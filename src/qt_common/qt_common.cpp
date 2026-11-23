@@ -7,7 +7,6 @@
 #include "core/hle/service/filesystem/filesystem.h"
 #include "frontend_common/data_manager.h"
 #include "hid_core/hid_core.h"
-#include "network/network.h"
 #include "qt_common.h"
 
 #include "common/fs/fs.h"
@@ -42,6 +41,8 @@
 #include "common/windows/timer_resolution.h"
 #include "core/core_timing.h"
 #endif
+
+import network;
 
 using namespace Common::Literals;
 

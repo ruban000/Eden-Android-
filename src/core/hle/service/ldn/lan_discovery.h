@@ -25,7 +25,8 @@
 #include "common/result.h"
 #include "core/hle/service/ldn/ldn_results.h"
 #include "core/hle/service/ldn/ldn_types.h"
-#include "network/network.h"
+
+import network;
 
 namespace Service::LDN {
 

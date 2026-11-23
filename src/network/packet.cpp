@@ -1,14 +1,22 @@
 // SPDX-FileCopyrightText: Copyright 2017 Citra Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+module;
+
 #ifdef _WIN32
 #include <winsock2.h>
 #else
 #include <arpa/inet.h>
 #endif
+
 #include <cstring>
 #include <string>
-#include "network/packet.h"
+
+#include "common/common_types.h"
+
+module network;
+
+import :packet;
 
 namespace Network {
 

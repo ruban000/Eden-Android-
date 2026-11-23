@@ -6,8 +6,10 @@
 #pragma once
 
 #include <QWidget>
-#include "network/announce_multiplayer_session.h"
-#include "network/room_member.h"
+
+#include "common/web_result.h"
+
+import network;
 
 class QStandardItemModel;
 class GameListModel;

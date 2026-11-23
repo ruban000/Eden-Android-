@@ -21,8 +21,9 @@
 #include "core/internal_network/network.h"
 #include "core/internal_network/socket_proxy.h"
 #include "core/internal_network/sockets.h"
-#include "network/network.h"
 #include <common/settings.h>
+
+import network;
 
 namespace Service::Sockets {
 

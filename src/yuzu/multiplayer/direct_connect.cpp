@@ -13,7 +13,6 @@
 #include "common/settings.h"
 #include "core/core.h"
 #include "core/internal_network/network_interface.h"
-#include "network/network.h"
 #include "qt_common/config/uisettings.h"
 #include "ui_direct_connect.h"
 #include "yuzu/main_window.h"
@@ -22,6 +21,8 @@
 #include "yuzu/multiplayer/message.h"
 #include "yuzu/multiplayer/state.h"
 #include "yuzu/multiplayer/validation.h"
+
+import network;
 
 enum class ConnectionType : u8 { TraversalServer, IP };
 

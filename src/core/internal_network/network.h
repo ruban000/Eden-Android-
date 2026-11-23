@@ -105,26 +105,26 @@ void CancelPendingSocketOperations();
 void RestartSocketOperations();
 
 #ifdef _WIN32
-constexpr IPv4Address TranslateIPv4(in_addr addr) {
+constexpr Network::IPv4Address TranslateIPv4(in_addr addr) {
     auto& bytes = addr.S_un.S_un_b;
-    return IPv4Address{bytes.s_b1, bytes.s_b2, bytes.s_b3, bytes.s_b4};
+    return Network::IPv4Address{bytes.s_b1, bytes.s_b2, bytes.s_b3, bytes.s_b4};
 }
 #else
-constexpr IPv4Address TranslateIPv4(in_addr addr) {
+constexpr Network::IPv4Address TranslateIPv4(in_addr addr) {
     const u32 bytes = addr.s_addr;
-    return IPv4Address{static_cast<u8>(bytes), static_cast<u8>(bytes >> 8),
+    return Network::IPv4Address{static_cast<u8>(bytes), static_cast<u8>(bytes >> 8),
                        static_cast<u8>(bytes >> 16), static_cast<u8>(bytes >> 24)};
 }
 #endif
 
 /// @brief Returns host's IPv4 address
 /// @return human ordered IPv4 address (e.g. 192.168.0.1) as an array
-std::optional<IPv4Address> GetHostIPv4Address();
+std::optional<Network::IPv4Address> GetHostIPv4Address();
 
-std::string IPv4AddressToString(IPv4Address ip_addr);
-u32 IPv4AddressToInteger(IPv4Address ip_addr);
+std::string IPv4AddressToString(Network::IPv4Address ip_addr);
+u32 IPv4AddressToInteger(Network::IPv4Address ip_addr);
 
 // named to avoid name collision with Windows macro
-std::variant<std::vector<AddrInfo>, GetAddrInfoError> GetAddressInfo(const std::string& host, const std::optional<std::string>& service);
+std::variant<std::vector<Network::AddrInfo>, GetAddrInfoError> GetAddressInfo(const std::string& host, const std::optional<std::string>& service);
 
 } // namespace Network

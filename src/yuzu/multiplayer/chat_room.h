@@ -10,16 +10,15 @@
 #include <QSortFilterProxyModel>
 #include <QStandardItemModel>
 #include <QVariant>
+
+#include "common/announce_multiplayer_room.h"
 #include "common/container/unordered_map.h"
 #include "common/container/unordered_set.h"
-#include "network/network.h"
+
+import network;
 
 namespace Ui {
 class ChatRoom;
-}
-
-namespace Core {
-class AnnounceMultiplayerSession;
 }
 
 class ConnectionError;
@@ -43,7 +42,7 @@ public:
     void UpdateIconDisplay();
 
 public slots:
-    void OnRoomUpdate(const Network::RoomInformation& info);
+    void OnRoomUpdate(const AnnounceMultiplayerRoom::RoomInformation& info);
     void OnChatReceive(const Network::ChatEntry&);
     void OnStatusMessageReceive(const Network::StatusMessageEntry&);
     void OnSendChat();
@@ -72,6 +71,6 @@ private:
 
 Q_DECLARE_METATYPE(Network::ChatEntry);
 Q_DECLARE_METATYPE(Network::StatusMessageEntry);
-Q_DECLARE_METATYPE(Network::RoomInformation);
+Q_DECLARE_METATYPE(AnnounceMultiplayerRoom::RoomInformation);
 Q_DECLARE_METATYPE(Network::RoomMember::State);
 Q_DECLARE_METATYPE(Network::RoomMember::Error);

@@ -1,13 +1,17 @@
 // SPDX-FileCopyrightText: Copyright 2017 Citra Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <array>
 #include <vector>
+#include <string>
+
 #include "common/common_types.h"
 
-namespace Network {
+export module network:packet;
+
+export namespace Network {
 
 /// A class that serializes data for network transfer. It also handles endianness
 class Packet {

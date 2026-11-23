@@ -9,8 +9,8 @@
 #include <memory>
 #include <optional>
 #include <QDialog>
-#include "network/room.h"
-#include "network/room_member.h"
+
+import network;
 
 namespace Ui {
 class ModerationDialog;

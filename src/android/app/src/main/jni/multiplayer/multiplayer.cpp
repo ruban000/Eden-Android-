@@ -7,7 +7,6 @@
 #include "common/android/android_common.h"
 
 #include "core/core.h"
-#include "network/network.h"
 #include "android/log.h"
 
 #include "common/logging.h"
@@ -17,6 +16,8 @@
 
 #include <thread>
 #include <chrono>
+
+import network;
 
 namespace IDCache = Common::Android;
 

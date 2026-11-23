@@ -34,7 +34,6 @@
 #include "core/loader/loader.h"
 #include "frontend_common/config.h"
 #include "input_common/main.h"
-#include "network/network.h"
 #include "sdl_config.h"
 #include "video_core/gpu.h"
 #include "video_core/rasterizer_interface.h"
@@ -61,6 +60,8 @@ __declspec(dllexport) unsigned long NvOptimusEnablement = 0x00000001;
 __declspec(dllexport) int AmdPowerXpressRequestHighPerformance = 1;
 }
 #endif
+
+import network;
 
 static void OnStateChanged(const Network::RoomMember::State& state) {
     switch (state) {

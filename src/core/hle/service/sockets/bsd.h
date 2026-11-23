@@ -15,7 +15,8 @@
 #include "common/socket_types.h"
 #include "core/hle/service/service.h"
 #include "core/hle/service/sockets/sockets.h"
-#include "network/network.h"
+
+import network;
 
 namespace Core {
 class System;

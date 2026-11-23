@@ -3,17 +3,25 @@
 // SPDX-FileCopyrightText: Copyright 2017 Citra Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+module;
+
 #include <atomic>
-#include <list>
 #include <mutex>
 #include <set>
 #include <thread>
+#include <functional>
+
 #include "common/assert.h"
 #include "common/polyfill_thread.h"
 #include "common/socket_types.h"
+#include "common/announce_multiplayer_room.h"
+
 #include "enet/enet.h"
-#include "network/packet.h"
-#include "network/room_member.h"
+
+module network;
+
+import :packet;
+import :room_member;
 
 namespace Network {
 
@@ -42,10 +50,10 @@ public:
     /// Information about the clients connected to the same room as us.
     MemberList member_information;
     /// Information about the room we're connected to.
-    RoomInformation room_information;
+    AnnounceMultiplayerRoom::RoomInformation room_information;
 
     /// The current game name, id and version
-    GameInfo current_game_info;
+    AnnounceMultiplayerRoom::GameInfo current_game_info;
 
     std::atomic<State> state{State::Idle}; ///< Current state of the RoomMember.
 
@@ -54,7 +62,7 @@ public:
     std::string username;              ///< The username of this member.
     mutable std::mutex username_mutex; ///< Mutex for locking username.
 
-    IPv4Address fake_ip; ///< The fake ip of this member.
+    Network::IPv4Address fake_ip; ///< The fake ip of this member.
 
     std::mutex network_mutex; ///< Mutex that controls access to the `client` variable.
     /// Thread that receives and dispatches network packets
@@ -76,7 +84,7 @@ public:
         CallbackSet<LDNPacket> callback_set_ldn_packet;
         CallbackSet<ChatEntry> callback_set_chat_messages;
         CallbackSet<StatusMessageEntry> callback_set_status_messages;
-        CallbackSet<RoomInformation> callback_set_room_information;
+        CallbackSet<AnnounceMultiplayerRoom::RoomInformation> callback_set_room_information;
         CallbackSet<State> callback_set_state;
         CallbackSet<Error> callback_set_error;
         CallbackSet<Room::BanList> callback_set_ban_list;
@@ -101,7 +109,7 @@ public:
      * the server to assign one for us.
      */
     void SendJoinRequest(const std::string& nickname_,
-                         const IPv4Address& preferred_fake_ip = NoPreferredIP,
+                         const Network::IPv4Address& preferred_fake_ip = NoPreferredIP,
                          const std::string& password = "", const std::string& token = "");
 
     /**
@@ -278,7 +286,7 @@ void RoomMember::RoomMemberImpl::Send(Packet&& packet) {
 }
 
 void RoomMember::RoomMemberImpl::SendJoinRequest(const std::string& nickname_,
-                                                 const IPv4Address& preferred_fake_ip,
+                                                 const Network::IPv4Address& preferred_fake_ip,
                                                  const std::string& password,
                                                  const std::string& token) {
     Packet packet;
@@ -298,7 +306,7 @@ void RoomMember::RoomMemberImpl::HandleRoomInformationPacket(const ENetEvent* ev
     // Ignore the first byte, which is the message id.
     packet.IgnoreBytes(sizeof(u8)); // Ignore the message type
 
-    RoomInformation info{};
+    AnnounceMultiplayerRoom::RoomInformation info{};
     packet.Read(info.name);
     packet.Read(info.description);
     packet.Read(info.member_slots);
@@ -358,19 +366,19 @@ void RoomMember::RoomMemberImpl::HandleProxyPackets(const ENetEvent* event) {
     // Parse the ProxyPacket from the packet
     u8 local_family;
     packet.Read(local_family);
-    proxy_packet.local_endpoint.family = static_cast<Domain>(local_family);
+    proxy_packet.local_endpoint.family = static_cast<Network::Domain>(local_family);
     packet.Read(proxy_packet.local_endpoint.ip);
     packet.Read(proxy_packet.local_endpoint.portno);
 
     u8 remote_family;
     packet.Read(remote_family);
-    proxy_packet.remote_endpoint.family = static_cast<Domain>(remote_family);
+    proxy_packet.remote_endpoint.family = static_cast<Network::Domain>(remote_family);
     packet.Read(proxy_packet.remote_endpoint.ip);
     packet.Read(proxy_packet.remote_endpoint.portno);
 
     u8 protocol_type;
     packet.Read(protocol_type);
-    proxy_packet.protocol = static_cast<Protocol>(protocol_type);
+    proxy_packet.protocol = static_cast<Network::Protocol>(protocol_type);
 
     packet.Read(proxy_packet.broadcast);
     packet.Read(proxy_packet.data);
@@ -494,7 +502,7 @@ RoomMember::RoomMemberImpl::Callbacks::Get() {
 }
 
 template <>
-RoomMember::RoomMemberImpl::CallbackSet<RoomInformation>&
+RoomMember::RoomMemberImpl::CallbackSet<AnnounceMultiplayerRoom::RoomInformation>&
 RoomMember::RoomMemberImpl::Callbacks::Get() {
     return callback_set_room_information;
 }
@@ -562,17 +570,17 @@ const std::string& RoomMember::GetUsername() const {
     return room_member_impl->username;
 }
 
-const IPv4Address& RoomMember::GetFakeIpAddress() const {
+const Network::IPv4Address& RoomMember::GetFakeIpAddress() const {
     ASSERT_MSG(IsConnected(), "Tried to get fake ip address while not connected");
     return room_member_impl->fake_ip;
 }
 
-RoomInformation RoomMember::GetRoomInformation() const {
+AnnounceMultiplayerRoom::RoomInformation RoomMember::GetRoomInformation() const {
     return room_member_impl->room_information;
 }
 
 void RoomMember::Join(const std::string& nick, const char* server_addr, u16 server_port,
-                      u16 client_port, const IPv4Address& preferred_fake_ip,
+                      u16 client_port, const Network::IPv4Address& preferred_fake_ip,
                       const std::string& password, const std::string& token) {
     // If the member is connected, kill the connection first
     if (room_member_impl->loop_thread && room_member_impl->loop_thread->joinable()) {
@@ -661,7 +669,7 @@ void RoomMember::SendChatMessage(const std::string& message) {
     room_member_impl->Send(std::move(packet));
 }
 
-void RoomMember::SendGameInfo(const GameInfo& game_info) {
+void RoomMember::SendGameInfo(const AnnounceMultiplayerRoom::GameInfo& game_info) {
     room_member_impl->current_game_info = game_info;
     if (!IsConnected())
         return;
@@ -715,8 +723,8 @@ RoomMember::CallbackHandle<LDNPacket> RoomMember::BindOnLdnPacketReceived(
     return room_member_impl->Bind(std::move(callback));
 }
 
-RoomMember::CallbackHandle<RoomInformation> RoomMember::BindOnRoomInformationChanged(
-    std::function<void(const RoomInformation&)> callback) {
+RoomMember::CallbackHandle<AnnounceMultiplayerRoom::RoomInformation> RoomMember::BindOnRoomInformationChanged(
+    std::function<void(const AnnounceMultiplayerRoom::RoomInformation&)> callback) {
     return room_member_impl->Bind(callback);
 }
 
@@ -752,7 +760,7 @@ template void RoomMember::Unbind(CallbackHandle<ProxyPacket>);
 template void RoomMember::Unbind(CallbackHandle<LDNPacket>);
 template void RoomMember::Unbind(CallbackHandle<RoomMember::State>);
 template void RoomMember::Unbind(CallbackHandle<RoomMember::Error>);
-template void RoomMember::Unbind(CallbackHandle<RoomInformation>);
+template void RoomMember::Unbind(CallbackHandle<AnnounceMultiplayerRoom::RoomInformation>);
 template void RoomMember::Unbind(CallbackHandle<ChatEntry>);
 template void RoomMember::Unbind(CallbackHandle<StatusMessageEntry>);
 template void RoomMember::Unbind(CallbackHandle<Room::BanList>);

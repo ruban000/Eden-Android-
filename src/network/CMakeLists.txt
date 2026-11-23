@@ -6,16 +6,19 @@
 
 add_library(network STATIC
     announce_multiplayer_session.cpp
-    announce_multiplayer_session.h
     network.cpp
-    network.h
     packet.cpp
-    packet.h
     room.cpp
-    room.h
-    room_member.cpp
-    room_member.h
-)
+    room_member.cpp)
+
+target_sources(network PUBLIC
+    FILE_SET network_modules TYPE CXX_MODULES FILES
+    announce_multiplayer_session.ixx
+    network.ixx
+    packet.ixx
+    room.ixx
+    room_member.ixx
+    module.ixx)
 
 create_target_directory_groups(network)
 
@@ -25,3 +28,6 @@ target_link_libraries(network PRIVATE common enet::enet Boost::headers)
 if (SOLARIS)
     target_link_libraries(network PRIVATE socket nsl)
 endif()
+
+# TODO: kys
+ModulePCH(network)

@@ -10,6 +10,8 @@
 
 #include "game_settings.h"
 #include "audio_core/audio_core.h"
+
+#include "common/announce_multiplayer_room.h"
 #include "common/fs/fs.h"
 #include "common/logging.h"
 #include "common/adpf.h"
@@ -65,10 +67,12 @@
 #include "core/tools/freezer.h"
 #include "core/tools/renderdoc.h"
 #include "hid_core/hid_core.h"
-#include "network/network.h"
+
 #include "video_core/host1x/host1x.h"
 #include "video_core/renderer_base.h"
 #include "video_core/video_core.h"
+
+import network;
 
 // This is defined by synchapi.h and conflicts with Timing::CreateEvent
 #undef CreateEvent
@@ -385,7 +389,7 @@ struct System::Impl {
 
         GameSettings::LoadOverrides(program_id, gpu_core->Renderer());
         if (auto room_member = Network::GetRoomMember().lock()) {
-            Network::GameInfo game_info;
+            AnnounceMultiplayerRoom::GameInfo game_info;
             game_info.name = name;
             game_info.id = params.program_id;
             game_info.version = title_version;
@@ -437,7 +441,7 @@ struct System::Impl {
         Network::RestartSocketOperations();
 
         if (auto room_member = Network::GetRoomMember().lock()) {
-            Network::GameInfo game_info{};
+            AnnounceMultiplayerRoom::GameInfo game_info{};
             room_member->SendGameInfo(game_info);
         }
 

@@ -4,21 +4,22 @@
 // SPDX-FileCopyrightText: Copyright 2017 Citra Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <functional>
 #include <memory>
 #include <string>
 #include <vector>
-#include "common/announce_multiplayer_room.h"
+
 #include "common/common_types.h"
 #include "common/socket_types.h"
-#include "network/room.h"
+#include "common/announce_multiplayer_room.h"
 
-namespace Network {
+export module network:room_member;
 
-using AnnounceMultiplayerRoom::GameInfo;
-using AnnounceMultiplayerRoom::RoomInformation;
+import :room;
+
+export namespace Network {
 
 enum class LDNPacketType : u8 {
     Scan,
@@ -31,17 +32,17 @@ enum class LDNPacketType : u8 {
 
 struct LDNPacket {
     LDNPacketType type;
-    IPv4Address local_ip;
-    IPv4Address remote_ip;
+    Network::IPv4Address local_ip;
+    Network::IPv4Address remote_ip;
     bool broadcast;
     std::vector<u8> data;
 };
 
 /// Information about the received proxy packets.
 struct ProxyPacket {
-    SockAddrIn local_endpoint;
-    SockAddrIn remote_endpoint;
-    Protocol protocol;
+    Network::SockAddrIn local_endpoint;
+    Network::SockAddrIn remote_endpoint;
+    Network::Protocol protocol;
     bool broadcast;
     std::vector<u8> data;
 };
@@ -102,9 +103,9 @@ public:
         std::string username;     ///< The web services username of the member. Can be empty.
         std::string display_name; ///< The web services display name of the member. Can be empty.
         std::string avatar_url;   ///< Url to the member's avatar. Can be empty.
-        GameInfo game_info;  ///< Name of the game they're currently playing, or empty if they're
+        AnnounceMultiplayerRoom::GameInfo game_info;  ///< Name of the game they're currently playing, or empty if they're
                              /// not playing anything.
-        IPv4Address fake_ip; ///< Fake Ip address associated with this member.
+        Network::IPv4Address fake_ip; ///< Fake Ip address associated with this member.
     };
     using MemberList = std::vector<MemberInformation>;
 
@@ -145,12 +146,12 @@ public:
     /**
      * Returns the MAC address of the RoomMember.
      */
-    const IPv4Address& GetFakeIpAddress() const;
+    const Network::IPv4Address& GetFakeIpAddress() const;
 
     /**
      * Returns information about the room we're currently connected to.
      */
-    RoomInformation GetRoomInformation() const;
+    AnnounceMultiplayerRoom::RoomInformation GetRoomInformation() const;
 
     /**
      * Returns whether we're connected to a server or not.
@@ -162,7 +163,7 @@ public:
      */
     void Join(const std::string& nickname, const char* server_addr = "127.0.0.1",
               u16 server_port = DefaultRoomPort, u16 client_port = 0,
-              const IPv4Address& preferred_fake_ip = NoPreferredIP,
+              const Network::IPv4Address& preferred_fake_ip = NoPreferredIP,
               const std::string& password = "", const std::string& token = "");
 
     /**
@@ -187,7 +188,7 @@ public:
      * Sends the current game info to the room.
      * @param game_info The game information.
      */
-    void SendGameInfo(const GameInfo& game_info);
+    void SendGameInfo(const AnnounceMultiplayerRoom::GameInfo& game_info);
 
     /**
      * Sends a moderation request to the room.
@@ -247,8 +248,8 @@ public:
      * @param callback The function to call
      * @return A handle used for removing the function from the registered list
      */
-    CallbackHandle<RoomInformation> BindOnRoomInformationChanged(
-        std::function<void(const RoomInformation&)> callback);
+    CallbackHandle<AnnounceMultiplayerRoom::RoomInformation> BindOnRoomInformationChanged(
+        std::function<void(const AnnounceMultiplayerRoom::RoomInformation&)> callback);
 
     /**
      * Binds a function to an event that will be triggered every time a ChatMessage is received.

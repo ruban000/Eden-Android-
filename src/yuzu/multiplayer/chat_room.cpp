@@ -19,14 +19,19 @@
 #include <QUrl>
 #include <QtConcurrentRun>
 #include "common/logging.h"
-#include "network/announce_multiplayer_session.h"
 #include "ui_chat_room.h"
 #include "qt_common/game_list/game_list_p.h"
-#include "yuzu/multiplayer/chat_room.h"
 #include "yuzu/multiplayer/message.h"
+
+#include "common/announce_multiplayer_room.h"
+
 #ifdef ENABLE_WEB_SERVICE
 #include "web_service/web_backend.h"
 #endif
+
+#include "yuzu/multiplayer/chat_room.h"
+
+import network;
 
 class ChatMessage {
 public:
@@ -191,7 +196,7 @@ ChatRoom::ChatRoom(QWidget* parent) : QWidget(parent), ui(std::make_unique<Ui::C
     // register the network structs to use in slots and signals
     qRegisterMetaType<Network::ChatEntry>();
     qRegisterMetaType<Network::StatusMessageEntry>();
-    qRegisterMetaType<Network::RoomInformation>();
+    qRegisterMetaType<AnnounceMultiplayerRoom::RoomInformation>();
     qRegisterMetaType<Network::RoomMember::State>();
 
     // Connect all the widgets to the appropriate events
@@ -258,7 +263,7 @@ bool ChatRoom::ValidateMessage(const std::string& msg) {
     return !msg.empty();
 }
 
-void ChatRoom::OnRoomUpdate(const Network::RoomInformation& info) {
+void ChatRoom::OnRoomUpdate(const AnnounceMultiplayerRoom::RoomInformation& info) {
     // TODO(B3N30): change title
     if (auto room_member = Network::GetRoomMember().lock()) {
         SetPlayerList(room_member->GetMemberInformation());

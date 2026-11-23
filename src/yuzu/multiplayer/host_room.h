@@ -19,7 +19,6 @@ class HostRoom;
 
 namespace Core {
 class System;
-class AnnounceMultiplayerSession;
 } // namespace Core
 
 class GameListModel;

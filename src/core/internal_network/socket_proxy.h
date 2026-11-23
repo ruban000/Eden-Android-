@@ -12,7 +12,8 @@
 
 #include "common/common_funcs.h"
 #include "core/internal_network/sockets.h"
-#include "network/room_member.h"
+
+import network;
 
 namespace Network {
 

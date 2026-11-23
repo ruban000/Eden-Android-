@@ -16,7 +16,6 @@
 #include "core/internal_network/network.h"
 #include "core/internal_network/network_interface.h"
 #include "core/internal_network/wifi_scanner.h"
-#include "network/network.h"
 
 #include <atomic>
 #include <chrono>
@@ -37,6 +36,8 @@
 #pragma comment(lib, "wlanapi.lib")
 #endif
 #endif
+
+import network;
 
 namespace {
 

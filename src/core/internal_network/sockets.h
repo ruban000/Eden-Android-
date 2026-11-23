@@ -16,9 +16,9 @@
 
 // TODO: C++20 Replace std::vector usages with std::span
 
-namespace Network {
+import network;
 
-struct ProxyPacket;
+namespace Network {
 
 class SocketBase : Common::NonCopyable, Common::NonMoveable {
 public:

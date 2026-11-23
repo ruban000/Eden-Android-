@@ -4,21 +4,19 @@
 // SPDX-FileCopyrightText: Copyright 2017 Citra Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
-#include <array>
 #include <memory>
 #include <string>
 #include <vector>
+
 #include "common/announce_multiplayer_room.h"
 #include "common/common_types.h"
 #include "common/socket_types.h"
 
-namespace Network {
+export module network:room;
 
-using AnnounceMultiplayerRoom::GameInfo;
-using AnnounceMultiplayerRoom::Member;
-using AnnounceMultiplayerRoom::RoomInformation;
+export namespace Network {
 
 constexpr u32 network_version = 1; ///< The version of this Room and RoomMember
 
@@ -27,7 +25,7 @@ constexpr u16 DefaultRoomPort = 24872;
 constexpr u32 MaxMessageSize = 500;
 
 /// Maximum number of concurrent connections allowed to this room.
-static constexpr u32 MaxConcurrentConnections = 254;
+inline constexpr u32 MaxConcurrentConnections = 254;
 
 constexpr std::size_t NumChannels = 1; // Number of channels used for the connection
 
@@ -93,7 +91,7 @@ public:
     /**
      * Gets the room information of the room.
      */
-    const RoomInformation& GetRoomInformation() const;
+    const AnnounceMultiplayerRoom::RoomInformation& GetRoomInformation() const;
 
     /**
      * Gets the verify UID of this room.
@@ -103,7 +101,7 @@ public:
     /**
      * Gets a list of the mbmers connected to the room.
      */
-    std::vector<Member> GetRoomMemberList() const;
+    std::vector<AnnounceMultiplayerRoom::Member> GetRoomMemberList() const;
 
     /**
      * Checks if the room is password protected
@@ -123,7 +121,7 @@ public:
                 const std::string& server = "", u16 server_port = DefaultRoomPort,
                 const std::string& password = "",
                 const u32 max_connections = MaxConcurrentConnections,
-                const std::string& host_username = "", const GameInfo = {},
+                const std::string& host_username = "", const AnnounceMultiplayerRoom::GameInfo = {},
                 const BanList& ban_list = {});
 
     /**
