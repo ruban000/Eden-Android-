@@ -394,7 +394,7 @@ bool GraphicsPipeline::ConfigureImpl(bool is_indexed) {
                     const bool is_used{window.size != 0};
                     const GlobalMemoryWindow& bound{is_used ? window : pointer_windows[0]};
                     const auto [base, size] = buffer_cache.BindGraphicsStorageBufferRange(
-                        stage, ssbo_index, bound.gpu_addr, std::max<u32>(bound.size, 0x100),
+                        stage, ssbo_index, bound.gpu_addr, (std::max<u32>)(bound.size, 0x100),
                         desc.is_written && is_used);
                     u32* const words{&pointer_window_words[desc.cbuf_offset *
                                                            NUM_POINTER_WINDOW_WORDS]};
@@ -648,7 +648,7 @@ auto GraphicsPipeline::ComputePointerWindows()
             const GPUVAddr descriptor_addr{cbuf.address + table_desc.cbuf_offset};
             const GPUVAddr table_addr{gpu_memory->Read<u64>(descriptor_addr)};
             const u32 table_size{
-                std::min(gpu_memory->Read<u32>(descriptor_addr + 8), MAX_TABLE_SIZE)};
+                (std::min)(gpu_memory->Read<u32>(descriptor_addr + 8), MAX_TABLE_SIZE)};
             const size_t num_entries{table_size / sizeof(u64)};
             if (table_addr == 0 || num_entries == 0) {
                 continue;
@@ -691,7 +691,7 @@ auto GraphicsPipeline::ComputePointerWindows()
                     access_end - window.gpu_addr <= MAX_WINDOW_SIZE &&
                     IsDeviceContiguous(window_end - 1, access_end)) {
                     window.size =
-                        static_cast<u32>(std::max(window_end, access_end) - window.gpu_addr);
+                        static_cast<u32>((std::max)(window_end, access_end) - window.gpu_addr);
                     continue;
                 }
             }
