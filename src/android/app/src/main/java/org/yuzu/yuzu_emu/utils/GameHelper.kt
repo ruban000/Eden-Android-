@@ -99,8 +99,7 @@ object GameHelper {
         cachedGameList = games.toMutableList()
         return games.toList()
     }
-
-    /** Restores [cachedGameList] from preferences when MainActivity never scanned the library. */
+ 
     fun ensureCachedGameList() {
         if (cachedGameList.isNotEmpty()) {
             return
