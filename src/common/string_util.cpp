@@ -20,6 +20,7 @@
 
 #ifdef __ANDROID__
 #include <common/fs/fs_android.h>
+#include <common/fs/path_util.h>
 #endif
 
 namespace Common {
@@ -47,8 +48,16 @@ bool SplitPath(const std::string& full_path, std::string* _pPath, std::string* _
 
 #ifdef __ANDROID__
     if (full_path[0] != '/') {
-        *_pPath = Common::FS::Android::GetParentDirectory(full_path);
-        *_pFilename = Common::FS::Android::GetFilename(full_path);
+        if (_pPath) {
+            *_pPath = Common::FS::Android::GetParentDirectory(full_path);
+        }
+        if (_pFilename) {
+            *_pFilename = Common::FS::Android::GetFilename(full_path);
+        }
+        if (_pExtension && _pFilename && !_pFilename->empty()) {
+            const auto ext = Common::FS::GetExtensionFromFilename(*_pFilename);
+            *_pExtension = ext.empty() ? std::string{} : std::string(".") + std::string(ext);
+        }
         return true;
     }
 #endif

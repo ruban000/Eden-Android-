@@ -20,7 +20,15 @@ namespace Loader {
 
 namespace {
 
+[[nodiscard]] std::string_view NormalizeSplitPartExtension(std::string_view extension) {
+    if (!extension.empty() && extension.front() == '.') {
+        extension.remove_prefix(1);
+    }
+    return extension;
+}
+
 [[nodiscard]] std::optional<SplitXciPartInfo> ParseExtensionAsSplitXci(std::string_view extension) {
+    extension = NormalizeSplitPartExtension(extension);
     const auto lower = Common::ToLower(std::string(extension));
     if (lower.size() < 3 || lower.rfind("xc", 0) != 0) {
         return std::nullopt;
@@ -107,6 +115,9 @@ FileSys::VirtualFile OpenSplitXciGameFile(const FileSys::VirtualFilesystem& vfs,
     std::string filename;
     std::string extension;
     Common::SplitPath(path, &dir_name, &filename, &extension);
+    if (extension.empty() && !filename.empty()) {
+        extension = std::string(Common::FS::GetExtensionFromFilename(filename));
+    }
 
     const auto part_info = ParseSplitXciExtension(extension);
     if (!part_info) {
