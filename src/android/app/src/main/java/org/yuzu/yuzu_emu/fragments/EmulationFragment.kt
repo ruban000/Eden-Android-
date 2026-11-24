@@ -110,7 +110,6 @@ import java.io.File
 import java.nio.ByteBuffer
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
-import kotlin.or
 import android.graphics.BitmapFactory
 import android.graphics.ImageDecoder
 import android.graphics.drawable.AnimatedImageDrawable
@@ -758,7 +757,7 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
                 return@launch
             }
             val programId = game?.programId
-            val uri = FileUtil.saveScreenshot(context, bitmap, programId = programId)
+            val uri = FileUtil.saveScreenshot(bitmap, programId = programId)
             bitmap.recycle()
 
             withContext(Dispatchers.Main) {

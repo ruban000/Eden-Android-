@@ -18,7 +18,6 @@ import java.net.URLDecoder
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import org.yuzu.yuzu_emu.YuzuApplication
-import org.yuzu.yuzu_emu.features.DocumentProvider
 import org.yuzu.yuzu_emu.model.MinimalDocumentFile
 import org.yuzu.yuzu_emu.model.TaskState
 import java.io.BufferedOutputStream
@@ -29,9 +28,7 @@ import java.util.zip.Deflater
 import java.util.zip.ZipOutputStream
 import kotlin.IllegalStateException
 import androidx.core.net.toUri
-import android.content.Context
 import android.graphics.Bitmap
-import android.media.MediaScannerConnection
 import java.io.FileOutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -481,7 +478,6 @@ object FileUtil {
      * Formats filename to match Qt: <program_id>_<yyyy-MM-dd_HH-mm-ss-SSS>.png
      */
     fun saveScreenshot(
-        context: Context,
         bitmap: Bitmap,
         programId: String? = null,
         targetDirectory: String = DirectoryInitialization.screenshotsDirectory
@@ -513,7 +509,6 @@ object FileUtil {
                     throw IOException("Failed to compress bitmap")
                 }
             }
-            MediaScannerConnection.scanFile(context, arrayOf(file.absolutePath), arrayOf("image/png"), null)
             true
         } catch (e: Exception) {
             Log.error("[FileUtil] Failed to save screenshot: ${e.message}")
