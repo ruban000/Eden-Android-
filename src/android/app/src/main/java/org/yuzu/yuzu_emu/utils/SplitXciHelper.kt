@@ -10,6 +10,13 @@ import java.io.File
 import org.yuzu.yuzu_emu.YuzuApplication
 
 object SplitXciHelper {
+    private fun filenameForPath(path: String): String {
+        return if (DocumentsTree.isNativePath(path)) {
+            YuzuApplication.documentsTree!!.getFilename(path)
+        } else {
+            FileUtil.getFilename(path.toUri())
+        }
+    }
     private val splitPartPattern = Regex("""^xc(\d+)$""", RegexOption.IGNORE_CASE)
 
     data class PartInfo(val partIndex: Int, val digitWidth: Int)
@@ -54,7 +61,7 @@ object SplitXciHelper {
 
     fun resolveSplitXciPart(anyPartPath: String, partIndex: Int): String {
         val part0Path = part0Path(anyPartPath) ?: return ""
-        val part0Name = NativeLibrary.getFilename(part0Path)
+        val part0Name = filenameForPath(part0Path)
         val baseName = splitXciBaseName(part0Name) ?: return ""
         val part0Extension = part0Name.substring(part0Name.lastIndexOf('.') + 1)
         val digitWidth = parsePartInfo(part0Extension)?.digitWidth ?: 1
@@ -75,7 +82,7 @@ object SplitXciHelper {
     }
 
     private fun part0Path(anyPartPath: String): String? {
-        val filename = NativeLibrary.getFilename(anyPartPath)
+        val filename = filenameForPath(anyPartPath)
         val baseName = splitXciBaseName(filename) ?: return anyPartPath
         val extension = filename.substring(filename.lastIndexOf('.') + 1)
         val partInfo = parsePartInfo(extension) ?: return anyPartPath
