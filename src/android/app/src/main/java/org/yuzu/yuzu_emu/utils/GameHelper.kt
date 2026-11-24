@@ -111,6 +111,11 @@ object GameHelper {
     // be done better imo.
     private val externalContentExtensions = setOf("nsp", "xci", "nsz", "xcz")
 
+    private fun isExternalContainerExtension(extension: String): Boolean {
+        return externalContentExtensions.contains(extension) ||
+            SplitXciHelper.isSplitXciFirstPart(extension)
+    }
+
     private fun scanContentContainersRecursive(
         files: Array<MinimalDocumentFile>,
         depth: Int,
@@ -129,7 +134,12 @@ object GameHelper {
                 )
             } else {
                 val extension = FileUtil.getExtension(it.uri).lowercase()
-                if (externalContentExtensions.contains(extension)) {
+                if (SplitXciHelper.isSplitXciExtension(extension) &&
+                    !SplitXciHelper.isSplitXciFirstPart(extension)
+                ) {
+                    return@forEach
+                }
+                if (isExternalContainerExtension(extension)) {
                     onContainerFound(it)
                 }
             }
@@ -158,15 +168,21 @@ object GameHelper {
                 )
             } else {
                 val extension = FileUtil.getExtension(it.uri).lowercase()
+                if (SplitXciHelper.isSplitXciExtension(extension) &&
+                    !SplitXciHelper.isSplitXciFirstPart(extension)
+                ) {
+                    return@forEach
+                }
+
                 val filePath = it.uri.toString()
 
-                val mountedContainer = externalContentExtensions.contains(extension) &&
+                val mountedContainer = isExternalContainerExtension(extension) &&
                     mountedContainerUris.add(filePath)
                 if (mountedContainer) {
                     NativeLibrary.addGameFolderFileToFilesystemProvider(filePath)
                 }
 
-                if (Game.extensions.contains(extension)) {
+                if (Game.isSupportedExtension(extension)) {
                     val game = getGame(it.uri, true, false)
                     if (game != null) {
                         games.add(game)
@@ -231,7 +247,7 @@ object GameHelper {
             }
 
             val extension = sibling.extension.lowercase()
-            if (externalContentExtensions.contains(extension)) {
+            if (isExternalContainerExtension(extension)) {
                 val containerUri = Uri.fromFile(sibling).toString()
                 if (mountedContainerUris.add(containerUri)) {
                     NativeLibrary.addGameFolderFileToFilesystemProvider(containerUri)

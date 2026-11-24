@@ -25,6 +25,8 @@ void RegisterCallbacks(JNIEnv* env, jclass clazz) {
     s_file_exists = env->GetStaticMethodID(native_library, "exists", "(Ljava/lang/String;)Z");
     s_open_content_uri = env->GetStaticMethodID(native_library, "openContentUri",
                                                 "(Ljava/lang/String;Ljava/lang/String;)I");
+    s_resolve_split_xci_part = env->GetStaticMethodID(native_library, "resolveSplitXciPart",
+                                                      "(Ljava/lang/String;I)Ljava/lang/String;");
 }
 
 void UnRegisterCallbacks() {
@@ -36,6 +38,7 @@ void UnRegisterCallbacks() {
     s_file_exists = nullptr;
 
     s_open_content_uri = nullptr;
+    s_resolve_split_xci_part = nullptr;
 }
 
 bool IsContentUri(const std::string& path) {
@@ -116,6 +119,20 @@ std::string GetFilename(const std::string& filepath) {
     auto env = Common::Android::GetEnvForThread();
     jstring j_return = static_cast<jstring>(env->CallStaticObjectMethod(
         native_library, s_get_filename, Common::Android::ToJString(env, filepath)));
+    if (!j_return) {
+        return {};
+    }
+    return Common::Android::GetJString(env, j_return);
+}
+
+std::string ResolveSplitXciPart(const std::string& filepath, u32 part_index) {
+    if (s_resolve_split_xci_part == nullptr) {
+        return {};
+    }
+    auto env = Common::Android::GetEnvForThread();
+    jstring j_return = static_cast<jstring>(env->CallStaticObjectMethod(
+        native_library, s_resolve_split_xci_part, Common::Android::ToJString(env, filepath),
+        static_cast<jint>(part_index)));
     if (!j_return) {
         return {};
     }

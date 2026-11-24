@@ -7,6 +7,8 @@
 #include <vector>
 #include <jni.h>
 
+#include "common/common_types.h"
+
 namespace Common::FS::Android {
 
 static JavaVM* g_jvm = nullptr;
@@ -18,6 +20,7 @@ static jmethodID s_get_size;
 static jmethodID s_is_directory;
 static jmethodID s_file_exists;
 static jmethodID s_open_content_uri;
+static jmethodID s_resolve_split_xci_part;
 
 enum class OpenMode {
     Read,
@@ -42,5 +45,8 @@ bool IsDirectory(const std::string& filepath);
 bool Exists(const std::string& filepath);
 std::string GetParentDirectory(const std::string& filepath);
 std::string GetFilename(const std::string& filepath);
+
+/// Resolves the content URI for @p part_index of a split .xc# gamecard (part 0 path in @p filepath).
+std::string ResolveSplitXciPart(const std::string& filepath, u32 part_index);
 
 } // namespace Common::FS::Android

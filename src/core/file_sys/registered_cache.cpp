@@ -27,6 +27,7 @@
 #include "core/file_sys/romfs.h"
 #include "core/file_sys/submission_package.h"
 #include "core/file_sys/vfs/vfs_concat.h"
+#include "core/loader/split_xci.h"
 #include "core/loader/loader.h"
 
 namespace FileSys {
@@ -1453,7 +1454,7 @@ void ExternalContentProvider::ScanDirectory(const VirtualDir& dir) {
         // (DecompressNCZ), not ProcessXCI. So route .xcz here on purpose.
         if (extension == "nsp" || extension == "nsz" || extension == "xcz") {
             ProcessNSP(file);
-        } else if (extension == "xci") {
+        } else if (extension == "xci" || Loader::IsSplitXciFirstPartExtension(extension)) {
             ProcessXCI(file);
         }
     }
@@ -1480,7 +1481,8 @@ void ExternalContentProvider::ProcessNSP(const VirtualFile& file) {
 }
 
 void ExternalContentProvider::ProcessXCI(const VirtualFile& file) {
-    const auto nsp = OpenContainerAsNsp(file, Loader::FileType::XCI);
+    const auto container = Loader::OpenSplitXciFromFirstPart(file);
+    const auto nsp = OpenContainerAsNsp(container ? container : file, Loader::FileType::XCI);
     if (!nsp) {
         return;
     }

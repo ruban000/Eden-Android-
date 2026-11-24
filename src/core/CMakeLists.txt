@@ -1255,6 +1255,8 @@ add_library(core STATIC
     loader/nso.h
     loader/nsp.cpp
     loader/nsp.h
+    loader/split_xci.cpp
+    loader/split_xci.h
     loader/xci.cpp
     loader/xci.h
     memory.cpp

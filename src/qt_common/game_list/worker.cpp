@@ -17,6 +17,7 @@
 
 #include "common/fs/fs.h"
 #include "common/fs/path_util.h"
+#include "common/string_util.h"
 #include "common/settings.h"
 #include "core/core.h"
 #include "core/file_sys/card_image.h"
@@ -28,6 +29,7 @@
 #include "core/file_sys/registered_cache.h"
 #include "core/file_sys/submission_package.h"
 #include "core/loader/loader.h"
+#include "core/loader/split_xci.h"
 
 #include "qt_common/config/uisettings.h"
 #include "qt_common/qt_common.h"
@@ -149,7 +151,15 @@ void GetMetadataFromControlNCA(const FileSys::PatchManager& patch_manager, const
 
 bool HasSupportedFileExtension(const std::string& file_name) {
     const QFileInfo file = QFileInfo(QString::fromStdString(file_name));
-    return QtCommon::supported_file_extensions.contains(file.suffix(), Qt::CaseInsensitive);
+    if (QtCommon::supported_file_extensions.contains(file.suffix(), Qt::CaseInsensitive)) {
+        return true;
+    }
+    const auto extension =
+        Common::ToLower(QFileInfo(QString::fromStdString(file_name)).suffix().toStdString());
+    if (Loader::IsSplitXciExtension(extension)) {
+        return Loader::IsSplitXciFirstPartExtension(extension);
+    }
+    return false;
 }
 
 bool IsExtractedNCAMain(const std::string& file_name) {
@@ -344,7 +354,7 @@ void GameListWorker::ScanFileSystem(ScanTarget target, const std::string& dir_pa
 
         if (!is_dir &&
             (HasSupportedFileExtension(physical_name) || IsExtractedNCAMain(physical_name))) {
-            const auto file = vfs->OpenFile(physical_name, FileSys::OpenMode::Read);
+            const auto file = Core::GetGameFileFromPath(vfs, physical_name);
             if (!file) {
                 return true;
             }

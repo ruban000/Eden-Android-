@@ -29,6 +29,7 @@
 #include "core/loader/nso.h"
 #include "core/loader/nsp.h"
 #include "core/loader/xci.h"
+#include "core/loader/split_xci.h"
 
 namespace Loader {
 
@@ -177,6 +178,9 @@ FileType GuessFromFilename(const std::string& name) {
 
     auto const extension =
         Common::ToLower(std::string(Common::FS::GetExtensionFromFilename(name)));
+    if (IsSplitXciExtension(extension)) {
+        return FileType::XCI;
+    }
     if (extension == "nro")
         return FileType::NRO;
     else if (extension == "nso")

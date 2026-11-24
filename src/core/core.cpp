@@ -62,6 +62,7 @@
 #include "core/memory/cheat_engine.h"
 #include "core/perf_stats.h"
 #include "core/reporter.h"
+#include "core/loader/split_xci.h"
 #include "core/tools/freezer.h"
 #include "core/tools/renderdoc.h"
 #include "hid_core/hid_core.h"
@@ -109,6 +110,10 @@ FileSys::VirtualFile GetGameFileFromPath(const FileSys::VirtualFilesystem& vfs,
 
     if (Common::FS::IsDir(path)) {
         return vfs->OpenFile(path + "/main", FileSys::OpenMode::Read);
+    }
+
+    if (auto split_xci = Loader::OpenSplitXciGameFile(vfs, path)) {
+        return split_xci;
     }
 
     return vfs->OpenFile(path, FileSys::OpenMode::Read);
