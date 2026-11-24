@@ -758,7 +758,7 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
                 return@launch
             }
             val programId = game?.programId
-            val uri = FileUtil.saveScreenshotToGallery(context, bitmap, programId = programId)
+            val uri = FileUtil.saveScreenshot(context, bitmap, programId = programId)
             bitmap.recycle()
 
             withContext(Dispatchers.Main) {

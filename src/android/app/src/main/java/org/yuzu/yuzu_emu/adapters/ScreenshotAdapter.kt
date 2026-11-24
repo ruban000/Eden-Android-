@@ -12,7 +12,9 @@ import org.yuzu.yuzu_emu.viewholder.AbstractViewHolder
 
 class ScreenshotAdapter(
     screenshots: List<Screenshot>,
+    // Items below card_screenshot
     private val onShareClick: (Screenshot) -> Unit,
+    private val onExportClick: (Screenshot) -> Unit,
     private val onDeleteClick: (Screenshot) -> Unit
 ) : AbstractListAdapter<Screenshot, ScreenshotAdapter.ScreenshotViewHolder>(screenshots) {
 
@@ -29,6 +31,7 @@ class ScreenshotAdapter(
             binding.imageScreenshot.setImageURI(Uri.fromFile(model.file))
 
             binding.buttonShare.setOnClickListener { onShareClick(model) }
+            binding.buttonExport.setOnClickListener { onExportClick(model) }
             binding.buttonDelete.setOnClickListener { onDeleteClick(model) }
         }
     }

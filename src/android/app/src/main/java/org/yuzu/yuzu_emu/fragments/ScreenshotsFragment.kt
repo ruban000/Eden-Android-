@@ -5,6 +5,7 @@ package org.yuzu.yuzu_emu.fragments
 
 import android.content.Intent
 import android.media.MediaScannerConnection
+import android.os.Environment
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -67,11 +68,16 @@ class ScreenshotsFragment : Fragment() {
 
         binding.toolbarScreenshots.inflateMenu(R.menu.menu_screenshots)
         binding.toolbarScreenshots.setOnMenuItemClickListener { item ->
-            if (item.itemId == R.id.action_filter) {
-                showFilterDialog()
-                true
-            } else {
-                false
+            when (item.itemId) {
+                R.id.action_filter -> {
+                    showFilterDialog()
+                    true
+                }
+                R.id.action_export_all -> {
+                    confirmExportAllScreenshots()
+                    true
+                }
+                else -> false
             }
         }
 
@@ -102,11 +108,7 @@ class ScreenshotsFragment : Fragment() {
     }
 
     private fun applyCurrentFilter() {
-        val filteredList = if (selectedFilterTitle != null) {
-            allScreenshots.filter { it.gameTitle == selectedFilterTitle }
-        } else {
-            allScreenshots
-        }
+        val filteredList = getFilteredScreenshots()
 
         if (filteredList.isEmpty()) {
             binding.listScreenshots.setVisible(false)
@@ -117,8 +119,88 @@ class ScreenshotsFragment : Fragment() {
             binding.listScreenshots.adapter = ScreenshotAdapter(
                 filteredList,
                 onShareClick = { screenshot -> shareScreenshot(screenshot) },
+                onExportClick = {screenshot -> exportScreenshot(screenshot) },
                 onDeleteClick = { screenshot -> confirmDeleteScreenshot(screenshot) }
             )
+        }
+    }
+
+    private fun getFilteredScreenshots(): List<Screenshot> {
+        return if (selectedFilterTitle != null) {
+            allScreenshots.filter { it.gameTitle == selectedFilterTitle }
+        } else {
+            allScreenshots
+        }
+    }
+
+    private fun getExportDirectory(): File {
+        // This will locate sdcard/Pictures and save it to Eden folder
+        val picturesDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES)
+            ?: File(Environment.getExternalStorageDirectory(), "Pictures")
+        val edenDir = File(picturesDir, "Eden")
+        if (!edenDir.exists()) {
+            edenDir.mkdirs()
+        }
+        return edenDir
+    }
+
+    private fun exportScreenshot(screenshot: Screenshot) {
+        try {
+            val targetDir = getExportDirectory()
+            val targetFile = File(targetDir, screenshot.file.name)
+            screenshot.file.copyTo(targetFile, overwrite = true)
+            MediaScannerConnection.scanFile(
+                requireContext(),
+                arrayOf(targetFile.absolutePath),
+                arrayOf("image/png"),
+                null
+            )
+            Toast.makeText(requireContext(), R.string.screenshot_exported, Toast.LENGTH_SHORT).show()
+        } catch (e: Exception) {
+            Toast.makeText(requireContext(), R.string.export_failed, Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun confirmExportAllScreenshots() {
+        val filteredList = getFilteredScreenshots()
+        if (filteredList.isEmpty()) return
+
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.export_all_screenshots)
+            .setMessage(R.string.export_all_screenshots_confirmation)
+            .setPositiveButton(R.string.export) { _, _ ->
+                exportAllScreenshots()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun exportAllScreenshots() {
+        // Just download what is filtered right now
+        val filteredList = getFilteredScreenshots()
+        if (filteredList.isEmpty()) return
+
+        try {
+            val targetDir = getExportDirectory()
+            var count = 0
+            filteredList.forEach { screenshot ->
+                val targetFile = File(targetDir, screenshot.file.name)
+                screenshot.file.copyTo(targetFile, overwrite = true)
+                MediaScannerConnection.scanFile(
+                    requireContext(),
+                    arrayOf(targetFile.absolutePath),
+                    arrayOf("image/png"),
+                    null
+                )
+                count++
+            }
+            Toast.makeText(
+                requireContext(),
+                getString(R.string.all_screenshots_exported, count),
+                Toast.LENGTH_SHORT
+            ).show()
+        } catch (e: Exception) {
+            Toast.makeText(requireContext(), R.string.export_failed, Toast.LENGTH_SHORT).show()
         }
     }
 

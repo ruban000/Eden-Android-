@@ -5,6 +5,7 @@ package org.yuzu.yuzu_emu.model
 
 import java.io.File
 
+// Handle the file, its ID, game title for displaying the name, and the date.
 data class Screenshot(
     val file: File,
     val programIdHex: String,

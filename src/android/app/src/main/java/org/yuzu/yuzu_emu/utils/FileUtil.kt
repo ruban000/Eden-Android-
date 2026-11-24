@@ -480,7 +480,7 @@ object FileUtil {
      *
      * Formats filename to match Qt: <program_id>_<yyyy-MM-dd_HH-mm-ss-SSS>.png
      */
-    fun saveScreenshotToGallery(
+    fun saveScreenshot(
         context: Context,
         bitmap: Bitmap,
         programId: String? = null,

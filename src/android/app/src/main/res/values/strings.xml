@@ -1435,13 +1435,18 @@
     <string name="profile_image_save_error">Failed to save image: %1$s</string>
     <string name="error">Error</string>
 
-    <!-- Screenshots Album -->
+    <!-- Built-in Screenshots Album -->
     <string name="screenshots">Screenshots</string>
     <string name="screenshots_description">View and manage captured screenshots without system applet</string>
     <string name="no_screenshots_found">No screenshots found</string>
-    <string name="delete_screenshot">Delete screenshot</string>
+    <string name="delete_screenshot">Delete Screenshot</string>
     <string name="delete_screenshot_confirmation">Are you sure you want to delete this screenshot?</string>
     <string name="screenshot_deleted">Screenshot deleted</string>
+    <string name="export_screenshot">Export Screenshot</string>
+    <string name="export_all_screenshots">Export all screenshots</string>
+    <string name="export_all_screenshots_confirmation">Are you sure you want to export all screenshots to gallery?</string>
+    <string name="screenshot_exported">Screenshot exported to gallery</string>
+    <string name="all_screenshots_exported">%1$d screenshots exported to gallery</string>
     <string name="all_games">All Games</string>
     <string name="filter">Filter</string>
 
