@@ -136,6 +136,10 @@ public:
     bool IsMemoryDirty(GPUVAddr gpu_addr, size_t size,
                        VideoCommon::CacheType which = VideoCommon::CacheType::All) const;
 
+    /// True if any page of the range is tracked by a rasterizer cache, i.e. FlushRegion could have
+    /// GPU data to write back there.
+    bool IsMemoryCached(GPUVAddr gpu_addr, size_t size) const;
+
     size_t MaxContinuousRange(GPUVAddr gpu_addr, size_t size) const;
 
     bool IsWithinGPUAddressRange(GPUVAddr gpu_addr) const {

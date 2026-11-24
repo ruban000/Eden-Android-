@@ -120,6 +120,9 @@ public:
 
     void UpdatePagesCachedCount(DAddr addr, size_t size, s32 delta);
 
+    /// True if any page of the range is tracked by a rasterizer cache.
+    [[nodiscard]] bool IsRegionCached(DAddr addr, size_t size) const;
+
     // New batch API to update multiple ranges with a single lock acquisition.
     void UpdatePagesCachedBatch(std::span<const std::pair<DAddr, size_t>> ranges, s32 delta);
 

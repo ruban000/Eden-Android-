@@ -83,7 +83,16 @@ bool DmaPusher::Step() {
                 subchannels[dma_state.subchannel]->current_dirty = memory_manager.IsMemoryDirty(dma_state.dma_get, words * sizeof(u32));
             }
         }
-        const bool use_safe = Settings::IsDMALevelDefault() ? Settings::IsGPULevelHigh() : Settings::IsDMALevelSafe();
+        bool use_safe = Settings::IsDMALevelDefault() ? Settings::IsGPULevelHigh() : Settings::IsDMALevelSafe();
+        if (!use_safe && Settings::IsDMALevelDefault()) {
+            // GPU accuracy Low reads command lists without flushing the caches first. Some games
+            // (Nintendo Switch Sports) keep command data in memory the GPU writes, and a stale copy
+            // hangs the GPU. Flush only lists holding GPU data not yet written back: a flush of
+            // merely tracked pages still waits on the GPU.
+            const size_t bytes = header.size * sizeof(u32);
+            use_safe = memory_manager.IsMemoryCached(dma_state.dma_get, bytes) &&
+                       memory_manager.IsMemoryDirty(dma_state.dma_get, bytes);
+        }
         if (use_safe) {
             Tegra::Memory::GpuGuestMemory<Tegra::CommandHeader, Tegra::Memory::GuestMemoryFlags::SafeRead>headers(memory_manager, dma_state.dma_get, header.size, &command_headers);
             ProcessCommands(headers);
