@@ -99,7 +99,7 @@ object GameHelper {
         cachedGameList = games.toMutableList()
         return games.toList()
     }
- 
+    
     fun ensureCachedGameList() {
         if (cachedGameList.isNotEmpty()) {
             return
