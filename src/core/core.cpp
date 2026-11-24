@@ -11,7 +11,6 @@
 #include "game_settings.h"
 #include "audio_core/audio_core.h"
 
-#include "common/announce_multiplayer_room.h"
 #include "common/fs/fs.h"
 #include "common/logging.h"
 #include "common/adpf.h"

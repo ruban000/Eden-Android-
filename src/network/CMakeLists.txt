@@ -13,11 +13,13 @@ add_library(network STATIC
 
 target_sources(network PUBLIC
     FILE_SET network_modules TYPE CXX_MODULES FILES
+    announce_multiplayer_room.ixx
     announce_multiplayer_session.ixx
     network.ixx
     packet.ixx
     room.ixx
     room_member.ixx
+    socket_types.ixx
     module.ixx)
 
 create_target_directory_groups(network)

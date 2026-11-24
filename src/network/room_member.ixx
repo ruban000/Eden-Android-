@@ -12,12 +12,11 @@ module;
 #include <vector>
 
 #include "common/common_types.h"
-#include "common/socket_types.h"
-#include "common/announce_multiplayer_room.h"
 
 export module network:room_member;
 
 import :room;
+import :announce_multiplayer_room;
 
 export namespace Network {
 

@@ -11,13 +11,14 @@ module;
 #include <utility>
 #include <vector>
 
-#include "common/announce_multiplayer_room.h"
 #include "common/assert.h"
+#include "common/web_result.h"
 
 module network;
 
 import :session;
 import :network;
+import :announce_multiplayer_room;
 
 namespace Core {
 

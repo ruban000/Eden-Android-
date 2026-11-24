@@ -11,7 +11,6 @@
 #include <QStandardItemModel>
 #include <QVariant>
 
-#include "common/announce_multiplayer_room.h"
 #include "common/container/unordered_map.h"
 #include "common/container/unordered_set.h"
 

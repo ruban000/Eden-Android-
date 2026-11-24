@@ -6,11 +6,12 @@
 #pragma once
 
 #include "yuzu/multiplayer/chat_room.h"
-#include "common/announce_multiplayer_room.h"
 
 namespace Ui {
 class ClientRoom;
 }
+
+import network;
 
 class ClientRoomWindow : public QDialog {
     Q_OBJECT

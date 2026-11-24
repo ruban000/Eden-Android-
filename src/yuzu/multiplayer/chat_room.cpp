@@ -23,8 +23,6 @@
 #include "qt_common/game_list/game_list_p.h"
 #include "yuzu/multiplayer/message.h"
 
-#include "common/announce_multiplayer_room.h"
-
 #ifdef ENABLE_WEB_SERVICE
 #include "web_service/web_backend.h"
 #endif

@@ -12,7 +12,6 @@
 #include <format>
 
 #include "common/logging.h"
-#include "common/socket_types.h"
 #include "core/core.h"
 #include "core/hle/kernel/k_thread.h"
 #include "core/hle/service/ipc_helpers.h"

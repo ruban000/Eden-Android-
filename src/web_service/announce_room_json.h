@@ -11,8 +11,10 @@
 #include <functional>
 #include <memory>
 #include <string>
-#include "common/announce_multiplayer_room.h"
+
 #include "web_service/web_backend.h"
+
+import network;
 
 namespace WebService {
 

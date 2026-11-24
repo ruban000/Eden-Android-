@@ -13,7 +13,6 @@
 
 #include "common/common_funcs.h"
 #include "common/common_types.h"
-#include "common/socket_types.h"
 
 #ifdef _WIN32
 #include <winsock2.h>
@@ -25,6 +24,8 @@ namespace Common {
 template <typename T, typename E>
 class Expected;
 }
+
+import network;
 
 namespace Network {
 

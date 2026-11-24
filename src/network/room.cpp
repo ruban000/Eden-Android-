@@ -15,8 +15,6 @@ module;
 
 #include "common/polyfill_thread.h"
 #include "common/logging.h"
-#include "common/socket_types.h"
-#include "common/announce_multiplayer_room.h"
 
 #include "enet/enet.h"
 
@@ -24,6 +22,8 @@ module network;
 
 import :room;
 import :packet;
+import :announce_multiplayer_room;
+import :socket_types;
 
 namespace Network {
 

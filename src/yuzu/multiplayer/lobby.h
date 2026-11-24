@@ -10,7 +10,6 @@
 #include <QFutureWatcher>
 #include <QSortFilterProxyModel>
 #include <QStandardItemModel>
-#include "common/announce_multiplayer_room.h"
 #include "yuzu/multiplayer/validation.h"
 
 import network;

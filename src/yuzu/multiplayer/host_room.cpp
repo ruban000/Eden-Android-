@@ -15,7 +15,6 @@
 
 #include "common/logging.h"
 #include "common/settings.h"
-#include "common/announce_multiplayer_room.h"
 
 #include "core/core.h"
 #include "core/internal_network/network_interface.h"

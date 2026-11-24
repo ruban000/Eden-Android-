@@ -3,8 +3,9 @@
 
 #pragma once
 #include <atomic>
-#include <common/socket_types.h>
 #include <mutex>
+
+import network;
 
 namespace Network {
 

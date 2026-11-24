@@ -4,14 +4,16 @@
 // SPDX-FileCopyrightText: Copyright 2022 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <optional>
 #include <string>
 
 #include "common/common_types.h"
 
-namespace Network {
+export module network:socket_types;
+
+export namespace Network {
 
 /// Address families
 enum class Domain : u8 {
