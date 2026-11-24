@@ -17,6 +17,8 @@
 
 #include <QFileDialog>
 #include <QMessageBox>
+#include <QRegularExpressionValidator>
+#include <QRegularExpression>
 #include <QStyle>
 #include <format>
 
