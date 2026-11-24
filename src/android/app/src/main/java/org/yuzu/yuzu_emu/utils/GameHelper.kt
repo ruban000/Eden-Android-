@@ -182,6 +182,9 @@ object GameHelper {
                 if (mountedContainer) {
                     NativeLibrary.addGameFolderFileToFilesystemProvider(filePath)
                 }
+                if (SplitXciNames.isSplitXciFirstPart(extension)) {
+                    mountSplitXciPartsInFolder(it.uri, mountedContainerUris)
+                }
 
                 if (Game.isSupportedExtension(extension)) {
                     val game = getGame(it.uri, true, false)
@@ -265,10 +268,38 @@ object GameHelper {
                 null
             } else {
                 val parentDocumentId = documentId.substring(0, separatorIndex)
-                DocumentsContract.buildDocumentUriUsingTree(uri, parentDocumentId)
+                FileUtil.buildDocumentUriInTree(uri, parentDocumentId)
             }
         } catch (_: Exception) {
             null
+        }
+    }
+
+    /** Mount every `.xc#` sibling next to a split dump's first part (`.xc0`). */
+    private fun mountSplitXciPartsInFolder(
+        firstPartUri: Uri,
+        mountedContainerUris: MutableSet<String>
+    ) {
+        val baseName = FileUtil.getFilename(firstPartUri).substringBeforeLast('.')
+        if (baseName.isEmpty()) {
+            return
+        }
+        val parentUri = getParentDocumentUri(firstPartUri) ?: return
+        FileUtil.listFiles(parentUri).forEach { file ->
+            if (file.isDirectory) {
+                return@forEach
+            }
+            val fileBase = file.filename.substringBeforeLast('.')
+            if (!fileBase.equals(baseName, ignoreCase = true)) {
+                return@forEach
+            }
+            if (!SplitXciNames.isSplitXciExtension(FileUtil.getExtension(file.uri))) {
+                return@forEach
+            }
+            val path = file.uri.toString()
+            if (mountedContainerUris.add(path)) {
+                NativeLibrary.addGameFolderFileToFilesystemProvider(path)
+            }
         }
     }
 

@@ -123,18 +123,19 @@ object FileUtil {
         var c: Cursor? = null
         val results: MutableList<MinimalDocumentFile> = ArrayList()
         try {
+            val treeUri = treeUriForListing(uri)
             val docId: String = if (isRootTreeUri(uri)) {
                 DocumentsContract.getTreeDocumentId(uri)
             } else {
                 DocumentsContract.getDocumentId(uri)
             }
-            val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(uri, docId)
+            val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, docId)
             c = resolver.query(childrenUri, columns, null, null, null)
             while (c!!.moveToNext()) {
                 val documentId = c.getString(0)
                 val documentName = c.getString(1)
                 val documentMimeType = c.getString(2)
-                val documentUri = DocumentsContract.buildDocumentUriUsingTree(uri, documentId)
+                val documentUri = DocumentsContract.buildDocumentUriUsingTree(treeUri, documentId)
                 val document = MinimalDocumentFile(documentName, documentMimeType, documentUri)
                 results.add(document)
             }
@@ -472,6 +473,65 @@ object FileUtil {
         return paths.size == 2 && PATH_TREE == paths[0]
     }
 
+    /**
+     * [DocumentsContract.buildChildDocumentsUriUsingTree] and [DocumentsContract.buildDocumentUriUsingTree]
+     * require the tree URI from [android.content.Intent.ACTION_OPEN_DOCUMENT_TREE], not a document URI
+     * for a file or folder under that tree. Resolve the granted tree that contains [uri].
+     */
+    fun treeUriForListing(uri: Uri): Uri {
+        if (isRootTreeUri(uri)) {
+            return uri
+        }
+        if (uri.scheme != "content") {
+            return uri
+        }
+
+        val documentId = try {
+            DocumentsContract.getDocumentId(uri)
+        } catch (_: Exception) {
+            return uri
+        }
+
+        val grantedTrees = linkedSetOf<String>()
+        NativeConfig.getGameDirs().forEach { grantedTrees.add(it.uriString) }
+        NativeConfig.getExternalContentDirs().forEach { dir ->
+            if (dir.isNotEmpty()) {
+                grantedTrees.add(dir)
+            }
+        }
+
+        var bestTree: Uri? = null
+        var bestPrefixLength = -1
+        for (treeString in grantedTrees) {
+            val tree = treeString.toUri()
+            if (!isRootTreeUri(tree)) {
+                continue
+            }
+            val treeId = DocumentsContract.getTreeDocumentId(tree)
+            if (documentId != treeId && !documentId.startsWith("$treeId/")) {
+                continue
+            }
+            if (treeId.length > bestPrefixLength) {
+                bestTree = tree
+                bestPrefixLength = treeId.length
+            }
+        }
+        if (bestTree != null) {
+            return bestTree
+        }
+
+        val authority = uri.authority ?: return uri
+        val colon = documentId.indexOf(':')
+        if (colon == -1) {
+            return uri
+        }
+        val volumeRoot = documentId.substring(0, colon + 1)
+        return DocumentsContract.buildTreeDocumentUri(authority, volumeRoot)
+    }
+
+    fun buildDocumentUriInTree(treeUri: Uri, documentId: String): Uri =
+        DocumentsContract.buildDocumentUriUsingTree(treeUriForListing(treeUri), documentId)
+
     fun closeQuietly(closeable: AutoCloseable?) {
         if (closeable != null) {
             try {
@@ -497,12 +557,13 @@ object FileUtil {
             DocumentsContract.Document.COLUMN_MIME_TYPE
         )
         return try {
+            val treeUri = treeUriForListing(uri)
             val docId: String = if (isRootTreeUri(uri)) {
                 DocumentsContract.getTreeDocumentId(uri)
             } else {
                 DocumentsContract.getDocumentId(uri)
             }
-            val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(uri, docId)
+            val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, docId)
             resolver.query(childrenUri, columns, null, null, null)
             true
         } catch (_: Exception) {
