@@ -10,6 +10,7 @@
 #include <utility>
 #include <vector>
 
+#include <QStringList>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -24,6 +25,7 @@
 #include "core/file_sys/control_metadata.h"
 #include "core/file_sys/fs_filesystem.h"
 #include "core/file_sys/nca_metadata.h"
+#include "core/file_sys/common_funcs.h"
 #include "core/file_sys/patch_manager.h"
 #include "core/file_sys/registered_cache.h"
 #include "core/file_sys/submission_package.h"
@@ -170,11 +172,18 @@ QString FormatGameName(const std::string& physical_name) {
 QString FormatPatchNameVersions(const FileSys::PatchManager& patch_manager,
                                 Loader::AppLoader& loader, bool updatable = true) {
     QString out;
+    QStringList dlc;
     FileSys::VirtualFile update_raw;
     loader.ReadUpdateRaw(update_raw);
     for (const auto& patch : patch_manager.GetPatches(update_raw)) {
         const bool is_update = patch.name == "Update";
         if (!updatable && is_update) {
+            continue;
+        }
+
+        if (patch.type == FileSys::PatchType::DLC) {
+            const auto index = QString::number(patch.title_id & FileSys::AOC_TITLE_ID_MASK);
+            dlc.append(patch.enabled ? index : QStringLiteral("[D] ") + index);
             continue;
         }
 
@@ -193,6 +202,9 @@ QString FormatPatchNameVersions(const FileSys::PatchManager& patch_manager,
 
             out.append(QStringLiteral("%1 (%2)\n").arg(type, QString::fromStdString(ver)));
         }
+    }
+    if (!dlc.isEmpty()) {
+        out.append(QStringLiteral("DLC (%1)\n").arg(dlc.join(QStringLiteral(", "))));
     }
 
     out.chop(1);

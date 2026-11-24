@@ -5,7 +5,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <algorithm>
+#include <format>
 #include <numeric>
+#include <string>
 #include <vector>
 
 #include "common/logging.h"
@@ -30,6 +32,13 @@ namespace Service::AOC {
 
 static bool CheckAOCTitleIDMatchesBase(u64 title_id, u64 base) {
     return FileSys::GetBaseTitleID(title_id) == base;
+}
+
+static bool IsAddOnDisabled(const std::vector<std::string>& disabled, u64 title_id) {
+    const auto dlc_key = std::format("DLC {}", title_id & FileSys::AOC_TITLE_ID_MASK);
+    return std::ranges::any_of(disabled, [&dlc_key](const std::string& name) {
+        return name == "DLC" || name == dlc_key;
+    });
 }
 
 static u64 GetCallerBaseTitleID(Core::System& system, const ClientProcessId& process_id) {
@@ -99,14 +108,10 @@ Result IAddOnContentManager::CountAddOnContent(Out<u32> out_count, ClientProcess
     const auto current = GetCallerBaseTitleID(system, process_id);
 
     const auto& disabled = Settings::values.disabled_addons[current];
-    if (std::find(disabled.begin(), disabled.end(), "DLC") != disabled.end()) {
-        *out_count = 0;
-        R_SUCCEED();
-    }
-
     *out_count = static_cast<u32>(
-        std::count_if(add_on_content.begin(), add_on_content.end(),
-                      [current](u64 tid) { return CheckAOCTitleIDMatchesBase(tid, current); }));
+        std::count_if(add_on_content.begin(), add_on_content.end(), [&](u64 tid) {
+            return CheckAOCTitleIDMatchesBase(tid, current) && !IsAddOnDisabled(disabled, tid);
+        }));
 
     R_SUCCEED();
 }
@@ -121,14 +126,13 @@ Result IAddOnContentManager::ListAddOnContent(Out<u32> out_count,
 
     std::vector<u32> out;
     const auto& disabled = Settings::values.disabled_addons[current];
-    if (std::find(disabled.begin(), disabled.end(), "DLC") == disabled.end()) {
-        for (u64 content_id : add_on_content) {
-            if (FileSys::GetBaseTitleID(content_id) != current) {
-                continue;
-            }
-
-            out.push_back(static_cast<u32>(FileSys::GetAOCID(content_id)));
+    for (u64 content_id : add_on_content) {
+        if (FileSys::GetBaseTitleID(content_id) != current ||
+            IsAddOnDisabled(disabled, content_id)) {
+            continue;
         }
+
+        out.push_back(static_cast<u32>(FileSys::GetAOCID(content_id)));
     }
 
     R_UNLESS(out.size() >= offset, AM::ResultApplicationRecordNotFound);

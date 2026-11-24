@@ -1625,6 +1625,13 @@ void Java_org_yuzu_yuzu_1emu_NativeLibrary_removeDLC(JNIEnv* env, jobject jobj,
     ContentManager::RemoveAllDLC(EmulationSession::GetInstance().System(), program_id);
 }
 
+jboolean Java_org_yuzu_yuzu_1emu_NativeLibrary_removeDLCByTitleId(JNIEnv* env, jobject jobj,
+                                                                  jstring jtitleId) {
+    const auto title_id = EmulationSession::GetProgramId(env, jtitleId);
+    return ContentManager::RemoveDLC(
+        EmulationSession::GetInstance().System().GetFileSystemController(), title_id);
+}
+
 void Java_org_yuzu_yuzu_1emu_NativeLibrary_removeMod(JNIEnv* env, jobject jobj, jstring jprogramId,
                                                      jstring jname) {
     auto program_id = EmulationSession::GetProgramId(env, jprogramId);

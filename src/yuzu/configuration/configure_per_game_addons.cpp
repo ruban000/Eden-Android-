@@ -338,6 +338,8 @@ void ConfigurePerGameAddons::LoadConfiguration() {
             std::string disabled_key = std::format("Update@{}", patch.numeric_version);
             patch_disabled =
                 std::find(disabled.begin(), disabled.end(), disabled_key) != disabled.end();
+        } else if (patch.type == FileSys::PatchType::DLC) {
+            patch_disabled = !patch.enabled;
         } else {
             patch_disabled =
                 std::find(disabled.begin(), disabled.end(), name.toStdString()) != disabled.end();

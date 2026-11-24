@@ -622,6 +622,11 @@ object NativeLibrary {
     external fun removeDLC(programId: String)
 
     /**
+     * Removes one installed DLC (NAND or SD), by its own title ID
+     */
+    external fun removeDLCByTitleId(titleId: String): Boolean
+
+    /**
      * Removes a mod installed for a given [programId]
      * @param programId String representation of a game's program ID
      * @param name The name of a mod as given by [getPatchesForFile]. This corresponds with the name

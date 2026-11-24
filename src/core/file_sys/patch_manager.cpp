@@ -8,6 +8,9 @@
 #include <array>
 #include <cstddef>
 #include <cstring>
+#include <format>
+#include <map>
+#include <optional>
 
 #include "common/assert.h"
 #include "common/hex_util.h"
@@ -63,6 +66,17 @@ std::string FormatTitleVersion(u32 version,
         return std::format("v{}.{}.{}.{}", bytes[3], bytes[2], bytes[1], bytes[0]);
     }
     return std::format("v{}.{}.{}", bytes[3], bytes[2], bytes[1]);
+}
+
+std::string FormatSize(std::size_t size) {
+    constexpr std::array units{"B", "KB", "MB", "GB"};
+    double value = static_cast<double>(size);
+    std::size_t unit = 0;
+    while (value >= 1024.0 && unit + 1 < units.size()) {
+        value /= 1024.0;
+        ++unit;
+    }
+    return unit == 0 ? std::format("{} B", size) : std::format("{:.1f} {}", value, units[unit]);
 }
 
 // Returns a directory with name matching name case-insensitive. Returns nullptr if directory
@@ -1005,22 +1019,26 @@ std::vector<Patch> PatchManager::GetPatches(VirtualFile update_raw) const {
         }
     }
 
-    // DLC
-    std::vector<ContentProviderEntry> dlc_match;
-    bool has_external_dlc = false;
-    bool has_nand_dlc = false;
-    bool has_sdmc_dlc = false;
-    bool has_other_dlc = false;
+    // DLC: one entry per add-on
+    struct DlcMatch {
+        PatchSource source;
+        std::size_t size;
+        std::optional<u32> version;
+    };
+    std::map<u64, DlcMatch> dlc_match;
+    const bool all_dlc_disabled =
+        std::find(disabled.begin(), disabled.end(), "DLC") != disabled.end();
     const auto dlc_entries_with_origin =
         content_union->ListEntriesFilterOrigin(std::nullopt, TitleType::AOC, ContentRecordType::Data);
 
-    dlc_match.reserve(dlc_entries_with_origin.size());
     for (const auto& [slot, entry] : dlc_entries_with_origin) {
         const auto base_tid = GetBaseTitleID(entry.title_id);
-        const bool matches_base = base_tid == title_id;
-        if (!matches_base) {
+        if (base_tid != title_id) {
             LOG_DEBUG(Loader, "DLC {:016X} base {:016X} doesn't match title {:016X}",
                       entry.title_id, base_tid, title_id);
+            continue;
+        }
+        if (dlc_match.contains(entry.title_id)) {
             continue;
         }
 
@@ -1042,53 +1060,50 @@ std::vector<Patch> PatchManager::GetPatches(VirtualFile update_raw) const {
             continue;
         }
 
+        DlcMatch match{.source = PatchSource::Unknown,
+                       .size = 0,
+                       .version = slot_provider->GetEntryVersion(entry.title_id)};
+        if (const auto base_file = nca->GetBaseFile(); base_file != nullptr) {
+            match.size = base_file->GetSize();
+        }
         switch (slot) {
             case ContentProviderUnionSlot::External:
             case ContentProviderUnionSlot::FrontendManual:
-                has_external_dlc = true;
+                match.source = PatchSource::External;
                 break;
             case ContentProviderUnionSlot::UserNAND:
             case ContentProviderUnionSlot::SysNAND:
-                has_nand_dlc = true;
+                match.source = PatchSource::NAND;
                 break;
             case ContentProviderUnionSlot::SDMC:
-                has_sdmc_dlc = true;
+                match.source = PatchSource::SDMC;
                 break;
             default:
-                has_other_dlc = true;
                 break;
         }
-        dlc_match.push_back(entry);
+        dlc_match.emplace(entry.title_id, match);
     }
 
-    if (!dlc_match.empty()) {
-        // Ensure sorted so DLC IDs show in order.
-        std::sort(dlc_match.begin(), dlc_match.end());
+    for (const auto& [dlc_title_id, match] : dlc_match) {
+        std::string name = std::format("DLC {}", dlc_title_id & AOC_TITLE_ID_MASK);
+        const bool dlc_disabled =
+            all_dlc_disabled || std::find(disabled.begin(), disabled.end(), name) != disabled.end();
 
-        std::string list;
-        for (size_t i = 0; i < dlc_match.size() - 1; ++i)
-            list += std::format("{}, ", dlc_match[i].title_id & 0x7FF);
-
-        list += std::format("{}", dlc_match.back().title_id & 0x7FF);
-
-        const auto dlc_disabled =
-            std::find(disabled.begin(), disabled.end(), "DLC") != disabled.end();
-        PatchSource dlc_source = PatchSource::Unknown;
-        if (has_external_dlc && !has_nand_dlc && !has_sdmc_dlc && !has_other_dlc) {
-            dlc_source = PatchSource::External;
-        } else if (has_nand_dlc && !has_external_dlc && !has_sdmc_dlc && !has_other_dlc) {
-            dlc_source = PatchSource::NAND;
-        } else if (has_sdmc_dlc && !has_external_dlc && !has_nand_dlc && !has_other_dlc) {
-            dlc_source = PatchSource::SDMC;
+        std::string details = std::format("{:016X}", dlc_title_id);
+        if (match.version && *match.version != 0) {
+            details += std::format(" \u00b7 v{}", *match.version);
+        }
+        if (match.size != 0) {
+            details += " \u00b7 " + FormatSize(match.size);
         }
 
         out.push_back({.enabled = !dlc_disabled,
-                       .name = "DLC",
-                       .version = std::move(list),
+                       .name = std::move(name),
+                       .version = std::move(details),
                        .type = PatchType::DLC,
                        .program_id = title_id,
-                       .title_id = dlc_match.back().title_id,
-                       .source = dlc_source});
+                       .title_id = dlc_title_id,
+                       .source = match.source});
     }
 
     return out;
