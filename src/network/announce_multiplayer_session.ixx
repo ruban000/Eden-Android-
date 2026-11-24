@@ -14,6 +14,8 @@ module;
 #include <thread>
 
 #include "common/web_result.h"
+
+// TODO: For GCC to work this needs to be a module too
 #include "common/thread.h"
 
 export module network:session;
