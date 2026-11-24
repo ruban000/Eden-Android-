@@ -17,6 +17,7 @@ import org.yuzu.yuzu_emu.NativeLibrary
 import org.yuzu.yuzu_emu.YuzuApplication
 import org.yuzu.yuzu_emu.model.Game
 import org.yuzu.yuzu_emu.model.GameDir
+import org.yuzu.yuzu_emu.model.SplitXciNames
 import org.yuzu.yuzu_emu.model.MinimalDocumentFile
 import androidx.core.content.edit
 import androidx.core.net.toUri
@@ -113,7 +114,7 @@ object GameHelper {
 
     private fun isExternalContainerExtension(extension: String): Boolean {
         return externalContentExtensions.contains(extension) ||
-            SplitXciHelper.isSplitXciFirstPart(extension)
+            SplitXciNames.isSplitXciFirstPart(extension)
     }
 
     private fun scanContentContainersRecursive(
@@ -134,8 +135,8 @@ object GameHelper {
                 )
             } else {
                 val extension = FileUtil.getExtension(it.uri).lowercase()
-                if (SplitXciHelper.isSplitXciExtension(extension) &&
-                    !SplitXciHelper.isSplitXciFirstPart(extension)
+                if (SplitXciNames.isSplitXciExtension(extension) &&
+                    !SplitXciNames.isSplitXciFirstPart(extension)
                 ) {
                     return@forEach
                 }
@@ -168,8 +169,8 @@ object GameHelper {
                 )
             } else {
                 val extension = FileUtil.getExtension(it.uri).lowercase()
-                if (SplitXciHelper.isSplitXciExtension(extension) &&
-                    !SplitXciHelper.isSplitXciFirstPart(extension)
+                if (SplitXciNames.isSplitXciExtension(extension) &&
+                    !SplitXciNames.isSplitXciFirstPart(extension)
                 ) {
                     return@forEach
                 }

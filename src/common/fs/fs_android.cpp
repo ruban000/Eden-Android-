@@ -12,21 +12,44 @@
 
 namespace Common::FS::Android {
 
+namespace {
+
+jmethodID GetRequiredStaticMethod(JNIEnv* env, jclass clazz, const char* name, const char* sig) {
+    const jmethodID id = env->GetStaticMethodID(clazz, name, sig);
+    if (id == nullptr || env->ExceptionCheck()) {
+        env->ExceptionClear();
+    }
+    return id;
+}
+
+jmethodID GetOptionalStaticMethod(JNIEnv* env, jclass clazz, const char* name, const char* sig) {
+    const jmethodID id = env->GetStaticMethodID(clazz, name, sig);
+    if (id == nullptr || env->ExceptionCheck()) {
+        env->ExceptionClear();
+        return nullptr;
+    }
+    return id;
+}
+
+} // Anonymous namespace
+
 void RegisterCallbacks(JNIEnv* env, jclass clazz) {
     env->GetJavaVM(&g_jvm);
     native_library = clazz;
 
-    s_get_parent_directory = env->GetStaticMethodID(native_library, "getParentDirectory",
-                                                    "(Ljava/lang/String;)Ljava/lang/String;");
-    s_get_filename = env->GetStaticMethodID(native_library, "getFilename",
-                                            "(Ljava/lang/String;)Ljava/lang/String;");
-    s_get_size = env->GetStaticMethodID(native_library, "getSize", "(Ljava/lang/String;)J");
-    s_is_directory = env->GetStaticMethodID(native_library, "isDirectory", "(Ljava/lang/String;)Z");
-    s_file_exists = env->GetStaticMethodID(native_library, "exists", "(Ljava/lang/String;)Z");
-    s_open_content_uri = env->GetStaticMethodID(native_library, "openContentUri",
-                                                "(Ljava/lang/String;Ljava/lang/String;)I");
-    s_resolve_split_xci_part = env->GetStaticMethodID(native_library, "resolveSplitXciPart",
-                                                      "(Ljava/lang/String;I)Ljava/lang/String;");
+    s_get_parent_directory = GetRequiredStaticMethod(
+        env, native_library, "getParentDirectory", "(Ljava/lang/String;)Ljava/lang/String;");
+    s_get_filename = GetRequiredStaticMethod(env, native_library, "getFilename",
+                                             "(Ljava/lang/String;)Ljava/lang/String;");
+    s_get_size = GetRequiredStaticMethod(env, native_library, "getSize", "(Ljava/lang/String;)J");
+    s_is_directory =
+        GetRequiredStaticMethod(env, native_library, "isDirectory", "(Ljava/lang/String;)Z");
+    s_file_exists = GetRequiredStaticMethod(env, native_library, "exists", "(Ljava/lang/String;)Z");
+    s_open_content_uri = GetRequiredStaticMethod(env, native_library, "openContentUri",
+                                                 "(Ljava/lang/String;Ljava/lang/String;)I");
+    // Split XCI is optional at startup; without it, content:// multi-part dumps won't resolve.
+    s_resolve_split_xci_part = GetOptionalStaticMethod(env, native_library, "resolveSplitXciPart",
+                                                       "(Ljava/lang/String;I)Ljava/lang/String;");
 }
 
 void UnRegisterCallbacks() {

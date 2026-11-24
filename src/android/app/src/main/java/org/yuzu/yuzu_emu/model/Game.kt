@@ -18,7 +18,6 @@ import org.yuzu.yuzu_emu.YuzuApplication
 import org.yuzu.yuzu_emu.activities.EmulationActivity
 import org.yuzu.yuzu_emu.utils.DirectoryInitialization
 import org.yuzu.yuzu_emu.utils.FileUtil
-import org.yuzu.yuzu_emu.utils.SplitXciHelper
 import org.yuzu.yuzu_emu.utils.NativeConfig
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
@@ -107,7 +106,7 @@ class Game(
         /** Each split dump is keyed by its own base name (e.g. only the .xc0 / .xc00 entry). */
         fun isSupportedExtension(extension: String): Boolean {
             val ext = extension.lowercase()
-            return extensions.contains(ext) || SplitXciHelper.isSplitXciFirstPart(ext)
+            return extensions.contains(ext) || SplitXciNames.isSplitXciFirstPart(ext)
         }
     }
 }
