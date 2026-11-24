@@ -15,6 +15,7 @@
 #include <QString>
 #include <QStringList>
 #include <QVector>
+#include <QDir>
 
 #include "common/common_types.h"
 #include "common/settings.h"
