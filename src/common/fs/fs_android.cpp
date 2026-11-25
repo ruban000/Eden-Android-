@@ -50,6 +50,9 @@ void RegisterCallbacks(JNIEnv* env, jclass clazz) {
     // Split XCI is optional at startup; without it, content:// multi-part dumps won't resolve.
     s_resolve_split_xci_part = GetOptionalStaticMethod(env, native_library, "resolveSplitXciPart",
                                                        "(Ljava/lang/String;I)Ljava/lang/String;");
+    s_list_split_xci_part_paths =
+        GetOptionalStaticMethod(env, native_library, "listSplitXciPartPaths",
+                                "(Ljava/lang/String;)[Ljava/lang/String;");
 }
 
 void UnRegisterCallbacks() {
@@ -62,6 +65,7 @@ void UnRegisterCallbacks() {
 
     s_open_content_uri = nullptr;
     s_resolve_split_xci_part = nullptr;
+    s_list_split_xci_part_paths = nullptr;
 }
 
 bool IsContentUri(const std::string& path) {
@@ -160,6 +164,28 @@ std::string ResolveSplitXciPart(const std::string& filepath, u32 part_index) {
         return {};
     }
     return Common::Android::GetJString(env, j_return);
+}
+
+std::vector<std::string> ListSplitXciPartPaths(const std::string& filepath) {
+    if (s_list_split_xci_part_paths == nullptr) {
+        return {};
+    }
+    auto env = Common::Android::GetEnvForThread();
+    jobjectArray j_array = static_cast<jobjectArray>(env->CallStaticObjectMethod(
+        native_library, s_list_split_xci_part_paths, Common::Android::ToJString(env, filepath)));
+    if (j_array == nullptr) {
+        return {};
+    }
+    const jsize length = env->GetArrayLength(j_array);
+    std::vector<std::string> paths;
+    paths.reserve(static_cast<std::size_t>(length));
+    for (jsize i = 0; i < length; ++i) {
+        auto j_str = static_cast<jstring>(env->GetObjectArrayElement(j_array, i));
+        if (j_str != nullptr) {
+            paths.push_back(Common::Android::GetJString(env, j_str));
+        }
+    }
+    return paths;
 }
 
 } // namespace Common::FS::Android

@@ -7,6 +7,8 @@ package org.yuzu.yuzu_emu.model
 object SplitXciNames {
     private val splitPartPattern = Regex("""^xc(\d+)$""", RegexOption.IGNORE_CASE)
     private val splitDottedSuffix = Regex("""\.xc\.(\d+)$""", RegexOption.IGNORE_CASE)
+    /** e.g. `Title.0.xc` / `Title.01.xc` (FAT32-style numeric segment before `.xc`). */
+    private val splitNumericBeforeXc = Regex("""\.(\d+)\.xc$""", RegexOption.IGNORE_CASE)
 
     data class FileInfo(
         val baseName: String,
@@ -16,6 +18,16 @@ object SplitXciNames {
     )
 
     fun parseFilename(filename: String): FileInfo? {
+        splitNumericBeforeXc.find(filename)?.let { match ->
+            val digits = match.groupValues[1]
+            val part = digits.toIntOrNull() ?: return null
+            val base = filename.substring(0, match.range.first)
+            if (base.isEmpty()) {
+                return null
+            }
+            return FileInfo(base, part, digits.length, false)
+        }
+
         splitDottedSuffix.find(filename)?.let { match ->
             val digits = match.groupValues[1]
             val part = digits.toIntOrNull() ?: return null
@@ -75,5 +87,17 @@ object SplitXciNames {
 
     fun isSplitXciFirstPartFilename(filename: String): Boolean {
         return parseFilename(filename)?.partIndex == 0
+    }
+
+    /** Library list entry: lowest-numbered part for this basename in the same folder (supports 1-based xc01… sets). */
+    fun isLowestPartAmongSiblings(info: FileInfo, siblingFilenames: Collection<String>): Boolean {
+        var minPart = info.partIndex
+        siblingFilenames.forEach { name ->
+            val other = parseFilename(name) ?: return@forEach
+            if (other.baseName.equals(info.baseName, ignoreCase = true)) {
+                minPart = minOf(minPart, other.partIndex)
+            }
+        }
+        return info.partIndex == minPart
     }
 }

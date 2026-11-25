@@ -65,7 +65,31 @@ namespace {
     return std::max(reference_width, min_width);
 }
 
+[[nodiscard]] bool SplitBaseNamesEqual(std::string_view left, std::string_view right) {
+    return Common::ToLower(std::string(left)) == Common::ToLower(std::string(right));
+}
+
 } // Anonymous namespace
+
+#ifdef __ANDROID__
+namespace {
+
+[[nodiscard]] std::vector<std::string> CollectSplitPartPathsByResolve(std::string_view anchor_path) {
+    std::vector<std::string> paths;
+    constexpr u32 kMaxSplitParts = 256;
+    for (u32 part = 0; part < kMaxSplitParts; ++part) {
+        const auto part_path =
+            Common::FS::Android::ResolveSplitXciPart(std::string(anchor_path), part);
+        if (part_path.empty()) {
+            break;
+        }
+        paths.push_back(part_path);
+    }
+    return paths;
+}
+
+} // Anonymous namespace
+#endif
 
 bool IsSplitXciExtension(std::string_view extension) {
     return ParseExtensionAsSplitXci(extension).has_value();
@@ -90,6 +114,26 @@ bool IsSplitXciFirstPartExtension(std::string_view extension) {
 [[nodiscard]] std::optional<std::pair<std::string, SplitXciPartInfo>>
 ParseSplitXciFilename(std::string_view filename) {
     const std::string lower = Common::ToLower(std::string(filename));
+
+    if (lower.size() >= 4 && lower.ends_with(".xc")) {
+        const auto xc_pos = lower.rfind(".xc");
+        const auto num_start = lower.rfind('.', xc_pos == 0 ? 0 : xc_pos - 1);
+        if (num_start != std::string_view::npos && num_start + 1 < xc_pos) {
+            const auto digits = std::string_view(lower).substr(num_start + 1, xc_pos - num_start - 1);
+            if (!digits.empty() && digits.find_first_not_of("0123456789") == std::string_view::npos) {
+                u32 part = 0;
+                for (const char c : digits) {
+                    part = part * 10 + static_cast<u32>(c - '0');
+                }
+                return std::make_pair(std::string(filename.substr(0, num_start)),
+                                      SplitXciPartInfo{
+                                          .part_index = part,
+                                          .digit_width = digits.size(),
+                                          .dotted_separator = false,
+                                      });
+            }
+        }
+    }
 
     const auto dotted = lower.rfind(".xc.");
     if (dotted != std::string::npos) {
@@ -144,12 +188,40 @@ std::string FormatSplitXciPartFilename(std::string_view base_name, u32 part,
         if (width <= 1) {
             return std::format("{}.xc.{}", base_name, part);
         }
-        return std::format("{}.xc.{:0{}d}", base_name, part, width);
+        return std::format("{}.xc.{:0{}d}", base_name, part, width, width);
     }
     if (width <= 1) {
         return std::format("{}.xc{}", base_name, part);
     }
     return std::format("{}.xc{:0{}d}", base_name, part, width);
+}
+
+[[nodiscard]] std::vector<std::string> CollectSplitXciPartPathsInDirectory(
+    const FileSys::VirtualFilesystem& vfs, const std::string& dir_name,
+    std::string_view base_name) {
+    const auto dir = vfs->OpenDirectory(dir_name, FileSys::OpenMode::Read);
+    if (!dir) {
+        return {};
+    }
+
+    std::vector<std::pair<u32, std::string>> found;
+    for (const auto& child : dir->GetFiles()) {
+        if (const auto parsed = ParseSplitXciFilename(child->GetName())) {
+            if (SplitBaseNamesEqual(parsed->first, base_name)) {
+                found.emplace_back(parsed->second.part_index,
+                                   std::format("{}/{}", dir_name, child->GetName()));
+            }
+        }
+    }
+
+    std::sort(found.begin(), found.end(),
+              [](const auto& lhs, const auto& rhs) { return lhs.first < rhs.first; });
+    std::vector<std::string> paths;
+    paths.reserve(found.size());
+    for (auto& entry : found) {
+        paths.push_back(std::move(entry.second));
+    }
+    return paths;
 }
 
 FileSys::VirtualFile OpenSplitXciGameFile(const FileSys::VirtualFilesystem& vfs,
@@ -173,52 +245,33 @@ FileSys::VirtualFile OpenSplitXciGameFile(const FileSys::VirtualFilesystem& vfs,
         base_name = GetSplitXciBaseName(filename);
     }
 
-    SplitXciPartInfo reference_part = *part_info;
-    std::string part0_path = path;
-
+    std::vector<std::string> part_paths;
 #ifdef __ANDROID__
     if (Common::FS::Android::IsContentUri(path)) {
-        part0_path = Common::FS::Android::ResolveSplitXciPart(path, 0);
-        if (part0_path.empty()) {
-            return nullptr;
+        part_paths = Common::FS::Android::ListSplitXciPartPaths(path);
+        if (part_paths.size() < 2) {
+            const std::string anchor = part_paths.empty() ? path : part_paths.front();
+            auto resolved = CollectSplitPartPathsByResolve(anchor);
+            if (resolved.size() > part_paths.size()) {
+                part_paths = std::move(resolved);
+            }
         }
-        const auto part0_name = Common::FS::Android::GetFilename(part0_path);
-        if (const auto part0_parsed = ParseSplitXciFilename(part0_name)) {
-            reference_part = part0_parsed->second;
-            base_name = part0_parsed->first;
-        }
-    } else
+    }
 #endif
-    {
-        if (reference_part.part_index != 0) {
-            part0_path = BuildSplitXciPartPath(dir_name, base_name, 0, reference_part);
-        }
+    if (part_paths.empty() && !dir_name.empty()) {
+        part_paths = CollectSplitXciPartPathsInDirectory(vfs, dir_name, base_name);
+    }
+    if (part_paths.empty()) {
+        part_paths.push_back(path);
     }
 
     std::vector<FileSys::VirtualFile> concat;
-    constexpr u32 kMaxSplitParts = 256;
-    for (u32 part = 0; part < kMaxSplitParts; ++part) {
-        std::string part_path;
-#ifdef __ANDROID__
-        if (Common::FS::Android::IsContentUri(part0_path)) {
-            part_path = Common::FS::Android::ResolveSplitXciPart(part0_path, part);
-            if (part_path.empty()) {
-                break;
-            }
-        } else
-#endif
-        {
-            part_path = BuildSplitXciPartPath(dir_name, base_name, part, reference_part);
-            if (!Common::FS::Exists(part_path)) {
-                break;
-            }
-        }
-
+    concat.reserve(part_paths.size());
+    for (const auto& part_path : part_paths) {
         auto part_file = vfs->OpenFile(part_path, FileSys::OpenMode::Read);
         if (!part_file) {
             break;
         }
-
         concat.push_back(std::move(part_file));
     }
 
@@ -226,8 +279,12 @@ FileSys::VirtualFile OpenSplitXciGameFile(const FileSys::VirtualFilesystem& vfs,
         return nullptr;
     }
 
-    if (concat.size() == 1) {
+    if (part_paths.size() == 1) {
         return concat.front();
+    }
+
+    if (concat.size() < 2) {
+        return nullptr;
     }
 
     return FileSys::ConcatenatedVfsFile::MakeConcatenatedFile(
@@ -241,28 +298,34 @@ FileSys::VirtualFile OpenSplitXciFromFirstPart(const FileSys::VirtualFile& part_
 
     const auto filename = part_file->GetName();
     const auto parsed = ParseSplitXciFilename(filename);
-    if (!parsed || parsed->second.part_index != 0) {
+    if (!parsed) {
         return nullptr;
     }
 
     const auto& base_name = parsed->first;
-    const auto& part_info = parsed->second;
     const auto parent = part_file->GetContainingDirectory();
     if (!parent) {
         return nullptr;
     }
 
-    std::vector<FileSys::VirtualFile> concat;
-    constexpr u32 kMaxSplitParts = 256;
-    for (u32 part = 0; part < kMaxSplitParts; ++part) {
-        auto next = parent->GetFile(FormatSplitXciPartFilename(base_name, part, part_info));
-        if (!next) {
-            break;
+    std::vector<std::pair<u32, FileSys::VirtualFile>> found;
+    for (const auto& child : parent->GetFiles()) {
+        if (const auto child_parsed = ParseSplitXciFilename(child->GetName())) {
+            if (SplitBaseNamesEqual(child_parsed->first, base_name)) {
+                found.emplace_back(child_parsed->second.part_index, child);
+            }
         }
-        concat.push_back(std::move(next));
     }
 
-    if (concat.size() <= 1) {
+    std::sort(found.begin(), found.end(),
+              [](const auto& lhs, const auto& rhs) { return lhs.first < rhs.first; });
+    std::vector<FileSys::VirtualFile> concat;
+    concat.reserve(found.size());
+    for (auto& entry : found) {
+        concat.push_back(std::move(entry.second));
+    }
+
+    if (concat.size() < 2) {
         return nullptr;
     }
 

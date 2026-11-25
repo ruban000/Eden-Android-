@@ -114,7 +114,7 @@ class Game(
         /** Each split dump is keyed by its own base name (e.g. only the .xc0 / .xc00 entry). */
         fun isSupportedExtension(extension: String): Boolean {
             val ext = extension.lowercase()
-            return extensions.contains(ext) || SplitXciNames.isSplitXciFirstPart(ext)
+            return extensions.contains(ext) || SplitXciNames.isSplitXciExtension(ext)
         }
 
         fun isSupportedFilename(filename: String): Boolean {

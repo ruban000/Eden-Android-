@@ -114,7 +114,16 @@ object GameHelper {
 
     private fun isExternalContainerExtension(extension: String): Boolean {
         return externalContentExtensions.contains(extension) ||
-            SplitXciNames.isSplitXciFirstPart(extension)
+            SplitXciNames.isSplitXciExtension(extension)
+    }
+
+    private fun splitLibraryEntry(
+        uri: android.net.Uri,
+        siblings: Array<MinimalDocumentFile>
+    ): SplitXciNames.FileInfo? {
+        val info = SplitXciNames.parseFilename(FileUtil.getFilename(uri)) ?: return null
+        val names = siblings.filter { !it.isDirectory }.map { it.filename }
+        return if (SplitXciNames.isLowestPartAmongSiblings(info, names)) info else null
     }
 
     private fun scanContentContainersRecursive(
@@ -135,8 +144,8 @@ object GameHelper {
                 )
             } else {
                 val extension = FileUtil.getExtension(it.uri).lowercase()
-                if (SplitXciNames.isSplitXciExtension(extension) &&
-                    !SplitXciNames.isSplitXciFirstPart(extension)
+                if (SplitXciNames.parseFilename(FileUtil.getFilename(it.uri)) != null &&
+                    splitLibraryEntry(it.uri, files) == null
                 ) {
                     return@forEach
                 }
@@ -168,13 +177,14 @@ object GameHelper {
                     mountedContainerUris
                 )
             } else {
-                val extension = FileUtil.getExtension(it.uri).lowercase()
-                if (SplitXciNames.isSplitXciExtension(extension) &&
-                    !SplitXciNames.isSplitXciFirstPart(extension)
+                val splitInfo = splitLibraryEntry(it.uri, files)
+                if (SplitXciNames.parseFilename(FileUtil.getFilename(it.uri)) != null &&
+                    splitInfo == null
                 ) {
                     return@forEach
                 }
 
+                val extension = FileUtil.getExtension(it.uri).lowercase()
                 val filePath = it.uri.toString()
 
                 val mountedContainer = isExternalContainerExtension(extension) &&
@@ -182,7 +192,7 @@ object GameHelper {
                 if (mountedContainer) {
                     NativeLibrary.addGameFolderFileToFilesystemProvider(filePath)
                 }
-                if (SplitXciNames.isSplitXciFirstPart(extension)) {
+                if (splitInfo != null) {
                     mountSplitXciPartsInFolder(it.uri, mountedContainerUris)
                 }
 
@@ -303,6 +313,9 @@ object GameHelper {
         registerFilesystemProvider: Boolean = true
     ): Game? {
         val filePath = uri.toString()
+        if (SplitXciNames.parseFilename(FileUtil.getFilename(uri)) != null) {
+            mountSplitXciPartsInFolder(uri, mutableSetOf())
+        }
         if (!GameMetadata.getIsValid(filePath)) {
             return null
         }
