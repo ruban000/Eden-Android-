@@ -6,7 +6,7 @@
 #include "common/frontend/framebuffer_layout.h"
 
 #ifdef __ANDROID__
-#include "jni/android_settings.h"
+#include "../../android/app/src/main/jni/android_settings.h"
 #endif
 
 namespace VideoCore::ImmersiveMode {
