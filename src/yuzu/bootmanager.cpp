@@ -65,6 +65,7 @@
 #include "video_core/renderer_base.h"
 #include "yuzu/bootmanager.h"
 #include "yuzu/main_window.h"
+#include "yuzu/overlay_panel.h"
 
 #include "qt_common/render/context.h"
 #include "qt_common/render/emu_thread.h"
@@ -190,6 +191,9 @@ void GRenderWindow::OnFramebufferSizeChanged() {
     const u32 width = this->width() * pixel_ratio;
     const u32 height = this->height() * pixel_ratio;
     UpdateCurrentFramebufferLayout(width, height);
+    if (GameOverlay::UpdateScale(*this)) {
+        emit OverlayScaleChanged();
+    }
 }
 
 void GRenderWindow::BackupGeometry() {

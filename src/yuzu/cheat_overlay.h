@@ -91,6 +91,8 @@ public:
     void SetCombo(const QString& combo);
     /// Called often while the panel is up: the memory editor's values are read again
     void Tick();
+    /// Drawn again if anything changed (the overlay's scale)
+    void Redraw();
 
 private:
     void Render();
