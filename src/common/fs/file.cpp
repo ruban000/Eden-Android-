@@ -252,6 +252,7 @@ FileType IOFile::GetType() const {
 }
 
 #if defined(__unix__)
+#if !defined(__ANDROID__)
 static int PlatformMapReadOnly(IOFile& io, const char* path) {
     io.mmap_fd = open(path, O_RDONLY);
     if (io.mmap_fd > 0) {
@@ -311,6 +312,7 @@ static int PlatformMapReadOnly(IOFile& io, const char* path) {
     }
     return io.mmap_fd;
 }
+#endif // !__ANDROID__
 static void PlatformUnmap(IOFile& io) {
     if (io.mmap_fd != -1) {
         munmap(io.mmap_base, io.mmap_size);
