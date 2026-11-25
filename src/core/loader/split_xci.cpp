@@ -55,8 +55,9 @@ namespace {
 
 [[nodiscard]] std::string BuildSplitXciPartPath(const std::string& dir_name,
                                                 std::string_view base_name, u32 part,
-                                                std::size_t digit_width) {
-    return std::format("{}/{}", dir_name, FormatSplitXciPartFilename(base_name, part, digit_width));
+                                                const SplitXciPartInfo& reference_part) {
+    return std::format("{}/{}", dir_name,
+                       FormatSplitXciPartFilename(base_name, part, reference_part));
 }
 
 [[nodiscard]] std::size_t DigitWidthForPart(std::size_t reference_width, u32 part) {
@@ -86,23 +87,65 @@ bool IsSplitXciFirstPartExtension(std::string_view extension) {
     return info.has_value() && info->part_index == 0;
 }
 
+[[nodiscard]] std::optional<std::pair<std::string, SplitXciPartInfo>>
+ParseSplitXciFilename(std::string_view filename) {
+    const std::string lower = Common::ToLower(std::string(filename));
+
+    const auto dotted = lower.rfind(".xc.");
+    if (dotted != std::string::npos) {
+        const auto digits = std::string_view(lower).substr(dotted + 4);
+        if (!digits.empty() && digits.find_first_not_of("0123456789") == std::string_view::npos) {
+            u32 part = 0;
+            for (const char c : digits) {
+                part = part * 10 + static_cast<u32>(c - '0');
+            }
+            return std::make_pair(std::string(filename.substr(0, dotted)),
+                                  SplitXciPartInfo{
+                                      .part_index = part,
+                                      .digit_width = digits.size(),
+                                      .dotted_separator = true,
+                                  });
+        }
+    }
+
+    const auto dot = lower.rfind('.');
+    if (dot == std::string::npos) {
+        return std::nullopt;
+    }
+
+    if (const auto part_info = ParseExtensionAsSplitXci(std::string_view(lower).substr(dot + 1))) {
+        return std::make_pair(std::string(filename.substr(0, dot)), *part_info);
+    }
+
+    return std::nullopt;
+}
+
 std::string GetSplitXciBaseName(std::string_view filename) {
-    const auto dot = filename.find_last_of('.');
-    if (dot == std::string_view::npos) {
-        return std::string(filename);
+    if (const auto parsed = ParseSplitXciFilename(filename)) {
+        return parsed->first;
     }
-
-    const auto extension = filename.substr(dot + 1);
-    if (!IsSplitXciExtension(extension)) {
-        return std::string(filename);
-    }
-
-    return std::string(filename.substr(0, dot));
+    return std::string(filename);
 }
 
 std::string FormatSplitXciPartFilename(std::string_view base_name, u32 part,
                                        std::size_t digit_width) {
-    const auto width = DigitWidthForPart(digit_width, part);
+    SplitXciPartInfo info{
+        .part_index = part,
+        .digit_width = digit_width,
+        .dotted_separator = false,
+    };
+    return FormatSplitXciPartFilename(base_name, part, info);
+}
+
+std::string FormatSplitXciPartFilename(std::string_view base_name, u32 part,
+                                       const SplitXciPartInfo& reference_part) {
+    const auto width = DigitWidthForPart(reference_part.digit_width, part);
+    if (reference_part.dotted_separator) {
+        if (width <= 1) {
+            return std::format("{}.xc.{}", base_name, part);
+        }
+        return std::format("{}.xc.{:0{}d}", base_name, part, width);
+    }
     if (width <= 1) {
         return std::format("{}.xc{}", base_name, part);
     }
@@ -119,13 +162,18 @@ FileSys::VirtualFile OpenSplitXciGameFile(const FileSys::VirtualFilesystem& vfs,
         extension = std::string(Common::FS::GetExtensionFromFilename(filename));
     }
 
-    const auto part_info = ParseSplitXciExtension(extension);
-    if (!part_info) {
+    std::optional<SplitXciPartInfo> part_info = ParseSplitXciExtension(extension);
+    std::string base_name;
+    if (const auto parsed = ParseSplitXciFilename(filename)) {
+        base_name = parsed->first;
+        part_info = parsed->second;
+    } else if (!part_info) {
         return nullptr;
+    } else {
+        base_name = GetSplitXciBaseName(filename);
     }
 
-    const auto base_name = GetSplitXciBaseName(filename);
-    std::size_t digit_width = part_info->digit_width;
+    SplitXciPartInfo reference_part = *part_info;
     std::string part0_path = path;
 
 #ifdef __ANDROID__
@@ -135,17 +183,15 @@ FileSys::VirtualFile OpenSplitXciGameFile(const FileSys::VirtualFilesystem& vfs,
             return nullptr;
         }
         const auto part0_name = Common::FS::Android::GetFilename(part0_path);
-        const auto dot = part0_name.find_last_of('.');
-        if (dot != std::string::npos) {
-            if (const auto part0_ext = ParseSplitXciExtension(part0_name.substr(dot + 1))) {
-                digit_width = part0_ext->digit_width;
-            }
+        if (const auto part0_parsed = ParseSplitXciFilename(part0_name)) {
+            reference_part = part0_parsed->second;
+            base_name = part0_parsed->first;
         }
     } else
 #endif
     {
-        if (part_info->part_index != 0) {
-            part0_path = BuildSplitXciPartPath(dir_name, base_name, 0, digit_width);
+        if (reference_part.part_index != 0) {
+            part0_path = BuildSplitXciPartPath(dir_name, base_name, 0, reference_part);
         }
     }
 
@@ -162,7 +208,7 @@ FileSys::VirtualFile OpenSplitXciGameFile(const FileSys::VirtualFilesystem& vfs,
         } else
 #endif
         {
-            part_path = BuildSplitXciPartPath(dir_name, base_name, part, digit_width);
+            part_path = BuildSplitXciPartPath(dir_name, base_name, part, reference_part);
             if (!Common::FS::Exists(part_path)) {
                 break;
             }
@@ -194,14 +240,13 @@ FileSys::VirtualFile OpenSplitXciFromFirstPart(const FileSys::VirtualFile& part_
     }
 
     const auto filename = part_file->GetName();
-    const auto extension =
-        Common::ToLower(std::string(Common::FS::GetExtensionFromFilename(filename)));
-    const auto part_info = ParseSplitXciExtension(extension);
-    if (!part_info || part_info->part_index != 0) {
+    const auto parsed = ParseSplitXciFilename(filename);
+    if (!parsed || parsed->second.part_index != 0) {
         return nullptr;
     }
 
-    const auto base_name = GetSplitXciBaseName(filename);
+    const auto& base_name = parsed->first;
+    const auto& part_info = parsed->second;
     const auto parent = part_file->GetContainingDirectory();
     if (!parent) {
         return nullptr;
@@ -210,7 +255,7 @@ FileSys::VirtualFile OpenSplitXciFromFirstPart(const FileSys::VirtualFile& part_
     std::vector<FileSys::VirtualFile> concat;
     constexpr u32 kMaxSplitParts = 256;
     for (u32 part = 0; part < kMaxSplitParts; ++part) {
-        auto next = parent->GetFile(FormatSplitXciPartFilename(base_name, part, part_info->digit_width));
+        auto next = parent->GetFile(FormatSplitXciPartFilename(base_name, part, part_info));
         if (!next) {
             break;
         }

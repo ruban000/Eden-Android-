@@ -274,25 +274,20 @@ object GameHelper {
             null
         }
     }
+
     /** Mount every `.xc#` sibling next to a split dump's first part (`.xc0`). */
     private fun mountSplitXciPartsInFolder(
         firstPartUri: Uri,
         mountedContainerUris: MutableSet<String>
     ) {
-        val baseName = FileUtil.getFilename(firstPartUri).substringBeforeLast('.')
-        if (baseName.isEmpty()) {
-            return
-        }
+        val firstInfo = SplitXciNames.parseFilename(FileUtil.getFilename(firstPartUri)) ?: return
         val parentUri = getParentDocumentUri(firstPartUri) ?: return
         FileUtil.listFiles(parentUri).forEach { file ->
             if (file.isDirectory) {
                 return@forEach
             }
-            val fileBase = file.filename.substringBeforeLast('.')
-            if (!fileBase.equals(baseName, ignoreCase = true)) {
-                return@forEach
-            }
-            if (!SplitXciNames.isSplitXciExtension(FileUtil.getExtension(file.uri))) {
+            val fileInfo = SplitXciNames.parseFilename(file.filename) ?: return@forEach
+            if (!fileInfo.baseName.equals(firstInfo.baseName, ignoreCase = true)) {
                 return@forEach
             }
             val path = file.uri.toString()

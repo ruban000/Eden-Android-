@@ -17,6 +17,8 @@ struct SplitXciPartInfo {
     u32 part_index;
     /// Digit count in the extension after "xc" (e.g. xc00 -> 2, xc0 -> 1).
     std::size_t digit_width;
+    /// True for `Title.xc.0` style; false for `Title.xc0` style.
+    bool dotted_separator = false;
 };
 
 /// Returns true when @p extension is a split gamecard part such as xc0, xc01, XC2, ...
@@ -37,6 +39,10 @@ struct SplitXciPartInfo {
 /** Builds a sibling part file name, preserving zero-padding from @p digit_width. */
 [[nodiscard]] std::string FormatSplitXciPartFilename(std::string_view base_name, u32 part,
                                                      std::size_t digit_width);
+
+/** Builds a sibling part file name using naming style from @p reference_part. */
+[[nodiscard]] std::string FormatSplitXciPartFilename(std::string_view base_name, u32 part,
+                                                     const SplitXciPartInfo& reference_part);
 
 /**
  * Opens a split .xc# gamecard dump as a single concatenated virtual file, or nullptr when @p path

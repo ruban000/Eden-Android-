@@ -544,9 +544,7 @@ object FileUtil {
     }
 
     fun getExtension(uri: Uri): String {
-        val fileName = getFilename(uri)
-        return fileName.substring(fileName.lastIndexOf(".") + 1)
-            .lowercase()
+        return org.yuzu.yuzu_emu.model.SplitXciNames.extensionFromFilename(getFilename(uri))
     }
 
     fun isTreeUriValid(uri: Uri): Boolean {

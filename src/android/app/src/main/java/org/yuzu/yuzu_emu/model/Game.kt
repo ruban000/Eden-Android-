@@ -99,14 +99,26 @@ class Game(
     }
 
     companion object {
-        val extensions: Set<String> = HashSet(
-            listOf("xci", "nsp", "nca", "nro", "nsz", "xcz")
+        val extensions: Set<String> = hashSetOf(
+            "xci",
+            "nsp",
+            "nca",
+            "nro",
+            "nsz",
+            "xcz",
+            // Split FAT32 gamecard dumps (first part only; xc1+ are merged when opening xc0)
+            "xc0",
+            "xc00",
         )
 
         /** Each split dump is keyed by its own base name (e.g. only the .xc0 / .xc00 entry). */
         fun isSupportedExtension(extension: String): Boolean {
             val ext = extension.lowercase()
             return extensions.contains(ext) || SplitXciNames.isSplitXciFirstPart(ext)
+        }
+
+        fun isSupportedFilename(filename: String): Boolean {
+            return isSupportedExtension(SplitXciNames.extensionFromFilename(filename))
         }
     }
 }
