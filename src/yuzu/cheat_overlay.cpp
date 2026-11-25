@@ -561,6 +561,10 @@ void CheatOverlay::ScrollBy(int rows) {
     }
 }
 
+void CheatOverlay::Redraw() {
+    Render();
+}
+
 void CheatOverlay::Tick() {
     // The places' values change in the game: drawn again (only when they did)
     if (shown && !collapsed && page == Page::Memory && scanner.HasResults()) {
@@ -747,6 +751,7 @@ void CheatOverlay::Render() {
                  .arg(menu_pos)
                  .arg(version)
                  .arg(focused && on_header ? header_pos : -1);
+    state += QStringLiteral("|s%1").arg(GameOverlay::Scale());
     if (page == Page::Memory) {
         state += QStringLiteral("|b%1").arg(static_cast<int>(mem_busy));
         state += QStringLiteral("|M%1|%2|%3|%4|%5|%6|%7|%8|c%9")
@@ -798,8 +803,7 @@ void CheatOverlay::Render() {
     // Tucked away: only the button that brings it back, against the screen's edge (a green dot
     // while any cheat is on)
     if (collapsed) {
-        QImage image{HeaderHeight + 12, HeaderHeight + 2, QImage::Format_RGBA8888};
-        image.fill(Qt::transparent);
+        QImage image = GameOverlay::NewImage(HeaderHeight + 12, HeaderHeight + 2);
         QPainter painter{&image};
         painter.setRenderHint(QPainter::Antialiasing);
         const QRectF pill(1, 1, HeaderHeight + 10, HeaderHeight);
@@ -905,8 +909,7 @@ void CheatOverlay::Render() {
             (hint_rows > 0 ? hint_top + hint_rows * HintHeight + (hint_rows - 1) * Gap
                            : hint_top - Gap) +
             2;
-        QImage image{PanelWidth + 2, height, QImage::Format_RGBA8888};
-        image.fill(Qt::transparent);
+        QImage image = GameOverlay::NewImage(PanelWidth + 2, height);
         QPainter painter{&image};
         painter.setRenderHint(QPainter::Antialiasing);
         painter.setRenderHint(QPainter::TextAntialiasing);
@@ -1037,8 +1040,7 @@ void CheatOverlay::Render() {
                        2;
     const int width = PanelWidth + 2;
 
-    QImage image{width, height, QImage::Format_RGBA8888};
-    image.fill(Qt::transparent);
+    QImage image = GameOverlay::NewImage(width, height);
     QPainter painter{&image};
     painter.setRenderHint(QPainter::Antialiasing);
     painter.setRenderHint(QPainter::TextAntialiasing);

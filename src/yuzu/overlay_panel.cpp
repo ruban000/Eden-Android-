@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#include <cmath>
 #include <cstring>
 #include <mutex>
 
@@ -13,6 +14,35 @@
 #include "yuzu/overlay_panel.h"
 
 namespace GameOverlay {
+
+namespace {
+// Read and written on the GUI thread only
+qreal scale = 1.0;
+} // namespace
+
+qreal Scale() {
+    return scale;
+}
+
+bool UpdateScale(const GRenderWindow& window) {
+    const auto& screen = window.GetFramebufferLayout().screen;
+    const qreal height = static_cast<qreal>(screen.bottom - screen.top);
+    // In quarter steps, so a window resized by a few pixels draws nothing again
+    const qreal next = (std::max)(1.0, std::floor(height / 720.0 * 4.0) / 4.0);
+    if (next == scale) {
+        return false;
+    }
+    scale = next;
+    return true;
+}
+
+QImage NewImage(int width, int height) {
+    QImage image{static_cast<int>(std::ceil(width * scale)),
+                 static_cast<int>(std::ceil(height * scale)), QImage::Format_RGBA8888};
+    image.setDevicePixelRatio(scale);
+    image.fill(Qt::transparent);
+    return image;
+}
 
 void Publish(Common::OverlayPanel& panel, const QImage* image) {
     std::scoped_lock lock{panel.mutex};
@@ -46,14 +76,15 @@ Cursor CursorOn(Common::OverlayPanel& panel, const GRenderWindow& window) {
             panel, static_cast<float>(layout.screen.left), static_cast<float>(layout.screen.top),
             static_cast<float>(layout.screen.right), static_cast<float>(layout.screen.bottom));
     }
-    // The panel is drawn at its own size, in the framebuffer's pixels
+    // The panel is drawn at its image's size, in the framebuffer's pixels
     const qreal ratio = window.devicePixelRatioF();
     const QPointF logical = window.mapFromGlobal(QCursor::pos());
-    const QPoint at(static_cast<int>(logical.x() * ratio) - static_cast<int>(place.x),
-                    static_cast<int>(logical.y() * ratio) - static_cast<int>(place.y));
-    const bool inside = at.x() >= 0 && at.y() >= 0 && at.x() < static_cast<int>(place.width) &&
-                        at.y() < static_cast<int>(place.height);
-    return {at, inside};
+    const qreal x = logical.x() * ratio - place.x;
+    const qreal y = logical.y() * ratio - place.y;
+    const bool inside = x >= 0 && y >= 0 && x < place.width && y < place.height;
+    return {QPoint(static_cast<int>(std::floor(x / scale)),
+                   static_cast<int>(std::floor(y / scale))),
+            inside};
 }
 
 namespace Style {

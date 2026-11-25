@@ -5,12 +5,12 @@
 
 #include <QColor>
 #include <QFont>
+#include <QImage>
 #include <QPoint>
 
 #include "common/overlay_panels.h"
 
 class GRenderWindow;
-class QImage;
 class QPainter;
 class QRectF;
 class QString;
@@ -24,7 +24,17 @@ void Publish(Common::OverlayPanel& panel, const QImage* image);
 /// Whether the panel is drawn now
 [[nodiscard]] bool Shown(Common::OverlayPanel& panel);
 
-/// The cursor in a panel's image, and whether it is over the panel (which must be shown)
+/// How much bigger than on a 720p screen the panels are drawn, from the height of the screen
+/// area the game is drawn in (1 up to 720p, 1.5 at 1080p, 3 at 4K), so they keep their size
+/// on a TV. Panels lay themselves out in their own units; NewImage turns them into pixels.
+[[nodiscard]] qreal Scale();
+/// Takes the scale from the window's screen area: true when it changed (draw the panels again)
+bool UpdateScale(const GRenderWindow& window);
+/// A transparent panel image of `width` x `height` in the panels' units, drawn at the scale
+[[nodiscard]] QImage NewImage(int width, int height);
+
+/// The cursor in a panel's image (in the panels' units), and whether it is over the panel
+/// (which must be shown)
 struct Cursor {
     QPoint at;
     bool inside = false;
