@@ -8,6 +8,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "common/settings.h"
+#include "video_core/present/immersive_mode.h"
 #include "video_core/framebuffer_config.h"
 #include "video_core/host_shaders/opengl_present_vert.h"
 #include "video_core/renderer_opengl/gl_device.h"
@@ -90,12 +91,30 @@ void WindowAdaptPass::DrawToFramebuffer(ProgramManager& program_manager, std::li
 
     glBindSampler(0, sampler.handle);
 
-    // Update background color before drawing
-    glClearColor(Settings::values.bg_red.GetValue() / 255.0f,
-                 Settings::values.bg_green.GetValue() / 255.0f,
-                 Settings::values.bg_blue.GetValue() / 255.0f, 1.0f);
+    const bool draw_immersive_background =
+        VideoCore::ImmersiveMode::ShouldDrawImmersiveBackground(layout) && layer_count > 0;
 
-    glClear(GL_COLOR_BUFFER_BIT);
+    if (draw_immersive_background) {
+        std::array<ScreenRectVertex, 4> immersive_vertices{};
+        const GLfloat w = static_cast<GLfloat>(layout.width);
+        const GLfloat h = static_cast<GLfloat>(layout.height);
+        immersive_vertices[0] = ScreenRectVertex(0.f, 0.f, 0.f, 0.f);
+        immersive_vertices[1] = ScreenRectVertex(w, 0.f, 1.f, 0.f);
+        immersive_vertices[2] = ScreenRectVertex(0.f, h, 0.f, 1.f);
+        immersive_vertices[3] = ScreenRectVertex(w, h, 1.f, 1.f);
+
+        glBindTextureUnit(0, textures[0]);
+        glProgramUniformMatrix3x2fv(vert.handle, ModelViewMatrixLocation, 1, GL_FALSE,
+                                    matrices[0].data());
+        glNamedBufferSubData(vertex_buffer.handle, 0, sizeof(immersive_vertices),
+                             immersive_vertices.data());
+        glDrawArrays(GL_TRIANGLE_STRIP, 0, 4);
+    } else {
+        glClearColor(Settings::values.bg_red.GetValue() / 255.0f,
+                     Settings::values.bg_green.GetValue() / 255.0f,
+                     Settings::values.bg_blue.GetValue() / 255.0f, 1.0f);
+        glClear(GL_COLOR_BUFFER_BIT);
+    }
 
     for (size_t i = 0; i < layer_count; i++) {
         switch (framebuffers[i].blending) {

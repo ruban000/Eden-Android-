@@ -15,6 +15,7 @@
 
 #include "common/overlay_panels.h"
 #include "common/logging.h"
+#include "video_core/present/immersive_mode.h"
 #include "video_core/renderer_vulkan/present/present_push_constants.h"
 #include "video_core/renderer_vulkan/present/util.h"
 #include "video_core/renderer_vulkan/present/window_adapt_pass.h"
@@ -229,8 +230,31 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
             .layerCount = 1,
         };
 
+        const bool draw_immersive_background =
+            VideoCore::ImmersiveMode::ShouldDrawImmersiveBackground(layout) && layer_count > 0;
+
         BeginRenderPass(cmdbuf, renderpass, host_framebuffer, render_area);
-        cmdbuf.ClearAttachments({clear_attachment}, {clear_rect});
+
+        if (draw_immersive_background) {
+            PresentPushConstants immersive_push{};
+            immersive_push.modelview_matrix =
+                MakeOrthographicMatrix(f32(layout.width), static_cast<f32>(layout.height));
+            const f32 w = static_cast<f32>(layout.width);
+            const f32 h = static_cast<f32>(layout.height);
+            immersive_push.vertices[0] = ScreenRectVertex(0.f, 0.f, 0.f, 0.f);
+            immersive_push.vertices[1] = ScreenRectVertex(w, 0.f, 1.f, 0.f);
+            immersive_push.vertices[2] = ScreenRectVertex(0.f, h, 0.f, 1.f);
+            immersive_push.vertices[3] = ScreenRectVertex(w, h, 1.f, 1.f);
+
+            cmdbuf.BindPipeline(VK_PIPELINE_BIND_POINT_GRAPHICS, graphics_pipelines[0]);
+            cmdbuf.PushConstants(graphics_pipeline_layout, VK_SHADER_STAGE_VERTEX_BIT,
+                                 immersive_push);
+            cmdbuf.BindDescriptorSets(VK_PIPELINE_BIND_POINT_GRAPHICS, graphics_pipeline_layout, 0,
+                                      descriptor_sets[0], {});
+            cmdbuf.Draw(4, 1, 0, 0);
+        } else {
+            cmdbuf.ClearAttachments({clear_attachment}, {clear_rect});
+        }
 
         for (size_t i = 0; i < layer_count; i++) {
             cmdbuf.BindPipeline(VK_PIPELINE_BIND_POINT_GRAPHICS, graphics_pipelines[i]);

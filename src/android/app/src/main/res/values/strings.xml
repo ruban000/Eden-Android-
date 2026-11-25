@@ -1326,6 +1326,8 @@
     <!-- Black backgrounds theme -->
     <string name="use_black_backgrounds">Black backgrounds</string>
     <string name="use_black_backgrounds_description">When using the dark theme, apply black backgrounds.</string>
+    <string name="immersive_mode">Immersive mode</string>
+    <string name="immersive_mode_description">Dynamically colors letterbox areas based on game visuals</string>
 
     <!-- Buttons -->
     <string name="enable_folder_button">Folder</string>

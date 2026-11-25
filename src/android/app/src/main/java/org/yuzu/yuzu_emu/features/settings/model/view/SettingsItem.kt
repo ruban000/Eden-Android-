@@ -718,6 +718,13 @@ abstract class SettingsItem(
                 )
             )
             put(
+                SwitchSetting(
+                    BooleanSetting.ENABLE_IMMERSIVE_MODE,
+                    titleId = R.string.immersive_mode,
+                    descriptionId = R.string.immersive_mode_description
+                )
+            )
+            put(
                 SingleChoiceSetting(
                     IntSetting.VERTICAL_ALIGNMENT,
                     titleId = R.string.vertical_alignment,
