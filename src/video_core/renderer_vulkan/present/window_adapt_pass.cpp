@@ -9,12 +9,10 @@
 #include "video_core/host_shaders/vulkan_present_frag_spv.h"
 #include "video_core/host_shaders/vulkan_present_vert_spv.h"
 #include "video_core/renderer_vulkan/present/layer.h"
-#include "video_core/renderer_vulkan/present/present_push_constants.h"
-#include "video_core/renderer_vulkan/present/util.h"
 #include <mutex>
 
-#include "common/overlay_panels.h"
 #include "common/logging.h"
+#include "common/overlay_panels.h"
 #include "video_core/present/immersive_mode.h"
 #include "video_core/renderer_vulkan/present/immersive_background_pass.h"
 #include "video_core/renderer_vulkan/present/present_push_constants.h"

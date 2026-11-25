@@ -5,19 +5,9 @@
 
 #include "common/frontend/framebuffer_layout.h"
 
-#ifdef __ANDROID__
-#include "../../android/app/src/main/jni/android_settings.h"
-#endif
-
 namespace VideoCore::ImmersiveMode {
 
-inline bool IsEnabled() {
-#ifdef __ANDROID__
-    return AndroidSettings::values.enable_immersive_mode.GetValue();
-#else
-    return false;
-#endif
-}
+bool IsEnabled();
 
 inline bool HasLetterboxing(const Layout::FramebufferLayout& layout) {
     return layout.screen.left > 0 || layout.screen.top > 0 ||
