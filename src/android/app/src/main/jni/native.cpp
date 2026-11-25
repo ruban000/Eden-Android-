@@ -1724,15 +1724,6 @@ jstring Java_org_yuzu_yuzu_1emu_NativeLibrary_getSavePath(JNIEnv* env, jobject j
     return Common::Android::ToJString(env, save_data_path);
 }
 
-jstring Java_org_yuzu_yuzu_1emu_NativeLibrary_getDeviceSaveDataRoot(JNIEnv* env,
-                                                                    jobject jobj,
-                                                                    jboolean jfuture) {
-    if (jfuture) {
-        return Common::Android::ToJString(env, "/user/save/device");
-    }
-    return Common::Android::ToJString(env, "/user/save/0000000000000000/00000000000000000000000000000000");
-}
-
 jstring Java_org_yuzu_yuzu_1emu_NativeLibrary_getDefaultProfileSaveDataRoot(JNIEnv* env,
                                                                             jobject jobj,
                                                                             jboolean jfuture) {

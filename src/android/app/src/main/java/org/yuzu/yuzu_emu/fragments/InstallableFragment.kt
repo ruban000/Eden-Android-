@@ -108,16 +108,7 @@ class InstallableFragment : Fragment() {
                         NativeConfig.getSaveDir() +
                             NativeLibrary.getDefaultProfileSaveDataRoot(true)
                     )
-                    val oldDeviceSaveDataFolder = File(
-                        NativeConfig.getSaveDir() +
-                                NativeLibrary.getDeviceSaveDataRoot(false)
-                    )
-                    val futureDeviceSaveDataFolder = File(
-                        NativeConfig.getSaveDir() +
-                                NativeLibrary.getDeviceSaveDataRoot(true)
-                    )
-                    if (!oldSaveDataFolder.exists() && !futureSaveDataFolder.exists() &&
-                        !oldDeviceSaveDataFolder.exists() && !futureDeviceSaveDataFolder.exists()) {
+                    if (!oldSaveDataFolder.exists() && !futureSaveDataFolder.exists()) {
                         Toast.makeText(
                             YuzuApplication.appContext,
                             R.string.no_save_data_found,
@@ -393,23 +384,6 @@ class InstallableFragment : Fragment() {
             )
             if (futureSaveDataFolder.exists()) {
                 futureSaveDataFolder.copyRecursively(cacheSaveDir)
-            }
-
-            val oldDeviceSaveDataFolder = File(NativeConfig.getSaveDir() +
-                    NativeLibrary.getDeviceSaveDataRoot(false))
-            if (oldDeviceSaveDataFolder.exists()) {
-                oldDeviceSaveDataFolder.listFiles()?.forEach { deviceGameFolder ->
-                    val targetInCache = File(cacheSaveDir, deviceGameFolder.name)
-                    if (!targetInCache.exists()) {
-                        deviceGameFolder.copyRecursively(targetInCache)
-                    }
-                }
-            }
-
-            val futureDeviceSaveDataFolder = File(NativeConfig.getSaveDir() +
-                    NativeLibrary.getDeviceSaveDataRoot(true))
-            if (futureDeviceSaveDataFolder.exists()) {
-                futureDeviceSaveDataFolder.copyRecursively(cacheSaveDir)
             }
 
             val saveFilesTotal = cacheSaveDir.listFiles()?.size ?: 0
