@@ -67,7 +67,7 @@ private:
     vk::ShaderModule display_frag;
 
     vk::RenderPass offscreen_render_pass;
-    vk::RenderPass swapchain_render_pass{};
+    VkRenderPass cached_swapchain_pass = VK_NULL_HANDLE;
     bool swapchain_pipelines_ready = false;
 
     vk::DescriptorSetLayout single_texture_layout;

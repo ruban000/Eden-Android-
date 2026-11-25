@@ -397,7 +397,7 @@ vk::PipelineLayout CreateWrappedPipelineLayout(const Device& device,
 }
 
 static vk::Pipeline CreateWrappedPipelineImpl(
-    const Device& device, vk::RenderPass& renderpass, vk::PipelineLayout& layout,
+    const Device& device, VkRenderPass renderpass, vk::PipelineLayout& layout,
     std::tuple<vk::ShaderModule&, vk::ShaderModule&> shaders,
     VkPipelineColorBlendAttachmentState blending) {
     const std::array<VkPipelineShaderStageCreateInfo, 2> shader_stages{{
@@ -517,7 +517,7 @@ static vk::Pipeline CreateWrappedPipelineImpl(
         .pColorBlendState = &color_blend_ci,
         .pDynamicState = &dynamic_state_ci,
         .layout = *layout,
-        .renderPass = *renderpass,
+        .renderPass = renderpass,
         .subpass = 0,
         .basePipelineHandle = 0,
         .basePipelineIndex = 0,
@@ -525,6 +525,25 @@ static vk::Pipeline CreateWrappedPipelineImpl(
 }
 
 vk::Pipeline CreateWrappedPipeline(const Device& device, vk::RenderPass& renderpass,
+                                   vk::PipelineLayout& layout,
+                                   std::tuple<vk::ShaderModule&, vk::ShaderModule&> shaders) {
+    constexpr VkPipelineColorBlendAttachmentState color_blend_attachment_disabled{
+        .blendEnable = VK_FALSE,
+        .srcColorBlendFactor = VK_BLEND_FACTOR_ZERO,
+        .dstColorBlendFactor = VK_BLEND_FACTOR_ZERO,
+        .colorBlendOp = VK_BLEND_OP_ADD,
+        .srcAlphaBlendFactor = VK_BLEND_FACTOR_ZERO,
+        .dstAlphaBlendFactor = VK_BLEND_FACTOR_ZERO,
+        .alphaBlendOp = VK_BLEND_OP_ADD,
+        .colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT |
+                          VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT,
+    };
+
+    return CreateWrappedPipelineImpl(device, *renderpass, layout, shaders,
+                                     color_blend_attachment_disabled);
+}
+
+vk::Pipeline CreateWrappedPipeline(const Device& device, VkRenderPass renderpass,
                                    vk::PipelineLayout& layout,
                                    std::tuple<vk::ShaderModule&, vk::ShaderModule&> shaders) {
     constexpr VkPipelineColorBlendAttachmentState color_blend_attachment_disabled{
@@ -558,7 +577,7 @@ vk::Pipeline CreateWrappedPremultipliedBlendingPipeline(
                           VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT,
     };
 
-    return CreateWrappedPipelineImpl(device, renderpass, layout, shaders,
+    return CreateWrappedPipelineImpl(device, *renderpass, layout, shaders,
                                      color_blend_attachment_premultiplied);
 }
 
@@ -577,7 +596,7 @@ vk::Pipeline CreateWrappedCoverageBlendingPipeline(
                           VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT,
     };
 
-    return CreateWrappedPipelineImpl(device, renderpass, layout, shaders,
+    return CreateWrappedPipelineImpl(device, *renderpass, layout, shaders,
                                      color_blend_attachment_coverage);
 }
 

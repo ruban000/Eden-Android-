@@ -107,12 +107,12 @@ void ImmersiveBackgroundPass::CreatePipelines(const Device& device) {
 
 void ImmersiveBackgroundPass::EnsureSwapchainDisplayPipeline(const Device& device,
                                                              VkRenderPass swapchain_pass) {
-    if (swapchain_pipelines_ready && *swapchain_render_pass == swapchain_pass) {
+    if (swapchain_pipelines_ready && cached_swapchain_pass == swapchain_pass) {
         return;
     }
-    swapchain_render_pass = vk::RenderPass(swapchain_pass);
+    cached_swapchain_pass = swapchain_pass;
     display_pipeline =
-        CreateWrappedPipeline(device, swapchain_render_pass, display_pipeline_layout,
+        CreateWrappedPipeline(device, cached_swapchain_pass, display_pipeline_layout,
                               std::tie(fullscreen_vert, display_frag));
     swapchain_pipelines_ready = true;
 }

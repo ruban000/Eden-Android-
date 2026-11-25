@@ -223,7 +223,7 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
         immersive_pass->EnsureImageResources(device, swapchain_image_count);
         immersive_pass->EnsureSwapchainDisplayPipeline(device, renderpass);
         scheduler.RequestOutsideRenderPassOperationContext();
-        scheduler.Record([=, this](vk::CommandBuffer cmdbuf) {
+        scheduler.Record([&, this](vk::CommandBuffer cmdbuf) {
             immersive_pass->RecordOffscreenPasses(device, cmdbuf, image_index, game_view, *sampler);
         });
     }
