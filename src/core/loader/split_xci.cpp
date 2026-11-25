@@ -11,6 +11,7 @@
 #include "common/fs/path_util.h"
 #include "common/string_util.h"
 #include "core/file_sys/vfs/vfs_concat.h"
+#include "core/file_sys/vfs/vfs_real.h"
 
 #ifdef __ANDROID__
 #include "common/fs/fs_android.h"
@@ -73,10 +74,9 @@ namespace {
     for (u32 part = 0; part < kMaxSplitParts; ++part) {
         const auto part_path =
             Common::FS::Android::ResolveSplitXciPart(std::string(anchor_path), part);
-        if (part_path.empty()) {
-            break;
+        if (!part_path.empty()) {
+            paths.push_back(part_path);
         }
-        paths.push_back(part_path);
     }
     return paths;
 }
@@ -243,8 +243,7 @@ FileSys::VirtualFile OpenSplitXciGameFile(const FileSys::VirtualFilesystem& vfs,
     if (Common::FS::Android::IsContentUri(path)) {
         part_paths = Common::FS::Android::ListSplitXciPartPaths(path);
         if (part_paths.size() < 2) {
-            const std::string anchor = part_paths.empty() ? path : part_paths.front();
-            auto resolved = CollectSplitPartPathsByResolve(anchor);
+            auto resolved = CollectSplitPartPathsByResolve(path);
             if (resolved.size() > part_paths.size()) {
                 part_paths = std::move(resolved);
             }
@@ -252,9 +251,21 @@ FileSys::VirtualFile OpenSplitXciGameFile(const FileSys::VirtualFilesystem& vfs,
     }
 #endif
     if (part_paths.empty() && !dir_name.empty()) {
+#ifdef __ANDROID__
+        const bool content_backed = Common::FS::Android::IsContentUri(path) ||
+                                    Common::FS::Android::IsContentUri(dir_name);
+        if (!content_backed) {
+            part_paths = CollectSplitXciPartPathsInDirectory(vfs, dir_name, base_name);
+        }
+#else
         part_paths = CollectSplitXciPartPathsInDirectory(vfs, dir_name, base_name);
+#endif
     }
+    const bool known_split = part_info.has_value() || ParseSplitXciFilename(filename).has_value();
     if (part_paths.empty()) {
+        if (known_split) {
+            return nullptr;
+        }
         part_paths.push_back(path);
     }
 
@@ -273,6 +284,9 @@ FileSys::VirtualFile OpenSplitXciGameFile(const FileSys::VirtualFilesystem& vfs,
     }
 
     if (part_paths.size() == 1) {
+        if (known_split) {
+            return nullptr;
+        }
         return concat.front();
     }
 
@@ -288,6 +302,15 @@ FileSys::VirtualFile OpenSplitXciFromFirstPart(const FileSys::VirtualFile& part_
     if (!part_file) {
         return nullptr;
     }
+
+#ifdef __ANDROID__
+    if (const auto real = std::dynamic_pointer_cast<FileSys::RealVfsFile>(part_file)) {
+        const auto& backing = real->GetBackingPath();
+        if (Common::FS::Android::IsContentUri(backing)) {
+            return OpenSplitXciGameFile(real->GetFilesystem(), backing);
+        }
+    }
+#endif
 
     const auto filename = part_file->GetName();
     const auto parsed = ParseSplitXciFilename(filename);

@@ -187,14 +187,15 @@ object GameHelper {
                 val extension = FileUtil.getExtension(it.uri).lowercase()
                 val filePath = it.uri.toString()
 
+                val isSplitPart = SplitXciNames.parseFilename(FileUtil.getFilename(it.uri)) != null
                 val mountedContainer = isExternalContainerExtension(extension) &&
+                    !isSplitPart &&
                     mountedContainerUris.add(filePath)
                 if (mountedContainer) {
                     NativeLibrary.addGameFolderFileToFilesystemProvider(filePath)
                 }
-                if (splitInfo != null) {
-                    mountSplitXciPartsInFolder(it.uri, mountedContainerUris)
-                }
+                // Split dumps are opened as a virtual concatenation in native code; do not register
+                // each .xc# segment with the content provider (that loads .xc1 alone and fails).
 
                 if (Game.isSupportedExtension(extension)) {
                     val game = getGame(it.uri, true, false)
@@ -285,37 +286,12 @@ object GameHelper {
         }
     }
 
-    /** Mount every `.xc#` sibling next to a split dump's first part (`.xc0`). */
-    private fun mountSplitXciPartsInFolder(
-        firstPartUri: Uri,
-        mountedContainerUris: MutableSet<String>
-    ) {
-        val firstInfo = SplitXciNames.parseFilename(FileUtil.getFilename(firstPartUri)) ?: return
-        val parentUri = getParentDocumentUri(firstPartUri) ?: return
-        FileUtil.listFiles(parentUri).forEach { file ->
-            if (file.isDirectory) {
-                return@forEach
-            }
-            val fileInfo = SplitXciNames.parseFilename(file.filename) ?: return@forEach
-            if (!fileInfo.baseName.equals(firstInfo.baseName, ignoreCase = true)) {
-                return@forEach
-            }
-            val path = file.uri.toString()
-            if (mountedContainerUris.add(path)) {
-                NativeLibrary.addGameFolderFileToFilesystemProvider(path)
-            }
-        }
-    }
-
     fun getGame(
         uri: Uri,
         addedToLibrary: Boolean,
         registerFilesystemProvider: Boolean = true
     ): Game? {
         val filePath = uri.toString()
-        if (SplitXciNames.parseFilename(FileUtil.getFilename(uri)) != null) {
-            mountSplitXciPartsInFolder(uri, mutableSetOf())
-        }
         if (!GameMetadata.getIsValid(filePath)) {
             return null
         }
