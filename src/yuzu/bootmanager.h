@@ -138,6 +138,8 @@ signals:
     void ExitSignal();
     void MouseActivity();
     void TasPlaybackStateChanged();
+    /// The in-game overlay's panels are drawn at a new scale (the screen area's size changed)
+    void OverlayScaleChanged();
 
 private:
     void TouchBeginEvent(const QTouchEvent* event);

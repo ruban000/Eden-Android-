@@ -3533,8 +3533,7 @@ void MainWindow::RenderControllerOverlay() {
         // The widest a hint can be, so the image keeps its size while hints come and go
         width = (std::max)(width, 260) + 2;
         const int count = static_cast<int>(controller_hints.size());
-        QImage image{width, count * (hint_h + hint_gap), QImage::Format_RGBA8888};
-        image.fill(Qt::transparent);
+        QImage image = GameOverlay::NewImage(width, count * (hint_h + hint_gap));
         QPainter painter{&image};
         painter.setRenderHint(QPainter::Antialiasing);
         painter.setRenderHint(QPainter::TextAntialiasing);
@@ -3705,8 +3704,10 @@ void MainWindow::RenderControllerOverlay() {
     // Short of the panels at the top right: the oldest inputs drop off sooner
     if (render_window) {
         const auto& layout = render_window->GetFramebufferLayout();
-        const int room = static_cast<int>(Common::OverlayRoomTopLeft(
-                             static_cast<float>(layout.screen.right - layout.screen.left))) -
+        // (In pixels: in the panels' units at the overlay's scale)
+        const int room = static_cast<int>(Common::OverlayRoomTopLeft(static_cast<float>(
+                                              layout.screen.right - layout.screen.left)) /
+                                          GameOverlay::Scale()) -
                          (controller_w + bubble_gap + 2);
         history_room = (std::clamp)(room, inner * 2 + widest_chip, history_room);
     }
@@ -3714,8 +3715,7 @@ void MainWindow::RenderControllerOverlay() {
     const int count = static_cast<int>(overlay_rows.size());
     const int height = count * row_h + (count - 1) * row_gap + 2;
 
-    QImage image{width, height, QImage::Format_RGBA8888};
-    image.fill(Qt::transparent);
+    QImage image = GameOverlay::NewImage(width, height);
     QPainter painter{&image};
     painter.setRenderHint(QPainter::Antialiasing);
     painter.setRenderHint(QPainter::TextAntialiasing);
@@ -7190,6 +7190,16 @@ std::vector<u32> MainWindow::CheatOverlayIds() const {
     return ids;
 }
 
+void MainWindow::OnOverlayScaleChanged() {
+    if (GameOverlay::Shown(Common::GetOverlayPanel(Common::OverlayPanelId::Players)) ||
+        GameOverlay::Shown(Common::GetOverlayPanel(Common::OverlayPanelId::Hints))) {
+        RenderControllerOverlay();
+    }
+    if (cheat_overlay) {
+        cheat_overlay->Redraw();
+    }
+}
+
 void MainWindow::UpdateCheatOverlay() {
     if (!cheat_overlay) {
         return;
@@ -7993,6 +8003,8 @@ void MainWindow::BootGame(const QString& filename, Service::AM::FrontendAppletPa
 
     connect(render_window, &GRenderWindow::Closed, this, &MainWindow::OnStopGame);
     connect(render_window, &GRenderWindow::MouseActivity, this, &MainWindow::OnMouseActivity);
+    connect(render_window, &GRenderWindow::OverlayScaleChanged, this,
+            &MainWindow::OnOverlayScaleChanged, Qt::UniqueConnection);
 
     connect(QtCommon::emu_thread.get(), &EmuThread::LoadProgress, loading_screen,
             &LoadingScreen::OnLoadProgress, Qt::QueuedConnection);

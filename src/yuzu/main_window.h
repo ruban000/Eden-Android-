@@ -285,6 +285,8 @@ private:
     void ClearRuntimeCheats();
     /// Shows the running game's cheats over the game, or hides them
     void UpdateCheatOverlay();
+    /// The in-game overlay's panels drawn again at the new scale
+    void OnOverlayScaleChanged();
     /// The overlay's rows: the menu ids of the cheats (not their groups), in menu order
     std::vector<u32> CheatOverlayIds() const;
     /// The cheat overlay's controller combo: the controllers take the overlay (opened out, and
