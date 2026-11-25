@@ -10,6 +10,7 @@
 #include "common/fs/fs.h"
 #include "common/fs/path_util.h"
 #include "common/string_util.h"
+#include "core/file_sys/vfs/vfs.h"
 #include "core/file_sys/vfs/vfs_concat.h"
 #include "core/file_sys/vfs/vfs_real.h"
 
@@ -190,9 +191,8 @@ std::string FormatSplitXciPartFilename(std::string_view base_name, u32 part,
 }
 
 [[nodiscard]] std::vector<std::string> CollectSplitXciPartPathsInDirectory(
-    const FileSys::VirtualFilesystem& vfs, const std::string& dir_name,
-    std::string_view base_name) {
-    const auto dir = vfs->OpenDirectory(dir_name, FileSys::OpenMode::Read);
+    FileSys::VfsFilesystem& vfs, const std::string& dir_name, std::string_view base_name) {
+    const auto dir = vfs.OpenDirectory(dir_name, FileSys::OpenMode::Read);
     if (!dir) {
         return {};
     }
@@ -217,8 +217,8 @@ std::string FormatSplitXciPartFilename(std::string_view base_name, u32 part,
     return paths;
 }
 
-FileSys::VirtualFile OpenSplitXciGameFile(const FileSys::VirtualFilesystem& vfs,
-                                          const std::string& path) {
+[[nodiscard]] static FileSys::VirtualFile OpenSplitXciGameFileOnFilesystem(
+    FileSys::VfsFilesystem& vfs, const std::string& path) {
     std::string dir_name;
     std::string filename;
     std::string extension;
@@ -272,7 +272,7 @@ FileSys::VirtualFile OpenSplitXciGameFile(const FileSys::VirtualFilesystem& vfs,
     std::vector<FileSys::VirtualFile> concat;
     concat.reserve(part_paths.size());
     for (const auto& part_path : part_paths) {
-        auto part_file = vfs->OpenFile(part_path, FileSys::OpenMode::Read);
+        auto part_file = vfs.OpenFile(part_path, FileSys::OpenMode::Read);
         if (!part_file) {
             break;
         }
@@ -298,6 +298,14 @@ FileSys::VirtualFile OpenSplitXciGameFile(const FileSys::VirtualFilesystem& vfs,
         std::format("{}.xci", base_name), std::move(concat));
 }
 
+FileSys::VirtualFile OpenSplitXciGameFile(const FileSys::VirtualFilesystem& vfs,
+                                          const std::string& path) {
+    if (!vfs) {
+        return nullptr;
+    }
+    return OpenSplitXciGameFileOnFilesystem(*vfs, path);
+}
+
 FileSys::VirtualFile OpenSplitXciFromFirstPart(const FileSys::VirtualFile& part_file) {
     if (!part_file) {
         return nullptr;
@@ -307,7 +315,7 @@ FileSys::VirtualFile OpenSplitXciFromFirstPart(const FileSys::VirtualFile& part_
     if (const auto real = std::dynamic_pointer_cast<FileSys::RealVfsFile>(part_file)) {
         const auto& backing = real->GetBackingPath();
         if (Common::FS::Android::IsContentUri(backing)) {
-            return OpenSplitXciGameFile(real->GetFilesystem(), backing);
+            return OpenSplitXciGameFileOnFilesystem(real->GetFilesystem(), backing);
         }
     }
 #endif
