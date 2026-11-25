@@ -53,13 +53,6 @@ namespace {
     };
 }
 
-[[nodiscard]] std::string BuildSplitXciPartPath(const std::string& dir_name,
-                                                std::string_view base_name, u32 part,
-                                                const SplitXciPartInfo& reference_part) {
-    return std::format("{}/{}", dir_name,
-                       FormatSplitXciPartFilename(base_name, part, reference_part));
-}
-
 [[nodiscard]] std::size_t DigitWidthForPart(std::size_t reference_width, u32 part) {
     const auto min_width = std::to_string(part).size();
     return std::max(reference_width, min_width);
