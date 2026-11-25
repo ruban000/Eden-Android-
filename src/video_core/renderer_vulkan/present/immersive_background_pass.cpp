@@ -158,7 +158,8 @@ void ImmersiveBackgroundPass::UpdateBlendDescriptors(const Device& device, size_
 
     const Stage read_stage = read_index == 0 ? Stage::BlendA : Stage::BlendB;
 
-    std::vector<VkDescriptorImageInfo> image_infos(2);
+    std::vector<VkDescriptorImageInfo> image_infos;
+    image_infos.reserve(2);
     std::array writes{
         CreateWriteDescriptorSet(image_infos, game_sampler, game_view,
                                  entry.blend_descriptor_sets[0], 0),
@@ -170,14 +171,16 @@ void ImmersiveBackgroundPass::UpdateBlendDescriptors(const Device& device, size_
 
 void ImmersiveBackgroundPass::UpdateBlurDescriptor(const Device& device, VkDescriptorSet set,
                                                    VkImageView view, VkSampler sampler) {
-    std::vector<VkDescriptorImageInfo> image_infos(1);
+    std::vector<VkDescriptorImageInfo> image_infos;
+    image_infos.reserve(1);
     VkWriteDescriptorSet write = CreateWriteDescriptorSet(image_infos, sampler, view, set, 0);
     device.GetLogical().UpdateDescriptorSets({write}, {});
 }
 
 void ImmersiveBackgroundPass::UpdateDisplayDescriptor(const Device& device, size_t image_index) {
     auto& entry = per_image[image_index];
-    std::vector<VkDescriptorImageInfo> image_infos(1);
+    std::vector<VkDescriptorImageInfo> image_infos;
+    image_infos.reserve(1);
     VkWriteDescriptorSet write = CreateWriteDescriptorSet(
         image_infos, *mirrored_sampler, *entry.views[static_cast<size_t>(Stage::BlurVertical)],
         entry.display_descriptor_sets[0], 0);

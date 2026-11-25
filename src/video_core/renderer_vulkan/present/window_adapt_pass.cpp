@@ -292,7 +292,7 @@ VkRenderPass WindowAdaptPass::GetRenderPass() {
 }
 
 void WindowAdaptPass::SetSwapchainImageCount(size_t image_count) {
-    swapchain_image_count = std::max(image_count, size_t{1});
+    swapchain_image_count = (std::max)(image_count, size_t{1});
 }
 
 void WindowAdaptPass::CreateDescriptorSetLayout(const Device& device) {
