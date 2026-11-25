@@ -16,9 +16,12 @@
 #include "common/overlay_panels.h"
 #include "common/logging.h"
 #include "video_core/present/immersive_mode.h"
+#include "video_core/renderer_vulkan/present/immersive_background_pass.h"
 #include "video_core/renderer_vulkan/present/present_push_constants.h"
 #include "video_core/renderer_vulkan/present/util.h"
 #include "video_core/renderer_vulkan/present/window_adapt_pass.h"
+
+#include <memory>
 #include "video_core/renderer_vulkan/vk_present_manager.h"
 #include "video_core/renderer_vulkan/vk_shader_util.h"
 #include "video_core/vulkan_common/vulkan_device.h"
@@ -42,6 +45,8 @@ WindowAdaptPass::WindowAdaptPass(const Device& device, MemoryAllocator& memory_a
     overlay_sampler = CreateNearestNeighborSampler(device);
     overlay_pipeline = CreateWrappedCoverageBlendingPipeline(
         device, render_pass, pipeline_layout, std::tie(vertex_shader, overlay_shader));
+
+    immersive_pass = std::make_unique<ImmersiveBackgroundPass>(device, memory_allocator);
 }
 
 WindowAdaptPass::~WindowAdaptPass() = default;
@@ -208,6 +213,23 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
         }
     }
 
+    const bool draw_immersive_background =
+        VideoCore::ImmersiveMode::ShouldDrawImmersiveBackground(layout) && layer_count > 0;
+
+    VkImageView game_view = VK_NULL_HANDLE;
+    if (draw_immersive_background && !layers.empty()) {
+        game_view = layers.front().GetPresentImageView(image_index);
+    }
+
+    if (draw_immersive_background && game_view != VK_NULL_HANDLE && immersive_pass) {
+        immersive_pass->EnsureImageResources(device, swapchain_image_count);
+        immersive_pass->EnsureSwapchainDisplayPipeline(device, renderpass);
+        scheduler.RequestOutsideRenderPassOperationContext();
+        scheduler.Record([=, this](vk::CommandBuffer cmdbuf) {
+            immersive_pass->RecordOffscreenPasses(device, cmdbuf, image_index, game_view, *sampler);
+        });
+    }
+
     scheduler.Record([=, this](vk::CommandBuffer cmdbuf) {
         const f32 bg_red = Settings::values.bg_red.GetValue() / 255.0f;
         const f32 bg_green = Settings::values.bg_green.GetValue() / 255.0f;
@@ -230,28 +252,10 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
             .layerCount = 1,
         };
 
-        const bool draw_immersive_background =
-            VideoCore::ImmersiveMode::ShouldDrawImmersiveBackground(layout) && layer_count > 0;
-
         BeginRenderPass(cmdbuf, renderpass, host_framebuffer, render_area);
 
-        if (draw_immersive_background) {
-            PresentPushConstants immersive_push{};
-            immersive_push.modelview_matrix =
-                MakeOrthographicMatrix(f32(layout.width), static_cast<f32>(layout.height));
-            const f32 w = static_cast<f32>(layout.width);
-            const f32 h = static_cast<f32>(layout.height);
-            immersive_push.vertices[0] = ScreenRectVertex(0.f, 0.f, 0.f, 0.f);
-            immersive_push.vertices[1] = ScreenRectVertex(w, 0.f, 1.f, 0.f);
-            immersive_push.vertices[2] = ScreenRectVertex(0.f, h, 0.f, 1.f);
-            immersive_push.vertices[3] = ScreenRectVertex(w, h, 1.f, 1.f);
-
-            cmdbuf.BindPipeline(VK_PIPELINE_BIND_POINT_GRAPHICS, graphics_pipelines[0]);
-            cmdbuf.PushConstants(graphics_pipeline_layout, VK_SHADER_STAGE_VERTEX_BIT,
-                                 immersive_push);
-            cmdbuf.BindDescriptorSets(VK_PIPELINE_BIND_POINT_GRAPHICS, graphics_pipeline_layout, 0,
-                                      descriptor_sets[0], {});
-            cmdbuf.Draw(4, 1, 0, 0);
+        if (draw_immersive_background && immersive_pass) {
+            immersive_pass->RecordSwapchainBackground(cmdbuf, image_index, layout);
         } else {
             cmdbuf.ClearAttachments({clear_attachment}, {clear_rect});
         }
@@ -287,6 +291,10 @@ VkDescriptorSetLayout WindowAdaptPass::GetDescriptorSetLayout() {
 
 VkRenderPass WindowAdaptPass::GetRenderPass() {
     return *render_pass;
+}
+
+void WindowAdaptPass::SetSwapchainImageCount(size_t image_count) {
+    swapchain_image_count = std::max(image_count, size_t{1});
 }
 
 void WindowAdaptPass::CreateDescriptorSetLayout(const Device& device) {

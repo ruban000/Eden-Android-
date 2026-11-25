@@ -152,7 +152,16 @@ void Layer::ConfigureDraw(const Device& device, PresentPushConstants* out_push_c
     SetVertexData(device, *out_push_constants, layout, crop_rect);
 
     UpdateDescriptorSet(device, source_image_view, sampler, image_index);
+    if (present_image_views.size() != image_count) {
+        present_image_views.resize(image_count, VK_NULL_HANDLE);
+    }
+    present_image_views[image_index] = source_image_view;
     *out_descriptor_set = descriptor_sets[image_index];
+}
+
+VkImageView Layer::GetPresentImageView(size_t image_index) const {
+    return image_index < present_image_views.size() ? present_image_views[image_index]
+                                                    : VK_NULL_HANDLE;
 }
 
 void Layer::CreateDescriptorPool(const Device& device) {

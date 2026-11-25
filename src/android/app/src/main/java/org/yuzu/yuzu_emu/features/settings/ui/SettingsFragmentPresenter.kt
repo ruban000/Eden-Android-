@@ -574,7 +574,6 @@ class SettingsFragmentPresenter(
             add(IntSetting.RENDERER_SCREEN_LAYOUT.key)
             add(IntSetting.RENDERER_ASPECT_RATIO.key)
             add(IntSetting.VERTICAL_ALIGNMENT.key)
-            add(BooleanSetting.ENABLE_IMMERSIVE_MODE.key)
             add(BooleanSetting.PICTURE_IN_PICTURE.key)
         }
     }
@@ -1490,6 +1489,8 @@ class SettingsFragmentPresenter(
                     descriptionId = R.string.use_black_backgrounds_description
                 )
             )
+
+            add(BooleanSetting.ENABLE_IMMERSIVE_MODE.key)
 
             val fullscreenSetting: AbstractBooleanSetting = object : AbstractBooleanSetting {
                 override fun getBoolean(needsGlobal: Boolean): Boolean =

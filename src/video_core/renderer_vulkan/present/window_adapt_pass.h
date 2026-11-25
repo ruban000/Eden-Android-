@@ -9,6 +9,7 @@
 #include <array>
 #include <cstdint>
 #include <list>
+#include <memory>
 
 #include "common/math_util.h"
 #include "common/overlay_panels.h"
@@ -25,6 +26,7 @@ struct FramebufferConfig;
 namespace Vulkan {
 
 class Device;
+class ImmersiveBackgroundPass;
 class MemoryAllocator;
 struct Frame;
 class Layer;
@@ -45,6 +47,8 @@ public:
 
     VkDescriptorSetLayout GetDescriptorSetLayout();
     VkRenderPass GetRenderPass();
+
+    void SetSwapchainImageCount(size_t image_count);
 
 private:
     void CreateDescriptorSetLayout(const Device& device);
@@ -91,6 +95,9 @@ private:
         std::uint64_t used_tick = 0;
     };
     std::array<OverlayQuad, Common::OverlayPanelCount> overlays;
+
+    std::unique_ptr<ImmersiveBackgroundPass> immersive_pass;
+    size_t swapchain_image_count = 3;
 };
 
 } // namespace Vulkan

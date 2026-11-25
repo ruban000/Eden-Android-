@@ -259,6 +259,13 @@ abstract class SettingsItem(
             )
             put(
                 SwitchSetting(
+                    BooleanSetting.ENABLE_IMMERSIVE_MODE,
+                    titleId = R.string.immersive_mode,
+                    descriptionId = R.string.immersive_mode_description
+                )
+            )
+            put(
+                SwitchSetting(
                     BooleanSetting.DEBUG_FLUSH_BY_LINE,
                     titleId = R.string.flush_by_line,
                     descriptionId = R.string.flush_by_line_description
@@ -715,13 +722,6 @@ abstract class SettingsItem(
                     titleId = R.string.renderer_aspect_ratio,
                     choicesId = R.array.rendererAspectRatioNames,
                     valuesId = R.array.rendererAspectRatioValues
-                )
-            )
-            put(
-                SwitchSetting(
-                    BooleanSetting.ENABLE_IMMERSIVE_MODE,
-                    titleId = R.string.immersive_mode,
-                    descriptionId = R.string.immersive_mode_description
                 )
             )
             put(

@@ -117,6 +117,9 @@ void BlitScreen::DrawToFrame(const Device& device, RasterizerVulkan& rasterizer,
     if (image_count != current_swapchain_image_count) {
         resource_update_required = true;
         image_count = current_swapchain_image_count;
+        if (window_adapt) {
+            window_adapt->SetSwapchainImageCount(image_count);
+        }
     }
 
     if (swapchain_view_format != current_swapchain_view_format ||
@@ -130,6 +133,7 @@ void BlitScreen::DrawToFrame(const Device& device, RasterizerVulkan& rasterizer,
     if (resource_update_required) {
         WaitIdle(device);
         SetWindowAdaptPass(device);
+        window_adapt->SetSwapchainImageCount(image_count);
 
         if (presentation_recreate_required) {
             present_manager.RecreateFrame(frame, layout.width, layout.height, swapchain_view_format,

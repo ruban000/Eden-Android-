@@ -81,6 +81,9 @@ set(SHADER_FILES
     ${CMAKE_CURRENT_SOURCE_DIR}/vulkan_fidelityfx_fsr_rcas_fp32.frag
     ${CMAKE_CURRENT_SOURCE_DIR}/vulkan_present.frag
     ${CMAKE_CURRENT_SOURCE_DIR}/vulkan_present.vert
+    ${CMAKE_CURRENT_SOURCE_DIR}/vulkan_immersive_blend.frag
+    ${CMAKE_CURRENT_SOURCE_DIR}/vulkan_immersive_blur.frag
+    ${CMAKE_CURRENT_SOURCE_DIR}/vulkan_immersive_display.frag
     ${CMAKE_CURRENT_SOURCE_DIR}/vulkan_present_scaleforce_fp16.frag
     ${CMAKE_CURRENT_SOURCE_DIR}/vulkan_present_scaleforce_fp32.frag
     ${CMAKE_CURRENT_SOURCE_DIR}/vulkan_block_linear_unswizzle_2d_buffer.comp

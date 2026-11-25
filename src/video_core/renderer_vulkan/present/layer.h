@@ -61,6 +61,8 @@ public:
                        const Tegra::FramebufferConfig& framebuffer,
                        const Layout::FramebufferLayout& layout);
 
+    [[nodiscard]] VkImageView GetPresentImageView(size_t image_index) const;
+
 private:
     void CreateDescriptorPool(const Device& device);
     void CreateDescriptorSets(const Device& device, VkDescriptorSetLayout layout);
@@ -94,6 +96,7 @@ private:
     vk::Buffer buffer{};
     std::vector<vk::Image> raw_images{};
     std::vector<vk::ImageView> raw_image_views{};
+    std::vector<VkImageView> present_image_views{};
     u32 raw_width{};
     u32 raw_height{};
     Service::android::PixelFormat pixel_format{};
