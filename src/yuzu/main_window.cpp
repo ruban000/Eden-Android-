@@ -958,7 +958,13 @@ MainWindow::MainWindow(bool has_broken_vulkan, const QString &message, const QSt
         }
 
         if (!lp.filepath.empty()) {
-            BootGame(QString::fromStdString(lp.filepath), ApplicationAppletParameters());
+            // The game list scan registers updates and DLC, so the game waits until it is done
+            connect(
+                game_list, &GameList::PopulatingCompleted, this,
+                [this, filepath = QString::fromStdString(lp.filepath)] {
+                    BootGame(filepath, ApplicationAppletParameters());
+                },
+                Qt::SingleShotConnection);
         } else if (lp.launch_setup) {
             LaunchFirmwareApplet(u64(Service::AM::AppletProgramId::Starter), std::nullopt);
         } else if (lp.launch_qlaunch) {
