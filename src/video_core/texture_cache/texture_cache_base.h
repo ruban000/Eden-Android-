@@ -90,6 +90,12 @@ public:
     ::Common::unordered_map<u32, SamplerId> sampler_ids;
     ::Common::unordered_map<u32, ImageViewId> image_view_ids;
 
+    /// Texture-buffer views have no image to free them with: the ones no descriptor still
+    /// points at are freed once there are more than buffer_view_limit
+    static constexpr size_t MIN_BUFFER_VIEW_LIMIT = 1024;
+    std::vector<ImageViewId> buffer_view_ids;
+    size_t buffer_view_limit = MIN_BUFFER_VIEW_LIMIT;
+
     TextureCacheGPUMap* gpu_page_table = nullptr;
     TextureCacheGPUMap* sparse_page_table = nullptr;
 };
@@ -302,6 +308,9 @@ private:
 
     /// Runs the Garbage Collector.
     void RunGarbageCollector();
+
+    /// Frees a channel's texture-buffer views that no descriptor points at any more
+    void ClearStaleBufferViews(TextureCacheChannelInfo& channel);
 
     /// Find or create an image view in the guest descriptor table
     ImageViewId VisitImageView(u32 index, bool compute);

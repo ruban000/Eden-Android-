@@ -185,6 +185,12 @@ void TextureCache<P>::TickFrame() {
     if (total_used_memory > minimum_memory) {
         RunGarbageCollector();
     }
+    for (const size_t channel_id : active_channel_ids) {
+        auto& channel = channel_storage[channel_id];
+        if (channel.buffer_view_ids.size() > channel.buffer_view_limit) {
+            ClearStaleBufferViews(channel);
+        }
+    }
     sentenced_images.Tick();
     sentenced_framebuffers.Tick();
     sentenced_image_view.Tick();
@@ -1222,7 +1228,10 @@ ImageViewId TextureCache<P>::CreateImageView(const TICEntry& config) {
     const ImageInfo info(config);
     if (info.type == ImageType::Buffer) {
         const ImageViewInfo view_info(config, 0);
-        return slot_image_views.insert(runtime, info, view_info, config.Address());
+        const ImageViewId image_view_id =
+            slot_image_views.insert(runtime, info, view_info, config.Address());
+        channel_state->buffer_view_ids.push_back(image_view_id);
+        return image_view_id;
     }
     const u32 layer_offset = config.BaseLayer() * info.layer_stride;
     const GPUVAddr image_gpu_addr = config.Address() - layer_offset;
@@ -2462,6 +2471,44 @@ void TextureCache<P>::DeleteImage(ImageId image_id, bool immediate_delete) {
         channel_info.compute_image_table.Invalidate();
     }
     has_deleted_images = true;
+}
+
+template <class P>
+void TextureCache<P>::ClearStaleBufferViews(TextureCacheChannelInfo& channel) {
+    // A view a descriptor slot still points at stays (the game is using it); the rest leave
+    // the descriptor map and are destroyed after the frames that may still use them
+    std::vector<ImageViewId> stale = channel.buffer_view_ids;
+    std::ranges::sort(stale);
+    for (const auto& [index, image_view_id] : channel.image_view_ids) {
+        const auto it = std::ranges::lower_bound(stale, image_view_id);
+        if (it != stale.end() && *it == image_view_id) {
+            stale.erase(it);
+        }
+    }
+    const auto is_stale = [&stale](ImageViewId image_view_id) {
+        return std::ranges::binary_search(stale, image_view_id);
+    };
+    std::erase_if(channel.buffer_view_ids, is_stale);
+    std::erase_if(channel.image_views, [&is_stale](const auto& entry) {
+        return is_stale(entry.second);
+    });
+    for (const ImageViewId image_view_id : stale) {
+        sentenced_image_view.Push(std::move(slot_image_views[image_view_id]));
+        slot_image_views.erase(image_view_id);
+    }
+    channel.buffer_view_limit = (std::max)(TextureCacheChannelInfo::MIN_BUFFER_VIEW_LIMIT,
+                                           channel.buffer_view_ids.size() * 2);
+    if (!stale.empty()) {
+        // A freed id can be handed out again: every descriptor is read again, as after
+        // DeleteImage
+        for (const size_t c : active_channel_ids) {
+            channel_storage[c].graphics_image_table.Invalidate();
+            channel_storage[c].compute_image_table.Invalidate();
+        }
+        has_deleted_images = true;
+    }
+    LOG_INFO(HW_GPU, "Texture-buffer views: {} freed, {} kept, next cleanup above {}",
+             stale.size(), channel.buffer_view_ids.size(), channel.buffer_view_limit);
 }
 
 template <class P>
