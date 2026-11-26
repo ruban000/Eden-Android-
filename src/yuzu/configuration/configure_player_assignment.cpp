@@ -714,7 +714,8 @@ ConfigurePlayerAssignment::ConfigurePlayerAssignment(QWidget* parent) : QWidget(
     joycon_switch = new ToggleSwitch(gameplay);
     add_option(tr("Use Any Controller as Joy-Cons"),
                tr("When a game only takes Joy-Cons, such as one Joy-Con per player, your "
-                  "controllers act as Joy-Cons automatically, with the buttons arranged to fit. A "
+                  "controllers act as Joy-Cons automatically, with the buttons arranged to fit. "
+                  "When it only takes the handheld's own controls, P1 plays as them. A "
                   "controller type picked in a player's tab is left as it is."),
                joycon_switch);
     original_joycon = Settings::values.console_joycon_auto.GetValue();
