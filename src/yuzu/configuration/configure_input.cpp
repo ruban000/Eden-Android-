@@ -1120,6 +1120,12 @@ void ConfigureInput::RestoreDefaults() {
 }
 
 void ConfigureInput::UpdateDockedState(bool is_handheld) {
+    // (The console modes play P1 as a Pro Controller or Joy-Cons while docked themselves)
+    const auto mode = Settings::values.controller_applet_mode.GetValue();
+    if (mode == Settings::AppletMode::ConsoleMode ||
+        mode == Settings::AppletMode::HandheldConsoleMode) {
+        is_handheld = false;
+    }
     // Disallow changing the console mode if the controller type is handheld.
     ui->radioDocked->setEnabled(!is_handheld);
     ui->radioUndocked->setEnabled(!is_handheld);

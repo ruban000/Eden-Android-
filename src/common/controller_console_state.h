@@ -49,6 +49,9 @@ struct ControllerConsoleState {
         int battery = -1;
         bool charging = false;
         bool wired = false;
+        /// The controller type set by hand ("" none): the console mode keeps it and picks no type
+        /// for this player, so the menu bar marks the player as manual
+        std::string hand_type;
     };
     /// True while an automatic assignment mode runs (the engine owns the players)
     bool engine_active = false;
@@ -88,6 +91,10 @@ struct ControllerConsoleState {
     /// Use Any Controller as Joy-Cons: each player playing as a single Joy-Con (0 no, 1 held
     /// sideways, 2 upright). Its mapping is the engine's then: the player tab can't edit it.
     std::array<int, 10> joycon_held{};
+    /// ... and the player's own mapping the Joy-Con's is made from (their profile or session
+    /// remap, before Swap A/B): the locked tab shows this one, not the arranged one
+    std::array<Settings::ButtonsRaw, 10> joycon_own_buttons{};
+    std::array<Settings::AnalogsRaw, 10> joycon_own_analogs{};
 };
 
 [[nodiscard]] inline ControllerConsoleState& GetControllerConsoleState() {

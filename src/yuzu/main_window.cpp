@@ -371,6 +371,25 @@ enum class CalloutFlag : uint32_t {
 const int MainWindow::max_recent_files_item;
 
 namespace {
+/// A controller type as the menu bar's player tooltip names it
+QString ControllerTypeShortName(Settings::ControllerType type) {
+    switch (type) {
+    case Settings::ControllerType::ProController:
+        return QObject::tr("Pro Controller");
+    case Settings::ControllerType::DualJoyconDetached:
+        return QObject::tr("Dual Joy-Cons");
+    case Settings::ControllerType::LeftJoycon:
+        return QObject::tr("Left Joy-Con");
+    case Settings::ControllerType::RightJoycon:
+        return QObject::tr("Right Joy-Con");
+    case Settings::ControllerType::Handheld:
+        return QObject::tr("Handheld");
+    case Settings::ControllerType::GameCube:
+        return QObject::tr("GameCube Controller");
+    default:
+        return QObject::tr("another controller type");
+    }
+}
 
 constexpr std::array<std::pair<u32, const char*>, 5> default_game_icon_sizes{
     std::make_pair(0, QT_TRANSLATE_NOOP("MainWindow", "None")),
@@ -494,9 +513,13 @@ protected:
             }
             // With other players around: the grip, and the arrows swapping with a neighbour
             painter.setPen(ink);
+            // (A type set by hand: "· Manual", the console mode doesn't choose this player's type)
+            const QString manual =
+                row.hand_type.empty() ? QString{} : QObject::tr(" \u00B7 Manual");
             painter.drawText(label, Qt::AlignCenter,
-                             several ? QStringLiteral("\u283F P%1").arg(row.player + 1)
-                                     : QStringLiteral("P%1").arg(row.player + 1));
+                             (several ? QStringLiteral("\u283F P%1").arg(row.player + 1)
+                                      : QStringLiteral("P%1").arg(row.player + 1)) +
+                                 manual);
             if (several) {
                 const auto arrow = [&](QRectF area, bool left, bool enabled) {
                     QColor fill = ink;
@@ -638,7 +661,12 @@ protected:
                          : QObject::tr("P%1: %2\nClick: rumble and open its settings")
                                .arg(row.player + 1)
                                .arg(QString::fromStdString(row.name))) +
-                        battery,
+                        battery +
+                        (row.hand_type.empty()
+                             ? QString{}
+                             : QObject::tr("\nYour choice (%1) overrides the console mode's for "
+                                           "this player")
+                                   .arg(QString::fromStdString(row.hand_type))),
                     this);
             } else {
                 QToolTip::hideText();
@@ -658,12 +686,15 @@ private:
     /// Its percent after it ("100%" fits)
     static constexpr int percent_w = 28;
     static constexpr int battery_room = battery_w + percent_w + 4;
+    /// The room " · Manual" takes after P1 (a type set by hand)
+    static constexpr int manual_room = 52;
 
     /// A chip's width: wider with arrows and the grip (several players), and with a battery
     static int ChipWidth(const std::vector<Common::ControllerConsoleState::PlayerRow>& among,
                          std::size_t k, bool with_batteries) {
         return (among.size() > 1 ? chip_w_full : chip_w) +
-               (with_batteries && among[k].battery >= 0 ? battery_room : 0);
+               (with_batteries && among[k].battery >= 0 ? battery_room : 0) +
+               (among[k].hand_type.empty() ? 0 : manual_room);
     }
 
     QRectF ChipRect(int k) const {
@@ -746,7 +777,8 @@ private:
         const auto same = [](const auto& a, const auto& b) {
             return a.player == b.player && a.active == b.active && a.name == b.name &&
                    a.flash == b.flash && a.flash_since == b.flash_since &&
-                   a.battery == b.battery && a.charging == b.charging;
+                   a.battery == b.battery && a.charging == b.charging &&
+                   a.hand_type == b.hand_type;
         };
         const qint64 now_ms = QDateTime::currentMSecsSinceEpoch();
         const bool blinking = std::any_of(now.begin(), now.end(), [now_ms](const auto& r) {
@@ -2466,13 +2498,38 @@ bool PadHasGyro(SDL_JoystickID id) {
                        [](SDL_Gamepad* pad) { return SDL_GamepadHasSensor(pad, SDL_SENSOR_GYRO); });
 }
 
-/// True while a pad's accelerometer reads nothing (gravity always registers when on)
-bool PadMotionSilent(SDL_JoystickID id) {
-    return WithGamepad(id, false, [](SDL_Gamepad* pad) {
-        std::array<float, 3> accel{};
-        return SDL_GetGamepadSensorData(pad, SDL_SENSOR_ACCEL, accel.data(), 3) &&
-               accel[0] == 0.0f && accel[1] == 0.0f && accel[2] == 0.0f;
+/// Whether a pad's motion sensors are off, called every tick: the accelerometer reads 0
+/// (gravity always registers when on), or both sensors read the very same values for over
+/// 1.2 s (a live accelerometer moves by its last bit even at rest; one that was turned off can
+/// keep its last reading). Nothing when SDL gives no reading (its own sensor switch is off).
+std::optional<bool> PadMotionSilent(SDL_JoystickID id, qint64 now_ms) {
+    struct Reading {
+        std::array<float, 6> values{};
+        qint64 since = 0;
+    };
+    static std::map<SDL_JoystickID, Reading> last;
+    std::array<float, 6> values{};
+    const bool read = WithGamepad(id, false, [&values](SDL_Gamepad* pad) {
+        if (!SDL_GetGamepadSensorData(pad, SDL_SENSOR_ACCEL, values.data(), 3)) {
+            return false;
+        }
+        // (Without a gyro reading the accelerometer alone decides)
+        SDL_GetGamepadSensorData(pad, SDL_SENSOR_GYRO, values.data() + 3, 3);
+        return true;
     });
+    if (!read) {
+        last.erase(id);
+        return std::nullopt;
+    }
+    if (values[0] == 0.0f && values[1] == 0.0f && values[2] == 0.0f) {
+        return true;
+    }
+    const auto [it, fresh] = last.try_emplace(id);
+    if (fresh || it->second.values != values) {
+        it->second = {values, now_ms};
+        return false;
+    }
+    return now_ms - it->second.since > 1200;
 }
 
 /// Asks the Steam Deck's controller to turn its motion sensors on (Steam keeps them off unless
@@ -2638,40 +2695,58 @@ std::string TurnStickSideways(const std::string& raw, bool right) {
 }
 
 /// A stick binding the D-pad also moves (up, down, left, right: the D-pad buttons that push
-/// the stick that way); an empty D-pad leaves the stick as it is
-std::string StickWithDpad(const std::string& stick, const std::string& up,
-                          const std::string& down, const std::string& left,
-                          const std::string& right) {
-    if (up.empty() && down.empty() && left.empty() && right.empty()) {
-        return stick;
+/// the stick that way), and a second real stick too if given (the one pushed further wins); an
+/// empty D-pad and no second stick leave the stick as it is
+std::string StickWithDpad(const std::string& stick, const std::string& up, const std::string& down,
+                          const std::string& left, const std::string& right,
+                          const std::string& stick2 = {}) {
+    const bool no_dpad = up.empty() && down.empty() && left.empty() && right.empty();
+    if (no_dpad && (stick2.empty() || stick.empty())) {
+        return stick.empty() ? stick2 : stick;
     }
     Common::ParamPackage param{{"engine", "analog_from_button"}};
-    param.Set("up", up);
-    param.Set("down", down);
-    param.Set("left", left);
-    param.Set("right", right);
+    if (!no_dpad) {
+        param.Set("up", up);
+        param.Set("down", down);
+        param.Set("left", left);
+        param.Set("right", right);
+    }
     if (!stick.empty()) {
         param.Set("stick", stick);
+    }
+    if (!stick2.empty()) {
+        param.Set("stick2", stick2);
     }
     return param.Serialize();
 }
 
-/// A player's bindings for a single Joy-Con held upright: the right one's stick is the left
-/// stick (the D-pad moves it too), L / ZL its SL / SR; the left one's SL / SR are R / ZR
+/// A player's bindings for a single Joy-Con held upright, the two mirrored: its stick is either
+/// stick, the one pushed further (the left as on any pad, the right as on the right half of a
+/// pad), and the D-pad moves it too. The right one's face buttons are the pad's, L / ZL its SL /
+/// SR; the left one's four buttons are the pad's face buttons by position (so its "A", the right
+/// button, is the pad's right face button, as on the right one), R / ZR its SL / SR.
 void BindUprightJoyCon(Settings::PlayerInput& set, bool right) {
     using namespace Settings::NativeButton;
     const auto pad = set.buttons;
     auto& out = set.buttons;
+    const std::string left_stick = set.analogs[Settings::NativeAnalog::LStick];
+    const std::string right_stick = set.analogs[Settings::NativeAnalog::RStick];
+    const std::string stick =
+        StickWithDpad(left_stick, pad[DUp], pad[DDown], pad[DLeft], pad[DRight], right_stick);
     if (right) {
         out[RStick] = pad[LStick];
         out[SLRight] = pad[L];
         out[SRRight] = pad[ZL];
-        set.analogs[Settings::NativeAnalog::RStick] =
-            StickWithDpad(set.analogs[Settings::NativeAnalog::LStick], pad[DUp], pad[DDown],
-                          pad[DLeft], pad[DRight]);
+        set.analogs[Settings::NativeAnalog::RStick] = stick;
     } else {
+        // (By position, as the sideways mapping: B bottom, A right, Y left, X top)
+        out[DUp] = pad[X];
+        out[DDown] = pad[B];
+        out[DLeft] = pad[Y];
+        out[DRight] = pad[A];
         out[SLLeft] = pad[R];
         out[SRLeft] = pad[ZR];
+        set.analogs[Settings::NativeAnalog::LStick] = stick;
     }
 }
 
@@ -2815,23 +2890,11 @@ std::tuple<int, bool, bool> SdlBattery(SDL_JoystickID id) {
     }
 }
 
-/// True for Nintendo's controllers and look-alikes: their buttons already match the Switch's
-bool IsNintendoPad(SDL_JoystickID id) {
-    switch (PadType(id)) {
-    case SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_PRO:
-    case SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_LEFT:
-    case SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_RIGHT:
-    case SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_PAIR:
-    case SDL_GAMEPAD_TYPE_GAMECUBE:
-        return true;
-    default:
-        return PadVendor(id) == 0x057E;
-    }
-}
-
 /// The players controllers take in the console modes: a Switch's eight (a ninth controller
 /// waits). The settings' players past them are the handheld's own and one more.
 constexpr int ConsolePlayers = 8;
+/// The settings' entry of the Switch's Handheld controller: P1 plays as it when P1 is Handheld
+constexpr std::size_t HandheldEntry = 8;
 
 /// Makers of standalone controllers: never a handheld's built-in controls, even when alone
 bool IsControllerMaker(Uint16 vendor) {
@@ -3287,7 +3350,11 @@ void MainWindow::MergeConsoleProfileEdits(const std::array<Settings::PlayerInput
         // Only mapping changes count as edits (connection and routing are the engine's). The
         // handheld's own pad's edits go to player one's set.
         const auto own = pad_slots.find(builtin_pad_id);
-        size_t target = static_cast<size_t>(slot_set[i]);
+        // (P1 as the Handheld controller is edited in the Handheld entry: P1's set)
+        const bool p1_entry = i == HandheldEntry &&
+                              b.controller_type == Settings::ControllerType::Handheld &&
+                              before[0].controller_type == Settings::ControllerType::Handheld;
+        size_t target = static_cast<size_t>(slot_set[p1_entry ? 0 : i]);
         // For this session only: the user's own setup is the manual modes'
         auto& p = SessionSet(static_cast<int>(target));
         bool remapped = MergeMappings(p.buttons, b.buttons, a.buttons);
@@ -3297,7 +3364,8 @@ void MainWindow::MergeConsoleProfileEdits(const std::array<Settings::PlayerInput
         // player is the engine's doing, not an edit, and must not wipe it from the set
         auto edited_motions = a.motions;
         if (target != 0 ||
-            !(builtin_pad_id && own != pad_slots.end() && own->second == static_cast<int>(i))) {
+            !(builtin_pad_id && own != pad_slots.end() &&
+              own->second == static_cast<int>(p1_entry ? 0 : i))) {
             const auto& handheld_motions = SessionSet(0).motions;
             for (size_t k = 0; k < edited_motions.size(); ++k) {
                 const std::string& kept = p.motions[k];
@@ -4879,6 +4947,14 @@ void MainWindow::ApplyConsoleControllerMode() {
                 Common::SteamHidModel(PadVendor(id),
                                       PadProduct(id))) {
                 motion_devices.push_back(id);
+                static std::set<u32> said;
+                if (said.insert(id).second) {
+                    LOG_INFO(Frontend,
+                             "console-mode: {} ({:04x}:{:04x}) opened for its motion beside "
+                             "Steam's pad, gyro={}",
+                             PadName(id).toStdString(), PadVendor(id), PadProduct(id),
+                             PadHasGyro(id));
+                }
                 // (Only marked once logged: Debug Probes turned on later still describes it)
                 static std::set<u32> probed;
                 if (Common::ControllerProbes() && probed.insert(id).second) {
@@ -4932,8 +5008,10 @@ void MainWindow::ApplyConsoleControllerMode() {
     }
 
     // The Deck's controller only reports motion while its sensors are on, which Steam leaves off
-    // unless its layout uses the gyro (in Desktop Mode too): when it goes silent, ask again (at
-    // most every 2 seconds). Under Steam it is a motion device, else one of the pads.
+    // unless its layout uses the gyro (in Desktop Mode too), and turns off again now and then
+    // (around its overlay): when it goes silent, ask again (at most every 2 seconds). Under
+    // Steam it is a motion device, else one of the pads. Logged without Debug Probes, so a
+    // user's log tells whether the Deck was opened for its motion and whether it came on.
     {
         const auto is_deck = [](u32 id) {
             return PadVendor(id) == 0x28DE && PadProduct(id) == 0x1205;
@@ -4951,13 +5029,55 @@ void MainWindow::ApplyConsoleControllerMode() {
             }
         }
         const qint64 now_ms = QDateTime::currentMSecsSinceEpoch();
-        if (deck && now_ms - deck_motion_asked_at >= 2000 && PadMotionSilent(*deck)) {
-            deck_motion_asked_at = now_ms;
+        // Steam hid the Deck's controls and they never came back for their motion: say so once
+        static qint64 steam_seen_at = 0;
+        static bool said_unopened = false;
+        if (Common::SteamPadsInUse() && Common::SteamHidModel(0x28DE, 0x1205)) {
+            if (!steam_seen_at) {
+                steam_seen_at = now_ms;
+            }
+            if (!deck && !said_unopened && now_ms - steam_seen_at > 5000) {
+                said_unopened = true;
+                LOG_WARNING(Frontend, "console-mode: Steam hid the Steam Deck's controls and SDL "
+                                      "has not opened them for their motion: no Deck gyro");
+            }
+        }
+        static int asks = 0; // (requests since the sensors last moved)
+        static int recoveries = 0;
+        static bool said_asking = false;
+        static bool said_stuck = false;
+        if (const auto silent = deck ? PadMotionSilent(*deck, now_ms) : std::nullopt) {
             const QString path = PadPath(*deck);
-            EnableDeckMotion(path);
-            if (Common::ControllerProbes()) {
-                LOG_INFO(Frontend, "console-mode: deck motion silent, asked for it via {}",
-                         path.toStdString());
+            if (!*silent && asks > 0) {
+                ++recoveries;
+                if (recoveries == 1 || Common::ControllerProbes()) {
+                    LOG_INFO(Frontend,
+                             "console-mode: the Steam Deck's motion sensors are on (after {} "
+                             "request(s); {} time(s) so far)",
+                             asks, recoveries);
+                }
+                asks = 0;
+            } else if (*silent && now_ms - deck_motion_asked_at >= 2000) {
+                deck_motion_asked_at = now_ms;
+                ++asks;
+                EnableDeckMotion(path);
+                if (!said_asking) {
+                    said_asking = true;
+                    LOG_INFO(Frontend,
+                             "console-mode: the Steam Deck's motion sensors read nothing (Steam "
+                             "keeps them off without a gyro binding): turning them on via {}",
+                             path.toStdString());
+                } else if (Common::ControllerProbes()) {
+                    LOG_INFO(Frontend, "console-mode: deck motion silent, asked for it via {}",
+                             path.toStdString());
+                }
+                if (asks == 10 && !said_stuck) {
+                    said_stuck = true;
+                    LOG_WARNING(Frontend,
+                                "console-mode: the Steam Deck's motion sensors still read "
+                                "nothing after 10 requests via {}",
+                                path.toStdString());
+                }
             }
         }
     }
@@ -5635,6 +5755,12 @@ void MainWindow::ApplyConsoleControllerMode() {
 
     auto& players = Settings::values.players.GetValue();
     bool changed = false;
+    // A player with a controller (P1 as the Handheld controller is connected through its entry)
+    const auto plays = [&players](int i) {
+        return players[i].connected ||
+               (i == 0 && players[0].controller_type == Settings::ControllerType::Handheld &&
+                players[HandheldEntry].connected);
+    };
 
     // A disconnected pad keeps its reservation so a quick blip reclaims its player, for a grace
     // period only (a different controller must not leave a player dead)
@@ -6092,14 +6218,20 @@ void MainWindow::ApplyConsoleControllerMode() {
     // routing). The handheld's own pad carries player one's set; an external pad its own set,
     // without the handheld's non-SDL motion, plus its SDL gyro when the set has no motion.
     slot_set = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
-    // Use Any Controller as Joy-Cons: a game that doesn't take Pro Controllers gets Dual
-    // Joy-Cons, else a single one held sideways. Only a Pro Controller player is changed (and
-    // put back), never a type set by hand.
+    // A game that doesn't take Pro Controllers: with Use Any Controller as Joy-Cons, Dual
+    // Joy-Cons, else a single one (held as the game holds it), else (P1, undocked) the Handheld
+    // controller; without it, P1 undocked plays as the Handheld controller where the game takes
+    // it. Only a Pro Controller player is changed (and put back), never a type set by hand,
+    // except P1 set to Handheld: docked there is no Handheld controller, so it plays as a Pro
+    // Controller (or, with the Joy-Con option, the Joy-Cons a game takes instead) until undocked.
+    // Never a type the game refuses: without the option, a player the game would refuse (a Pro
+    // Controller where the game takes none, and no Handheld controller to play as) plays as the
+    // Joy-Cons the game takes, else it would have no controller at all.
     {
         std::optional<Core::HID::NpadStyleTag> supported;
         bool horizontal = true;
-        if (QtCommon::system && QtCommon::system->IsPoweredOn() &&
-            Settings::values.console_joycon_auto.GetValue()) {
+        const bool joycon_auto = Settings::values.console_joycon_auto.GetValue();
+        if (QtCommon::system && QtCommon::system->IsPoweredOn()) {
             supported = QtCommon::system->HIDCore().GetSupportedStyleTag();
             horizontal = QtCommon::system->HIDCore().IsJoyHoldHorizontal();
         }
@@ -6112,27 +6244,49 @@ void MainWindow::ApplyConsoleControllerMode() {
                 set.reset();
             }
             const auto base = from ? *from : player.controller_type;
-            if (base != Settings::ControllerType::ProController) {
+            const bool handheld_base = i == 0 && base == Settings::ControllerType::Handheld;
+            if (base != Settings::ControllerType::ProController && !handheld_base) {
                 continue;
             }
-            auto want = base;
-            if (supported && player.connected && supported->raw != Core::HID::NpadStyleSet::None &&
-                !supported->fullkey) {
+            const bool docked = Settings::IsDockedMode();
+            const bool no_pro = supported && plays(i) &&
+                                supported->raw != Core::HID::NpadStyleSet::None &&
+                                !supported->fullkey;
+            const auto joycons = [&](Settings::ControllerType otherwise) {
                 if (supported->joycon_dual) {
-                    want = Settings::ControllerType::DualJoyconDetached;
+                    return Settings::ControllerType::DualJoyconDetached;
                 } else if (supported->joycon_right) {
-                    want = Settings::ControllerType::RightJoycon;
+                    return Settings::ControllerType::RightJoycon;
                 } else if (supported->joycon_left) {
-                    want = Settings::ControllerType::LeftJoycon;
+                    return Settings::ControllerType::LeftJoycon;
                 }
+                return otherwise;
+            };
+            auto want = base;
+            if (handheld_base) {
+                if (docked) {
+                    want = no_pro ? joycons(Settings::ControllerType::ProController)
+                                  : Settings::ControllerType::ProController;
+                }
+            } else if (no_pro) {
+                const auto handheld_or_base = i == 0 && supported->handheld && !docked
+                                                  ? Settings::ControllerType::Handheld
+                                                  : base;
+                want = joycon_auto || handheld_or_base == Settings::ControllerType::ProController
+                           ? joycons(handheld_or_base)
+                           : handheld_or_base;
             }
+            // (Joy-Cons only because the game takes no Pro Controller: the hint says why)
+            const bool refused_pro = !joycon_auto && no_pro &&
+                                     want != Settings::ControllerType::ProController &&
+                                     want != Settings::ControllerType::Handheld;
             // A single Joy-Con is held as the game holds it: sideways or upright
             const bool single = want == Settings::ControllerType::RightJoycon ||
                                 want == Settings::ControllerType::LeftJoycon;
             const bool sideways = single && horizontal;
             auto& was_sideways = joycon_auto_sideways[static_cast<std::size_t>(i)];
             const auto say = [&](const QString& note) {
-                if (player.connected) {
+                if (plays(i)) {
                     controller_hints.push_back(
                         {QString{}, i, true, QDateTime::currentMSecsSinceEpoch(), false, note});
                 }
@@ -6148,27 +6302,51 @@ void MainWindow::ApplyConsoleControllerMode() {
                 }
                 continue;
             }
+            // (No hint between a Pro Controller and the Handheld controller: the player's
+            // buttons stay where they are)
+            const auto pro_or_handheld = [](Settings::ControllerType type) {
+                return type == Settings::ControllerType::ProController ||
+                       type == Settings::ControllerType::Handheld;
+            };
+            const bool quiet = pro_or_handheld(want) && pro_or_handheld(player.controller_type);
             player.controller_type = want;
             changed = true;
+            const bool as_handheld = want == Settings::ControllerType::Handheld;
             if (want == base) {
                 from.reset();
                 set.reset();
                 was_sideways = false;
-                LOG_INFO(Frontend, "console-mode: P{} back to a Pro Controller", i + 1);
-                say(tr("P%1 plays as a Pro Controller again").arg(i + 1));
+                LOG_INFO(Frontend, "console-mode: P{} back to {}", i + 1,
+                         as_handheld ? "the Handheld controller" : "a Pro Controller");
+                if (!quiet) {
+                    say(as_handheld ? tr("P%1 plays as the Handheld controller").arg(i + 1)
+                                    : tr("P%1 plays as a Pro Controller again").arg(i + 1));
+                }
                 continue;
             }
             from = base;
             set = want;
             was_sideways = sideways;
-            LOG_INFO(Frontend, "console-mode: P{} plays as {} (the game takes no Pro Controller)",
-                     i + 1,
-                     !single    ? "Dual Joy-Cons"
-                     : sideways ? "a sideways Joy-Con"
-                                : "an upright Joy-Con");
-            say(!single    ? tr("P%1 plays as Dual Joy-Cons").arg(i + 1)
-                : sideways ? tr("P%1 plays as a sideways Joy-Con").arg(i + 1)
-                           : tr("P%1 plays as an upright Joy-Con").arg(i + 1));
+            LOG_INFO(Frontend, "console-mode: P{} plays as {} ({})", i + 1,
+                     as_handheld                                       ? "the Handheld controller"
+                     : want == Settings::ControllerType::ProController ? "a Pro Controller"
+                     : !single                                         ? "Dual Joy-Cons"
+                     : sideways                                        ? "a sideways Joy-Con"
+                                                                       : "an upright Joy-Con",
+                     refused_pro && handheld_base
+                         ? "docked: no Handheld controller, and the game takes no Pro Controller"
+                     : handheld_base ? "docked: no Handheld controller"
+                                     : "the game takes no Pro Controller");
+            if (!quiet) {
+                const QString note = as_handheld
+                                         ? tr("P%1 plays as the Handheld controller").arg(i + 1)
+                                     : want == Settings::ControllerType::ProController
+                                         ? tr("P%1 plays as a Pro Controller").arg(i + 1)
+                                     : !single  ? tr("P%1 plays as Dual Joy-Cons").arg(i + 1)
+                                     : sideways ? tr("P%1 plays as a sideways Joy-Con").arg(i + 1)
+                                                : tr("P%1 plays as an upright Joy-Con").arg(i + 1);
+                say(refused_pro ? note + tr(": the game takes no Pro Controller") : note);
+            }
         }
         // (For the player tabs: a single Joy-Con's mapping is the engine's)
         std::array<int, 10> held{};
@@ -6369,11 +6547,18 @@ void MainWindow::ApplyConsoleControllerMode() {
                  player.controller_type == Settings::ControllerType::LeftJoycon);
             const bool right_joycon =
                 player.controller_type == Settings::ControllerType::RightJoycon;
+            if (single) {
+                // (The player tab shows the mapping the player made, read-only)
+                auto& state = Common::GetControllerConsoleState();
+                std::scoped_lock lock{state.mutex};
+                state.joycon_own_buttons[static_cast<std::size_t>(slot)] = want.buttons;
+                state.joycon_own_analogs[static_cast<std::size_t>(slot)] = want.analogs;
+            }
             if (single && joycon_auto_sideways[static_cast<std::size_t>(slot)]) {
                 BindSidewaysJoyCon(want, right_joycon);
             } else {
-                if (Settings::values.console_button_labels.GetValue() && !IsNintendoPad(id)) {
-                    // Button Layout by label: the controller's A is the Switch's A
+                if (Settings::values.console_button_labels.GetValue()) {
+                    // Swap A/B and X/Y: on every controller, whatever it reports itself as
                     using namespace Settings::NativeButton;
                     std::swap(want.buttons[A], want.buttons[B]);
                     std::swap(want.buttons[X], want.buttons[Y]);
@@ -6398,7 +6583,32 @@ void MainWindow::ApplyConsoleControllerMode() {
         }
     }
 
+    // P1 as the Handheld controller (set to Handheld by hand, or by Use Any Controller as
+    // Joy-Cons): the Switch reads it from its own entry, so P1's bindings go there and P1's
+    // controller connects it in P1's place (as the Manual modes do)
+    const bool p1_handheld = players[0].controller_type == Settings::ControllerType::Handheld;
+    if (p1_handheld) {
+        auto& entry = players[HandheldEntry];
+        if (entry.controller_type != Settings::ControllerType::Handheld ||
+            entry.buttons != players[0].buttons || entry.analogs != players[0].analogs ||
+            entry.motions != players[0].motions) {
+            entry.controller_type = Settings::ControllerType::Handheld;
+            entry.buttons = players[0].buttons;
+            entry.analogs = players[0].analogs;
+            entry.motions = players[0].motions;
+            changed = true;
+        }
+    }
+    static bool p1_was_handheld = false;
+    if (p1_handheld != p1_was_handheld) {
+        p1_was_handheld = p1_handheld;
+        LOG_INFO(Frontend, "console-mode: P1 {} the Handheld controller ({})",
+                 p1_handheld ? "plays as" : "no longer plays as",
+                 Settings::IsDockedMode() ? "docked" : "handheld mode");
+    }
+
     // Only the players with a live pad are connected
+    bool p1_live = false;
     for (int i = 0; i < static_cast<int>(players.size()); ++i) {
         bool want = false;
         for (const auto& [id, ident] : live) {
@@ -6407,6 +6617,12 @@ void MainWindow::ApplyConsoleControllerMode() {
                 want = true;
                 break;
             }
+        }
+        if (p1_handheld && i == 0) {
+            p1_live = want;
+            want = false;
+        } else if (p1_handheld && static_cast<std::size_t>(i) == HandheldEntry) {
+            want = p1_live;
         }
         if (players[i].connected != want) {
             players[i].connected = want;
@@ -6763,7 +6979,7 @@ void MainWindow::ApplyConsoleControllerMode() {
                 i == 0 && players[0].controller_type == Settings::ControllerType::Handheld
                     ? hid.GetEmulatedController(Core::HID::NpadIdType::Handheld)
                     : hid.GetEmulatedControllerByIndex(static_cast<std::size_t>(i));
-            if (!controller || !players[i].connected) {
+            if (!controller || !plays(i)) {
                 refused_logged[static_cast<std::size_t>(i)].clear();
                 continue;
             }
@@ -6782,6 +6998,45 @@ void MainWindow::ApplyConsoleControllerMode() {
                 }
                 logged = what;
             }
+        }
+    }
+
+    // (Probes: what the game is given, as HID has it, once per change: for automatic tests)
+    if (Common::ControllerProbes() && QtCommon::system && QtCommon::system->IsPoweredOn()) {
+        auto& hid = QtCommon::system->HIDCore();
+        const auto supported = hid.GetSupportedStyleTag();
+        std::string state = std::format("docked={} styles={:#x}", Settings::IsDockedMode() ? 1 : 0,
+                                        static_cast<u32>(supported.raw));
+        // (A player set to play that HID has off, e.g. the game disconnected it, shows "(off)")
+        const auto add = [&](const char* name, const Core::HID::EmulatedController* controller,
+                             bool entry_connected) {
+            const bool on = controller && controller->IsConnected();
+            if (on || (controller && entry_connected)) {
+                const auto style = controller->GetNpadStyleIndex();
+                using Core::HID::NpadStyleIndex;
+                const char* type = style == NpadStyleIndex::Fullkey       ? "Pro"
+                                   : style == NpadStyleIndex::Handheld    ? "Handheld"
+                                   : style == NpadStyleIndex::JoyconDual  ? "DualJoycons"
+                                   : style == NpadStyleIndex::JoyconLeft  ? "LeftJoycon"
+                                   : style == NpadStyleIndex::JoyconRight ? "RightJoycon"
+                                                                          : "Other";
+                state += std::format(" {}={}{}{}", name, type,
+                                     StyleSupported(style, supported) ? "" : "(refused)",
+                                     on ? "" : "(off)");
+            }
+        };
+        add("Handheld", hid.GetEmulatedController(Core::HID::NpadIdType::Handheld),
+            players.size() > HandheldEntry && players[HandheldEntry].connected);
+        static constexpr std::array<const char*, 8> names{"P1", "P2", "P3", "P4",
+                                                          "P5", "P6", "P7", "P8"};
+        for (std::size_t i = 0; i < names.size(); ++i) {
+            add(names[i], hid.GetEmulatedControllerByIndex(i),
+                i < players.size() && players[i].connected);
+        }
+        static std::string state_logged;
+        if (state != state_logged) {
+            LOG_INFO(Frontend, "console-mode: state {}", state);
+            state_logged = std::move(state);
         }
     }
 
@@ -6858,7 +7113,7 @@ void MainWindow::ApplyConsoleControllerMode() {
             auto& flash = overlay_flash[i];
             auto& flash_since = overlay_flash_since[i];
             auto& green_at = overlay_green_at[i];
-            if (players[i].connected && pad) {
+            if (plays(i) && pad) {
                 const auto [display, raw] = label_of(pad, std::string{});
                 QString name = display.isEmpty() ? raw : display;
                 name.remove(port_number);
@@ -7078,11 +7333,20 @@ void MainWindow::ApplyConsoleControllerMode() {
                                                                                             : 0;
             overlay_custom_name[static_cast<std::size_t>(i)] =
                 custom_names[static_cast<std::size_t>(i)];
+            // A type set by hand (the console mode only picks types for Pro Controller players, and
+            // P1 set to Handheld): shown so it's clear the console mode isn't choosing it
+            const auto& from = joycon_auto_from[static_cast<std::size_t>(i)];
+            const auto base = from ? *from : players[i].controller_type;
+            std::string hand_type;
+            if (base != Settings::ControllerType::ProController &&
+                !(i == 0 && base == Settings::ControllerType::Handheld)) {
+                hand_type = ControllerTypeShortName(base).toStdString();
+            }
             tab_rows.push_back({i, overlay_row_name[i].toStdString(), false, gone != 0, flash,
                                 flash_since, ConsoleBindingSets()[slot_set[i]].profile_name,
                                 turn_off, origin, guessed,
                                 custom_names[static_cast<std::size_t>(i)], battery.percent,
-                                battery.charging, battery.wired});
+                                battery.charging, battery.wired, hand_type});
         }
         {
             std::string handheld_name;
@@ -9641,7 +9905,11 @@ void MainWindow::OnToggleDockedMode() {
     auto* handheld =
         QtCommon::system->HIDCore().GetEmulatedController(Core::HID::NpadIdType::Handheld);
 
-    if (!is_docked && handheld->IsConnected()) {
+    // (The console modes pick P1's controller for docked themselves)
+    const auto applet_mode = Settings::values.controller_applet_mode.GetValue();
+    const bool console_mode = applet_mode == Settings::AppletMode::ConsoleMode ||
+                              applet_mode == Settings::AppletMode::HandheldConsoleMode;
+    if (!is_docked && handheld->IsConnected() && !console_mode) {
         QMessageBox::warning(this, tr("Invalid config detected"),
                              tr("Handheld controller can't be used on docked mode. Pro "
                                 "controller will be selected."));

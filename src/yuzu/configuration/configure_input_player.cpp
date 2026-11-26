@@ -991,12 +991,29 @@ void ConfigureInputPlayer::ApplyJoyConLock() {
     if (joycon_note) {
         joycon_note->setVisible(locked);
         if (locked) {
+            // (With the option off, a Joy-Con only because the game takes no Pro Controller.)
+            // Sideways and an upright left Joy-Con move the buttons around, while the picture
+            // below stays an upright controller: say so, or the picture reads as the game's.
+            const bool moved =
+                held == 1 || GetControllerTypeFromIndex(ui->comboControllerType->currentIndex()) ==
+                                 Core::HID::NpadStyleIndex::JoyconLeft;
+            const QString fit =
+                moved ? tr("Eden turns your buttons, stick and motion to fit it, so the picture "
+                           "below shows your normal mapping, not the turned one. It can't be "
+                           "changed while it does.")
+                      : tr("your mapping below is arranged to fit it, and can't be changed while "
+                           "it does.");
             joycon_note->setText(
                 (held == 1 ? tr("P%1 plays as a sideways Joy-Con for this game")
                            : tr("P%1 plays as an upright Joy-Con for this game"))
                     .arg(player_index + 1) +
-                tr(": its controls are set automatically. Pick a controller type to set them "
-                   "yourself."));
+                (Settings::values.console_joycon_auto.GetValue()
+                     ? tr(": %1 To change it, edit your profile, or turn off Use Any Controller "
+                          "as Joy-Cons.")
+                           .arg(fit)
+                     : tr(", because it takes no Pro Controller: %1 To change it, edit your "
+                          "profile.")
+                           .arg(fit)));
         }
     }
     if (card_status) {
@@ -1670,20 +1687,39 @@ void ConfigureInputPlayer::ClearMappings() {
 }
 
 void ConfigureInputPlayer::UpdateUI() {
+    // Use Any Controller as Joy-Cons: while this player plays as a single Joy-Con, the tab shows
+    // the player's own mapping (the one the Joy-Con's is arranged from), not the arranged one
+    std::optional<Settings::ButtonsRaw> own_buttons;
+    std::optional<Settings::AnalogsRaw> own_analogs;
+    {
+        auto& state = Common::GetControllerConsoleState();
+        std::scoped_lock lock{state.mutex};
+        if (state.engine_active && player_index < state.joycon_held.size() &&
+            state.joycon_held[player_index] != 0) {
+            own_buttons = state.joycon_own_buttons[player_index];
+            own_analogs = state.joycon_own_analogs[player_index];
+        }
+    }
+    const auto button_param = [&](int button) {
+        return own_buttons ? Common::ParamPackage{(*own_buttons)[button]}
+                           : emulated_controller->GetButtonParam(button);
+    };
+    const auto stick_param = [&](int analog) {
+        return own_analogs ? Common::ParamPackage{(*own_analogs)[analog]}
+                           : emulated_controller->GetStickParam(analog);
+    };
     for (int button = 0; button < Settings::NativeButton::NumButtons; ++button) {
-        const Common::ParamPackage param = emulated_controller->GetButtonParam(button);
+        const Common::ParamPackage param = button_param(button);
         button_map[button]->setText(ButtonToText(param));
     }
 
-    const Common::ParamPackage ZL_param =
-        emulated_controller->GetButtonParam(Settings::NativeButton::ZL);
+    const Common::ParamPackage ZL_param = button_param(Settings::NativeButton::ZL);
     if (ZL_param.Has("threshold")) {
         const int button_threshold = static_cast<int>(ZL_param.Get("threshold", 0.5f) * 100.0f);
         ui->sliderZLThreshold->setValue(button_threshold);
     }
 
-    const Common::ParamPackage ZR_param =
-        emulated_controller->GetButtonParam(Settings::NativeButton::ZR);
+    const Common::ParamPackage ZR_param = button_param(Settings::NativeButton::ZR);
     if (ZR_param.Has("threshold")) {
         const int button_threshold = static_cast<int>(ZR_param.Get("threshold", 0.5f) * 100.0f);
         ui->sliderZRThreshold->setValue(button_threshold);
@@ -1695,7 +1731,7 @@ void ConfigureInputPlayer::UpdateUI() {
     }
 
     for (int analog_id = 0; analog_id < Settings::NativeAnalog::NumAnalogs; ++analog_id) {
-        const Common::ParamPackage param = emulated_controller->GetStickParam(analog_id);
+        const Common::ParamPackage param = stick_param(analog_id);
         for (int sub_button_id = 0; sub_button_id < ANALOG_SUB_BUTTONS_NUM; ++sub_button_id) {
             auto* const analog_button = analog_map_buttons[analog_id][sub_button_id];
 
@@ -1767,7 +1803,15 @@ void ConfigureInputPlayer::SetConnectableControllers() {
         add_item(Core::HID::NpadStyleIndex::JoyconRight, tr("Right Joycon"));
     }
 
-    if (player_index == 0 && npad_style_set.handheld == 1) {
+    // (Docked with a console mode on, P1 can't play as the Handheld controller: the console mode
+    // plays it as a Pro Controller or Joy-Cons, so the list leaves it out unless P1 is one now)
+    const auto mode = Settings::values.controller_applet_mode.GetValue();
+    const bool console_docked = (mode == Settings::AppletMode::ConsoleMode ||
+                                 mode == Settings::AppletMode::HandheldConsoleMode) &&
+                                Settings::IsDockedMode() &&
+                                emulated_controller->GetNpadStyleIndex(true) !=
+                                    Core::HID::NpadStyleIndex::Handheld;
+    if (player_index == 0 && npad_style_set.handheld == 1 && !console_docked) {
         add_item(Core::HID::NpadStyleIndex::Handheld, tr("Handheld"));
     }
 

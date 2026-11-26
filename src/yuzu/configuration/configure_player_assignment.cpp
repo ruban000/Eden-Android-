@@ -713,27 +713,30 @@ ConfigurePlayerAssignment::ConfigurePlayerAssignment(QWidget* parent) : QWidget(
     };
     joycon_switch = new ToggleSwitch(gameplay);
     add_option(tr("Use Any Controller as Joy-Cons"),
-               tr("When a game only takes Joy-Cons, such as one Joy-Con per player, your "
-                  "controllers act as Joy-Cons automatically, with the buttons arranged to fit. A "
-                  "controller type picked in a player's tab is left as it is."),
+               tr("When a game takes no Pro Controller, your controllers act as Joy-Cons, such as "
+                  "one Joy-Con per player, with the buttons arranged to fit; a single Joy-Con's "
+                  "mapping can't be changed in its player tab while it plays (edit your profile "
+                  "instead). When the game takes no Joy-Cons either, P1 plays as the handheld's "
+                  "own controls. Off: P1 plays as the handheld's own controls where the game "
+                  "takes them, and controllers act as Joy-Cons only when the game takes nothing "
+                  "else. A controller type picked in a player's tab is left as it is: pick Pro "
+                  "Controller (or Handheld for P1) there to make it automatic again."),
                joycon_switch);
     original_joycon = Settings::values.console_joycon_auto.GetValue();
     joycon_switch->setChecked(original_joycon);
     connect(joycon_switch, &QAbstractButton::toggled, this,
             [](bool on) { Settings::values.console_joycon_auto.SetValue(on); });
 
-    layout_group = new QButtonGroup(this);
-    auto* layout_choice =
-        MakeSegmented(gameplay, {tr("By Position"), tr("By Label")}, {0, 1}, layout_group);
-    add_option(tr("Button Layout"),
-               tr("For Xbox and PlayStation style controllers. By Position: the button where the "
-                  "Switch has A acts as A. By Label: the button marked A acts as A. Nintendo "
-                  "controllers already match both ways."),
-               layout_choice);
+    swap_switch = new ToggleSwitch(gameplay);
+    add_option(tr("Swap A/B and X/Y"),
+               tr("Swaps A with B and X with Y on every controller, so the button marked A acts as "
+                  "A on Xbox style controllers. Off: buttons act by their position, as on a "
+                  "Switch."),
+               swap_switch);
     original_labels = Settings::values.console_button_labels.GetValue();
-    layout_group->button(original_labels ? 1 : 0)->setChecked(true);
-    connect(layout_group, &QButtonGroup::idClicked, this,
-            [](int id) { Settings::values.console_button_labels.SetValue(id == 1); });
+    swap_switch->setChecked(original_labels);
+    connect(swap_switch, &QAbstractButton::toggled, this,
+            [](bool on) { Settings::values.console_button_labels.SetValue(on); });
 
     pause_switch = new ToggleSwitch(gameplay);
     add_option(tr("Pause When a Controller Disconnects"),

@@ -25,19 +25,33 @@ public:
     using Button = std::unique_ptr<Common::Input::InputDevice>;
 
     Stick(Button up_, Button down_, Button left_, Button right_, Button modifier_, Button updater_,
-          Button stick_, float modifier_scale_, float modifier_angle_)
+          Button stick_, Button stick2_, float modifier_scale_, float modifier_angle_)
         : up(std::move(up_)), down(std::move(down_)), left(std::move(left_)),
           right(std::move(right_)), modifier(std::move(modifier_)), updater(std::move(updater_)),
-          stick(std::move(stick_)), modifier_scale(modifier_scale_),
+          stick(std::move(stick_)), stick2(std::move(stick2_)), modifier_scale(modifier_scale_),
           modifier_angle(modifier_angle_) {
-        // A real stick alongside the buttons: it moves the stick while no button is held
+        // Real sticks alongside the buttons: they move the stick while no button is held (with
+        // two, the one pushed further)
         stick_status.x.properties = properties;
         stick_status.y.properties = properties;
+        stick2_status.x.properties = properties;
+        stick2_status.y.properties = properties;
         if (stick) {
             stick->SetCallback({
                 .on_change =
                     [this](const Common::Input::CallbackStatus& callback_) {
                         stick_status = callback_.stick_status;
+                        if (amplitude == 0) {
+                            SoftUpdate();
+                        }
+                    },
+            });
+        }
+        if (stick2) {
+            stick2->SetCallback({
+                .on_change =
+                    [this](const Common::Input::CallbackStatus& callback_) {
+                        stick2_status = callback_.stick_status;
                         if (amplitude == 0) {
                             SoftUpdate();
                         }
@@ -238,6 +252,9 @@ public:
         if (stick) {
             stick->ForceUpdate();
         }
+        if (stick2) {
+            stick2->ForceUpdate();
+        }
     }
 
     void SoftUpdate() {
@@ -255,8 +272,17 @@ public:
     }
 
     Common::Input::StickStatus GetStatus() const {
-        if (stick && amplitude == 0) {
-            return stick_status;
+        if ((stick || stick2) && amplitude == 0) {
+            if (!stick2) {
+                return stick_status;
+            }
+            if (!stick) {
+                return stick2_status;
+            }
+            const auto pushed = [](const Common::Input::StickStatus& s) {
+                return s.x.raw_value * s.x.raw_value + s.y.raw_value * s.y.raw_value;
+            };
+            return pushed(stick2_status) > pushed(stick_status) ? stick2_status : stick_status;
         }
         Common::Input::StickStatus status{};
         status.x.properties = properties;
@@ -292,7 +318,9 @@ private:
     Button modifier;
     Button updater;
     Button stick;
+    Button stick2;
     Common::Input::StickStatus stick_status{};
+    Common::Input::StickStatus stick2_status{};
     float modifier_scale{};
     float modifier_angle{};
     float angle{};
@@ -319,13 +347,16 @@ std::unique_ptr<Common::Input::InputDevice> StickFromButton::Create(
     auto updater = Common::Input::CreateInputDeviceFromString("engine:updater,button:0");
     auto modifier_scale = params.Get("modifier_scale", 0.5f);
     auto modifier_angle = params.Get("modifier_angle", 5.5f);
-    // (Optional: a real stick the buttons move alongside)
+    // (Optional: one or two real sticks the buttons move alongside)
     Stick::Button stick = params.Has("stick")
                        ? Common::Input::CreateInputDeviceFromString(params.Get("stick", ""))
                        : nullptr;
-    return std::make_unique<Stick>(std::move(up), std::move(down), std::move(left),
-                                   std::move(right), std::move(modifier), std::move(updater),
-                                   std::move(stick), modifier_scale, modifier_angle);
+    Stick::Button stick2 =
+        params.Has("stick2") ? Common::Input::CreateInputDeviceFromString(params.Get("stick2", ""))
+                             : nullptr;
+    return std::make_unique<Stick>(
+        std::move(up), std::move(down), std::move(left), std::move(right), std::move(modifier),
+        std::move(updater), std::move(stick), std::move(stick2), modifier_scale, modifier_angle);
 }
 
 } // namespace InputCommon

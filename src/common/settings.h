@@ -227,7 +227,7 @@ struct Values {
     SwitchableSetting<bool> console_bypass_steam{linkage, false, "console_bypass_steam",
                                                  Category::LibraryApplet};
     /// Modern Console: when a game only takes Joy-Cons, controllers act as Joy-Cons
-    SwitchableSetting<bool> console_joycon_auto{linkage, true, "console_joycon_auto",
+    SwitchableSetting<bool> console_joycon_auto{linkage, false, "console_joycon_auto",
                                                 Category::LibraryApplet};
     /// Modern Console: pause when a player's controller is turned off or gone for 3 seconds,
     /// resume when a controller takes the player again
@@ -236,7 +236,7 @@ struct Values {
     /// Modern Console: controllers' player lights and light bars show their player
     SwitchableSetting<bool> console_player_lights{linkage, true, "console_player_lights",
                                                   Category::LibraryApplet};
-    /// Modern Console: Xbox and PlayStation style buttons by label instead of position
+    /// Modern Console: A/B and X/Y swapped on every controller (key kept from "by label")
     SwitchableSetting<bool> console_button_labels{linkage, false, "console_button_labels",
                                                   Category::LibraryApplet};
     /// Detailed controller traces in the log, for bug reports
