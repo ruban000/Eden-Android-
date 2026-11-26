@@ -86,7 +86,46 @@ ConfigurePerGameAddons::ConfigurePerGameAddons(Core::System& system_, QWidget* p
 
 ConfigurePerGameAddons::~ConfigurePerGameAddons() = default;
 
+namespace {
+Qt::CheckState DlcGroupState(const QStandardItem& group) {
+    int checked = 0;
+    for (int row = 0; row < group.rowCount(); ++row) {
+        if (const auto* dlc = group.child(row, 0); dlc && dlc->checkState() == Qt::Checked) {
+            ++checked;
+        }
+    }
+    if (checked == 0) {
+        return Qt::Unchecked;
+    }
+    return checked == group.rowCount() ? Qt::Checked : Qt::PartiallyChecked;
+}
+} // namespace
+
 void ConfigurePerGameAddons::OnItemChanged(QStandardItem* item) {
+    if (updating_dlc_group) {
+        return;
+    }
+    if (item->data(DLC_GROUP).toBool()) {
+        // The group row turns every DLC on or off.
+        const auto state = item->checkState();
+        if (state != Qt::PartiallyChecked) {
+            updating_dlc_group = true;
+            for (int row = 0; row < item->rowCount(); ++row) {
+                if (auto* dlc = item->child(row, 0)) {
+                    dlc->setCheckState(state);
+                }
+            }
+            updating_dlc_group = false;
+        }
+        return;
+    }
+    if (auto* group = item->parent(); group && group->data(DLC_GROUP).toBool()) {
+        updating_dlc_group = true;
+        group->setCheckState(DlcGroupState(*group));
+        updating_dlc_group = false;
+        return;
+    }
+
     if (update_items.size() > 1 && item->checkState() == Qt::Checked) {
         auto it = std::find(update_items.begin(), update_items.end(), item);
         if (it != update_items.end()) {
@@ -254,7 +293,7 @@ void ConfigurePerGameAddons::showContextMenu(const QPoint& pos) {
     const QModelIndex index = tree_view->indexAt(pos);
     auto selected = tree_view->selectionModel()->selectedRows();
     if (index.isValid() && selected.empty()) {
-        QModelIndex idx = item_model->index(index.row(), 0);
+        QModelIndex idx = index.sibling(index.row(), 0);
         if (idx.isValid())
             selected << idx;
     }
@@ -313,6 +352,7 @@ void ConfigurePerGameAddons::LoadConfiguration() {
     std::vector<FileSys::Patch> patches = pm.GetPatches(update_raw);
 
     bool has_enabled_update = false;
+    QStandardItem* dlc_group = nullptr;
 
     for (const auto& patch : patches) {
         const auto name = QString::fromStdString(patch.name);
@@ -362,7 +402,23 @@ void ConfigurePerGameAddons::LoadConfiguration() {
 
         list_items.push_back(QList<QStandardItem*>{
             first_item, new QStandardItem{QString::fromStdString(patch.version)}});
-        item_model->appendRow(list_items.back());
+        if (patch.type == FileSys::PatchType::DLC) {
+            if (dlc_group == nullptr) {
+                dlc_group = new QStandardItem{tr("All DLC")};
+                dlc_group->setCheckable(true);
+                dlc_group->setData(true, DLC_GROUP);
+            }
+            dlc_group->appendRow(list_items.back());
+        } else {
+            item_model->appendRow(list_items.back());
+        }
+    }
+
+    if (dlc_group != nullptr) {
+        dlc_group->setCheckState(DlcGroupState(*dlc_group));
+        item_model->appendRow(QList<QStandardItem*>{
+            dlc_group, new QStandardItem{tr("%n DLC", nullptr, dlc_group->rowCount())}});
+        tree_view->expand(dlc_group->index());
     }
 
     tree_view->resizeColumnToContents(1);

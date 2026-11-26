@@ -32,7 +32,7 @@ class ConfigurePerGameAddons : public QWidget {
     Q_OBJECT
 
 public:
-    enum PatchData { NUMERIC_VERSION = Qt::UserRole, PATCH_LOCATION };
+    enum PatchData { NUMERIC_VERSION = Qt::UserRole, PATCH_LOCATION, DLC_GROUP };
 
     explicit ConfigurePerGameAddons(Core::System& system_, QWidget* parent = nullptr);
     ~ConfigurePerGameAddons() override;
@@ -73,6 +73,7 @@ private:
 
     std::vector<QList<QStandardItem*>> list_items;
     std::vector<QStandardItem*> update_items;
+    bool updating_dlc_group = false;
 
     Core::System& system;
 };

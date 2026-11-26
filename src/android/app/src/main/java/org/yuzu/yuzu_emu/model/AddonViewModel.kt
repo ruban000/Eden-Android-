@@ -128,6 +128,16 @@ class AddonViewModel : ViewModel() {
         }
     }
 
+    fun setAllDlcEnabled(enabled: Boolean): List<Int> =
+        _patchList.value.mapIndexedNotNull { position, patch ->
+            if (PatchType.from(patch.type) == PatchType.DLC && patch.enabled != enabled) {
+                patch.enabled = enabled
+                position
+            } else {
+                null
+            }
+        }
+
     fun setAddonToDelete(patch: Patch?) {
         _addonToDelete.value = patch
     }

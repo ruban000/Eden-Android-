@@ -16,6 +16,18 @@ import org.yuzu.yuzu_emu.viewholder.AbstractViewHolder
 
 class AddonAdapter(val addonViewModel: AddonViewModel) :
     AbstractDiffAdapter<Patch, AddonAdapter.AddonViewHolder>() {
+    companion object {
+        const val PAYLOAD_ENABLED = "enabled"
+    }
+
+    override fun onBindViewHolder(holder: AddonViewHolder, position: Int, payloads: List<Any>) {
+        if (payloads.contains(PAYLOAD_ENABLED)) {
+            holder.binding.addonSwitch.isChecked = getItem(position).enabled
+        } else {
+            super.onBindViewHolder(holder, position, payloads)
+        }
+    }
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): AddonViewHolder {
         ListItemAddonBinding.inflate(LayoutInflater.from(parent.context), parent, false)
             .also { return AddonViewHolder(it) }

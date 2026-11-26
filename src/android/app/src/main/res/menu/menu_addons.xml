@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <group android:id="@+id/addons_dlc_group">
+        <item
+            android:id="@+id/addons_enable_all_dlc"
+            android:title="@string/addons_enable_all_dlc"
+            app:showAsAction="never" />
+        <item
+            android:id="@+id/addons_disable_all_dlc"
+            android:title="@string/addons_disable_all_dlc"
+            app:showAsAction="never" />
+    </group>
+</menu>

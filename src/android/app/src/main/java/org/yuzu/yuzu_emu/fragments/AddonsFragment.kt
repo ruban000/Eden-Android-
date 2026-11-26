@@ -23,6 +23,7 @@ import org.yuzu.yuzu_emu.adapters.AddonAdapter
 import org.yuzu.yuzu_emu.databinding.FragmentAddonsBinding
 import org.yuzu.yuzu_emu.model.AddonViewModel
 import org.yuzu.yuzu_emu.model.HomeViewModel
+import org.yuzu.yuzu_emu.model.PatchType
 import org.yuzu.yuzu_emu.utils.AddonUtil
 import org.yuzu.yuzu_emu.utils.FileUtil.copyFilesTo
 import org.yuzu.yuzu_emu.utils.InstallableActions
@@ -65,6 +66,22 @@ class AddonsFragment : Fragment() {
         }
 
         binding.toolbarAddons.title = getString(R.string.addons_game, args.game.title)
+        binding.toolbarAddons.inflateMenu(R.menu.menu_addons)
+        binding.toolbarAddons.setOnMenuItemClickListener {
+            when (it.itemId) {
+                R.id.addons_enable_all_dlc -> {
+                    setAllDlcEnabled(true)
+                    true
+                }
+
+                R.id.addons_disable_all_dlc -> {
+                    setAllDlcEnabled(false)
+                    true
+                }
+
+                else -> false
+            }
+        }
 
         binding.listAddons.apply {
             layoutManager = LinearLayoutManager(requireContext())
@@ -73,6 +90,9 @@ class AddonsFragment : Fragment() {
 
         addonViewModel.addonList.collect(viewLifecycleOwner) {
             (binding.listAddons.adapter as AddonAdapter).submitList(it)
+            // Show only if there is more than one DLC.
+            val dlcCount = it.count { patch -> PatchType.from(patch.type) == PatchType.DLC }
+            binding.toolbarAddons.menu.setGroupVisible(R.id.addons_dlc_group, dlcCount > 1)
         }
         addonViewModel.showModInstallPicker.collect(
             viewLifecycleOwner,
@@ -123,6 +143,13 @@ class AddonsFragment : Fragment() {
         }
 
         setInsets()
+    }
+
+    private fun setAllDlcEnabled(enabled: Boolean) {
+        val adapter = binding.listAddons.adapter as AddonAdapter
+        addonViewModel.setAllDlcEnabled(enabled).forEach {
+            adapter.notifyItemChanged(it, AddonAdapter.PAYLOAD_ENABLED)
+        }
     }
 
     override fun onResume() {
