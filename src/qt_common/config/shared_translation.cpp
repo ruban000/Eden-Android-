@@ -48,9 +48,8 @@ std::unique_ptr<TranslationMap> InitializeTranslations(QObject* parent) {
               "+ on another controller goes on without that player."));
     INSERT(Settings, console_player_lights, tr("Player lights"),
            tr("Controllers' player lights show their player."));
-    INSERT(Settings, console_button_labels, tr("Button layout by label"),
-           tr("Xbox and PlayStation style controllers' buttons by their labels instead of their "
-              "positions."));
+    INSERT(Settings, console_button_labels, tr("Swap A/B and X/Y"),
+           tr("Swaps A with B and X with Y on every controller."));
     INSERT(Settings, modern_seat_profiles, QString(), QString());
     INSERT(Settings, builtin_pad_identity, QString(), QString());
     INSERT(Settings, builtin_pad_steam_handle, QString(), QString());

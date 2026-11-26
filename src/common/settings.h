@@ -236,7 +236,7 @@ struct Values {
     /// Modern Console: controllers' player lights and light bars show their player
     SwitchableSetting<bool> console_player_lights{linkage, true, "console_player_lights",
                                                   Category::LibraryApplet};
-    /// Modern Console: Xbox and PlayStation style buttons by label instead of position
+    /// Modern Console: A/B and X/Y swapped on every controller (key kept from "by label")
     SwitchableSetting<bool> console_button_labels{linkage, false, "console_button_labels",
                                                   Category::LibraryApplet};
     /// Detailed controller traces in the log, for bug reports

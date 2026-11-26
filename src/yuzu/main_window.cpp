@@ -2815,20 +2815,6 @@ std::tuple<int, bool, bool> SdlBattery(SDL_JoystickID id) {
     }
 }
 
-/// True for Nintendo's controllers and look-alikes: their buttons already match the Switch's
-bool IsNintendoPad(SDL_JoystickID id) {
-    switch (PadType(id)) {
-    case SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_PRO:
-    case SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_LEFT:
-    case SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_RIGHT:
-    case SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_PAIR:
-    case SDL_GAMEPAD_TYPE_GAMECUBE:
-        return true;
-    default:
-        return PadVendor(id) == 0x057E;
-    }
-}
-
 /// The players controllers take in the console modes: a Switch's eight (a ninth controller
 /// waits). The settings' players past them are the handheld's own and one more.
 constexpr int ConsolePlayers = 8;
@@ -6372,8 +6358,8 @@ void MainWindow::ApplyConsoleControllerMode() {
             if (single && joycon_auto_sideways[static_cast<std::size_t>(slot)]) {
                 BindSidewaysJoyCon(want, right_joycon);
             } else {
-                if (Settings::values.console_button_labels.GetValue() && !IsNintendoPad(id)) {
-                    // Button Layout by label: the controller's A is the Switch's A
+                if (Settings::values.console_button_labels.GetValue()) {
+                    // Swap A/B and X/Y: on every controller, whatever it reports itself as
                     using namespace Settings::NativeButton;
                     std::swap(want.buttons[A], want.buttons[B]);
                     std::swap(want.buttons[X], want.buttons[Y]);

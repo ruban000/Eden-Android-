@@ -96,7 +96,7 @@ private:
     QWidget* gameplay_box = nullptr;
     QAbstractButton* joycon_switch = nullptr;
     bool original_joycon = true;
-    QButtonGroup* layout_group = nullptr;
+    QAbstractButton* swap_switch = nullptr;
     bool original_labels = false;
     QAbstractButton* pause_switch = nullptr;
     bool original_pause = false;
