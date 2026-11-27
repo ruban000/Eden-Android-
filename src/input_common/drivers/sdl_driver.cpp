@@ -8,6 +8,7 @@
 #include <cctype>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -802,12 +803,14 @@ void UnhideMotionControllers() {
     }
     const char* env = std::getenv("SDL_GAMECONTROLLER_IGNORE_DEVICES");
     std::string list = env ? env : "";
-    if (list.starts_with('@')) {
+    const bool from_file = list.starts_with('@');
+    if (from_file) {
         std::ifstream file{list.substr(1)};
         list.assign(std::istreambuf_iterator<char>{file}, std::istreambuf_iterator<char>{});
     }
     std::string kept;
     std::string dropped;
+    std::size_t count = 0;
     std::stringstream entries{list};
     for (std::string entry; std::getline(entries, entry, ',');) {
         entry.erase(std::remove_if(entry.begin(), entry.end(),
@@ -818,6 +821,7 @@ void UnhideMotionControllers() {
         if (entry.empty()) {
             continue;
         }
+        ++count;
         if (std::sscanf(entry.c_str(), "%x/%x", &vendor, &product) == 2 &&
             IsMotionController(vendor, product)) {
             dropped += entry + ',';
@@ -834,13 +838,18 @@ void UnhideMotionControllers() {
     if (!kept.empty()) {
         kept.pop_back();
     }
-    if (Common::ControllerProbes()) {
-        LOG_INFO(Input, "Steam Input: opening motion controllers for their sensors: {}",
-                 dropped.empty() ? std::string{"none hidden"} : dropped);
-    }
     SDL_SetHintWithPriority(SDL_HINT_GAMECONTROLLER_IGNORE_DEVICES, kept.c_str(),
                             SDL_HINT_OVERRIDE);
     SDL_SetHintWithPriority(SDL_HINT_JOYSTICK_HIDAPI_STEAMDECK, "1", SDL_HINT_OVERRIDE);
+    // (Without Debug Probes: a user's log tells a list SDL never got from a pad SDL opened
+    // without its sensors. The size SDL holds is read back.)
+    const char* held = SDL_GetHint(SDL_HINT_GAMECONTROLLER_IGNORE_DEVICES);
+    LOG_INFO(Input,
+             "Steam Input: Steam hides {} controller model(s) ({} characters{}); opened again "
+             "for their motion: {}; SDL now hides {} character(s) of them",
+             count, list.size(), from_file ? ", from a file" : "",
+             dropped.empty() ? std::string{"none"} : dropped,
+             held ? std::strlen(held) : std::size_t{0});
 }
 
 } // Anonymous namespace
