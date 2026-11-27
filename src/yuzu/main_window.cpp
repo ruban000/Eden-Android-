@@ -6091,9 +6091,11 @@ void MainWindow::ApplyConsoleControllerMode() {
     // routing). The handheld's own pad carries player one's set; an external pad its own set,
     // without the handheld's non-SDL motion, plus its SDL gyro when the set has no motion.
     slot_set = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
-    // Use Any Controller as Joy-Cons: a game that doesn't take Pro Controllers gets Dual
-    // Joy-Cons, else a single one held sideways, else (P1, undocked) the Handheld controller.
-    // Only a Pro Controller player is changed (and put back), never a type set by hand.
+    // Use Any Controller as Joy-Cons: a game that doesn't take Pro Controllers gets (P1,
+    // undocked) the Handheld controller, else Dual Joy-Cons, else a single one held sideways.
+    // Only a Pro Controller player is changed (and put back), never a type set by hand, except
+    // P1 set to Handheld: docked there is no Handheld controller, so it plays as a Pro
+    // Controller (or the Joy-Cons a game takes instead) until undocked.
     {
         std::optional<Core::HID::NpadStyleTag> supported;
         bool horizontal = true;
@@ -6111,21 +6113,33 @@ void MainWindow::ApplyConsoleControllerMode() {
                 set.reset();
             }
             const auto base = from ? *from : player.controller_type;
-            if (base != Settings::ControllerType::ProController) {
+            const bool handheld_base = i == 0 && base == Settings::ControllerType::Handheld;
+            if (base != Settings::ControllerType::ProController && !handheld_base) {
                 continue;
             }
-            auto want = base;
-            if (supported && plays(i) && supported->raw != Core::HID::NpadStyleSet::None &&
-                !supported->fullkey) {
+            const bool docked = Settings::IsDockedMode();
+            const bool no_pro = supported && plays(i) &&
+                                supported->raw != Core::HID::NpadStyleSet::None &&
+                                !supported->fullkey;
+            const auto joycons = [&](Settings::ControllerType otherwise) {
                 if (supported->joycon_dual) {
-                    want = Settings::ControllerType::DualJoyconDetached;
+                    return Settings::ControllerType::DualJoyconDetached;
                 } else if (supported->joycon_right) {
-                    want = Settings::ControllerType::RightJoycon;
+                    return Settings::ControllerType::RightJoycon;
                 } else if (supported->joycon_left) {
-                    want = Settings::ControllerType::LeftJoycon;
-                } else if (i == 0 && supported->handheld && !Settings::IsDockedMode()) {
-                    want = Settings::ControllerType::Handheld;
+                    return Settings::ControllerType::LeftJoycon;
                 }
+                return otherwise;
+            };
+            auto want = base;
+            if (handheld_base) {
+                if (docked) {
+                    want = no_pro ? joycons(Settings::ControllerType::ProController)
+                                  : Settings::ControllerType::ProController;
+                }
+            } else if (no_pro) {
+                want = i == 0 && supported->handheld && !docked ? Settings::ControllerType::Handheld
+                                                                : joycons(base);
             }
             // A single Joy-Con is held as the game holds it: sideways or upright
             const bool single = want == Settings::ControllerType::RightJoycon ||
@@ -6149,30 +6163,47 @@ void MainWindow::ApplyConsoleControllerMode() {
                 }
                 continue;
             }
+            // (No hint between a Pro Controller and the Handheld controller: the player's
+            // buttons stay where they are)
+            const auto pro_or_handheld = [](Settings::ControllerType type) {
+                return type == Settings::ControllerType::ProController ||
+                       type == Settings::ControllerType::Handheld;
+            };
+            const bool quiet = pro_or_handheld(want) && pro_or_handheld(player.controller_type);
             player.controller_type = want;
             changed = true;
+            const bool as_handheld = want == Settings::ControllerType::Handheld;
             if (want == base) {
                 from.reset();
                 set.reset();
                 was_sideways = false;
-                LOG_INFO(Frontend, "console-mode: P{} back to a Pro Controller", i + 1);
-                say(tr("P%1 plays as a Pro Controller again").arg(i + 1));
+                LOG_INFO(Frontend, "console-mode: P{} back to {}", i + 1,
+                         as_handheld ? "the Handheld controller" : "a Pro Controller");
+                if (!quiet) {
+                    say(as_handheld ? tr("P%1 plays as the Handheld controller").arg(i + 1)
+                                    : tr("P%1 plays as a Pro Controller again").arg(i + 1));
+                }
                 continue;
             }
             from = base;
             set = want;
             was_sideways = sideways;
-            const bool as_handheld = want == Settings::ControllerType::Handheld;
-            LOG_INFO(Frontend, "console-mode: P{} plays as {} (the game takes no Pro Controller)",
-                     i + 1,
-                     as_handheld ? "the Handheld controller"
-                     : !single   ? "Dual Joy-Cons"
-                     : sideways  ? "a sideways Joy-Con"
-                                 : "an upright Joy-Con");
-            say(as_handheld ? tr("P%1 plays as the Handheld controller").arg(i + 1)
-                : !single   ? tr("P%1 plays as Dual Joy-Cons").arg(i + 1)
-                : sideways  ? tr("P%1 plays as a sideways Joy-Con").arg(i + 1)
-                            : tr("P%1 plays as an upright Joy-Con").arg(i + 1));
+            LOG_INFO(Frontend, "console-mode: P{} plays as {} ({})", i + 1,
+                     as_handheld                                       ? "the Handheld controller"
+                     : want == Settings::ControllerType::ProController ? "a Pro Controller"
+                     : !single                                         ? "Dual Joy-Cons"
+                     : sideways                                        ? "a sideways Joy-Con"
+                                                                       : "an upright Joy-Con",
+                     handheld_base ? "docked: no Handheld controller"
+                                   : "the game takes no Pro Controller");
+            if (!quiet) {
+                say(as_handheld ? tr("P%1 plays as the Handheld controller").arg(i + 1)
+                    : want == Settings::ControllerType::ProController
+                        ? tr("P%1 plays as a Pro Controller").arg(i + 1)
+                    : !single  ? tr("P%1 plays as Dual Joy-Cons").arg(i + 1)
+                    : sideways ? tr("P%1 plays as a sideways Joy-Con").arg(i + 1)
+                               : tr("P%1 plays as an upright Joy-Con").arg(i + 1));
+            }
         }
         // (For the player tabs: a single Joy-Con's mapping is the engine's)
         std::array<int, 10> held{};
@@ -9676,7 +9707,11 @@ void MainWindow::OnToggleDockedMode() {
     auto* handheld =
         QtCommon::system->HIDCore().GetEmulatedController(Core::HID::NpadIdType::Handheld);
 
-    if (!is_docked && handheld->IsConnected()) {
+    // (The console modes pick P1's controller for docked themselves)
+    const auto applet_mode = Settings::values.controller_applet_mode.GetValue();
+    const bool console_mode = applet_mode == Settings::AppletMode::ConsoleMode ||
+                              applet_mode == Settings::AppletMode::HandheldConsoleMode;
+    if (!is_docked && handheld->IsConnected() && !console_mode) {
         QMessageBox::warning(this, tr("Invalid config detected"),
                              tr("Handheld controller can't be used on docked mode. Pro "
                                 "controller will be selected."));
