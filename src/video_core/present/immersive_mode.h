@@ -10,6 +10,9 @@ namespace VideoCore::ImmersiveMode {
 bool IsEnabled();
 
 inline bool HasLetterboxing(const Layout::FramebufferLayout& layout) {
+    if (layout.width == 0 || layout.height == 0) {
+        return false;
+    }
     return layout.screen.left > 0 || layout.screen.top > 0 ||
            layout.screen.GetWidth() < layout.width || layout.screen.GetHeight() < layout.height;
 }

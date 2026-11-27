@@ -36,6 +36,8 @@ public:
     void RecordSwapchainBackground(vk::CommandBuffer& cmdbuf, size_t image_index,
                                    const Layout::FramebufferLayout& layout);
 
+    [[nodiscard]] bool IsSwapchainBackgroundReady(size_t image_index) const;
+
 private:
     enum class Stage : size_t {
         BlendA = 0,
@@ -92,6 +94,7 @@ private:
         vk::DescriptorSets display_descriptor_sets;
         u32 blend_write_index = 0;
         u32 frame_counter = 0;
+        bool swapchain_background_ready = false;
     };
 
     std::vector<PerImage> per_image;

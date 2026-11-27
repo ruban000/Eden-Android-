@@ -147,23 +147,36 @@ void ImmersiveBackgroundPass::EnsureImageResources(const Device& device, size_t 
 
         entry.blend_write_index = 0;
         entry.frame_counter = 0;
+        entry.swapchain_background_ready = false;
     }
+}
+
+bool ImmersiveBackgroundPass::IsSwapchainBackgroundReady(size_t image_index) const {
+    return image_index < per_image.size() && per_image[image_index].swapchain_background_ready;
 }
 
 void ImmersiveBackgroundPass::UpdateBlendDescriptors(const Device& device, size_t image_index,
                                                      VkImageView game_view, VkSampler game_sampler) {
     auto& entry = per_image[image_index];
+    if (entry.blend_descriptor_sets.size() == 0) {
+        return;
+    }
     const u32 write_index = entry.blend_write_index;
     const u32 read_index = (write_index + 1) % 2;
 
     const Stage read_stage = read_index == 0 ? Stage::BlendA : Stage::BlendB;
+    const bool first_temporal_frame = entry.frame_counter == 1;
+    const VkImageView history_view =
+        first_temporal_frame
+            ? game_view
+            : static_cast<VkImageView>(*entry.views[static_cast<size_t>(read_stage)]);
 
     std::vector<VkDescriptorImageInfo> image_infos;
     image_infos.reserve(2);
     std::array writes{
         CreateWriteDescriptorSet(image_infos, game_sampler, game_view,
                                  entry.blend_descriptor_sets[0], 0),
-        CreateWriteDescriptorSet(image_infos, *linear_sampler, *entry.views[static_cast<size_t>(read_stage)],
+        CreateWriteDescriptorSet(image_infos, *linear_sampler, history_view,
                                  entry.blend_descriptor_sets[0], 1),
     };
     device.GetLogical().UpdateDescriptorSets(writes, {});
@@ -171,6 +184,9 @@ void ImmersiveBackgroundPass::UpdateBlendDescriptors(const Device& device, size_
 
 void ImmersiveBackgroundPass::UpdateBlurDescriptor(const Device& device, VkDescriptorSet set,
                                                    VkImageView view, VkSampler sampler) {
+    if (set == VK_NULL_HANDLE) {
+        return;
+    }
     std::vector<VkDescriptorImageInfo> image_infos;
     image_infos.reserve(1);
     VkWriteDescriptorSet write = CreateWriteDescriptorSet(image_infos, sampler, view, set, 0);
@@ -179,6 +195,9 @@ void ImmersiveBackgroundPass::UpdateBlurDescriptor(const Device& device, VkDescr
 
 void ImmersiveBackgroundPass::UpdateDisplayDescriptor(const Device& device, size_t image_index) {
     auto& entry = per_image[image_index];
+    if (entry.display_descriptor_sets.size() == 0) {
+        return;
+    }
     std::vector<VkDescriptorImageInfo> image_infos;
     image_infos.reserve(1);
     VkWriteDescriptorSet write = CreateWriteDescriptorSet(
@@ -190,7 +209,7 @@ void ImmersiveBackgroundPass::UpdateDisplayDescriptor(const Device& device, size
 void ImmersiveBackgroundPass::RecordOffscreenPasses(const Device& device, vk::CommandBuffer& cmdbuf,
                                                     size_t image_index, VkImageView game_view,
                                                     VkSampler game_sampler) {
-    if (per_image.empty()) {
+    if (per_image.empty() || image_index >= per_image.size() || game_view == VK_NULL_HANDLE) {
         return;
     }
 
@@ -250,15 +269,26 @@ void ImmersiveBackgroundPass::RecordOffscreenPasses(const Device& device, vk::Co
 
     UpdateDisplayDescriptor(device, image_index);
     entry.blend_write_index = (entry.blend_write_index + 1) % 2;
+    entry.swapchain_background_ready = entry.display_descriptor_sets.size() > 0;
 }
 
 void ImmersiveBackgroundPass::RecordSwapchainBackground(vk::CommandBuffer& cmdbuf, size_t image_index,
                                                         const Layout::FramebufferLayout& layout) {
-    if (per_image.empty()) {
+    if (per_image.empty() || image_index >= per_image.size() ||
+        !swapchain_pipelines_ready || !display_pipeline ||
+        !per_image[image_index].swapchain_background_ready ||
+        per_image[image_index].display_descriptor_sets.size() == 0) {
         return;
     }
 
-    const auto bounds = ComputeForegroundBounds(layout);
+    auto bounds = ComputeForegroundBounds(layout);
+    const f32 min_extent = 1.0f / 65536.0f;
+    if (std::abs(bounds[2] - bounds[0]) < min_extent) {
+        bounds[2] = bounds[0] + min_extent;
+    }
+    if (std::abs(bounds[3] - bounds[1]) < min_extent) {
+        bounds[3] = bounds[1] + min_extent;
+    }
     const DisplayPushConstants display_pc{
         .foreground_bounds = {bounds[0], bounds[1], bounds[2], bounds[3]},
     };

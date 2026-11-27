@@ -43,8 +43,6 @@ WindowAdaptPass::WindowAdaptPass(const Device& device, MemoryAllocator& memory_a
     overlay_sampler = CreateNearestNeighborSampler(device);
     overlay_pipeline = CreateWrappedCoverageBlendingPipeline(
         device, render_pass, pipeline_layout, std::tie(vertex_shader, overlay_shader));
-
-    immersive_pass = std::make_unique<ImmersiveBackgroundPass>(device, memory_allocator);
 }
 
 WindowAdaptPass::~WindowAdaptPass() = default;
@@ -219,7 +217,10 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
         game_view = layers.front().GetPresentImageView(image_index);
     }
 
-    if (draw_immersive_background && game_view != VK_NULL_HANDLE && immersive_pass) {
+    if (draw_immersive_background && game_view != VK_NULL_HANDLE) {
+        if (!immersive_pass) {
+            immersive_pass = std::make_unique<ImmersiveBackgroundPass>(device, memory_allocator);
+        }
         immersive_pass->EnsureImageResources(device, swapchain_image_count);
         immersive_pass->EnsureSwapchainDisplayPipeline(device, renderpass);
         scheduler.RequestOutsideRenderPassOperationContext();
@@ -252,7 +253,8 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
 
         BeginRenderPass(cmdbuf, renderpass, host_framebuffer, render_area);
 
-        if (draw_immersive_background && immersive_pass) {
+        if (draw_immersive_background && immersive_pass &&
+            immersive_pass->IsSwapchainBackgroundReady(image_index)) {
             immersive_pass->RecordSwapchainBackground(cmdbuf, image_index, layout);
         } else {
             cmdbuf.ClearAttachments({clear_attachment}, {clear_rect});
