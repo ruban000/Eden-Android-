@@ -18,7 +18,8 @@ class ImmersiveBackgroundPass {
 public:
     static constexpr u32 DownscaleWidth = 8;
     static constexpr u32 DownscaleHeight = 8;
-    static constexpr f32 BlendFactor = 0.05F;
+    /// Lemuroid uses 0.05 (smoother); higher value tracks game color faster in letterbox bars.
+    static constexpr f32 BlendFactor = 0.20F;
     static constexpr u32 BlurSkipUpdate = 2;
 
     ImmersiveBackgroundPass(const Device& device, MemoryAllocator& memory_allocator);
@@ -32,11 +33,15 @@ public:
     void RecordOffscreenPasses(const Device& device, vk::CommandBuffer& cmdbuf, size_t image_index,
                                VkImageView game_view, VkSampler game_sampler);
 
+    /// Updates display sampler binding (blurred chain or direct game texture). Call on CPU each frame.
+    void PrepareSwapchainBackground(const Device& device, size_t image_index, VkImageView game_view,
+                                    VkSampler game_sampler);
+
     /// Edge-extended fullscreen background inside an active swapchain render pass.
     void RecordSwapchainBackground(vk::CommandBuffer& cmdbuf, size_t image_index,
                                    const Layout::FramebufferLayout& layout);
 
-    [[nodiscard]] bool IsSwapchainBackgroundReady(size_t image_index) const;
+    [[nodiscard]] bool UsesBlurredBackground(size_t image_index) const;
 
 private:
     enum class Stage : size_t {
@@ -55,6 +60,8 @@ private:
     void UpdateBlurDescriptor(const Device& device, VkDescriptorSet set, VkImageView view,
                               VkSampler sampler);
     void UpdateDisplayDescriptor(const Device& device, size_t image_index);
+    void UpdateDirectDisplayDescriptor(const Device& device, size_t image_index, VkImageView game_view,
+                                       VkSampler game_sampler);
 
     MemoryAllocator& memory_allocator;
 
@@ -94,7 +101,8 @@ private:
         vk::DescriptorSets display_descriptor_sets;
         u32 blend_write_index = 0;
         u32 frame_counter = 0;
-        bool swapchain_background_ready = false;
+        bool blurred_background_ready = false;
+        bool use_blurred_display = false;
     };
 
     std::vector<PerImage> per_image;

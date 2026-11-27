@@ -223,13 +223,11 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
         }
         immersive_pass->EnsureImageResources(device, swapchain_image_count);
         immersive_pass->EnsureSwapchainDisplayPipeline(device, renderpass);
-        scheduler.RequestOutsideRenderPassOperationContext();
-        scheduler.Record([&, this](vk::CommandBuffer cmdbuf) {
-            immersive_pass->RecordOffscreenPasses(device, cmdbuf, image_index, game_view, *sampler);
-        });
     }
 
-    scheduler.Record([=, this](vk::CommandBuffer cmdbuf) {
+    const VkImageView game_view_for_immersive = game_view;
+
+    scheduler.Record([&, this](vk::CommandBuffer cmdbuf) {
         const f32 bg_red = Settings::values.bg_red.GetValue() / 255.0f;
         const f32 bg_green = Settings::values.bg_green.GetValue() / 255.0f;
         const f32 bg_blue = Settings::values.bg_blue.GetValue() / 255.0f;
@@ -253,8 +251,9 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
 
         BeginRenderPass(cmdbuf, renderpass, host_framebuffer, render_area);
 
-        if (draw_immersive_background && immersive_pass &&
-            immersive_pass->IsSwapchainBackgroundReady(image_index)) {
+        if (draw_immersive_background && immersive_pass && game_view_for_immersive != VK_NULL_HANDLE) {
+            immersive_pass->PrepareSwapchainBackground(device, image_index, game_view_for_immersive,
+                                                       *sampler);
             immersive_pass->RecordSwapchainBackground(cmdbuf, image_index, layout);
         } else {
             cmdbuf.ClearAttachments({clear_attachment}, {clear_rect});

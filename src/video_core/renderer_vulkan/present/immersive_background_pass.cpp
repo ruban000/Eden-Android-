@@ -126,33 +126,46 @@ void ImmersiveBackgroundPass::EnsureImageResources(const Device& device, size_t 
     per_image.clear();
     per_image.resize(image_count);
 
-    descriptor_pool = CreateWrappedDescriptorPool(device, image_count * 8, image_count * 8,
+    descriptor_pool = CreateWrappedDescriptorPool(device, image_count, image_count,
                                                   {VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER});
 
     const std::vector single_layouts(1, *single_texture_layout);
-    const std::vector dual_layouts(1, *dual_texture_layout);
 
     for (auto& entry : per_image) {
-        for (size_t s = 0; s < static_cast<size_t>(Stage::Count); ++s) {
-            entry.images[s] = CreateWrappedImage(memory_allocator, downscale_extent, kFormat);
-            entry.views[s] = CreateWrappedImageView(device, entry.images[s], kFormat);
-            entry.framebuffers[s] =
-                CreateWrappedFramebuffer(device, offscreen_render_pass, entry.views[s], downscale_extent);
-        }
-
-        entry.blend_descriptor_sets = CreateWrappedDescriptorSets(descriptor_pool, dual_layouts);
-        entry.blur_h_descriptor_sets = CreateWrappedDescriptorSets(descriptor_pool, single_layouts);
-        entry.blur_v_descriptor_sets = CreateWrappedDescriptorSets(descriptor_pool, single_layouts);
         entry.display_descriptor_sets = CreateWrappedDescriptorSets(descriptor_pool, single_layouts);
-
         entry.blend_write_index = 0;
         entry.frame_counter = 0;
-        entry.swapchain_background_ready = false;
+        entry.blurred_background_ready = false;
+        entry.use_blurred_display = false;
     }
 }
 
-bool ImmersiveBackgroundPass::IsSwapchainBackgroundReady(size_t image_index) const {
-    return image_index < per_image.size() && per_image[image_index].swapchain_background_ready;
+bool ImmersiveBackgroundPass::UsesBlurredBackground(size_t image_index) const {
+    return image_index < per_image.size() && per_image[image_index].use_blurred_display;
+}
+
+void ImmersiveBackgroundPass::PrepareSwapchainBackground(const Device& device, size_t image_index,
+                                                         VkImageView game_view,
+                                                         VkSampler game_sampler) {
+    if (per_image.empty() || image_index >= per_image.size() || game_view == VK_NULL_HANDLE) {
+        return;
+    }
+    // Lemuroid-style safe path: edge-extend shader samples full-res game frame (not 8x8 blur).
+    UpdateDirectDisplayDescriptor(device, image_index, game_view, game_sampler);
+}
+
+void ImmersiveBackgroundPass::UpdateDirectDisplayDescriptor(const Device& device, size_t image_index,
+                                                            VkImageView game_view,
+                                                            VkSampler game_sampler) {
+    auto& entry = per_image[image_index];
+    if (entry.display_descriptor_sets.size() == 0) {
+        return;
+    }
+    std::vector<VkDescriptorImageInfo> image_infos;
+    image_infos.reserve(1);
+    VkWriteDescriptorSet write = CreateWriteDescriptorSet(image_infos, *mirrored_sampler, game_view,
+                                                          entry.display_descriptor_sets[0], 0);
+    device.GetLogical().UpdateDescriptorSets({write}, {});
 }
 
 void ImmersiveBackgroundPass::UpdateBlendDescriptors(const Device& device, size_t image_index,
@@ -269,14 +282,14 @@ void ImmersiveBackgroundPass::RecordOffscreenPasses(const Device& device, vk::Co
 
     UpdateDisplayDescriptor(device, image_index);
     entry.blend_write_index = (entry.blend_write_index + 1) % 2;
-    entry.swapchain_background_ready = entry.display_descriptor_sets.size() > 0;
+    entry.blurred_background_ready = entry.display_descriptor_sets.size() > 0;
+    entry.use_blurred_display = entry.blurred_background_ready;
 }
 
 void ImmersiveBackgroundPass::RecordSwapchainBackground(vk::CommandBuffer& cmdbuf, size_t image_index,
                                                         const Layout::FramebufferLayout& layout) {
     if (per_image.empty() || image_index >= per_image.size() ||
         !swapchain_pipelines_ready || !display_pipeline ||
-        !per_image[image_index].swapchain_background_ready ||
         per_image[image_index].display_descriptor_sets.size() == 0) {
         return;
     }

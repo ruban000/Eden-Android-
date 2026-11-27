@@ -12,8 +12,8 @@ layout(push_constant) uniform PushConstants {
     vec2 direction;
 } pc;
 
-// Gaussian weights (mask size 5, brightness 0.5) — matches LibretroDroid defaults.
-const float KERNEL[5] = float[](0.054488684, 0.24420135, 0.40262195, 0.24420135, 0.054488684);
+// Gaussian weights (mask size 5); brighter than LibretroDroid 0.5 default for stronger bar color.
+const float KERNEL[5] = float[](0.0744951, 0.3339283, 0.5503939, 0.3339283, 0.0744951);
 
 void main() {
     vec4 result = vec4(0.0);
