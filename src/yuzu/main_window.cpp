@@ -2688,25 +2688,33 @@ std::string StickWithDpad(const std::string& stick, const std::string& up, const
     return param.Serialize();
 }
 
-/// A player's bindings for a single Joy-Con held upright: the right one's stick is either stick,
-/// the one pushed further (the left as on any pad, the right as on the right half of a pad, e.g.
-/// a handheld whose halves come off but report as one pad), the D-pad moves it too, L / ZL its
-/// SL / SR; the left one's SL / SR are R / ZR
+/// A player's bindings for a single Joy-Con held upright, the two mirrored: its stick is either
+/// stick, the one pushed further (the left as on any pad, the right as on the right half of a
+/// pad), and the D-pad moves it too. The right one's face buttons are the pad's, L / ZL its SL /
+/// SR; the left one's four buttons are the pad's face buttons by position (so its "A", the right
+/// button, is the pad's right face button, as on the right one), R / ZR its SL / SR.
 void BindUprightJoyCon(Settings::PlayerInput& set, bool right) {
     using namespace Settings::NativeButton;
     const auto pad = set.buttons;
     auto& out = set.buttons;
+    const std::string left_stick = set.analogs[Settings::NativeAnalog::LStick];
+    const std::string right_stick = set.analogs[Settings::NativeAnalog::RStick];
+    const std::string stick =
+        StickWithDpad(left_stick, pad[DUp], pad[DDown], pad[DLeft], pad[DRight], right_stick);
     if (right) {
         out[RStick] = pad[LStick];
         out[SLRight] = pad[L];
         out[SRRight] = pad[ZL];
-        const std::string right_stick = set.analogs[Settings::NativeAnalog::RStick];
-        set.analogs[Settings::NativeAnalog::RStick] =
-            StickWithDpad(set.analogs[Settings::NativeAnalog::LStick], pad[DUp], pad[DDown],
-                          pad[DLeft], pad[DRight], right_stick);
+        set.analogs[Settings::NativeAnalog::RStick] = stick;
     } else {
+        // (By position, as the sideways mapping: B bottom, A right, Y left, X top)
+        out[DUp] = pad[X];
+        out[DDown] = pad[B];
+        out[DLeft] = pad[Y];
+        out[DRight] = pad[A];
         out[SLLeft] = pad[R];
         out[SRLeft] = pad[ZR];
+        set.analogs[Settings::NativeAnalog::LStick] = stick;
     }
 }
 
