@@ -2466,13 +2466,38 @@ bool PadHasGyro(SDL_JoystickID id) {
                        [](SDL_Gamepad* pad) { return SDL_GamepadHasSensor(pad, SDL_SENSOR_GYRO); });
 }
 
-/// True while a pad's accelerometer reads nothing (gravity always registers when on)
-bool PadMotionSilent(SDL_JoystickID id) {
-    return WithGamepad(id, false, [](SDL_Gamepad* pad) {
-        std::array<float, 3> accel{};
-        return SDL_GetGamepadSensorData(pad, SDL_SENSOR_ACCEL, accel.data(), 3) &&
-               accel[0] == 0.0f && accel[1] == 0.0f && accel[2] == 0.0f;
+/// Whether a pad's motion sensors are off, called every tick: the accelerometer reads 0
+/// (gravity always registers when on), or both sensors read the very same values for over
+/// 1.2 s (a live accelerometer moves by its last bit even at rest; one that was turned off can
+/// keep its last reading). Nothing when SDL gives no reading (its own sensor switch is off).
+std::optional<bool> PadMotionSilent(SDL_JoystickID id, qint64 now_ms) {
+    struct Reading {
+        std::array<float, 6> values{};
+        qint64 since = 0;
+    };
+    static std::map<SDL_JoystickID, Reading> last;
+    std::array<float, 6> values{};
+    const bool read = WithGamepad(id, false, [&values](SDL_Gamepad* pad) {
+        if (!SDL_GetGamepadSensorData(pad, SDL_SENSOR_ACCEL, values.data(), 3)) {
+            return false;
+        }
+        // (Without a gyro reading the accelerometer alone decides)
+        SDL_GetGamepadSensorData(pad, SDL_SENSOR_GYRO, values.data() + 3, 3);
+        return true;
     });
+    if (!read) {
+        last.erase(id);
+        return std::nullopt;
+    }
+    if (values[0] == 0.0f && values[1] == 0.0f && values[2] == 0.0f) {
+        return true;
+    }
+    const auto [it, fresh] = last.try_emplace(id);
+    if (fresh || it->second.values != values) {
+        it->second = {values, now_ms};
+        return false;
+    }
+    return now_ms - it->second.since > 1200;
 }
 
 /// Asks the Steam Deck's controller to turn its motion sensors on (Steam keeps them off unless
@@ -4872,6 +4897,14 @@ void MainWindow::ApplyConsoleControllerMode() {
                 Common::SteamHidModel(PadVendor(id),
                                       PadProduct(id))) {
                 motion_devices.push_back(id);
+                static std::set<u32> said;
+                if (said.insert(id).second) {
+                    LOG_INFO(Frontend,
+                             "console-mode: {} ({:04x}:{:04x}) opened for its motion beside "
+                             "Steam's pad, gyro={}",
+                             PadName(id).toStdString(), PadVendor(id), PadProduct(id),
+                             PadHasGyro(id));
+                }
                 // (Only marked once logged: Debug Probes turned on later still describes it)
                 static std::set<u32> probed;
                 if (Common::ControllerProbes() && probed.insert(id).second) {
@@ -4925,8 +4958,10 @@ void MainWindow::ApplyConsoleControllerMode() {
     }
 
     // The Deck's controller only reports motion while its sensors are on, which Steam leaves off
-    // unless its layout uses the gyro (in Desktop Mode too): when it goes silent, ask again (at
-    // most every 2 seconds). Under Steam it is a motion device, else one of the pads.
+    // unless its layout uses the gyro (in Desktop Mode too), and turns off again now and then
+    // (around its overlay): when it goes silent, ask again (at most every 2 seconds). Under
+    // Steam it is a motion device, else one of the pads. Logged without Debug Probes, so a
+    // user's log tells whether the Deck was opened for its motion and whether it came on.
     {
         const auto is_deck = [](u32 id) {
             return PadVendor(id) == 0x28DE && PadProduct(id) == 0x1205;
@@ -4944,13 +4979,55 @@ void MainWindow::ApplyConsoleControllerMode() {
             }
         }
         const qint64 now_ms = QDateTime::currentMSecsSinceEpoch();
-        if (deck && now_ms - deck_motion_asked_at >= 2000 && PadMotionSilent(*deck)) {
-            deck_motion_asked_at = now_ms;
+        // Steam hid the Deck's controls and they never came back for their motion: say so once
+        static qint64 steam_seen_at = 0;
+        static bool said_unopened = false;
+        if (Common::SteamPadsInUse() && Common::SteamHidModel(0x28DE, 0x1205)) {
+            if (!steam_seen_at) {
+                steam_seen_at = now_ms;
+            }
+            if (!deck && !said_unopened && now_ms - steam_seen_at > 5000) {
+                said_unopened = true;
+                LOG_WARNING(Frontend, "console-mode: Steam hid the Steam Deck's controls and SDL "
+                                      "has not opened them for their motion: no Deck gyro");
+            }
+        }
+        static int asks = 0; // (requests since the sensors last moved)
+        static int recoveries = 0;
+        static bool said_asking = false;
+        static bool said_stuck = false;
+        if (const auto silent = deck ? PadMotionSilent(*deck, now_ms) : std::nullopt) {
             const QString path = PadPath(*deck);
-            EnableDeckMotion(path);
-            if (Common::ControllerProbes()) {
-                LOG_INFO(Frontend, "console-mode: deck motion silent, asked for it via {}",
-                         path.toStdString());
+            if (!*silent && asks > 0) {
+                ++recoveries;
+                if (recoveries == 1 || Common::ControllerProbes()) {
+                    LOG_INFO(Frontend,
+                             "console-mode: the Steam Deck's motion sensors are on (after {} "
+                             "request(s); {} time(s) so far)",
+                             asks, recoveries);
+                }
+                asks = 0;
+            } else if (*silent && now_ms - deck_motion_asked_at >= 2000) {
+                deck_motion_asked_at = now_ms;
+                ++asks;
+                EnableDeckMotion(path);
+                if (!said_asking) {
+                    said_asking = true;
+                    LOG_INFO(Frontend,
+                             "console-mode: the Steam Deck's motion sensors read nothing (Steam "
+                             "keeps them off without a gyro binding): turning them on via {}",
+                             path.toStdString());
+                } else if (Common::ControllerProbes()) {
+                    LOG_INFO(Frontend, "console-mode: deck motion silent, asked for it via {}",
+                             path.toStdString());
+                }
+                if (asks == 10 && !said_stuck) {
+                    said_stuck = true;
+                    LOG_WARNING(Frontend,
+                                "console-mode: the Steam Deck's motion sensors still read "
+                                "nothing after 10 requests via {}",
+                                path.toStdString());
+                }
             }
         }
     }
