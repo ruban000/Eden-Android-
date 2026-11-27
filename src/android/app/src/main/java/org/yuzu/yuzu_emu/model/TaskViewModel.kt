@@ -59,30 +59,19 @@ class TaskViewModel : ViewModel() {
         _isRunning.value = true
 
         viewModelScope.launch(Dispatchers.IO) {
-            try {
-                if (!::task.isInitialized) {
-                    _result.value = TaskState.Failed
-                    _isComplete.value = true
-                    _isRunning.value = false
-                    return@launch
+            val res = task(
+                { max, progress ->
+                    _maxProgress.value = max.toDouble()
+                    _progress.value = progress.toDouble()
+                    return@task cancelled.value
+                },
+                { message ->
+                    _message.value = message
                 }
-                val res = task(
-                    { max, progress ->
-                        _maxProgress.value = max.toDouble()
-                        _progress.value = progress.toDouble()
-                        return@task cancelled.value
-                    },
-                    { message ->
-                        _message.value = message
-                    }
-                )
-                _result.value = res
-            } catch (t: Throwable) {
-                _result.value = TaskState.Failed
-            } finally {
-                _isComplete.value = true
-                _isRunning.value = false
-            }
+            )
+            _result.value = res
+            _isComplete.value = true
+            _isRunning.value = false
         }
     }
 }

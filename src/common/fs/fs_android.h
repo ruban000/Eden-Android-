@@ -47,10 +47,7 @@ bool Exists(const std::string& filepath);
 std::string GetParentDirectory(const std::string& filepath);
 std::string GetFilename(const std::string& filepath);
 
-/// Resolves the content URI for @p part_index of a split .xc# gamecard (part 0 path in @p filepath).
 std::string ResolveSplitXciPart(const std::string& filepath, u32 part_index);
-
-/// All part paths for one split dump in folder order (smallest part index first).
 std::vector<std::string> ListSplitXciPartPaths(const std::string& filepath);
 
 } // namespace Common::FS::Android

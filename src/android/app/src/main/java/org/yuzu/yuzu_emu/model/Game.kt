@@ -35,9 +35,6 @@ class Game(
     val keyAddedToLibraryTime get() = "${path}_AddedToLibraryTime"
     val keyLastPlayedTime get() = "${path}_LastPlayed"
 
-    fun withPath(newPath: String): Game =
-        Game(title, newPath, programId, developer, version, isHomebrew)
-
     val settingsName: String
         get() {
             val programIdLong = programId.toLongOrNull() ?: 0L
@@ -109,19 +106,11 @@ class Game(
             "nro",
             "nsz",
             "xcz",
-            // Split FAT32 gamecard dumps (first part only; xc1+ are merged when opening xc0)
-            "xc0",
-            "xc00",
         )
 
-        /** Each split dump is keyed by its own base name (e.g. only the .xc0 / .xc00 entry). */
         fun isSupportedExtension(extension: String): Boolean {
             val ext = extension.lowercase()
             return extensions.contains(ext) || SplitXciNames.isSplitXciExtension(ext)
-        }
-
-        fun isSupportedFilename(filename: String): Boolean {
-            return isSupportedExtension(SplitXciNames.extensionFromFilename(filename))
         }
     }
 }

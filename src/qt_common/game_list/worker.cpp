@@ -156,10 +156,7 @@ bool HasSupportedFileExtension(const std::string& file_name) {
     }
     const auto extension =
         Common::ToLower(QFileInfo(QString::fromStdString(file_name)).suffix().toStdString());
-    if (Loader::IsSplitXciExtension(extension)) {
-        return Loader::IsSplitXciFirstPartExtension(extension);
-    }
-    return false;
+    return Loader::IsSplitXciExtension(extension) && Loader::IsSplitXciFirstPartExtension(extension);
 }
 
 bool IsExtractedNCAMain(const std::string& file_name) {

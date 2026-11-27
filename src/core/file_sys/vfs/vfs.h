@@ -11,7 +11,6 @@
 #include <memory>
 #include <optional>
 #include <string>
-#include <string_view>
 #include <type_traits>
 #include <vector>
 
@@ -110,9 +109,7 @@ public:
     // Returns true if this file serves NCA body data that is already decrypted (e.g. NCZ).
     virtual bool HasDecryptedSections() const { return false; }
 
-    /// Path on the host OS when backed by a real file (e.g. content://); empty for virtual files.
     virtual std::string_view GetBackingFilePath() const;
-    /// Host filesystem for GetBackingFilePath(); nullptr when not host-backed.
     virtual VfsFilesystem* GetHostFilesystem() const;
 
     // The primary method of reading from the file. Reads length bytes into data starting at offset

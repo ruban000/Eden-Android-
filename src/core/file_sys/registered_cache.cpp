@@ -27,8 +27,8 @@
 #include "core/file_sys/romfs.h"
 #include "core/file_sys/submission_package.h"
 #include "core/file_sys/vfs/vfs_concat.h"
-#include "core/loader/split_xci.h"
 #include "core/loader/loader.h"
+#include "core/loader/split_xci.h"
 
 namespace FileSys {
 

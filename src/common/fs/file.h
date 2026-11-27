@@ -432,7 +432,6 @@ public:
     *
     * @returns True if the file pointer has moved to the specified offset, false otherwise.
     */
-    /** Reads at an absolute offset without relying on a persistent file position (SAF-safe). */
     [[nodiscard]] std::size_t ReadAt(u64 offset, std::span<u8> data) const;
 
     [[nodiscard]] bool Seek(s64 offset, SeekOrigin origin = SeekOrigin::SetOrigin) const;

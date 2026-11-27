@@ -8,7 +8,6 @@ package org.yuzu.yuzu_emu.utils
 
 import android.content.SharedPreferences
 import android.net.Uri
-import android.provider.DocumentsContract
 import androidx.preference.PreferenceManager
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -105,10 +104,7 @@ object GameHelper {
 
         val mountedContainerUris = mutableSetOf<String>()
         mountExternalContentDirectories(mountedContainerUris)
-        val gameUri = Uri.parse(game.path)
-        if (SplitXciNames.parseFilename(FileUtil.getFilename(gameUri)) == null) {
-            mountGameFolderContent(gameUri, mountedContainerUris)
-        }
+        mountGameFolderContent(Uri.parse(game.path), mountedContainerUris)
         NativeLibrary.addFileToFilesystemProvider(game.path)
     }
 
@@ -116,13 +112,12 @@ object GameHelper {
     // be done better imo.
     private val externalContentExtensions = setOf("nsp", "xci", "nsz", "xcz")
 
-    private fun isExternalContainerExtension(extension: String): Boolean {
-        return externalContentExtensions.contains(extension) ||
+    private fun isExternalContainerExtension(extension: String): Boolean =
+        externalContentExtensions.contains(extension) ||
             SplitXciNames.isSplitXciExtension(extension)
-    }
 
     private fun splitLibraryEntry(
-        uri: android.net.Uri,
+        uri: Uri,
         siblings: Array<MinimalDocumentFile>
     ): SplitXciNames.FileInfo? {
         val info = SplitXciNames.parseFilename(FileUtil.getFilename(uri)) ?: return null
@@ -148,12 +143,9 @@ object GameHelper {
                 )
             } else {
                 val extension = FileUtil.getExtension(it.uri).lowercase()
-                if (SplitXciNames.parseFilename(FileUtil.getFilename(it.uri)) != null &&
-                    splitLibraryEntry(it.uri, files) == null
+                if (isExternalContainerExtension(extension) &&
+                    SplitXciNames.parseFilename(FileUtil.getFilename(it.uri)) == null
                 ) {
-                    return@forEach
-                }
-                if (isExternalContainerExtension(extension)) {
                     onContainerFound(it)
                 }
             }
@@ -181,30 +173,22 @@ object GameHelper {
                     mountedContainerUris
                 )
             } else {
-                val splitInfo = splitLibraryEntry(it.uri, files)
                 if (SplitXciNames.parseFilename(FileUtil.getFilename(it.uri)) != null &&
-                    splitInfo == null
-                ) {
-                    return@forEach
-                }
-                if (splitInfo != null &&
-                    SplitXciMergeHelper.mergedXciPresentInFolder(files, splitInfo.baseName)
+                    splitLibraryEntry(it.uri, files) == null
                 ) {
                     return@forEach
                 }
 
                 val extension = FileUtil.getExtension(it.uri).lowercase()
                 val filePath = it.uri.toString()
-
                 val isSplitPart = SplitXciNames.parseFilename(FileUtil.getFilename(it.uri)) != null
+
                 val mountedContainer = isExternalContainerExtension(extension) &&
                     !isSplitPart &&
                     mountedContainerUris.add(filePath)
                 if (mountedContainer) {
                     NativeLibrary.addGameFolderFileToFilesystemProvider(filePath)
                 }
-                // Split dumps are opened as a virtual concatenation in native code; do not register
-                // each .xc# segment with the content provider (that loads .xc1 alone and fails).
 
                 if (Game.isSupportedExtension(extension)) {
                     val game = getGame(it.uri, true, false)

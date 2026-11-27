@@ -17,6 +17,7 @@ import java.io.InputStream
 import java.net.URLDecoder
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
+import org.yuzu.yuzu_emu.NativeConfig
 import org.yuzu.yuzu_emu.YuzuApplication
 import org.yuzu.yuzu_emu.features.DocumentProvider
 import org.yuzu.yuzu_emu.model.MinimalDocumentFile
@@ -306,9 +307,7 @@ object FileUtil {
             var progressBytes = 0L
             val inputStream = getInputStream(sourcePath)
             BufferedInputStream(inputStream).use { bis ->
-                val output = context.contentResolver.openOutputStream(destUri, "wt")
-                    ?: context.contentResolver.openOutputStream(destUri)
-                output?.use { outputStream ->
+                context.contentResolver.openOutputStream(destUri, "wt")?.use { outputStream ->
                     val buffer = ByteArray(1024 * 4)
                     var len: Int
                     while (bis.read(buffer).also { len = it } != -1) {
@@ -475,16 +474,8 @@ object FileUtil {
         return paths.size == 2 && PATH_TREE == paths[0]
     }
 
-    /**
-     * [DocumentsContract.buildChildDocumentsUriUsingTree] and [DocumentsContract.buildDocumentUriUsingTree]
-     * require the tree URI from [android.content.Intent.ACTION_OPEN_DOCUMENT_TREE], not a document URI
-     * for a file or folder under that tree. Resolve the granted tree that contains [uri].
-     */
     fun treeUriForListing(uri: Uri): Uri {
-        if (isRootTreeUri(uri)) {
-            return uri
-        }
-        if (uri.scheme != "content") {
+        if (isRootTreeUri(uri) || uri.scheme != "content") {
             return uri
         }
 
@@ -518,32 +509,17 @@ object FileUtil {
                 bestPrefixLength = treeId.length
             }
         }
-        if (bestTree != null) {
-            return bestTree
-        }
-
-        val authority = uri.authority ?: return uri
-        val colon = documentId.indexOf(':')
-        if (colon == -1) {
-            return uri
-        }
-        val volumeRoot = documentId.substring(0, colon + 1)
-        return DocumentsContract.buildTreeDocumentUri(authority, volumeRoot)
+        return bestTree ?: uri
     }
 
     fun buildDocumentUriInTree(treeUri: Uri, documentId: String): Uri =
         DocumentsContract.buildDocumentUriUsingTree(treeUriForListing(treeUri), documentId)
 
-    /**
-     * Resolves the parent directory document for a SAF file URI, including providers whose
-     * document IDs are opaque numeric ids (e.g. Downloads) without path separators.
-     */
     fun getParentDocumentUri(uri: Uri): Uri? {
         if (uri.scheme != "content") {
             return null
         }
-        parentFromDocumentIdPath(uri)?.let { return it }
-        return parentFromParentDocumentColumn(uri)
+        return parentFromDocumentIdPath(uri) ?: parentFromParentDocumentColumn(uri)
     }
 
     private fun parentFromDocumentIdPath(uri: Uri): Uri? {
@@ -553,8 +529,7 @@ object FileUtil {
             if (separatorIndex == -1) {
                 null
             } else {
-                val parentDocumentId = documentId.substring(0, separatorIndex)
-                buildDocumentUriInTree(uri, parentDocumentId)
+                buildDocumentUriInTree(uri, documentId.substring(0, separatorIndex))
             }
         } catch (_: Exception) {
             null
@@ -595,9 +570,8 @@ object FileUtil {
         }
     }
 
-    fun getExtension(uri: Uri): String {
-        return org.yuzu.yuzu_emu.model.SplitXciNames.extensionFromFilename(getFilename(uri))
-    }
+    fun getExtension(uri: Uri): String =
+        org.yuzu.yuzu_emu.model.SplitXciNames.extensionFromFilename(getFilename(uri))
 
     fun isTreeUriValid(uri: Uri): Boolean {
         val resolver = context.contentResolver

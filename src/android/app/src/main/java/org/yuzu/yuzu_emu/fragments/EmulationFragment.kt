@@ -116,8 +116,6 @@ import android.graphics.ImageDecoder
 import android.graphics.drawable.AnimatedImageDrawable
 import kotlinx.coroutines.flow.combine
 import org.yuzu.yuzu_emu.utils.GameMetadata
-import org.yuzu.yuzu_emu.utils.SplitXciActions
-import org.yuzu.yuzu_emu.utils.SplitXciMergeHelper
 
 class EmulationFragment : Fragment(), SurfaceHolder.Callback {
     private lateinit var emulationState: EmulationState
@@ -156,7 +154,6 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
     private var isCustomSettingsIntent = false
     private var isStoppingForRomSwap = false
     private var deferGameSetupUntilStopCompletes = false
-    private var awaitingSplitMerge = false
 
     private var perfStatsRunnable: Runnable? = null
     private var socRunnable: Runnable? = null
@@ -296,32 +293,8 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
                 return
             }
 
-            if (SplitXciMergeHelper.requiresMergePrompt(gameToUse.path)) {
-                if (!awaitingSplitMerge) {
-                    awaitingSplitMerge = true
-                    SplitXciActions.ensureMergedForLaunch(
-                        requireActivity(),
-                        childFragmentManager,
-                        gameToUse,
-                        onReady = { merged ->
-                            awaitingSplitMerge = false
-                            if (intentGame != null) {
-                                intentGame = merged
-                            }
-                            finishGameSetup()
-                        },
-                        onCancelled = {
-                            awaitingSplitMerge = false
-                            requireActivity().finish()
-                        }
-                    )
-                    return
-                }
-            }
-
-            val launchGame = SplitXciMergeHelper.gameForLaunch(gameToUse)
-            game = launchGame
-            emulationActivity?.updateSessionGame(launchGame)
+            game = gameToUse
+            emulationActivity?.updateSessionGame(gameToUse)
         } catch (e: Exception) {
             Log.error("[EmulationFragment] Error during game setup: ${e.message}")
             Toast.makeText(

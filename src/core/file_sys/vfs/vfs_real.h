@@ -104,13 +104,6 @@ public:
         return &base;
     }
 
-    [[nodiscard]] const std::string& GetBackingPath() const {
-        return path;
-    }
-    [[nodiscard]] RealVfsFilesystem& GetFilesystem() const {
-        return base;
-    }
-
 private:
 
     RealVfsFilesystem& base;
