@@ -194,6 +194,14 @@ std::size_t VfsFile::WriteBytes(const std::vector<u8>& data, std::size_t offset)
     return Write(data.data(), data.size(), offset);
 }
 
+std::string_view VfsFile::GetBackingFilePath() const {
+    return {};
+}
+
+VfsFilesystem* VfsFile::GetHostFilesystem() const {
+    return nullptr;
+}
+
 std::string VfsFile::GetFullPath() const {
     if (GetContainingDirectory() == nullptr)
         return '/' + GetName();

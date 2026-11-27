@@ -39,6 +39,7 @@ import org.yuzu.yuzu_emu.NativeLibrary
 import org.yuzu.yuzu_emu.databinding.CardGameGridCompactBinding
 import org.yuzu.yuzu_emu.features.settings.model.BooleanSetting
 import org.yuzu.yuzu_emu.features.settings.model.Settings
+import org.yuzu.yuzu_emu.utils.SplitXciActions
 
 class GameAdapter(private val activity: AppCompatActivity) :
     AbstractDiffAdapter<Game, GameAdapter.GameViewHolder>(exact = false) {
@@ -243,12 +244,12 @@ class GameAdapter(private val activity: AppCompatActivity) :
                 return
             }
 
-            val launch: () -> Unit = {
+            val launchWithGame: (Game) -> Unit = { playGame ->
                 val preferences =
                     PreferenceManager.getDefaultSharedPreferences(YuzuApplication.appContext)
                 preferences.edit {
                     putLong(
-                        game.keyLastPlayedTime,
+                        playGame.keyLastPlayedTime,
                         System.currentTimeMillis()
                     )
                 }
@@ -256,10 +257,10 @@ class GameAdapter(private val activity: AppCompatActivity) :
                 activity.lifecycleScope.launch {
                     withContext(Dispatchers.IO) {
                         val shortcut =
-                            ShortcutInfoCompat.Builder(YuzuApplication.appContext, game.path)
-                                .setShortLabel(game.title)
-                                .setIcon(GameIconUtils.getShortcutIcon(activity, game))
-                                .setIntent(game.launchIntent)
+                            ShortcutInfoCompat.Builder(YuzuApplication.appContext, playGame.path)
+                                .setShortLabel(playGame.title)
+                                .setIcon(GameIconUtils.getShortcutIcon(activity, playGame))
+                                .setIntent(playGame.launchIntent)
                                 .build()
                         ShortcutManagerCompat.pushDynamicShortcut(
                             YuzuApplication.appContext,
@@ -268,8 +269,18 @@ class GameAdapter(private val activity: AppCompatActivity) :
                     }
                 }
 
-                val action = HomeNavigationDirections.actionGlobalEmulationActivity(game, true)
+                val action = HomeNavigationDirections.actionGlobalEmulationActivity(playGame, true)
                 binding.root.findNavController().navigate(action)
+            }
+
+            val startLaunchFlow: () -> Unit = {
+                SplitXciActions.ensureMergedForLaunch(
+                    activity,
+                    activity.supportFragmentManager,
+                    game,
+                    onReady = { launchWithGame(it) },
+                    onCancelled = {}
+                )
             }
 
             if (NativeLibrary.gameRequiresFirmware(game.programId) && !NativeLibrary.isFirmwareAvailable()) {
@@ -282,12 +293,12 @@ class GameAdapter(private val activity: AppCompatActivity) :
                         )
                     )
                     .setPositiveButton(android.R.string.ok) { _: DialogInterface?, _: Int ->
-                        launch()
+                        startLaunchFlow()
                     }
                     .setNegativeButton(android.R.string.cancel) { _, _ -> }
                     .show()
             } else {
-                launch()
+                startLaunchFlow()
             }
         }
 

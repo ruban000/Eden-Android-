@@ -4,6 +4,7 @@
 // SPDX-FileCopyrightText: Copyright 2021 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <cstring>
 #include <vector>
 
 #include "common/assert.h"
@@ -536,6 +537,41 @@ u64 IOFile::GetSize() const {
         return file_size;
     }
     return 0;
+}
+
+std::size_t IOFile::ReadAt(u64 offset, std::span<u8> data) const {
+    if (!IsOpen() || data.empty()) {
+        return 0;
+    }
+    if (IsMappedFile()) {
+        if (offset + data.size() > mmap_size) {
+            const auto available = mmap_size > offset ? mmap_size - offset : 0U;
+            if (available == 0) {
+                return 0;
+            }
+            std::memcpy(data.data(), mmap_base + offset, available);
+            return available;
+        }
+        std::memcpy(data.data(), mmap_base + offset, data.size());
+        return data.size();
+    }
+#ifdef __ANDROID__
+    if (Android::IsContentUri(file_path)) {
+        errno = 0;
+        const ssize_t bytes_read =
+            ::pread(fileno(file), data.data(), data.size(), static_cast<off64_t>(offset));
+        if (bytes_read < 0) {
+            LOG_ERROR(Common_Filesystem, "pread failed at path={}, offset={}, ec_message={}",
+                      PathToUTF8String(file_path), offset, strerror(errno));
+            return 0;
+        }
+        return static_cast<std::size_t>(bytes_read);
+    }
+#endif
+    if (!Seek(static_cast<s64>(offset), SeekOrigin::SetOrigin)) {
+        return 0;
+    }
+    return ReadSpan<u8>(data);
 }
 
 bool IOFile::Seek(s64 offset, SeekOrigin origin) const {

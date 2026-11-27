@@ -119,11 +119,17 @@ object NativeLibrary {
     @Keep
     @JvmStatic
     fun getParentDirectory(path: String): String =
-        if (DocumentsTree.isNativePath(path)) {
-            YuzuApplication.documentsTree!!.getParentDirectory(path)
-        } else {
-            path
-        }
+        org.yuzu.yuzu_emu.utils.SplitXciContentResolver.parentDirectoryPath(path)
+
+    @Keep
+    @JvmStatic
+    fun resolveSplitXciPart(anchorPath: String, partIndex: Int): String =
+        org.yuzu.yuzu_emu.utils.SplitXciContentResolver.resolvePart(anchorPath, partIndex)
+
+    @Keep
+    @JvmStatic
+    fun listSplitXciPartPaths(anchorPath: String): Array<String> =
+        org.yuzu.yuzu_emu.utils.SplitXciContentResolver.listPartPaths(anchorPath)
 
     @Keep
     @JvmStatic

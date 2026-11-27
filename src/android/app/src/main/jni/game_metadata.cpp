@@ -28,6 +28,15 @@ static RomMetadata CacheRomMetadata(const std::string& path) {
     auto& instance = EmulationSession::GetInstance();
     const auto file = Core::GetGameFileFromPath(instance.System().GetFilesystem(), path);
     if (auto loader = Loader::GetLoader(instance.System(), file, 0, 0); loader) {
+        const auto file_type = loader->GetFileType();
+        if (file_type == Loader::FileType::Unknown || file_type == Loader::FileType::Error) {
+            return {};
+        }
+        if ((file_type == Loader::FileType::NSP || file_type == Loader::FileType::XCI ||
+             file_type == Loader::FileType::NSZ || file_type == Loader::FileType::XCZ) &&
+            !Loader::IsBootableGameContainer(file, file_type)) {
+            return {};
+        }
         RomMetadata entry;
         loader->ReadTitle(entry.title);
         loader->ReadProgramId(entry.programId);
@@ -76,22 +85,7 @@ extern "C" {
 
 jboolean Java_org_yuzu_yuzu_1emu_utils_GameMetadata_getIsValid(JNIEnv* env, jobject obj, jstring jpath) {
     const auto path = Common::Android::GetJString(env, jpath);
-    auto& instance = EmulationSession::GetInstance();
-    const auto file = Core::GetGameFileFromPath(instance.System().GetFilesystem(), path);
-    if (file) {
-        if (auto loader = Loader::GetLoader(instance.System(), file); loader) {
-            auto const file_type = loader->GetFileType();
-            if (file_type == Loader::FileType::Unknown || file_type == Loader::FileType::Error)
-                return false;
-            if ((file_type == Loader::FileType::NSP || file_type == Loader::FileType::XCI ||
-                 file_type == Loader::FileType::NSZ || file_type == Loader::FileType::XCZ) &&
-                !Loader::IsBootableGameContainer(file, file_type))
-                return false;
-            u64 program_id = 0;
-            return loader->ReadProgramId(program_id) == Loader::ResultStatus::Success;
-        }
-    }
-    return false;
+    return GetRomMetadata(path).programId != 0;
 }
 
 jstring Java_org_yuzu_yuzu_1emu_utils_GameMetadata_getTitle(JNIEnv* env, jobject obj, jstring jpath) {

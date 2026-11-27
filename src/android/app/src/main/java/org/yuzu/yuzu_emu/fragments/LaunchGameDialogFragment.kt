@@ -13,12 +13,13 @@ import org.yuzu.yuzu_emu.HomeNavigationDirections
 import org.yuzu.yuzu_emu.R
 import org.yuzu.yuzu_emu.model.Game
 import org.yuzu.yuzu_emu.utils.SerializableHelper.parcelable
+import org.yuzu.yuzu_emu.utils.SplitXciActions
 
 class LaunchGameDialogFragment : DialogFragment() {
     private var selectedItem = 1
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        val game = requireArguments().parcelable<Game>(GAME)
+        val game = requireArguments().parcelable<Game>(GAME)!!
         val launchOptions = arrayOf(getString(R.string.global), getString(R.string.custom))
 
         if (savedInstanceState != null) {
@@ -28,9 +29,17 @@ class LaunchGameDialogFragment : DialogFragment() {
         return MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.launch_options)
             .setPositiveButton(android.R.string.ok) { _: DialogInterface, _: Int ->
-                val action = HomeNavigationDirections
-                    .actionGlobalEmulationActivity(game, selectedItem != 0)
-                requireParentFragment().findNavController().navigate(action)
+                val useCustom = selectedItem != 0
+                SplitXciActions.ensureMergedForLaunch(
+                    requireActivity(),
+                    requireActivity().supportFragmentManager,
+                    game,
+                    onReady = { merged ->
+                        val action = HomeNavigationDirections
+                            .actionGlobalEmulationActivity(merged, useCustom)
+                        requireParentFragment().findNavController().navigate(action)
+                    }
+                )
             }
             .setSingleChoiceItems(launchOptions, 1) { _: DialogInterface, i: Int ->
                 selectedItem = i

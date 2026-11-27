@@ -35,6 +35,9 @@ class Game(
     val keyAddedToLibraryTime get() = "${path}_AddedToLibraryTime"
     val keyLastPlayedTime get() = "${path}_LastPlayed"
 
+    fun withPath(newPath: String): Game =
+        Game(title, newPath, programId, developer, version, isHomebrew)
+
     val settingsName: String
         get() {
             val programIdLong = programId.toLongOrNull() ?: 0L

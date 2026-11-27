@@ -306,7 +306,9 @@ object FileUtil {
             var progressBytes = 0L
             val inputStream = getInputStream(sourcePath)
             BufferedInputStream(inputStream).use { bis ->
-                context.contentResolver.openOutputStream(destUri, "wt")?.use { outputStream ->
+                val output = context.contentResolver.openOutputStream(destUri, "wt")
+                    ?: context.contentResolver.openOutputStream(destUri)
+                output?.use { outputStream ->
                     val buffer = ByteArray(1024 * 4)
                     var len: Int
                     while (bis.read(buffer).also { len = it } != -1) {
@@ -531,6 +533,56 @@ object FileUtil {
 
     fun buildDocumentUriInTree(treeUri: Uri, documentId: String): Uri =
         DocumentsContract.buildDocumentUriUsingTree(treeUriForListing(treeUri), documentId)
+
+    /**
+     * Resolves the parent directory document for a SAF file URI, including providers whose
+     * document IDs are opaque numeric ids (e.g. Downloads) without path separators.
+     */
+    fun getParentDocumentUri(uri: Uri): Uri? {
+        if (uri.scheme != "content") {
+            return null
+        }
+        parentFromDocumentIdPath(uri)?.let { return it }
+        return parentFromParentDocumentColumn(uri)
+    }
+
+    private fun parentFromDocumentIdPath(uri: Uri): Uri? {
+        return try {
+            val documentId = DocumentsContract.getDocumentId(uri)
+            val separatorIndex = documentId.lastIndexOf('/')
+            if (separatorIndex == -1) {
+                null
+            } else {
+                val parentDocumentId = documentId.substring(0, separatorIndex)
+                buildDocumentUriInTree(uri, parentDocumentId)
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun parentFromParentDocumentColumn(uri: Uri): Uri? {
+        var cursor: Cursor? = null
+        try {
+            cursor = context.contentResolver.query(
+                uri,
+                arrayOf("parentDocumentId"),
+                null,
+                null,
+                null
+            )
+            if (cursor != null && cursor.moveToFirst()) {
+                val parentId = cursor.getString(0)
+                if (!parentId.isNullOrEmpty()) {
+                    return buildDocumentUriInTree(uri, parentId)
+                }
+            }
+        } catch (_: Exception) {
+        } finally {
+            closeQuietly(cursor)
+        }
+        return null
+    }
 
     fun closeQuietly(closeable: AutoCloseable?) {
         if (closeable != null) {

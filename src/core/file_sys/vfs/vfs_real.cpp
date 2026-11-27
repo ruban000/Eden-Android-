@@ -333,7 +333,15 @@ bool RealVfsFile::IsReadable() const {
 
 std::size_t RealVfsFile::Read(u8* data, std::size_t length, std::size_t offset) const {
     auto lk = base.RefreshReference(path, perms, *reference);
-    if (!reference->file || !reference->file->Seek(static_cast<s64>(offset))) {
+    if (!reference->file) {
+        return 0;
+    }
+#ifdef __ANDROID__
+    if (path[0] != '/') {
+        return reference->file->ReadAt(offset, std::span{data, length});
+    }
+#endif
+    if (!reference->file->Seek(static_cast<s64>(offset))) {
         return 0;
     }
     return reference->file->ReadSpan(std::span{data, length});

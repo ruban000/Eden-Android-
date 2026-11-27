@@ -63,7 +63,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "dev.eden.eden_emulator"
+        applicationId = "dev.eden.xc"
         minSdk = 24
         targetSdk = 36
         versionName = getGitVersion()

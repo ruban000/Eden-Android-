@@ -49,6 +49,7 @@ object GameHelper {
 
         // Reset metadata so we don't use stale information
         GameMetadata.resetMetadata()
+        SplitXciContentResolver.clearPartListCache()
 
         // Remove previous filesystem provider information so we can get up to date version info
         NativeLibrary.clearFilesystemProvider()
@@ -104,7 +105,10 @@ object GameHelper {
 
         val mountedContainerUris = mutableSetOf<String>()
         mountExternalContentDirectories(mountedContainerUris)
-        mountGameFolderContent(Uri.parse(game.path), mountedContainerUris)
+        val gameUri = Uri.parse(game.path)
+        if (SplitXciNames.parseFilename(FileUtil.getFilename(gameUri)) == null) {
+            mountGameFolderContent(gameUri, mountedContainerUris)
+        }
         NativeLibrary.addFileToFilesystemProvider(game.path)
     }
 
@@ -183,6 +187,11 @@ object GameHelper {
                 ) {
                     return@forEach
                 }
+                if (splitInfo != null &&
+                    SplitXciMergeHelper.mergedXciPresentInFolder(files, splitInfo.baseName)
+                ) {
+                    return@forEach
+                }
 
                 val extension = FileUtil.getExtension(it.uri).lowercase()
                 val filePath = it.uri.toString()
@@ -244,7 +253,7 @@ object GameHelper {
 
     private fun mountGameFolderContent(gameUri: Uri, mountedContainerUris: MutableSet<String>) {
         if (gameUri.scheme == "content") {
-            val parentUri = getParentDocumentUri(gameUri) ?: return
+            val parentUri = FileUtil.getParentDocumentUri(gameUri) ?: return
             scanContentContainersRecursive(FileUtil.listFiles(parentUri), 1) {
                 val containerUri = it.uri.toString()
                 if (mountedContainerUris.add(containerUri)) {
@@ -268,21 +277,6 @@ object GameHelper {
                     NativeLibrary.addGameFolderFileToFilesystemProvider(containerUri)
                 }
             }
-        }
-    }
-
-    private fun getParentDocumentUri(uri: Uri): Uri? {
-        return try {
-            val documentId = DocumentsContract.getDocumentId(uri)
-            val separatorIndex = documentId.lastIndexOf('/')
-            if (separatorIndex == -1) {
-                null
-            } else {
-                val parentDocumentId = documentId.substring(0, separatorIndex)
-                FileUtil.buildDocumentUriInTree(uri, parentDocumentId)
-            }
-        } catch (_: Exception) {
-            null
         }
     }
 
