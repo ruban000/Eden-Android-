@@ -39,8 +39,6 @@ import org.yuzu.yuzu_emu.NativeLibrary
 import org.yuzu.yuzu_emu.databinding.CardGameGridCompactBinding
 import org.yuzu.yuzu_emu.features.settings.model.BooleanSetting
 import org.yuzu.yuzu_emu.features.settings.model.Settings
-import org.yuzu.yuzu_emu.utils.SplitXciActions
-
 class GameAdapter(private val activity: AppCompatActivity) :
     AbstractDiffAdapter<Game, GameAdapter.GameViewHolder>(exact = false) {
 
@@ -273,16 +271,6 @@ class GameAdapter(private val activity: AppCompatActivity) :
                 binding.root.findNavController().navigate(action)
             }
 
-            val startLaunchFlow: () -> Unit = {
-                SplitXciActions.ensureMergedForLaunch(
-                    activity,
-                    activity.supportFragmentManager,
-                    game,
-                    onReady = { launchWithGame(it) },
-                    onCancelled = {}
-                )
-            }
-
             if (NativeLibrary.gameRequiresFirmware(game.programId) && !NativeLibrary.isFirmwareAvailable()) {
                 MaterialAlertDialogBuilder(activity)
                     .setTitle(R.string.loader_requires_firmware)
@@ -293,12 +281,12 @@ class GameAdapter(private val activity: AppCompatActivity) :
                         )
                     )
                     .setPositiveButton(android.R.string.ok) { _: DialogInterface?, _: Int ->
-                        startLaunchFlow()
+                        launchWithGame(game)
                     }
                     .setNegativeButton(android.R.string.cancel) { _, _ -> }
                     .show()
             } else {
-                startLaunchFlow()
+                launchWithGame(game)
             }
         }
 
