@@ -985,6 +985,16 @@
     <string name="confirm_uninstall">Confirm uninstall</string>
     <string name="confirm_uninstall_description">Are you sure you want to uninstall this addon?</string>
     <string name="verify_integrity">Verify integrity</string>
+    <string name="split_xci_merge_game">Merge game</string>
+    <string name="split_xci_merge_title">Merge split game dump?</string>
+    <string name="split_xci_merge_message">This title is a split gamecard dump (%1$d parts, about %2$s GB total). Eden will merge it into one .xci in the same folder and remove the old .xc part files when finished.</string>
+    <string name="split_xci_merge_confirm">Merge</string>
+    <string name="split_xci_merge_success">Game merged successfully</string>
+    <string name="split_xci_merge_progress_title">Merging game parts…</string>
+    <string name="split_xci_merge_part_progress">Copying part %1$d of %2$d</string>
+    <string name="split_xci_merge_copy_to_folder">Copying merged file into game folder…</string>
+    <string name="split_xci_merge_failed">Could not merge split dump. Check free storage and that every part is still available.</string>
+    <string name="split_xci_merge_removing_parts">Removing split part files…</string>
     <string name="verifying">Verifying...</string>
     <string name="verify_success">Integrity verification succeeded!</string>
     <string name="verify_failure">Integrity verification failed!</string>
