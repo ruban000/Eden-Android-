@@ -2663,26 +2663,35 @@ std::string TurnStickSideways(const std::string& raw, bool right) {
 }
 
 /// A stick binding the D-pad also moves (up, down, left, right: the D-pad buttons that push
-/// the stick that way); an empty D-pad leaves the stick as it is
-std::string StickWithDpad(const std::string& stick, const std::string& up,
-                          const std::string& down, const std::string& left,
-                          const std::string& right) {
-    if (up.empty() && down.empty() && left.empty() && right.empty()) {
-        return stick;
+/// the stick that way), and a second real stick too if given (the one pushed further wins); an
+/// empty D-pad and no second stick leave the stick as it is
+std::string StickWithDpad(const std::string& stick, const std::string& up, const std::string& down,
+                          const std::string& left, const std::string& right,
+                          const std::string& stick2 = {}) {
+    const bool no_dpad = up.empty() && down.empty() && left.empty() && right.empty();
+    if (no_dpad && (stick2.empty() || stick.empty())) {
+        return stick.empty() ? stick2 : stick;
     }
     Common::ParamPackage param{{"engine", "analog_from_button"}};
-    param.Set("up", up);
-    param.Set("down", down);
-    param.Set("left", left);
-    param.Set("right", right);
+    if (!no_dpad) {
+        param.Set("up", up);
+        param.Set("down", down);
+        param.Set("left", left);
+        param.Set("right", right);
+    }
     if (!stick.empty()) {
         param.Set("stick", stick);
+    }
+    if (!stick2.empty()) {
+        param.Set("stick2", stick2);
     }
     return param.Serialize();
 }
 
-/// A player's bindings for a single Joy-Con held upright: the right one's stick is the left
-/// stick (the D-pad moves it too), L / ZL its SL / SR; the left one's SL / SR are R / ZR
+/// A player's bindings for a single Joy-Con held upright: the right one's stick is either stick,
+/// the one pushed further (the left as on any pad, the right as on the right half of a pad, e.g.
+/// a handheld whose halves come off but report as one pad), the D-pad moves it too, L / ZL its
+/// SL / SR; the left one's SL / SR are R / ZR
 void BindUprightJoyCon(Settings::PlayerInput& set, bool right) {
     using namespace Settings::NativeButton;
     const auto pad = set.buttons;
@@ -2691,9 +2700,10 @@ void BindUprightJoyCon(Settings::PlayerInput& set, bool right) {
         out[RStick] = pad[LStick];
         out[SLRight] = pad[L];
         out[SRRight] = pad[ZL];
+        const std::string right_stick = set.analogs[Settings::NativeAnalog::RStick];
         set.analogs[Settings::NativeAnalog::RStick] =
             StickWithDpad(set.analogs[Settings::NativeAnalog::LStick], pad[DUp], pad[DDown],
-                          pad[DLeft], pad[DRight]);
+                          pad[DLeft], pad[DRight], right_stick);
     } else {
         out[SLLeft] = pad[R];
         out[SRLeft] = pad[ZR];
