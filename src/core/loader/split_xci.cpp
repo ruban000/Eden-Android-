@@ -245,9 +245,9 @@ FileSys::VirtualFile OpenSplitXciFromFirstPart(const FileSys::VirtualFile& part_
     const auto& base_name = parsed->base_name;
     std::vector<std::pair<u32, FileSys::VirtualFile>> found;
     for (const auto& child : parent->GetFiles()) {
-        if (const auto parsed = ParseSplitFilename(child->GetName())) {
-            if (SplitBaseNamesEqual(parsed->base_name, base_name)) {
-                found.emplace_back(parsed->part_index, child);
+        if (const auto child_parsed = ParseSplitFilename(child->GetName())) {
+            if (SplitBaseNamesEqual(child_parsed->base_name, base_name)) {
+                found.emplace_back(child_parsed->part_index, child);
             }
         }
     }
