@@ -15,6 +15,7 @@
 #include "video_core/renderer_vulkan/present/fsr.h"
 #include "video_core/renderer_vulkan/present/sgsr.h"
 #include "video_core/renderer_vulkan/present/fxaa.h"
+#include "video_core/renderer_vulkan/present/immersive_post_pass.h"
 #ifdef HAS_RESHADE
 #include "video_core/renderer_vulkan/present/post_process.h"
 #endif
@@ -62,6 +63,7 @@ public:
                        const Layout::FramebufferLayout& layout);
 
     [[nodiscard]] VkImageView GetPresentImageView(size_t image_index) const;
+    [[nodiscard]] VkImageView GetImmersiveBackgroundView(size_t image_index) const;
 
 private:
     void CreateDescriptorPool(const Device& device);
@@ -97,6 +99,8 @@ private:
     std::vector<vk::Image> raw_images{};
     std::vector<vk::ImageView> raw_image_views{};
     std::vector<VkImageView> present_image_views{};
+    std::vector<VkImageView> immersive_background_views{};
+    std::optional<ImmersivePostPass> immersive_post{};
     u32 raw_width{};
     u32 raw_height{};
     Service::android::PixelFormat pixel_format{};

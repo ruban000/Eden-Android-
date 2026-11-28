@@ -17,6 +17,7 @@
 #include "video_core/renderer_vulkan/present/fsr.h"
 #include "video_core/renderer_vulkan/present/sgsr.h"
 #include "video_core/renderer_vulkan/present/fxaa.h"
+#include "video_core/present/immersive_mode.h"
 #include "video_core/renderer_vulkan/present/layer.h"
 #ifdef HAS_RESHADE
 #include "video_core/post_processing/fx_chain.h"
@@ -148,6 +149,19 @@ void Layer::ConfigureDraw(const Device& device, PresentPushConstants* out_push_c
         }
     }
 
+    if (immersive_background_views.size() != image_count) {
+        immersive_background_views.resize(image_count, VK_NULL_HANDLE);
+    }
+    if (VideoCore::ImmersiveMode::ShouldDrawImmersiveBackground(layout)) {
+        if (!immersive_post) {
+            immersive_post.emplace(device, memory_allocator, image_count);
+        }
+        immersive_background_views[image_index] =
+            immersive_post->Draw(device, scheduler, image_index, source_image, source_image_view, layout);
+    } else {
+        immersive_background_views[image_index] = VK_NULL_HANDLE;
+    }
+
     SetMatrixData(device, *out_push_constants, layout);
     SetVertexData(device, *out_push_constants, layout, crop_rect);
 
@@ -162,6 +176,11 @@ void Layer::ConfigureDraw(const Device& device, PresentPushConstants* out_push_c
 VkImageView Layer::GetPresentImageView(size_t image_index) const {
     return image_index < present_image_views.size() ? present_image_views[image_index]
                                                     : VK_NULL_HANDLE;
+}
+
+VkImageView Layer::GetImmersiveBackgroundView(size_t image_index) const {
+    return image_index < immersive_background_views.size() ? immersive_background_views[image_index]
+                                                         : VK_NULL_HANDLE;
 }
 
 void Layer::CreateDescriptorPool(const Device& device) {

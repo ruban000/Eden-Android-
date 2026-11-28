@@ -14,7 +14,6 @@
 #include "common/logging.h"
 #include "common/overlay_panels.h"
 #include "video_core/present/immersive_mode.h"
-#include "video_core/renderer_vulkan/present/immersive_background_pass.h"
 #include "video_core/renderer_vulkan/present/present_push_constants.h"
 #include "video_core/renderer_vulkan/present/util.h"
 #include "video_core/renderer_vulkan/present/window_adapt_pass.h"
@@ -212,20 +211,14 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
     const bool draw_immersive_background =
         VideoCore::ImmersiveMode::ShouldDrawImmersiveBackground(layout) && layer_count > 0;
 
-    VkImageView game_view = VK_NULL_HANDLE;
+    VkImageView immersive_bg_view = VK_NULL_HANDLE;
     if (draw_immersive_background && !layers.empty()) {
-        game_view = layers.front().GetPresentImageView(image_index);
-    }
-
-    if (draw_immersive_background && game_view != VK_NULL_HANDLE) {
-        if (!immersive_pass) {
-            immersive_pass = std::make_unique<ImmersiveBackgroundPass>(device, memory_allocator);
+        immersive_bg_view = layers.front().GetImmersiveBackgroundView(image_index);
+        if (immersive_bg_view != VK_NULL_HANDLE) {
+            EnsureImmersiveBackgroundDescriptors(device, swapchain_image_count);
+            UpdateImmersiveBackgroundDescriptor(device, image_index, immersive_bg_view);
         }
-        immersive_pass->EnsureImageResources(device, swapchain_image_count);
-        immersive_pass->EnsureSwapchainDisplayPipeline(device, renderpass);
     }
-
-    const VkImageView game_view_for_immersive = game_view;
 
     scheduler.Record([&, this](vk::CommandBuffer cmdbuf) {
         const f32 bg_red = Settings::values.bg_red.GetValue() / 255.0f;
@@ -251,10 +244,23 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
 
         BeginRenderPass(cmdbuf, renderpass, host_framebuffer, render_area);
 
-        if (draw_immersive_background && immersive_pass && game_view_for_immersive != VK_NULL_HANDLE) {
-            immersive_pass->PrepareSwapchainBackground(device, image_index, game_view_for_immersive,
-                                                       *sampler);
-            immersive_pass->RecordSwapchainBackground(cmdbuf, image_index, layout);
+        if (immersive_bg_view != VK_NULL_HANDLE && immersive_bg_descriptor_sets.size() > image_index) {
+            PresentPushConstants immersive_bg{};
+            immersive_bg.modelview_matrix =
+                MakeOrthographicMatrix(static_cast<f32>(layout.width),
+                                       static_cast<f32>(layout.height));
+            const f32 w = static_cast<f32>(layout.width);
+            const f32 h = static_cast<f32>(layout.height);
+            immersive_bg.vertices[0] = ScreenRectVertex(0.f, 0.f, 0.f, 0.f);
+            immersive_bg.vertices[1] = ScreenRectVertex(w, 0.f, 1.f, 0.f);
+            immersive_bg.vertices[2] = ScreenRectVertex(0.f, h, 0.f, 1.f);
+            immersive_bg.vertices[3] = ScreenRectVertex(w, h, 1.f, 1.f);
+
+            cmdbuf.BindPipeline(VK_PIPELINE_BIND_POINT_GRAPHICS, graphics_pipelines[0]);
+            cmdbuf.PushConstants(graphics_pipeline_layout, VK_SHADER_STAGE_VERTEX_BIT, immersive_bg);
+            cmdbuf.BindDescriptorSets(VK_PIPELINE_BIND_POINT_GRAPHICS, graphics_pipeline_layout, 0,
+                                      immersive_bg_descriptor_sets[image_index], {});
+            cmdbuf.Draw(4, 1, 0, 0);
         } else {
             cmdbuf.ClearAttachments({clear_attachment}, {clear_rect});
         }
@@ -294,6 +300,28 @@ VkRenderPass WindowAdaptPass::GetRenderPass() {
 
 void WindowAdaptPass::SetSwapchainImageCount(size_t image_count) {
     swapchain_image_count = (std::max)(image_count, size_t{1});
+}
+
+void WindowAdaptPass::EnsureImmersiveBackgroundDescriptors(const Device& device, size_t count) {
+    if (immersive_bg_descriptor_sets.size() == count) {
+        return;
+    }
+    immersive_bg_descriptor_pool =
+        CreateWrappedDescriptorPool(device, count, count, {VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER});
+    const std::vector layouts(count, *descriptor_set_layout);
+    immersive_bg_descriptor_sets = CreateWrappedDescriptorSets(immersive_bg_descriptor_pool, layouts);
+}
+
+void WindowAdaptPass::UpdateImmersiveBackgroundDescriptor(const Device& device, size_t image_index,
+                                                        VkImageView view) {
+    if (view == VK_NULL_HANDLE || immersive_bg_descriptor_sets.size() <= image_index) {
+        return;
+    }
+    std::vector<VkDescriptorImageInfo> image_infos;
+    image_infos.reserve(1);
+    VkWriteDescriptorSet write = CreateWriteDescriptorSet(image_infos, *sampler, view,
+                                                        immersive_bg_descriptor_sets[image_index], 0);
+    device.GetLogical().UpdateDescriptorSets({write}, {});
 }
 
 void WindowAdaptPass::CreateDescriptorSetLayout(const Device& device) {

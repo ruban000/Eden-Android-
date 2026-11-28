@@ -26,7 +26,6 @@ struct FramebufferConfig;
 namespace Vulkan {
 
 class Device;
-class ImmersiveBackgroundPass;
 class MemoryAllocator;
 struct Frame;
 class Layer;
@@ -51,6 +50,8 @@ public:
     void SetSwapchainImageCount(size_t image_count);
 
 private:
+    void EnsureImmersiveBackgroundDescriptors(const Device& device, size_t count);
+    void UpdateImmersiveBackgroundDescriptor(const Device& device, size_t image_index, VkImageView view);
     void CreateDescriptorSetLayout(const Device& device);
     void CreatePipelineLayout(const Device& device);
     void CreateVertexShader(const Device& device);
@@ -96,8 +97,9 @@ private:
     };
     std::array<OverlayQuad, Common::OverlayPanelCount> overlays;
 
-    std::unique_ptr<ImmersiveBackgroundPass> immersive_pass;
     size_t swapchain_image_count = 3;
+    vk::DescriptorPool immersive_bg_descriptor_pool;
+    vk::DescriptorSets immersive_bg_descriptor_sets;
 };
 
 } // namespace Vulkan

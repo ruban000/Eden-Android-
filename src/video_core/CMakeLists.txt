@@ -142,6 +142,8 @@ add_library(video_core STATIC
     renderer_vulkan/present/util.h
     renderer_vulkan/present/immersive_background_pass.cpp
     renderer_vulkan/present/immersive_background_pass.h
+    renderer_vulkan/present/immersive_post_pass.cpp
+    renderer_vulkan/present/immersive_post_pass.h
     renderer_vulkan/present/window_adapt_pass.cpp
     renderer_vulkan/present/window_adapt_pass.h
     renderer_vulkan/blit_image.cpp
