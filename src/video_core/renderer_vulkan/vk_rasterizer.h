@@ -139,11 +139,6 @@ public:
                                                             u32 pixel_stride);
 
 private:
-    static constexpr const u64 NEEDS_D24[] = {
-        0x01006A800016E000ULL, // SSBU
-        0x0100E95004038000ULL, // XC2
-        0x0100A6301214E000ULL, // FE:Engage
-    };
     static constexpr size_t MAX_TEXTURES = 192;
     static constexpr size_t MAX_IMAGES = 48;
     static constexpr size_t MAX_IMAGE_VIEWS = MAX_TEXTURES + MAX_IMAGES;
@@ -239,6 +234,9 @@ private:
     boost::container::static_vector<VkSampler, MAX_TEXTURES> sampler_handles;
 
     u32 draw_counter = 0;
+    /// The depth bias last recorded: D24 emulated on a float format, and in D24 units
+    bool depth_bias_emulated_d24 = false;
+    bool depth_bias_force_unorm = false;
 };
 
 } // namespace Vulkan
