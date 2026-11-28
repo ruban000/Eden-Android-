@@ -1664,43 +1664,42 @@ void RasterizerVulkan::UpdateScissorsState(Tegra::Engines::Maxwell3D::Regs& regs
 }
 
 void RasterizerVulkan::UpdateDepthBias(Tegra::Engines::Maxwell3D::Regs& regs) {
-    if (!state_tracker.TouchDepthBias()) {
-        return;
-    }
-    float units = regs.depth_bias / 2.0f;
     const bool is_d24 = regs.zeta.format == Tegra::DepthFormat::Z24_UNORM_S8_UINT ||
                         regs.zeta.format == Tegra::DepthFormat::X8Z24_UNORM ||
                         regs.zeta.format == Tegra::DepthFormat::S8Z24_UNORM ||
                         regs.zeta.format == Tegra::DepthFormat::V8Z24_UNORM;
-
-    if (is_d24 && !device.SupportsD24DepthBuffer()) {
-        static constexpr const size_t length = sizeof(NEEDS_D24) / sizeof(NEEDS_D24[0]);
-
-        static constexpr const u64* start = NEEDS_D24;
-        static constexpr const u64* end = NEEDS_D24 + length;
-
-        const u64* it = std::find(start, end, program_id);
-
-        if (it != end) {
-            // the base formulas can be obtained from here:
-            //   https://docs.microsoft.com/en-us/windows/win32/direct3d11/d3d10-graphics-programming-guide-output-merger-stage-depth-bias
-            const double rescale_factor =
-                static_cast<double>(1ULL << (32 - 24)) / (static_cast<double>(0x1.ep+127));
-            units = static_cast<float>(static_cast<double>(units) * rescale_factor);
-        }
+    // A D24 depth buffer the host can't make is a 32-bit float one: its bias is given in D24
+    // units (the least representable value of a 24-bit UNORM), not the float format's. The other
+    // formats keep the host's own representation, which is the guest's too.
+    const bool emulated_d24 = is_d24 && !device.SupportsD24DepthBuffer();
+    const bool force_unorm = emulated_d24 && device.IsExtDepthBiasControlSupported();
+    // (A depth format change switches between them without touching the bias registers)
+    if (!state_tracker.TouchDepthBias() && force_unorm == depth_bias_force_unorm &&
+        emulated_d24 == depth_bias_emulated_d24) {
+        return;
     }
-
+    depth_bias_force_unorm = force_unorm;
+    depth_bias_emulated_d24 = emulated_d24;
+    float units = regs.depth_bias / 2.0f;
+    if (emulated_d24 && !force_unorm) {
+        // Without the extension the units are rescaled from D24 steps to the float format's:
+        // the base formulas are at
+        //   https://docs.microsoft.com/en-us/windows/win32/direct3d11/d3d10-graphics-programming-guide-output-merger-stage-depth-bias
+        const double rescale_factor =
+            static_cast<double>(1ULL << (32 - 24)) / (static_cast<double>(0x1.ep+127));
+        units = static_cast<float>(static_cast<double>(units) * rescale_factor);
+    }
     scheduler.Record([constant = units, clamp = regs.depth_bias_clamp,
-                      factor = regs.slope_scale_depth_bias, this](vk::CommandBuffer cmdbuf) {
-        if (device.IsExtDepthBiasControlSupported()) {
-            static VkDepthBiasRepresentationInfoEXT bias_info{
+                      factor = regs.slope_scale_depth_bias, force_unorm,
+                      exact = device.HasExactDepthBiasControl()](vk::CommandBuffer cmdbuf) {
+        if (force_unorm) {
+            VkDepthBiasRepresentationInfoEXT bias_info{
                 .sType = VK_STRUCTURE_TYPE_DEPTH_BIAS_REPRESENTATION_INFO_EXT,
                 .pNext = nullptr,
                 .depthBiasRepresentation =
                     VK_DEPTH_BIAS_REPRESENTATION_LEAST_REPRESENTABLE_VALUE_FORCE_UNORM_EXT,
-                .depthBiasExact = VK_FALSE,
+                .depthBiasExact = exact ? VK_TRUE : VK_FALSE,
             };
-
             cmdbuf.SetDepthBias(constant, clamp, factor, &bias_info);
         } else {
             cmdbuf.SetDepthBias(constant, clamp, factor);
