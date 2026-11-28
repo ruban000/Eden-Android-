@@ -567,6 +567,11 @@ bool GraphicsPipeline::ConfigureImpl(bool is_indexed) {
         scheduler.RequestOutsideRenderPassOperationContext();
     }
 
+    // (Any wait or submission the draw's descriptor set needs happens here, before the draw records
+    // its buffer bindings: a submission between them and the draw would lose the draw)
+    if (descriptor_set_layout && uses_descriptor_buffer) {
+        descriptor_buffer_ring.Reserve(scheduler, descriptor_buffer_layout.size);
+    }
     buffer_cache.UpdateGraphicsBuffers(is_indexed);
     buffer_cache.BindHostGeometryBuffers(is_indexed);
 

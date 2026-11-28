@@ -46,6 +46,11 @@ public:
 
     [[nodiscard]] Allocation Allocate(Scheduler& scheduler, VkDeviceSize size);
 
+    /// Makes room for a set of size bytes now, waiting on or submitting to the GPU if that takes
+    /// it, so the Allocate that follows doesn't: a draw calls it before it records its own
+    /// commands (a submission between its index and vertex buffer bindings and the draw loses it)
+    void Reserve(Scheduler& scheduler, VkDeviceSize size);
+
     [[nodiscard]] VkDescriptorBufferBindingInfoEXT BindingInfo(u32 chunk) const noexcept;
 
     [[nodiscard]] bool IsValid() const noexcept {
