@@ -6502,6 +6502,13 @@ void MainWindow::ApplyConsoleControllerMode() {
                  player.controller_type == Settings::ControllerType::LeftJoycon);
             const bool right_joycon =
                 player.controller_type == Settings::ControllerType::RightJoycon;
+            if (single) {
+                // (The player tab shows the mapping the player made, read-only)
+                auto& state = Common::GetControllerConsoleState();
+                std::scoped_lock lock{state.mutex};
+                state.joycon_own_buttons[static_cast<std::size_t>(slot)] = want.buttons;
+                state.joycon_own_analogs[static_cast<std::size_t>(slot)] = want.analogs;
+            }
             if (single && joycon_auto_sideways[static_cast<std::size_t>(slot)]) {
                 BindSidewaysJoyCon(want, right_joycon);
             } else {

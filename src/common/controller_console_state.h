@@ -88,6 +88,10 @@ struct ControllerConsoleState {
     /// Use Any Controller as Joy-Cons: each player playing as a single Joy-Con (0 no, 1 held
     /// sideways, 2 upright). Its mapping is the engine's then: the player tab can't edit it.
     std::array<int, 10> joycon_held{};
+    /// ... and the player's own mapping the Joy-Con's is made from (their profile or session
+    /// remap, before Swap A/B): the locked tab shows this one, not the arranged one
+    std::array<Settings::ButtonsRaw, 10> joycon_own_buttons{};
+    std::array<Settings::AnalogsRaw, 10> joycon_own_analogs{};
 };
 
 [[nodiscard]] inline ControllerConsoleState& GetControllerConsoleState() {

@@ -995,8 +995,9 @@ void ConfigureInputPlayer::ApplyJoyConLock() {
                 (held == 1 ? tr("P%1 plays as a sideways Joy-Con for this game")
                            : tr("P%1 plays as an upright Joy-Con for this game"))
                     .arg(player_index + 1) +
-                tr(": its controls are set automatically. Pick a controller type to set them "
-                   "yourself."));
+                tr(": your mapping below is arranged to fit it, and can't be changed while it "
+                   "does. To change it, edit your profile, or turn off Use Any Controller as "
+                   "Joy-Cons."));
         }
     }
     if (card_status) {
@@ -1670,20 +1671,39 @@ void ConfigureInputPlayer::ClearMappings() {
 }
 
 void ConfigureInputPlayer::UpdateUI() {
+    // Use Any Controller as Joy-Cons: while this player plays as a single Joy-Con, the tab shows
+    // the player's own mapping (the one the Joy-Con's is arranged from), not the arranged one
+    std::optional<Settings::ButtonsRaw> own_buttons;
+    std::optional<Settings::AnalogsRaw> own_analogs;
+    {
+        auto& state = Common::GetControllerConsoleState();
+        std::scoped_lock lock{state.mutex};
+        if (state.engine_active && player_index < state.joycon_held.size() &&
+            state.joycon_held[player_index] != 0) {
+            own_buttons = state.joycon_own_buttons[player_index];
+            own_analogs = state.joycon_own_analogs[player_index];
+        }
+    }
+    const auto button_param = [&](int button) {
+        return own_buttons ? Common::ParamPackage{(*own_buttons)[button]}
+                           : emulated_controller->GetButtonParam(button);
+    };
+    const auto stick_param = [&](int analog) {
+        return own_analogs ? Common::ParamPackage{(*own_analogs)[analog]}
+                           : emulated_controller->GetStickParam(analog);
+    };
     for (int button = 0; button < Settings::NativeButton::NumButtons; ++button) {
-        const Common::ParamPackage param = emulated_controller->GetButtonParam(button);
+        const Common::ParamPackage param = button_param(button);
         button_map[button]->setText(ButtonToText(param));
     }
 
-    const Common::ParamPackage ZL_param =
-        emulated_controller->GetButtonParam(Settings::NativeButton::ZL);
+    const Common::ParamPackage ZL_param = button_param(Settings::NativeButton::ZL);
     if (ZL_param.Has("threshold")) {
         const int button_threshold = static_cast<int>(ZL_param.Get("threshold", 0.5f) * 100.0f);
         ui->sliderZLThreshold->setValue(button_threshold);
     }
 
-    const Common::ParamPackage ZR_param =
-        emulated_controller->GetButtonParam(Settings::NativeButton::ZR);
+    const Common::ParamPackage ZR_param = button_param(Settings::NativeButton::ZR);
     if (ZR_param.Has("threshold")) {
         const int button_threshold = static_cast<int>(ZR_param.Get("threshold", 0.5f) * 100.0f);
         ui->sliderZRThreshold->setValue(button_threshold);
@@ -1695,7 +1715,7 @@ void ConfigureInputPlayer::UpdateUI() {
     }
 
     for (int analog_id = 0; analog_id < Settings::NativeAnalog::NumAnalogs; ++analog_id) {
-        const Common::ParamPackage param = emulated_controller->GetStickParam(analog_id);
+        const Common::ParamPackage param = stick_param(analog_id);
         for (int sub_button_id = 0; sub_button_id < ANALOG_SUB_BUTTONS_NUM; ++sub_button_id) {
             auto* const analog_button = analog_map_buttons[analog_id][sub_button_id];
 
