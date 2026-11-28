@@ -101,19 +101,9 @@ DescriptorBufferRing::Allocation DescriptorBufferRing::Allocate(Scheduler& sched
         return Allocation{};
     }
     const VkDeviceSize needed{Common::AlignUp(size, alignment)};
-    if (frame_reused) {
-        frame_reused = false;
-        scheduler.Wait(frame_ticks[frame_index]);
-    }
+    Reserve(scheduler, size);
     if (cursor + needed > chunk_capacity) {
-        if (chunk_cursor + 1 < chunks_per_frame) {
-            ++chunk_cursor;
-        } else {
-            LOG_DEBUG(Render_Vulkan, "Descriptor buffer frame exhausted, stalling on the GPU");
-            scheduler.Finish();
-            chunk_cursor = 0;
-            ++generation;
-        }
+        ++chunk_cursor;
         cursor = 0;
     }
     const size_t chunk{frame_index * chunks_per_frame + chunk_cursor};
@@ -126,6 +116,24 @@ DescriptorBufferRing::Allocation DescriptorBufferRing::Allocate(Scheduler& sched
         .chunk = static_cast<u32>(chunk),
         .generation = generation,
     };
+}
+
+void DescriptorBufferRing::Reserve(Scheduler& scheduler, VkDeviceSize size) {
+    if (!CanAllocate(size)) {
+        return;
+    }
+    if (frame_reused) {
+        frame_reused = false;
+        scheduler.Wait(frame_ticks[frame_index]);
+    }
+    const VkDeviceSize needed{Common::AlignUp(size, alignment)};
+    if (cursor + needed > chunk_capacity && chunk_cursor + 1 >= chunks_per_frame) {
+        LOG_DEBUG(Render_Vulkan, "Descriptor buffer frame exhausted, stalling on the GPU");
+        scheduler.Finish();
+        chunk_cursor = 0;
+        cursor = 0;
+        ++generation;
+    }
 }
 
 VkDescriptorBufferBindingInfoEXT DescriptorBufferRing::BindingInfo(u32 chunk) const noexcept {
