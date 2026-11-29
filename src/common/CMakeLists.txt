@@ -122,7 +122,6 @@ add_library(
     string_util.h
     swap.h
     thread.cpp
-    thread.h
     adpf.cpp
     adpf.h
     thread_queue_list.h
@@ -158,6 +157,11 @@ add_library(
     cpu_features.h
     net/net.h net/net.cpp
     container/unordered_map.h container/unordered_set.h)
+
+target_sources(common PUBLIC
+    FILE_SET common_modules TYPE CXX_MODULES FILES
+    thread.ixx
+    module.ixx)
 
 add_library(zbic_compression STATIC zbic_compression.cpp zbic_compression.h)
 target_link_libraries(zbic_compression PRIVATE zbic::zbic)

@@ -14,7 +14,6 @@
 
 #include "common/fiber.h"
 #include "common/polyfill_thread.h"
-#include "common/thread.h"
 #include "core/hardware_properties.h"
 
 namespace Kernel {
@@ -22,9 +21,10 @@ class KernelCore;
 }
 
 namespace Common {
-class Event;
 class Fiber;
 } // namespace Common
+
+import common;
 
 namespace Core {
 

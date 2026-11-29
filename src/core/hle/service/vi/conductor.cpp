@@ -8,7 +8,6 @@
 
 #include "common/adpf.h"
 #include "common/settings.h"
-#include "common/thread.h"
 #include "core/core.h"
 #include "core/core_timing.h"
 #include "core/hle/service/vi/conductor.h"
@@ -19,6 +18,8 @@
 constexpr auto FrameNs = std::chrono::nanoseconds{1000000000 / 60};
 
 constexpr s64 UNLOCKED_TARGET_DIVISOR = 4;
+
+import common;
 
 namespace Service::VI {
 

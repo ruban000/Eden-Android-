@@ -7,7 +7,6 @@
 #pragma once
 
 #include "common/polyfill_thread.h"
-#include "common/thread.h"
 #include "core/hle/service/kernel_helpers.h"
 #include "core/hle/service/os/event.h"
 #include "core/hle/service/os/multi_wait.h"
@@ -15,6 +14,8 @@
 namespace Core {
 class System;
 }
+
+import common;
 
 namespace Service::AM {
 

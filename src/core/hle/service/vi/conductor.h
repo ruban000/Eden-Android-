@@ -11,7 +11,6 @@
 
 #include "common/common_types.h"
 #include "common/polyfill_thread.h"
-#include "common/thread.h"
 
 #include "core/hle/service/vi/vsync_manager.h"
 
@@ -23,9 +22,7 @@ namespace Core::Timing {
 struct EventType;
 }
 
-namespace Service {
-class Event;
-}
+import common;
 
 namespace Service::VI {
 

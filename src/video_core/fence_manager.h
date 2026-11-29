@@ -17,12 +17,13 @@
 
 #include "common/common_types.h"
 #include "common/settings.h"
-#include "common/thread.h"
 #include "video_core/delayed_destruction_ring.h"
 #include "video_core/gpu.h"
 #include "video_core/host1x/host1x.h"
 #include "video_core/host1x/syncpoint_manager.h"
 #include "video_core/rasterizer_interface.h"
+
+import common;
 
 namespace VideoCommon {
 

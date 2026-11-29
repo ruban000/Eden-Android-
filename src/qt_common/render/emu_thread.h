@@ -8,7 +8,6 @@
 #include <QThread>
 #include "common/common_types.h"
 #include "common/logging.h"
-#include "common/thread.h"
 
 namespace Core {
 class System;
@@ -17,6 +16,8 @@ class System;
 namespace VideoCore {
 enum class LoadCallbackStage;
 } // namespace VideoCore
+
+import common;
 
 class EmuThread final : public QThread {
     Q_OBJECT

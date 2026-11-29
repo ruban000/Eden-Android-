@@ -16,7 +16,6 @@
 #include <QRunnable>
 #include <QString>
 
-#include "common/thread.h"
 #include "core/file_sys/registered_cache.h"
 #include "core/play_time_manager.h"
 #include "qt_common/config/uisettings.h"
@@ -33,6 +32,8 @@ namespace FileSys {
 class NCA;
 class VfsFilesystem;
 } // namespace FileSys
+
+import common;
 
 /**
  * Asynchronous worker object for populating the game list.

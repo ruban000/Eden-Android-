@@ -32,12 +32,13 @@
 #include "common/fs/path_util.h"
 #include "common/literals.h"
 #include "common/polyfill_thread.h"
-#include "common/thread.h"
 
 #include "common/logging.h"
 #include "common/settings.h"
 #include "common/string_util.h"
 #include "common/bounded_threadsafe_queue.h"
+
+import common;
 
 namespace Common::Log {
 
