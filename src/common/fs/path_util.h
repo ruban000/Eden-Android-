@@ -227,6 +227,7 @@ void SetAppDirectory(const std::string& app_directory);
  * @param eden_path EdenPath enum
  *
  * @returns The filesystem path associated with the EdenPath enum.
+ *          SetEdenPath overwrites what it refers to: copy the path to keep it.
  */
 [[nodiscard]] const std::filesystem::path& GetEdenPath(EdenPath eden_path);
 
@@ -260,6 +261,8 @@ void SetAppDirectory(const std::string& app_directory);
 /**
  * Sets a new filesystem path associated with the EdenPath enum.
  * If the filesystem object at new_path is not a directory, this function will not do anything.
+ *
+ * Not synchronized with GetEdenPath, so never call it while a game is running.
  *
  * @param eden_path EdenPath enum
  * @param new_path New filesystem path
@@ -309,7 +312,7 @@ void SetEdenPath(EdenPath eden_path, const Path& new_path) {
 
 /**
  * Gets the path of the directory specified by the #HOME environment variable.
- * If $HOME is not defined, it will attempt to query the user database in passwd instead.
+ * If $HOME is not an absolute path, it will attempt to query the user database in passwd instead.
  *
  * @returns The path of the current user's home directory.
  */

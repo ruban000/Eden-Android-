@@ -11,6 +11,7 @@ add_executable(tests
     common/fibers.cpp
     common/host_memory.cpp
     common/param_package.cpp
+    common/path_util.cpp
     common/range_map.cpp
     common/ring_buffer.cpp
     common/scratch_buffer.cpp
@@ -20,7 +21,25 @@ add_executable(tests
     core/file_sys/nca_metadata.cpp
     core/file_sys/program_metadata.cpp
     core/loader/extracted_nsp.cpp
+    core/am_process_holder.cpp
+    core/applet_manager_shutdown.cpp
+    core/am_save_data_size.cpp
+    core/kernel_fixture.cpp
+    core/kernel_fixture.h
+    core/ipc_request.cpp
+    core/ipc_request.h
+    core/service_fixture.cpp
+    core/service_fixture.h
+    core/hle_harness.cpp
+    core/general_channel.cpp
     core/internal_network/network.cpp
+    core/hid_npad_unbound.cpp
+    core/kernel_memory_block_finalize.cpp
+    core/kernel_thread_termination.cpp
+    core/service_stop.cpp
+    core/profile_manager.cpp
+    core/ssl_service.cpp
+    video_core/dump_failed_stage.cpp
     video_core/memory_tracker.cpp
     input_common/calibration_configuration_job.cpp
 )

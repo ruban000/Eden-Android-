@@ -181,6 +181,9 @@ struct System::Impl {
 
         auto static_service_s =
             system.ServiceManager().GetService<Service::PSC::Time::StaticService>("time:s", true);
+        if (!settings_service || !static_service_a || !static_service_s) {
+            return;
+        }
 
         std::shared_ptr<Service::PSC::Time::SystemClock> user_clock;
         static_service_a->GetStandardUserSystemClock(&user_clock);
@@ -275,6 +278,13 @@ struct System::Impl {
         kernel.Initialize();
     }
 
+    void InitializeServiceManager() {
+        if (!service_manager) {
+            service_manager =
+                std::make_shared<Service::SM::ServiceManager>(kernel, stop_event.get_token());
+        }
+    }
+
     SystemResultStatus SetupForApplicationProcess(System& system, Frontend::EmuWindow& emu_window) {
         host1x_core.emplace(system);
         VideoCore::CreateGPU(gpu_core, emu_window, system);
@@ -283,7 +293,7 @@ struct System::Impl {
 
         audio_core.emplace(system);
 
-        service_manager = std::make_shared<Service::SM::ServiceManager>(kernel);
+        InitializeServiceManager();
         services.emplace(service_manager, system, stop_event.get_token());
 
         is_powered_on = true;
@@ -351,6 +361,8 @@ struct System::Impl {
         SystemResultStatus init_result{SetupForApplicationProcess(system, emu_window)};
         if (init_result != SystemResultStatus::Success) {
             LOG_CRITICAL(Core, "Failed to initialize system (Error {})!", int(init_result));
+            // Before the kernel it lives in goes, not at the return.
+            process.reset();
             ShutdownMainProcess();
             return init_result;
         }
@@ -432,6 +444,15 @@ struct System::Impl {
         perf_stats.reset();
         cpu_manager.Shutdown();
         debugger.reset();
+        // A Stop before AM took its process leaves it here; no core runs AM any more.
+        applet_manager.Reset();
+        // The general channel's event lives in this session's kernel.
+        {
+            std::scoped_lock lk{general_channel_mutex};
+            general_channel.clear();
+            general_channel_event.reset();
+            general_channel_context.reset();
+        }
         kernel.Shutdown();
         stop_event = {};
         Network::RestartSocketOperations();
@@ -617,6 +638,10 @@ bool System::GetNVDECActive() {
 
 void System::InitializeDebugger() {
     impl->InitializeDebugger(*this, Settings::values.gdbstub_port.GetValue());
+}
+
+void System::InitializeServiceManager() {
+    impl->InitializeServiceManager();
 }
 
 SystemResultStatus System::Load(Frontend::EmuWindow& emu_window, const std::string& filepath,
