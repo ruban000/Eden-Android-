@@ -70,7 +70,7 @@ enum class MemOp {
 /// The user of this class updates `current_location` as appropriate.
 class IREmitter {
 public:
-    explicit IREmitter(Block& block) : block(block), insertion_point(block.instructions.end()) {}
+    explicit IREmitter(Block& block_) : block(block_), insertion_point(block_.instructions.end()) {}
 
     Block& block;
 

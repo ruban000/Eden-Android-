@@ -26,9 +26,9 @@ enum class Exception;
 struct TranslatorVisitor final {
     using instruction_return_type = bool;
 
-    explicit TranslatorVisitor(IR::Block& block, LocationDescriptor descriptor, const A32::UserConfig& conf)
-        : ir(block, descriptor, conf.arch_version)
-        , conf(conf)
+    explicit TranslatorVisitor(IR::Block& block, LocationDescriptor descriptor, const A32::UserConfig& conf_)
+        : ir(block, descriptor, conf_.arch_version)
+        , conf(conf_)
     {}
 
     A32::IREmitter ir;
@@ -69,16 +69,16 @@ struct TranslatorVisitor final {
         const Imm<12> imm12 = concatenate(i, imm3, imm8);
         if (imm12.Bits<10, 11>() == 0) {
             const u32 imm32 = [&] {
-                const u32 imm8 = imm12.Bits<0, 7>();
+                const u32 imm8_ = imm12.Bits<0, 7>();
                 switch (imm12.Bits<8, 9>()) {
                 case 0b00:
-                    return imm8;
+                    return imm8_;
                 case 0b01:
-                    return mcl::bit::replicate_element<u16, u32>(imm8);
+                    return mcl::bit::replicate_element<u16, u32>(imm8_);
                 case 0b10:
-                    return mcl::bit::replicate_element<u16, u32>(imm8 << 8);
+                    return mcl::bit::replicate_element<u16, u32>(imm8_ << 8);
                 case 0b11:
-                    return mcl::bit::replicate_element<u8, u32>(imm8);
+                    return mcl::bit::replicate_element<u8, u32>(imm8_);
                 }
                 UNREACHABLE();
             }();

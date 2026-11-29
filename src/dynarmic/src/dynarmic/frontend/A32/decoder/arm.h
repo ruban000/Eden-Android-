@@ -27,7 +27,7 @@ template<typename Visitor>
 using ArmMatcher = Decoder::Matcher<Visitor, u32>;
 
 template<typename V, typename ReturnType>
-static std::optional<ReturnType> DecodeArm(V& visitor, u32 instruction) noexcept {
+static std::optional<ReturnType> DecodeArm(V& visitor_, u32 instruction_) noexcept {
     auto const make_fast_index = [](u32 a) {
         return ((a >> 4) & 0x00F) | ((a >> 16) & 0xFF0);
     };
@@ -53,9 +53,9 @@ static std::optional<ReturnType> DecodeArm(V& visitor, u32 instruction) noexcept
         }
         return t;
     }();
-    for (auto const& e : table[make_fast_index(instruction)])
-        if ((instruction & e.mask) == e.expect)
-            return e.fn(visitor, instruction);
+    for (auto const& e : table[make_fast_index(instruction_)])
+        if ((instruction_ & e.mask) == e.expect)
+            return e.fn(visitor_, instruction_);
     return std::nullopt;
 }
 

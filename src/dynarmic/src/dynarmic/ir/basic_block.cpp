@@ -22,9 +22,9 @@
 
 namespace Dynarmic::IR {
 
-Block::Block(LocationDescriptor location) noexcept
-    : location{location}
-    , end_location{location}
+Block::Block(LocationDescriptor location_) noexcept
+    : location{location_}
+    , end_location{location_}
 {}
 
 /// Prepends a new instruction to this basic block before the insertion point,

@@ -10,12 +10,6 @@ include_directories(.)
 # Stuff in here may or may not use modules.
 set(CMAKE_CXX_SCAN_FOR_MODULES ON)
 
-# Dynarmic
-if ((ARCHITECTURE_x86_64 OR ARCHITECTURE_arm64 OR ARCHITECTURE_riscv64 OR ARCHITECTURE_loongarch64) AND NOT YUZU_STATIC_ROOM)
-    add_subdirectory(dynarmic)
-    add_library(dynarmic::dynarmic ALIAS dynarmic)
-endif()
-
 # CMake seems to only define _DEBUG on Windows
 set_property(DIRECTORY APPEND PROPERTY
     COMPILE_DEFINITIONS $<$<CONFIG:Debug>:_DEBUG> $<$<NOT:$<CONFIG:Debug>>:NDEBUG>)
@@ -300,6 +294,12 @@ endif()
 
 add_subdirectory(common)
 add_subdirectory(network)
+
+# Dynarmic (must be after common)
+if ((ARCHITECTURE_x86_64 OR ARCHITECTURE_arm64 OR ARCHITECTURE_riscv64 OR ARCHITECTURE_loongarch64) AND NOT YUZU_STATIC_ROOM)
+    add_subdirectory(dynarmic)
+    add_library(dynarmic::dynarmic ALIAS dynarmic)
+endif()
 
 if (YUZU_ROOM)
     add_subdirectory(dedicated_room)

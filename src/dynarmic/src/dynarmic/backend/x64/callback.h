@@ -35,8 +35,8 @@ public:
 class SimpleCallback final : public Callback {
 public:
     template<typename Function>
-    SimpleCallback(Function fn)
-            : fn(reinterpret_cast<void (*)()>(fn)) {}
+    SimpleCallback(Function fn_)
+            : fn(reinterpret_cast<void (*)()>(fn_)) {}
 
     using Callback::EmitCall;
 
@@ -50,8 +50,8 @@ private:
 class ArgCallback final : public Callback {
 public:
     template<typename Function>
-    ArgCallback(Function fn, u64 arg)
-            : fn(reinterpret_cast<void (*)()>(fn)), arg(arg) {}
+    ArgCallback(Function fn_, u64 arg_)
+            : fn(reinterpret_cast<void (*)()>(fn_)), arg(arg_) {}
 
     using Callback::EmitCall;
 

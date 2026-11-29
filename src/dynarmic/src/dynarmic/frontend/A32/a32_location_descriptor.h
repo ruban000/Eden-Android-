@@ -34,11 +34,11 @@ public:
     static constexpr u32 CPSR_MODE_MASK = 0x0600FE20;
     static constexpr u32 FPSCR_MODE_MASK = 0x07F70000;
 
-    LocationDescriptor(u32 arm_pc, PSR cpsr, FPSCR fpscr, bool single_stepping = false)
-            : arm_pc(arm_pc)
-            , cpsr(cpsr.Value() & CPSR_MODE_MASK)
-            , fpscr(fpscr.Value() & FPSCR_MODE_MASK)
-            , single_stepping(single_stepping) {}
+    LocationDescriptor(u32 arm_pc_, PSR cpsr_, FPSCR fpscr_, bool single_stepping_ = false)
+            : arm_pc(arm_pc_)
+            , cpsr(cpsr_.Value() & CPSR_MODE_MASK)
+            , fpscr(fpscr_.Value() & FPSCR_MODE_MASK)
+            , single_stepping(single_stepping_) {}
 
     explicit LocationDescriptor(const IR::LocationDescriptor& o) {
         arm_pc = static_cast<u32>(o.Value());

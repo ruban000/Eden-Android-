@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 /* This file is part of the dynarmic project.
  * Copyright (c) 2018 MerryMage
  * SPDX-License-Identifier: 0BSD
@@ -9,7 +12,7 @@
 
 namespace Dynarmic::Common {
 
-u8 RecipEstimate(u64 a) {
+u8 RecipEstimate(u64 param) {
     using LUT = std::array<u8, 256>;
     static constexpr u64 lut_offset = 256;
 
@@ -25,13 +28,13 @@ u8 RecipEstimate(u64 a) {
         return result;
     }();
 
-    return lut[a - lut_offset];
+    return lut[param - lut_offset];
 }
 
 /// Input is a u0.9 fixed point number. Only values in [0.25, 1.0) are valid.
 /// Output is a u0.8 fixed point number, with an implied 1 prefixed.
 /// i.e.: The output is a value in [1.0, 2.0).
-u8 RecipSqrtEstimate(u64 a) {
+u8 RecipSqrtEstimate(u64 param) {
     using LUT = std::array<u8, 512>;
 
     static const LUT lut = [] {
@@ -62,7 +65,7 @@ u8 RecipSqrtEstimate(u64 a) {
         return result;
     }();
 
-    return lut[a & 0x1FF];
+    return lut[param & 0x1FF];
 }
 
 }  // namespace Dynarmic::Common

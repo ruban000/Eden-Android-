@@ -22,9 +22,9 @@ namespace Dynarmic::A64 {
 struct TranslatorVisitor final {
     using instruction_return_type = bool;
 
-    explicit TranslatorVisitor(IR::Block& block, LocationDescriptor descriptor, A64::UserConfig const& conf)
+    explicit TranslatorVisitor(IR::Block& block, LocationDescriptor descriptor, A64::UserConfig const& conf_)
         : ir(block, descriptor)
-        , conf(conf)
+        , conf(conf_)
     {}
 
     A64::IREmitter ir;

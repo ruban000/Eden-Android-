@@ -78,7 +78,7 @@ using Terminal = std::variant<
 /// This terminal instruction conditionally executes one terminal or another depending
 /// on the run-time state of the ARM flags.
 struct If {
-    explicit If(Cond if_, LeafTerminal then_, LeafTerminal else_) : if_(if_), then_(std::move(then_)), else_(std::move(else_)) {}
+    explicit If(Cond t_if, LeafTerminal t_then, LeafTerminal t_else) : if_(t_if), then_(std::move(t_then)), else_(std::move(t_else)) {}
     Cond if_;
     LeafTerminal then_;
     LeafTerminal else_;
@@ -88,7 +88,7 @@ struct If {
 /// on the run-time state of the check bit.
 /// then_ is executed if the check bit is non-zero, otherwise else_ is executed.
 struct CheckBit {
-    explicit CheckBit(LeafTerminal then_, LeafTerminal else_) : then_(std::move(then_)), else_(std::move(else_)) {}
+    explicit CheckBit(LeafTerminal t_then, LeafTerminal t_else) : then_(std::move(t_then)), else_(std::move(t_else)) {}
     LeafTerminal then_;
     LeafTerminal else_;
 };
@@ -96,7 +96,7 @@ struct CheckBit {
 /// This terminal instruction checks if a halt was requested. If it wasn't, else_ is
 /// executed.
 struct CheckHalt {
-    explicit CheckHalt(LeafTerminal else_) : else_(std::move(else_)) {}
+    explicit CheckHalt(LeafTerminal t_else) : else_(std::move(t_else)) {}
     LeafTerminal else_;
 };
 

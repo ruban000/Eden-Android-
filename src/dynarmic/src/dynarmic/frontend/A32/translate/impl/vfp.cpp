@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright 2025 Eden Emulator Project
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 /* This file is part of the dynarmic project.
@@ -81,8 +81,8 @@ bool TranslatorVisitor::EmitVfpVectorOperation(bool sz, ExtReg d, ExtReg n, ExtR
 
 template<typename FnT>
 bool TranslatorVisitor::EmitVfpVectorOperation(bool sz, ExtReg d, ExtReg m, const FnT& fn) {
-    return EmitVfpVectorOperation(sz, d, ExtReg::S0, m, [fn](ExtReg d, ExtReg, ExtReg m) {
-        fn(d, m);
+    return EmitVfpVectorOperation(sz, d, ExtReg::S0, m, [fn](ExtReg d_, ExtReg, ExtReg m_) {
+        fn(d_, m_);
     });
 }
 
@@ -93,11 +93,11 @@ bool TranslatorVisitor::vfp_VADD(Cond cond, bool D, size_t Vn, size_t Vd, bool s
         return true;
     }
 
-    const auto d = ToExtReg(sz, Vd, D);
-    const auto n = ToExtReg(sz, Vn, N);
-    const auto m = ToExtReg(sz, Vm, M);
+    const auto d_ = ToExtReg(sz, Vd, D);
+    const auto n_ = ToExtReg(sz, Vn, N);
+    const auto m_ = ToExtReg(sz, Vm, M);
 
-    return EmitVfpVectorOperation(sz, d, n, m, [this](ExtReg d, ExtReg n, ExtReg m) {
+    return EmitVfpVectorOperation(sz, d_, n_, m_, [this](ExtReg d, ExtReg n, ExtReg m) {
         const auto reg_n = ir.GetExtendedRegister(n);
         const auto reg_m = ir.GetExtendedRegister(m);
         const auto result = ir.FPAdd(reg_n, reg_m);
@@ -112,11 +112,11 @@ bool TranslatorVisitor::vfp_VSUB(Cond cond, bool D, size_t Vn, size_t Vd, bool s
         return true;
     }
 
-    const auto d = ToExtReg(sz, Vd, D);
-    const auto n = ToExtReg(sz, Vn, N);
-    const auto m = ToExtReg(sz, Vm, M);
+    const auto d_ = ToExtReg(sz, Vd, D);
+    const auto n_ = ToExtReg(sz, Vn, N);
+    const auto m_ = ToExtReg(sz, Vm, M);
 
-    return EmitVfpVectorOperation(sz, d, n, m, [this](ExtReg d, ExtReg n, ExtReg m) {
+    return EmitVfpVectorOperation(sz, d_, n_, m_, [this](ExtReg d, ExtReg n, ExtReg m) {
         const auto reg_n = ir.GetExtendedRegister(n);
         const auto reg_m = ir.GetExtendedRegister(m);
         const auto result = ir.FPSub(reg_n, reg_m);
@@ -131,11 +131,11 @@ bool TranslatorVisitor::vfp_VMUL(Cond cond, bool D, size_t Vn, size_t Vd, bool s
         return true;
     }
 
-    const auto d = ToExtReg(sz, Vd, D);
-    const auto n = ToExtReg(sz, Vn, N);
-    const auto m = ToExtReg(sz, Vm, M);
+    const auto d_ = ToExtReg(sz, Vd, D);
+    const auto n_ = ToExtReg(sz, Vn, N);
+    const auto m_ = ToExtReg(sz, Vm, M);
 
-    return EmitVfpVectorOperation(sz, d, n, m, [this](ExtReg d, ExtReg n, ExtReg m) {
+    return EmitVfpVectorOperation(sz, d_, n_, m_, [this](ExtReg d, ExtReg n, ExtReg m) {
         const auto reg_n = ir.GetExtendedRegister(n);
         const auto reg_m = ir.GetExtendedRegister(m);
         const auto result = ir.FPMul(reg_n, reg_m);
@@ -150,11 +150,11 @@ bool TranslatorVisitor::vfp_VMLA(Cond cond, bool D, size_t Vn, size_t Vd, bool s
         return true;
     }
 
-    const auto d = ToExtReg(sz, Vd, D);
-    const auto n = ToExtReg(sz, Vn, N);
-    const auto m = ToExtReg(sz, Vm, M);
+    const auto d_ = ToExtReg(sz, Vd, D);
+    const auto n_ = ToExtReg(sz, Vn, N);
+    const auto m_ = ToExtReg(sz, Vm, M);
 
-    return EmitVfpVectorOperation(sz, d, n, m, [this](ExtReg d, ExtReg n, ExtReg m) {
+    return EmitVfpVectorOperation(sz, d_, n_, m_, [this](ExtReg d, ExtReg n, ExtReg m) {
         const auto reg_n = ir.GetExtendedRegister(n);
         const auto reg_m = ir.GetExtendedRegister(m);
         const auto reg_d = ir.GetExtendedRegister(d);
@@ -170,11 +170,11 @@ bool TranslatorVisitor::vfp_VMLS(Cond cond, bool D, size_t Vn, size_t Vd, bool s
         return true;
     }
 
-    const auto d = ToExtReg(sz, Vd, D);
-    const auto n = ToExtReg(sz, Vn, N);
-    const auto m = ToExtReg(sz, Vm, M);
+    const auto d_ = ToExtReg(sz, Vd, D);
+    const auto n_ = ToExtReg(sz, Vn, N);
+    const auto m_ = ToExtReg(sz, Vm, M);
 
-    return EmitVfpVectorOperation(sz, d, n, m, [this](ExtReg d, ExtReg n, ExtReg m) {
+    return EmitVfpVectorOperation(sz, d_, n_, m_, [this](ExtReg d, ExtReg n, ExtReg m) {
         const auto reg_n = ir.GetExtendedRegister(n);
         const auto reg_m = ir.GetExtendedRegister(m);
         const auto reg_d = ir.GetExtendedRegister(d);
@@ -190,11 +190,11 @@ bool TranslatorVisitor::vfp_VNMUL(Cond cond, bool D, size_t Vn, size_t Vd, bool 
         return true;
     }
 
-    const auto d = ToExtReg(sz, Vd, D);
-    const auto n = ToExtReg(sz, Vn, N);
-    const auto m = ToExtReg(sz, Vm, M);
+    const auto d_ = ToExtReg(sz, Vd, D);
+    const auto n_ = ToExtReg(sz, Vn, N);
+    const auto m_ = ToExtReg(sz, Vm, M);
 
-    return EmitVfpVectorOperation(sz, d, n, m, [this](ExtReg d, ExtReg n, ExtReg m) {
+    return EmitVfpVectorOperation(sz, d_, n_, m_, [this](ExtReg d, ExtReg n, ExtReg m) {
         const auto reg_n = ir.GetExtendedRegister(n);
         const auto reg_m = ir.GetExtendedRegister(m);
         const auto result = ir.FPNeg(ir.FPMul(reg_n, reg_m));
@@ -209,11 +209,11 @@ bool TranslatorVisitor::vfp_VNMLA(Cond cond, bool D, size_t Vn, size_t Vd, bool 
         return true;
     }
 
-    const auto d = ToExtReg(sz, Vd, D);
-    const auto n = ToExtReg(sz, Vn, N);
-    const auto m = ToExtReg(sz, Vm, M);
+    const auto d_ = ToExtReg(sz, Vd, D);
+    const auto n_ = ToExtReg(sz, Vn, N);
+    const auto m_ = ToExtReg(sz, Vm, M);
 
-    return EmitVfpVectorOperation(sz, d, n, m, [this](ExtReg d, ExtReg n, ExtReg m) {
+    return EmitVfpVectorOperation(sz, d_, n_, m_, [this](ExtReg d, ExtReg n, ExtReg m) {
         const auto reg_n = ir.GetExtendedRegister(n);
         const auto reg_m = ir.GetExtendedRegister(m);
         const auto reg_d = ir.GetExtendedRegister(d);
@@ -229,11 +229,11 @@ bool TranslatorVisitor::vfp_VNMLS(Cond cond, bool D, size_t Vn, size_t Vd, bool 
         return true;
     }
 
-    const auto d = ToExtReg(sz, Vd, D);
-    const auto n = ToExtReg(sz, Vn, N);
-    const auto m = ToExtReg(sz, Vm, M);
+    const auto d_ = ToExtReg(sz, Vd, D);
+    const auto n_ = ToExtReg(sz, Vn, N);
+    const auto m_ = ToExtReg(sz, Vm, M);
 
-    return EmitVfpVectorOperation(sz, d, n, m, [this](ExtReg d, ExtReg n, ExtReg m) {
+    return EmitVfpVectorOperation(sz, d_, n_, m_, [this](ExtReg d, ExtReg n, ExtReg m) {
         const auto reg_n = ir.GetExtendedRegister(n);
         const auto reg_m = ir.GetExtendedRegister(m);
         const auto reg_d = ir.GetExtendedRegister(d);
@@ -249,11 +249,11 @@ bool TranslatorVisitor::vfp_VDIV(Cond cond, bool D, size_t Vn, size_t Vd, bool s
         return true;
     }
 
-    const auto d = ToExtReg(sz, Vd, D);
-    const auto n = ToExtReg(sz, Vn, N);
-    const auto m = ToExtReg(sz, Vm, M);
+    const auto d_ = ToExtReg(sz, Vd, D);
+    const auto n_ = ToExtReg(sz, Vn, N);
+    const auto m_ = ToExtReg(sz, Vm, M);
 
-    return EmitVfpVectorOperation(sz, d, n, m, [this](ExtReg d, ExtReg n, ExtReg m) {
+    return EmitVfpVectorOperation(sz, d_, n_, m_, [this](ExtReg d, ExtReg n, ExtReg m) {
         const auto reg_n = ir.GetExtendedRegister(n);
         const auto reg_m = ir.GetExtendedRegister(m);
         const auto result = ir.FPDiv(reg_n, reg_m);
@@ -268,11 +268,11 @@ bool TranslatorVisitor::vfp_VFNMS(Cond cond, bool D, size_t Vn, size_t Vd, bool 
         return true;
     }
 
-    const auto d = ToExtReg(sz, Vd, D);
-    const auto n = ToExtReg(sz, Vn, N);
-    const auto m = ToExtReg(sz, Vm, M);
+    const auto d_ = ToExtReg(sz, Vd, D);
+    const auto n_ = ToExtReg(sz, Vn, N);
+    const auto m_ = ToExtReg(sz, Vm, M);
 
-    return EmitVfpVectorOperation(sz, d, n, m, [this](ExtReg d, ExtReg n, ExtReg m) {
+    return EmitVfpVectorOperation(sz, d_, n_, m_, [this](ExtReg d, ExtReg n, ExtReg m) {
         const auto reg_n = ir.GetExtendedRegister(n);
         const auto reg_m = ir.GetExtendedRegister(m);
         const auto reg_d = ir.GetExtendedRegister(d);
@@ -288,11 +288,11 @@ bool TranslatorVisitor::vfp_VFNMA(Cond cond, bool D, size_t Vn, size_t Vd, bool 
         return true;
     }
 
-    const auto d = ToExtReg(sz, Vd, D);
-    const auto n = ToExtReg(sz, Vn, N);
-    const auto m = ToExtReg(sz, Vm, M);
+    const auto d_ = ToExtReg(sz, Vd, D);
+    const auto n_ = ToExtReg(sz, Vn, N);
+    const auto m_ = ToExtReg(sz, Vm, M);
 
-    return EmitVfpVectorOperation(sz, d, n, m, [this](ExtReg d, ExtReg n, ExtReg m) {
+    return EmitVfpVectorOperation(sz, d_, n_, m_, [this](ExtReg d, ExtReg n, ExtReg m) {
         const auto reg_n = ir.GetExtendedRegister(n);
         const auto reg_m = ir.GetExtendedRegister(m);
         const auto reg_d = ir.GetExtendedRegister(d);
@@ -308,11 +308,11 @@ bool TranslatorVisitor::vfp_VFMA(Cond cond, bool D, size_t Vn, size_t Vd, bool s
         return true;
     }
 
-    const auto d = ToExtReg(sz, Vd, D);
-    const auto n = ToExtReg(sz, Vn, N);
-    const auto m = ToExtReg(sz, Vm, M);
+    const auto d_ = ToExtReg(sz, Vd, D);
+    const auto n_ = ToExtReg(sz, Vn, N);
+    const auto m_ = ToExtReg(sz, Vm, M);
 
-    return EmitVfpVectorOperation(sz, d, n, m, [this](ExtReg d, ExtReg n, ExtReg m) {
+    return EmitVfpVectorOperation(sz, d_, n_, m_, [this](ExtReg d, ExtReg n, ExtReg m) {
         const auto reg_n = ir.GetExtendedRegister(n);
         const auto reg_m = ir.GetExtendedRegister(m);
         const auto reg_d = ir.GetExtendedRegister(d);
@@ -328,11 +328,11 @@ bool TranslatorVisitor::vfp_VFMS(Cond cond, bool D, size_t Vn, size_t Vd, bool s
         return true;
     }
 
-    const auto d = ToExtReg(sz, Vd, D);
-    const auto n = ToExtReg(sz, Vn, N);
-    const auto m = ToExtReg(sz, Vm, M);
+    const auto d_ = ToExtReg(sz, Vd, D);
+    const auto n_ = ToExtReg(sz, Vn, N);
+    const auto m_ = ToExtReg(sz, Vm, M);
 
-    return EmitVfpVectorOperation(sz, d, n, m, [this](ExtReg d, ExtReg n, ExtReg m) {
+    return EmitVfpVectorOperation(sz, d_, n_, m_, [this](ExtReg d, ExtReg n, ExtReg m) {
         const auto reg_n = ir.GetExtendedRegister(n);
         const auto reg_m = ir.GetExtendedRegister(m);
         const auto reg_d = ir.GetExtendedRegister(d);
@@ -346,11 +346,11 @@ bool TranslatorVisitor::vfp_VFMS(Cond cond, bool D, size_t Vn, size_t Vd, bool s
 bool TranslatorVisitor::vfp_VSEL(bool D, Imm<2> cc, size_t Vn, size_t Vd, bool sz, bool N, bool M, size_t Vm) {
     const Cond cond = concatenate(cc, Imm<1>{cc.Bit<0>() != cc.Bit<1>()}, Imm<1>{0}).ZeroExtend<Cond>();
 
-    const auto d = ToExtReg(sz, Vd, D);
-    const auto n = ToExtReg(sz, Vn, N);
-    const auto m = ToExtReg(sz, Vm, M);
+    const auto d_ = ToExtReg(sz, Vd, D);
+    const auto n_ = ToExtReg(sz, Vn, N);
+    const auto m_ = ToExtReg(sz, Vm, M);
 
-    return EmitVfpVectorOperation(sz, d, n, m, [this, cond](ExtReg d, ExtReg n, ExtReg m) {
+    return EmitVfpVectorOperation(sz, d_, n_, m_, [this, cond](ExtReg d, ExtReg n, ExtReg m) {
         const auto reg_n = ir.GetExtendedRegister(n);
         const auto reg_m = ir.GetExtendedRegister(m);
         const auto result = ir.ConditionalSelect(cond, reg_n, reg_m);
@@ -361,11 +361,11 @@ bool TranslatorVisitor::vfp_VSEL(bool D, Imm<2> cc, size_t Vn, size_t Vd, bool s
 // VMAXNM.F64 <Dd>, <Dn>, <Dm>
 // VMAXNM.F32 <Sd>, <Sn>, <Sm>
 bool TranslatorVisitor::vfp_VMAXNM(bool D, size_t Vn, size_t Vd, bool sz, bool N, bool M, size_t Vm) {
-    const auto d = ToExtReg(sz, Vd, D);
-    const auto n = ToExtReg(sz, Vn, N);
-    const auto m = ToExtReg(sz, Vm, M);
+    const auto d_ = ToExtReg(sz, Vd, D);
+    const auto n_ = ToExtReg(sz, Vn, N);
+    const auto m_ = ToExtReg(sz, Vm, M);
 
-    return EmitVfpVectorOperation(sz, d, n, m, [this](ExtReg d, ExtReg n, ExtReg m) {
+    return EmitVfpVectorOperation(sz, d_, n_, m_, [this](ExtReg d, ExtReg n, ExtReg m) {
         const auto reg_n = ir.GetExtendedRegister(n);
         const auto reg_m = ir.GetExtendedRegister(m);
         const auto result = ir.FPMaxNumeric(reg_n, reg_m);
@@ -376,11 +376,11 @@ bool TranslatorVisitor::vfp_VMAXNM(bool D, size_t Vn, size_t Vd, bool sz, bool N
 // VMINNM.F64 <Dd>, <Dn>, <Dm>
 // VMINNM.F32 <Sd>, <Sn>, <Sm>
 bool TranslatorVisitor::vfp_VMINNM(bool D, size_t Vn, size_t Vd, bool sz, bool N, bool M, size_t Vm) {
-    const auto d = ToExtReg(sz, Vd, D);
-    const auto n = ToExtReg(sz, Vn, N);
-    const auto m = ToExtReg(sz, Vm, M);
+    const auto d_ = ToExtReg(sz, Vd, D);
+    const auto n_ = ToExtReg(sz, Vn, N);
+    const auto m_ = ToExtReg(sz, Vm, M);
 
-    return EmitVfpVectorOperation(sz, d, n, m, [this](ExtReg d, ExtReg n, ExtReg m) {
+    return EmitVfpVectorOperation(sz, d_, n_, m_, [this](ExtReg d, ExtReg n, ExtReg m) {
         const auto reg_n = ir.GetExtendedRegister(n);
         const auto reg_m = ir.GetExtendedRegister(m);
         const auto result = ir.FPMinNumeric(reg_n, reg_m);
@@ -722,10 +722,10 @@ bool TranslatorVisitor::vfp_VMOV_reg(Cond cond, bool D, size_t Vd, bool sz, bool
         return true;
     }
 
-    const auto d = ToExtReg(sz, Vd, D);
-    const auto m = ToExtReg(sz, Vm, M);
+    const auto d_ = ToExtReg(sz, Vd, D);
+    const auto m_ = ToExtReg(sz, Vm, M);
 
-    return EmitVfpVectorOperation(sz, d, m, [this](ExtReg d, ExtReg m) {
+    return EmitVfpVectorOperation(sz, d_, m_, [this](ExtReg d, ExtReg m) {
         ir.SetExtendedRegister(d, ir.GetExtendedRegister(m));
     });
 }
@@ -737,10 +737,10 @@ bool TranslatorVisitor::vfp_VABS(Cond cond, bool D, size_t Vd, bool sz, bool M, 
         return true;
     }
 
-    const auto d = ToExtReg(sz, Vd, D);
-    const auto m = ToExtReg(sz, Vm, M);
+    const auto d_ = ToExtReg(sz, Vd, D);
+    const auto m_ = ToExtReg(sz, Vm, M);
 
-    return EmitVfpVectorOperation(sz, d, m, [this](ExtReg d, ExtReg m) {
+    return EmitVfpVectorOperation(sz, d_, m_, [this](ExtReg d, ExtReg m) {
         const auto reg_m = ir.GetExtendedRegister(m);
         const auto result = ir.FPAbs(reg_m);
         ir.SetExtendedRegister(d, result);
@@ -754,10 +754,10 @@ bool TranslatorVisitor::vfp_VNEG(Cond cond, bool D, size_t Vd, bool sz, bool M, 
         return true;
     }
 
-    const auto d = ToExtReg(sz, Vd, D);
-    const auto m = ToExtReg(sz, Vm, M);
+    const auto d_ = ToExtReg(sz, Vd, D);
+    const auto m_ = ToExtReg(sz, Vm, M);
 
-    return EmitVfpVectorOperation(sz, d, m, [this](ExtReg d, ExtReg m) {
+    return EmitVfpVectorOperation(sz, d_, m_, [this](ExtReg d, ExtReg m) {
         const auto reg_m = ir.GetExtendedRegister(m);
         const auto result = ir.FPNeg(reg_m);
         ir.SetExtendedRegister(d, result);
@@ -771,10 +771,10 @@ bool TranslatorVisitor::vfp_VSQRT(Cond cond, bool D, size_t Vd, bool sz, bool M,
         return true;
     }
 
-    const auto d = ToExtReg(sz, Vd, D);
-    const auto m = ToExtReg(sz, Vm, M);
+    const auto d_ = ToExtReg(sz, Vd, D);
+    const auto m_ = ToExtReg(sz, Vm, M);
 
-    return EmitVfpVectorOperation(sz, d, m, [this](ExtReg d, ExtReg m) {
+    return EmitVfpVectorOperation(sz, d_, m_, [this](ExtReg d, ExtReg m) {
         const auto reg_m = ir.GetExtendedRegister(m);
         const auto result = ir.FPSqrt(reg_m);
         ir.SetExtendedRegister(d, result);
@@ -793,19 +793,19 @@ bool TranslatorVisitor::vfp_VCVTB(Cond cond, bool D, bool op, size_t Vd, bool sz
     const bool convert_from_half = !op;
     const auto rounding_mode = ir.current_location.FPSCR().RMode();
     if (convert_from_half) {
-        const auto d = ToExtReg(sz, Vd, D);
-        const auto m = ToExtReg(false, Vm, M);
+        const auto d_ = ToExtReg(sz, Vd, D);
+        const auto m_ = ToExtReg(false, Vm, M);
 
-        return EmitVfpVectorOperation(sz, d, m, [this, sz, rounding_mode](ExtReg d, ExtReg m) {
+        return EmitVfpVectorOperation(sz, d_, m_, [this, sz, rounding_mode](ExtReg d, ExtReg m) {
             const auto reg_m = ir.LeastSignificantHalf(ir.GetExtendedRegister(m));
             const auto result = sz ? IR::U32U64{ir.FPHalfToDouble(reg_m, rounding_mode)} : IR::U32U64{ir.FPHalfToSingle(reg_m, rounding_mode)};
             ir.SetExtendedRegister(d, result);
         });
     } else {
-        const auto d = ToExtReg(false, Vd, D);
-        const auto m = ToExtReg(sz, Vm, M);
+        const auto d_ = ToExtReg(false, Vd, D);
+        const auto m_ = ToExtReg(sz, Vm, M);
 
-        return EmitVfpVectorOperation(sz, d, m, [this, sz, rounding_mode](ExtReg d, ExtReg m) {
+        return EmitVfpVectorOperation(sz, d_, m_, [this, sz, rounding_mode](ExtReg d, ExtReg m) {
             const auto reg_m = ir.GetExtendedRegister(m);
             const auto result = sz ? ir.FPDoubleToHalf(reg_m, rounding_mode) : ir.FPSingleToHalf(reg_m, rounding_mode);
             ir.SetExtendedRegister(d, ir.Or(ir.And(ir.GetExtendedRegister(d), ir.Imm32(0xFFFF0000)), ir.ZeroExtendToWord(result)));
@@ -825,19 +825,19 @@ bool TranslatorVisitor::vfp_VCVTT(Cond cond, bool D, bool op, size_t Vd, bool sz
     const bool convert_from_half = !op;
     const auto rounding_mode = ir.current_location.FPSCR().RMode();
     if (convert_from_half) {
-        const auto d = ToExtReg(sz, Vd, D);
-        const auto m = ToExtReg(false, Vm, M);
+        const auto d_ = ToExtReg(sz, Vd, D);
+        const auto m_ = ToExtReg(false, Vm, M);
 
-        return EmitVfpVectorOperation(sz, d, m, [this, sz, rounding_mode](ExtReg d, ExtReg m) {
+        return EmitVfpVectorOperation(sz, d_, m_, [this, sz, rounding_mode](ExtReg d, ExtReg m) {
             const auto reg_m = ir.LeastSignificantHalf(ir.LogicalShiftRight(ir.GetExtendedRegister(m), ir.Imm8(16)));
             const auto result = sz ? IR::U32U64{ir.FPHalfToDouble(reg_m, rounding_mode)} : IR::U32U64{ir.FPHalfToSingle(reg_m, rounding_mode)};
             ir.SetExtendedRegister(d, result);
         });
     } else {
-        const auto d = ToExtReg(false, Vd, D);
-        const auto m = ToExtReg(sz, Vm, M);
+        const auto d_ = ToExtReg(false, Vd, D);
+        const auto m_ = ToExtReg(sz, Vm, M);
 
-        return EmitVfpVectorOperation(sz, d, m, [this, sz, rounding_mode](ExtReg d, ExtReg m) {
+        return EmitVfpVectorOperation(sz, d_, m_, [this, sz, rounding_mode](ExtReg d, ExtReg m) {
             const auto reg_m = ir.GetExtendedRegister(m);
             const auto result = sz ? ir.FPDoubleToHalf(reg_m, rounding_mode) : ir.FPSingleToHalf(reg_m, rounding_mode);
             ir.SetExtendedRegister(d, ir.Or(ir.And(ir.GetExtendedRegister(d), ir.Imm32(0x0000FFFF)), ir.LogicalShiftLeft(ir.ZeroExtendToWord(result), ir.Imm8(16))));
@@ -1097,10 +1097,10 @@ bool TranslatorVisitor::vfp_VRINT_rm(bool D, size_t rm, size_t Vd, bool sz, bool
     };
     const FP::RoundingMode rounding_mode = rm_lookup[rm];
 
-    const auto d = ToExtReg(sz, Vd, D);
-    const auto m = ToExtReg(sz, Vm, M);
+    const auto d_ = ToExtReg(sz, Vd, D);
+    const auto m_ = ToExtReg(sz, Vm, M);
 
-    return EmitVfpVectorOperation(sz, d, m, [this, rounding_mode](ExtReg d, ExtReg m) {
+    return EmitVfpVectorOperation(sz, d_, m_, [this, rounding_mode](ExtReg d, ExtReg m) {
         const auto reg_m = ir.GetExtendedRegister(m);
         const auto result = ir.FPRoundInt(reg_m, rounding_mode, false);
         ir.SetExtendedRegister(d, result);
@@ -1119,10 +1119,10 @@ bool TranslatorVisitor::vfp_VCVT_rm(bool D, size_t rm, size_t Vd, bool sz, bool 
     const FP::RoundingMode rounding_mode = rm_lookup[rm];
     const bool unsigned_ = !U;
 
-    const auto d = ToExtReg(false, Vd, D);
-    const auto m = ToExtReg(sz, Vm, M);
+    const auto d_ = ToExtReg(false, Vd, D);
+    const auto m_ = ToExtReg(sz, Vm, M);
 
-    return EmitVfpVectorOperation(sz, d, m, [this, rounding_mode, unsigned_](ExtReg d, ExtReg m) {
+    return EmitVfpVectorOperation(sz, d_, m_, [this, rounding_mode, unsigned_](ExtReg d, ExtReg m) {
         const auto reg_m = ir.GetExtendedRegister(m);
         const auto result = unsigned_ ? ir.FPToFixedU32(reg_m, 0, rounding_mode) : ir.FPToFixedS32(reg_m, 0, rounding_mode);
         ir.SetExtendedRegister(d, result);

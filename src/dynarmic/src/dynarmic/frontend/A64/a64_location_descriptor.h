@@ -35,8 +35,8 @@ public:
     static constexpr size_t single_stepping_bit = 57;
     static_assert((pc_mask & (u64(fpcr_mask) << fpcr_shift) & (u64(1) << single_stepping_bit)) == 0);
 
-    LocationDescriptor(u64 pc, FP::FPCR fpcr, bool single_stepping = false)
-            : pc(pc & pc_mask), fpcr(fpcr.Value() & fpcr_mask), single_stepping(single_stepping) {}
+    LocationDescriptor(u64 pc_, FP::FPCR fpcr_, bool single_stepping_ = false)
+            : pc(pc_ & pc_mask), fpcr(fpcr_.Value() & fpcr_mask), single_stepping(single_stepping_) {}
 
     explicit LocationDescriptor(const IR::LocationDescriptor& o)
             : pc(o.Value() & pc_mask)

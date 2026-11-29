@@ -32,8 +32,8 @@ enum class Reg;
 class IREmitter : public IR::IREmitter {
     IR::U64 ImmCurrentLocationDescriptor();
 public:
-    IREmitter(IR::Block& block, LocationDescriptor descriptor, ArchVersion arch_version)
-            : IR::IREmitter(block), current_location(descriptor), arch_version(arch_version) {}
+    IREmitter(IR::Block& block_, LocationDescriptor descriptor_, ArchVersion arch_version_)
+            : IR::IREmitter(block_), current_location(descriptor_), arch_version(arch_version_) {}
 
     size_t ArchVersion() const;
 

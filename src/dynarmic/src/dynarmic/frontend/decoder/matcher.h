@@ -27,9 +27,9 @@ public:
     using opcode_type = T;
     using visitor_type = V;
 
-    constexpr Matcher(T mask, T expected) noexcept
-        : mask{mask}
-        , expected{expected}
+    constexpr Matcher(T mask_, T expected_) noexcept
+        : mask{mask_}
+        , expected{expected_}
     {}
 
     constexpr Matcher(std::tuple<T, T> t) noexcept

@@ -22,6 +22,9 @@
 
 namespace Dynarmic::A32 {
 
+void TranslateArm(IR::Block& block, LocationDescriptor descriptor, const A32::UserConfig& conf);
+bool TranslateSingleArmInstruction(IR::Block& block, LocationDescriptor descriptor, u32 arm_instruction);
+
 void TranslateArm(IR::Block& block, LocationDescriptor descriptor, const A32::UserConfig& conf) {
     const bool single_step = descriptor.SingleStepping();
     TranslatorVisitor visitor{block, descriptor, conf};
