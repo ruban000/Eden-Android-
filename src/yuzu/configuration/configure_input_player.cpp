@@ -991,13 +991,18 @@ void ConfigureInputPlayer::ApplyJoyConLock() {
     if (joycon_note) {
         joycon_note->setVisible(locked);
         if (locked) {
+            // (With the option off, a Joy-Con only because the game takes no Pro Controller)
             joycon_note->setText(
                 (held == 1 ? tr("P%1 plays as a sideways Joy-Con for this game")
                            : tr("P%1 plays as an upright Joy-Con for this game"))
                     .arg(player_index + 1) +
-                tr(": your mapping below is arranged to fit it, and can't be changed while it "
-                   "does. To change it, edit your profile, or turn off Use Any Controller as "
-                   "Joy-Cons."));
+                (Settings::values.console_joycon_auto.GetValue()
+                     ? tr(": your mapping below is arranged to fit it, and can't be changed while "
+                          "it does. To change it, edit your profile, or turn off Use Any "
+                          "Controller as Joy-Cons.")
+                     : tr(", because it takes no Pro Controller: your mapping below is arranged "
+                          "to fit it, and can't be changed while it does. To change it, edit "
+                          "your profile.")));
         }
     }
     if (card_status) {
