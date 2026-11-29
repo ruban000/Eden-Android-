@@ -7,6 +7,7 @@
 #include <memory>
 #include <typeinfo>
 #include <vector>
+#include <print>
 #include <QComboBox>
 #include "common/common_types.h"
 #include "common/settings.h"
@@ -93,10 +94,15 @@ void ConfigureCpu::Setup(const ConfigurationShared::Builder& builder) {
 
 void ConfigureCpu::UpdateGroup() {
     const u32 accuracy = accuracy_combobox->currentIndex();
-    const u32 backend = backend_combobox->currentIndex();
-    // TODO(crueter): see if this works on NCE
-    ui->unsafe_group->setVisible(accuracy == (u32)Settings::CpuAccuracy::Unsafe &&
-                                 backend == (u32)Settings::CpuBackend::Dynarmic);
+
+    bool show = accuracy == (u32)Settings::CpuAccuracy::Unsafe;
+
+    if (ui->backend_group->isVisible()) {
+        const u32 backend = backend_combobox->currentIndex();
+        show = show && backend == (u32)Settings::CpuBackend::Dynarmic;
+    }
+
+    ui->unsafe_group->setVisible(show);
 }
 
 void ConfigureCpu::ApplyConfiguration() {
