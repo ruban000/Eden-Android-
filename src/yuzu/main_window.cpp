@@ -6192,6 +6192,9 @@ void MainWindow::ApplyConsoleControllerMode() {
     // it. Only a Pro Controller player is changed (and put back), never a type set by hand,
     // except P1 set to Handheld: docked there is no Handheld controller, so it plays as a Pro
     // Controller (or, with the Joy-Con option, the Joy-Cons a game takes instead) until undocked.
+    // Never a type the game refuses: without the option, a player the game would refuse (a Pro
+    // Controller where the game takes none, and no Handheld controller to play as) plays as the
+    // Joy-Cons the game takes, else it would have no controller at all.
     {
         std::optional<Core::HID::NpadStyleTag> supported;
         bool horizontal = true;
@@ -6230,15 +6233,21 @@ void MainWindow::ApplyConsoleControllerMode() {
             auto want = base;
             if (handheld_base) {
                 if (docked) {
-                    want = no_pro && joycon_auto ? joycons(Settings::ControllerType::ProController)
-                                                 : Settings::ControllerType::ProController;
+                    want = no_pro ? joycons(Settings::ControllerType::ProController)
+                                  : Settings::ControllerType::ProController;
                 }
             } else if (no_pro) {
                 const auto handheld_or_base = i == 0 && supported->handheld && !docked
                                                   ? Settings::ControllerType::Handheld
                                                   : base;
-                want = joycon_auto ? joycons(handheld_or_base) : handheld_or_base;
+                want = joycon_auto || handheld_or_base == Settings::ControllerType::ProController
+                           ? joycons(handheld_or_base)
+                           : handheld_or_base;
             }
+            // (Joy-Cons only because the game takes no Pro Controller: the hint says why)
+            const bool refused_pro = !joycon_auto && no_pro &&
+                                     want != Settings::ControllerType::ProController &&
+                                     want != Settings::ControllerType::Handheld;
             // A single Joy-Con is held as the game holds it: sideways or upright
             const bool single = want == Settings::ControllerType::RightJoycon ||
                                 want == Settings::ControllerType::LeftJoycon;
@@ -6292,15 +6301,19 @@ void MainWindow::ApplyConsoleControllerMode() {
                      : !single                                         ? "Dual Joy-Cons"
                      : sideways                                        ? "a sideways Joy-Con"
                                                                        : "an upright Joy-Con",
-                     handheld_base ? "docked: no Handheld controller"
-                                   : "the game takes no Pro Controller");
+                     refused_pro && handheld_base
+                         ? "docked: no Handheld controller, and the game takes no Pro Controller"
+                     : handheld_base ? "docked: no Handheld controller"
+                                     : "the game takes no Pro Controller");
             if (!quiet) {
-                say(as_handheld ? tr("P%1 plays as the Handheld controller").arg(i + 1)
-                    : want == Settings::ControllerType::ProController
-                        ? tr("P%1 plays as a Pro Controller").arg(i + 1)
-                    : !single  ? tr("P%1 plays as Dual Joy-Cons").arg(i + 1)
-                    : sideways ? tr("P%1 plays as a sideways Joy-Con").arg(i + 1)
-                               : tr("P%1 plays as an upright Joy-Con").arg(i + 1));
+                const QString note = as_handheld
+                                         ? tr("P%1 plays as the Handheld controller").arg(i + 1)
+                                     : want == Settings::ControllerType::ProController
+                                         ? tr("P%1 plays as a Pro Controller").arg(i + 1)
+                                     : !single  ? tr("P%1 plays as Dual Joy-Cons").arg(i + 1)
+                                     : sideways ? tr("P%1 plays as a sideways Joy-Con").arg(i + 1)
+                                                : tr("P%1 plays as an upright Joy-Con").arg(i + 1);
+                say(refused_pro ? note + tr(": the game takes no Pro Controller") : note);
             }
         }
         // (For the player tabs: a single Joy-Con's mapping is the engine's)
