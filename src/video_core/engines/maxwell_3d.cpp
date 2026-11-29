@@ -281,18 +281,34 @@ u32 Maxwell3D::ProcessShadowRam(u32 method, u32 argument) {
 }
 
 void Maxwell3D::ConsumeSinkImpl(VideoCore::Host& system) {
+    // A plain register write of the value the register already holds changes no state, so it marks
+    // nothing dirty (TotK: ~80% of millions of writes a second). Never skipped: registers whose
+    // dirty flag makes a cache read guest memory again (shader programs, descriptor pools), where a
+    // rewrite of the same address can mean "use what is there now"
+    const auto write = [&](u32 method, u32 value) {
+        if (regs.reg_array[method] == value) {
+            const auto reloads = [](u8 flag) {
+                return flag == VideoCommon::Dirty::Shaders ||
+                       flag == VideoCommon::Dirty::Descriptors;
+            };
+            if (!reloads(dirty.tables[0][method]) && !reloads(dirty.tables[1][method])) {
+                return;
+            }
+        }
+        ProcessDirtyRegisters(method, value);
+    };
     const auto control = shadow_state.shadow_ram_control;
     if (control == Regs::ShadowRamControl::Track || control == Regs::ShadowRamControl::TrackWithFilter) {
         for (auto [method, value] : method_sink) {
             shadow_state.reg_array[method] = value;
-            ProcessDirtyRegisters(method, value);
+            write(method, value);
         }
     } else if (control == Regs::ShadowRamControl::Replay) {
         for (auto [method, value] : method_sink)
-            ProcessDirtyRegisters(method, shadow_state.reg_array[method]);
+            write(method, shadow_state.reg_array[method]);
     } else {
         for (auto [method, value] : method_sink)
-            ProcessDirtyRegisters(method, value);
+            write(method, value);
     }
     method_sink.clear();
 }
