@@ -16,6 +16,7 @@
 #include "core/hle/service/server_manager.h"
 #include "core/hle/service/hid/resource_manager.h"
 #include "core/hle/service/hid/resources/hid_firmware_settings.h"
+#include "core/hle/service/sm/sm.h"
 
 namespace Service::HID {
 
@@ -71,6 +72,10 @@ public:
 };
 
 void LoopProcess(Core::System& system) {
+    if (!system.ServiceManager().WaitForService("set:sys")) {
+        return;
+    }
+
     auto server_manager = std::make_unique<ServerManager>(system);
     auto firmware_settings = std::make_shared<HidFirmwareSettings>(system);
     auto resource_manager = std::make_shared<ResourceManager>(system, firmware_settings);
