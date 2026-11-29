@@ -35,10 +35,39 @@ void DefaultControllerApplet::ReconfigureControllers(ReconfigureCallback callbac
     std::size_t num_selected_players = 0;
     std::array<bool, HID::HIDCore::available_controllers> keep_connected{};
 
+    // The console modes seat a handheld's own controls as P1's Handheld controller. Where the game
+    // won't keep it (outside single mode the Handheld controller is no player), P1's seat moves to
+    // player 1 as the best type the game takes, before any other controller is kept: else a second
+    // controller took the only seat and left P1 empty, and the game reopened the applet nonstop
+    const auto applet_mode = Settings::values.controller_applet_mode.GetValue();
+    const bool console_modes = applet_mode == Settings::AppletMode::ConsoleMode ||
+                               applet_mode == Settings::AppletMode::HandheldConsoleMode;
+    auto* const own_handheld = hid_core.GetEmulatedController(Core::HID::NpadIdType::Handheld);
+    if (console_modes && parameters.keep_controllers_connected && max_supported_players > 0 &&
+        own_handheld->IsConnected() &&
+        !(parameters.enable_single_mode && parameters.allow_handheld &&
+          !Settings::IsDockedMode())) {
+        const auto seat_type = parameters.allow_pro_controller ? NpadStyleIndex::Fullkey
+                               : parameters.allow_dual_joycons ? NpadStyleIndex::JoyconDual
+                               : parameters.allow_left_joycon  ? NpadStyleIndex::JoyconLeft
+                               : parameters.allow_right_joycon ? NpadStyleIndex::JoyconRight
+                                                               : NpadStyleIndex::None;
+        if (seat_type != NpadStyleIndex::None) {
+            auto* const player_one = hid_core.GetEmulatedControllerByIndex(0);
+            own_handheld->Disconnect();
+            player_one->SetNpadStyleIndex(seat_type);
+            player_one->Connect(true);
+            keep_connected[0] = true;
+            num_selected_players = 1;
+        }
+    }
+
     // reserve existing AND valid players before filling slots. include Handheld, but not other
     for (std::size_t index = 0; index < hid_core.available_controllers - 1; ++index) {
         const auto* controller = hid_core.GetEmulatedControllerByIndex(index);
-        if (!parameters.keep_controllers_connected || !controller->IsConnected() || num_selected_players >= max_supported_players) continue;
+        if (keep_connected[index] || !parameters.keep_controllers_connected ||
+            !controller->IsConnected() || num_selected_players >= max_supported_players)
+            continue;
 
         const auto style = controller->GetNpadStyleIndex();
         keep_connected[index] =
