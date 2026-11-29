@@ -6969,6 +6969,45 @@ void MainWindow::ApplyConsoleControllerMode() {
         }
     }
 
+    // (Probes: what the game is given, as HID has it, once per change: for automatic tests)
+    if (Common::ControllerProbes() && QtCommon::system && QtCommon::system->IsPoweredOn()) {
+        auto& hid = QtCommon::system->HIDCore();
+        const auto supported = hid.GetSupportedStyleTag();
+        std::string state = std::format("docked={} styles={:#x}", Settings::IsDockedMode() ? 1 : 0,
+                                        static_cast<u32>(supported.raw));
+        // (A player set to play that HID has off, e.g. the game disconnected it, shows "(off)")
+        const auto add = [&](const char* name, const Core::HID::EmulatedController* controller,
+                             bool entry_connected) {
+            const bool on = controller && controller->IsConnected();
+            if (on || (controller && entry_connected)) {
+                const auto style = controller->GetNpadStyleIndex();
+                using Core::HID::NpadStyleIndex;
+                const char* type = style == NpadStyleIndex::Fullkey       ? "Pro"
+                                   : style == NpadStyleIndex::Handheld    ? "Handheld"
+                                   : style == NpadStyleIndex::JoyconDual  ? "DualJoycons"
+                                   : style == NpadStyleIndex::JoyconLeft  ? "LeftJoycon"
+                                   : style == NpadStyleIndex::JoyconRight ? "RightJoycon"
+                                                                          : "Other";
+                state += std::format(" {}={}{}{}", name, type,
+                                     StyleSupported(style, supported) ? "" : "(refused)",
+                                     on ? "" : "(off)");
+            }
+        };
+        add("Handheld", hid.GetEmulatedController(Core::HID::NpadIdType::Handheld),
+            players.size() > HandheldEntry && players[HandheldEntry].connected);
+        static constexpr std::array<const char*, 8> names{"P1", "P2", "P3", "P4",
+                                                          "P5", "P6", "P7", "P8"};
+        for (std::size_t i = 0; i < names.size(); ++i) {
+            add(names[i], hid.GetEmulatedControllerByIndex(i),
+                i < players.size() && players[i].connected);
+        }
+        static std::string state_logged;
+        if (state != state_logged) {
+            LOG_INFO(Frontend, "console-mode: state {}", state);
+            state_logged = std::move(state);
+        }
+    }
+
     // The controller overlay is drawn into the presented frame (as an overlay panel): no Qt
     // window can composite over the game under gamescope
     {
