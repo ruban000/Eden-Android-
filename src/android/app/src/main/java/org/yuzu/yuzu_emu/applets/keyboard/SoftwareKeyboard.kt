@@ -54,7 +54,7 @@ object SoftwareKeyboard {
             object : Runnable {
                 override fun run() {
                     val insets = ViewCompat.getRootWindowInsets(overlayView)
-                    val isKeyboardVisible = insets!!.isVisible(WindowInsetsCompat.Type.ime())
+                    val isKeyboardVisible = insets!!.isVisible(WindowInsets.Type.ime())
                     if (isKeyboardVisible) {
                         hasKeyboardBeenShown = true
                         handler.postDelayed(this, delayMs)
