@@ -1,4 +1,3 @@
-
 // SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -15,7 +14,7 @@ import android.view.View
 import androidx.core.view.WindowInsetsCompat
 import android.view.inputmethod.InputMethodManager
 import androidx.annotation.Keep
-import androidx.core.view.ViewCompat
+import android.view.WindowInsets
 import java.io.Serializable
 import org.yuzu.yuzu_emu.NativeLibrary
 import org.yuzu.yuzu_emu.R
@@ -43,7 +42,7 @@ object SoftwareKeyboard {
         im.restartInput(overlayView)
         im.showSoftInput(overlayView, InputMethodManager.SHOW_FORCED)
 
-        // There isn't a good way to know that the IMM is dismissed, however...
+        // There isn't a good way to know that the IMM is dismissed, so summon and check every 250ms to submit inline keyboard result.
         val handler = Handler(Looper.myLooper()!!)
         val delayMs = 250L
         var hasKeyboardBeenShown = false
