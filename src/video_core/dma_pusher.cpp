@@ -122,6 +122,31 @@ void DmaPusher::ProcessCommands(std::span<const CommandHeader> commands) {
             dma_state.method_count -= max_write;
             dma_state.is_last_call = true;
             index += max_write;
+        } else if (dma_state.method_count && !dma_state.non_incrementing && !dma_increment_once &&
+                   dma_state.method >= non_puller_methods && subchannels[dma_state.subchannel]) {
+            // A run of plain register writes (no method executes) goes straight to the engine's
+            // sink, as CallMethod would put it there word by word; an executable method falls back
+            // to CallMethod
+            auto* const subchannel = subchannels[dma_state.subchannel];
+            const size_t end = (std::min)(index + dma_state.method_count, commands.size());
+            size_t run = index;
+            while (run < end &&
+                   dma_state.method + (run - index) < subchannel->execution_mask.size() &&
+                   !subchannel->execution_mask[dma_state.method + (run - index)]) {
+                subchannel->method_sink.emplace_back(u32(dma_state.method + (run - index)),
+                                                     commands[run].argument);
+                ++run;
+            }
+            if (run == index) {
+                dma_state.dma_word_offset = u32(index * sizeof(u32));
+                dma_state.is_last_call = dma_state.method_count <= 1;
+                CallMethod(commands[index].argument);
+                ++run;
+            }
+            const u32 done = u32(run - index);
+            dma_state.method += done;
+            dma_state.method_count -= done;
+            index = run;
         } else if (dma_state.method_count) {
             auto const command_header = commands[index]; //can copy
             dma_state.dma_word_offset = u32(index * sizeof(u32));
