@@ -175,8 +175,11 @@ int main(int argc, char* argv[]) {
     int result = 0;
     {
         MainWindow main_window{has_broken_vulkan, message, title};
-        // After settings have been loaded by MainWindow, apply the filter
-        main_window.show();
+        // After settings have been loaded by MainWindow, apply the filter. A game given on the
+        // command line shows the window itself once it boots (see MainWindow's constructor)
+        if (!main_window.IsWaitingForCommandLineBoot()) {
+            main_window.show();
+        }
 
         app.connect(&app, &QGuiApplication::applicationStateChanged, &main_window, &MainWindow::OnAppFocusStateChanged);
         result = app.exec();
