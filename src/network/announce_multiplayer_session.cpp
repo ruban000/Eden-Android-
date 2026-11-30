@@ -10,6 +10,9 @@ module;
 #include <future>
 #include <utility>
 #include <vector>
+#include <memory>
+#include <functional>
+#include <stop_token>
 
 #include "common/assert.h"
 

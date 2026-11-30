@@ -161,11 +161,11 @@ class RegAlloc final {
 public:
     using ArgumentInfo = std::array<Argument, IR::max_arg_count>;
 
-    explicit RegAlloc(oaknut::CodeGenerator& code, FpsrManager& fpsr_manager, std::vector<int> gpr_order, std::vector<int> fpr_order) noexcept
-        : code{code}
-        , fpsr_manager{fpsr_manager}
-        , gpr_order{gpr_order}
-        , fpr_order{fpr_order}
+    explicit RegAlloc(oaknut::CodeGenerator& code_, FpsrManager& fpsr_manager_, std::vector<int> gpr_order_, std::vector<int> fpr_order_) noexcept
+        : code{code_}
+        , fpsr_manager{fpsr_manager_}
+        , gpr_order{gpr_order_}
+        , fpr_order{fpr_order_}
     {}
 
     ArgumentInfo GetArgumentInfo(IR::Inst* inst);
@@ -341,10 +341,10 @@ private:
 };
 
 template<typename T>
-RAReg<T>::RAReg(RegAlloc& reg_alloc, RWType rw, const IR::Value& read_value, const IR::Inst* write_value)
-        : reg_alloc{reg_alloc}, rw{rw}, read_value{read_value}, write_value{write_value} {
-    if (rw != RWType::Write && !read_value.IsImmediate()) {
-        reg_alloc.ValueInfo(read_value.GetInst()).locked++;
+RAReg<T>::RAReg(RegAlloc& reg_alloc_, RWType rw_, const IR::Value& read_value_, const IR::Inst* write_value_)
+        : reg_alloc{reg_alloc_}, rw{rw_}, read_value{read_value_}, write_value{write_value_} {
+    if (rw_ != RWType::Write && !read_value_.IsImmediate()) {
+        reg_alloc_.ValueInfo(read_value_.GetInst()).locked++;
     }
 }
 

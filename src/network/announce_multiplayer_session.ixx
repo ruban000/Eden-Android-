@@ -12,13 +12,15 @@ module;
 #include <mutex>
 #include <set>
 #include <thread>
+#include <optional>
 
 export module network:session;
 
 import :room;
 import :announce_multiplayer_room;
-import common;
 import :web_result;
+
+import common;
 
 export namespace Core {
 

@@ -16,19 +16,7 @@ target_sources(web_service PUBLIC
     module.ixx)
 
 # TODO: GCC fix your nonsense!!!
-set_source_files_properties(
-    announce_room_json.cpp
-    announce_room_json.ixx
-
-    web_backend.cpp
-    web_backend.ixx
-
-    module.ixx
-
-    PROPERTIES
-    SKIP_PRECOMPILE_HEADERS ON
-)
-
+ModulePCH(web_service)
 
 create_target_directory_groups(web_service)
 target_link_libraries(web_service PRIVATE common hydro::carbon jacinth::jacinth PUBLIC network)

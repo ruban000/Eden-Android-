@@ -32,24 +32,4 @@ if (SOLARIS)
     target_link_libraries(network PRIVATE socket nsl)
 endif()
 
-# TODO: GCC fix your nonsense!!!
-set_source_files_properties(
-    announce_multiplayer_session.cpp
-    network.cpp
-    packet.cpp
-    room.cpp
-    room_member.cpp
-
-    announce_multiplayer_room.ixx
-    announce_multiplayer_session.ixx
-    network.ixx
-    packet.ixx
-    room.ixx
-    room_member.ixx
-    socket_types.ixx
-    module.ixx
-    web_result.ixx
-
-    PROPERTIES
-    SKIP_PRECOMPILE_HEADERS ON
-)
+ModulePCH(network)

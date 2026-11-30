@@ -162,10 +162,7 @@ target_sources(common PUBLIC
     thread.ixx
     module.ixx)
 
-# TODO: GCC fix your nonsense!!!
-set_source_files_properties(thread.ixx thread.cpp module.ixx PROPERTIES
-    SKIP_PRECOMPILE_HEADERS ON
-)
+ModulePCH(common)
 
 add_library(zbic_compression STATIC zbic_compression.cpp zbic_compression.h)
 target_link_libraries(zbic_compression PRIVATE zbic::zbic)

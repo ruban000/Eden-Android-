@@ -8,6 +8,8 @@ module;
 #include "common/logging.h"
 #include "enet/enet.h"
 
+#include <memory>
+
 module network;
 
 import :network;
