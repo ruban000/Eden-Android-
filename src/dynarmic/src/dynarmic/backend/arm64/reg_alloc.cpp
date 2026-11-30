@@ -593,12 +593,12 @@ HostLocInfo& RegAlloc::ValueInfo(const IR::Inst* value) {
 
     if (const auto iter = std::find_if(gprs.begin(), gprs.end(), contains_value); iter != gprs.end()) {
         return *iter;
-    } else if (const auto iter = std::find_if(fprs.begin(), fprs.end(), contains_value); iter != fprs.end()) {
-        return *iter;
+    } else if (const auto iter2 = std::find_if(fprs.begin(), fprs.end(), contains_value); iter2 != fprs.end()) {
+        return *iter2;
     } else if (contains_value(flags)) {
         return flags;
-    } else if (const auto iter = std::find_if(spills.begin(), spills.end(), contains_value); iter != spills.end()) {
-        return *iter;
+    } else if (const auto iter3 = std::find_if(spills.begin(), spills.end(), contains_value); iter3 != spills.end()) {
+        return *iter3;
     }
     UNREACHABLE();
 }
