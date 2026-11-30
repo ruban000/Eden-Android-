@@ -128,9 +128,8 @@ TEST_CASE("Kernel::KThread a finished thread's last Close waits for its process'
                                list_lock.Unlock();
                            }};
     REQUIRE(Within(5000ms, [&] { return held.load(); }));
-    REQUIRE(Within(5000ms, [&] {
-        return worker.Thread().GetState() == Kernel::ThreadState::Waiting;
-    }));
+    REQUIRE(
+        Within(5000ms, [&] { return worker.Thread().GetState() == Kernel::ThreadState::Waiting; }));
 
     // Room for a worker that did not really wait to get past the lock.
     std::this_thread::sleep_for(100ms);

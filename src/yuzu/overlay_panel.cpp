@@ -82,9 +82,9 @@ Cursor CursorOn(Common::OverlayPanel& panel, const GRenderWindow& window) {
     const qreal x = logical.x() * ratio - place.x;
     const qreal y = logical.y() * ratio - place.y;
     const bool inside = x >= 0 && y >= 0 && x < place.width && y < place.height;
-    return {QPoint(static_cast<int>(std::floor(x / scale)),
-                   static_cast<int>(std::floor(y / scale))),
-            inside};
+    return {
+        QPoint(static_cast<int>(std::floor(x / scale)), static_cast<int>(std::floor(y / scale))),
+        inside};
 }
 
 namespace Style {

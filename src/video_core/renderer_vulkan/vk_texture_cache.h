@@ -11,13 +11,13 @@
 #include "video_core/texture_cache/texture_cache_base.h"
 
 #include "shader_recompiler/shader_info.h"
+#include "video_core/delayed_destruction_ring.h"
 #include "video_core/renderer_vulkan/vk_compute_pass.h"
 #include "video_core/renderer_vulkan/vk_render_pass_cache.h"
 #include "video_core/renderer_vulkan/vk_staging_buffer_pool.h"
 #include "video_core/texture_cache/image_view_base.h"
 #include "video_core/vulkan_common/vulkan_memory_allocator.h"
 #include "video_core/vulkan_common/vulkan_wrapper.h"
-#include "video_core/delayed_destruction_ring.h"
 
 namespace Settings {
 struct ResolutionScalingInfo;
@@ -101,9 +101,8 @@ public:
     }
 
     void AccelerateImageUpload(Image&, const StagingBufferRef&,
-                               std::span<const VideoCommon::SwizzleParameters>,
-                               u32 z_src_start, u32 z_image_start, u32 z_count,
-                               std::span<const u8> slice_has_data,
+                               std::span<const VideoCommon::SwizzleParameters>, u32 z_src_start,
+                               u32 z_image_start, u32 z_count, std::span<const u8> slice_has_data,
                                bool image_already_uploaded);
 
     void SynchronizePendingGpuWrite(Image& image);

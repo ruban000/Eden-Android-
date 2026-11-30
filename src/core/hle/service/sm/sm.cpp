@@ -6,6 +6,7 @@
 
 #include <tuple>
 #include "common/assert.h"
+#include "common/result.h"
 #include "common/scope_exit.h"
 #include "core/core.h"
 #include "core/hle/kernel/k_client_port.h"
@@ -13,7 +14,6 @@
 #include "core/hle/kernel/k_port.h"
 #include "core/hle/kernel/k_scoped_resource_reservation.h"
 #include "core/hle/kernel/k_server_port.h"
-#include "common/result.h"
 #include "core/hle/kernel/k_thread.h"
 #include "core/hle/service/cmif_types.h"
 #include "core/hle/service/ipc_helpers.h"
@@ -142,7 +142,8 @@ bool ServiceManager::WaitForRegistration(std::unique_lock<std::mutex>& l,
         while (!registered() && !stop_token.stop_requested()) {
             l.unlock();
             Kernel::Svc::SleepThread(
-                kernel.System(), std::chrono::duration_cast<std::chrono::nanoseconds>(100ms).count());
+                kernel.System(),
+                std::chrono::duration_cast<std::chrono::nanoseconds>(100ms).count());
             l.lock();
         }
         return registered();

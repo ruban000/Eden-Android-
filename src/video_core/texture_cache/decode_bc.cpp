@@ -1,12 +1,12 @@
-// SPDX-FileCopyrightText: Copyright 2025 Eden Emulator Project
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // SPDX-FileCopyrightText: Copyright 2020 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <algorithm>
-#include <cstring>
 #include <array>
+#include <cstring>
 #include <span>
 #include <bc_decoder.h>
 
@@ -152,18 +152,25 @@ namespace {
 // ETC2 and EAC as the Khronos Data Format Specification describes them. Texels are numbered down
 // each column (texel x * 4 + y), and every block is big-endian.
 
-constexpr std::array<std::array<int, 2>, 8> ETC1_MODIFIERS{{
-    {2, 8}, {5, 17}, {9, 29}, {13, 42}, {18, 60}, {24, 80}, {33, 106}, {47, 183}}};
+constexpr std::array<std::array<int, 2>, 8> ETC1_MODIFIERS{
+    {{2, 8}, {5, 17}, {9, 29}, {13, 42}, {18, 60}, {24, 80}, {33, 106}, {47, 183}}};
 constexpr std::array<int, 8> ETC2_DISTANCES{3, 6, 11, 16, 23, 32, 41, 64};
-constexpr std::array<std::array<int, 8>, 16> EAC_MODIFIERS{{
-    {-3, -6, -9, -15, 2, 5, 8, 14},   {-3, -7, -10, -13, 2, 6, 9, 12},
-    {-2, -5, -8, -13, 1, 4, 7, 12},   {-2, -4, -6, -13, 1, 3, 5, 12},
-    {-3, -6, -8, -12, 2, 5, 7, 11},   {-3, -7, -9, -11, 2, 6, 8, 10},
-    {-4, -7, -8, -11, 3, 6, 7, 10},   {-3, -5, -8, -11, 2, 4, 7, 10},
-    {-2, -6, -8, -10, 1, 5, 7, 9},    {-2, -5, -8, -10, 1, 4, 7, 9},
-    {-2, -4, -8, -10, 1, 3, 7, 9},    {-2, -5, -7, -10, 1, 4, 6, 9},
-    {-3, -4, -7, -10, 2, 3, 6, 9},    {-1, -2, -3, -10, 0, 1, 2, 9},
-    {-4, -6, -8, -9, 3, 5, 7, 8},     {-3, -5, -7, -9, 2, 4, 6, 8}}};
+constexpr std::array<std::array<int, 8>, 16> EAC_MODIFIERS{{{-3, -6, -9, -15, 2, 5, 8, 14},
+                                                            {-3, -7, -10, -13, 2, 6, 9, 12},
+                                                            {-2, -5, -8, -13, 1, 4, 7, 12},
+                                                            {-2, -4, -6, -13, 1, 3, 5, 12},
+                                                            {-3, -6, -8, -12, 2, 5, 7, 11},
+                                                            {-3, -7, -9, -11, 2, 6, 8, 10},
+                                                            {-4, -7, -8, -11, 3, 6, 7, 10},
+                                                            {-3, -5, -8, -11, 2, 4, 7, 10},
+                                                            {-2, -6, -8, -10, 1, 5, 7, 9},
+                                                            {-2, -5, -8, -10, 1, 4, 7, 9},
+                                                            {-2, -4, -8, -10, 1, 3, 7, 9},
+                                                            {-2, -5, -7, -10, 1, 4, 6, 9},
+                                                            {-3, -4, -7, -10, 2, 3, 6, 9},
+                                                            {-1, -2, -3, -10, 0, 1, 2, 9},
+                                                            {-4, -6, -8, -9, 3, 5, 7, 8},
+                                                            {-3, -5, -7, -9, 2, 4, 6, 8}}};
 
 constexpr int Clamp255(int v) {
     return std::clamp(v, 0, 255);
@@ -228,16 +235,15 @@ void DecodeEtc2Rgb(const u8* b, std::array<std::array<u8, 4>, 16>& out, bool pun
         }
         if (g2 < 0 || g2 > 31) {
             // H mode
-            const std::array<int, 3> c1{
-                Extend4((b[0] >> 3) & 0xF), Extend4(((b[0] & 7) << 1) | ((b[1] >> 4) & 1)),
-                Extend4((b[1] & 8) | ((b[1] & 3) << 1) | (b[2] >> 7))};
+            const std::array<int, 3> c1{Extend4((b[0] >> 3) & 0xF),
+                                        Extend4(((b[0] & 7) << 1) | ((b[1] >> 4) & 1)),
+                                        Extend4((b[1] & 8) | ((b[1] & 3) << 1) | (b[2] >> 7))};
             const std::array<int, 3> c2{Extend4((b[2] >> 3) & 0xF),
                                         Extend4(((b[2] & 7) << 1) | (b[3] >> 7)),
                                         Extend4((b[3] >> 3) & 0xF)};
             const int v1 = (c1[0] << 16) | (c1[1] << 8) | c1[2];
             const int v2 = (c2[0] << 16) | (c2[1] << 8) | c2[2];
-            const int d =
-                ETC2_DISTANCES[(b[3] & 4) | ((b[3] & 1) << 1) | (v1 >= v2 ? 1 : 0)];
+            const int d = ETC2_DISTANCES[(b[3] & 4) | ((b[3] & 1) << 1) | (v1 >= v2 ? 1 : 0)];
             const std::array<std::array<int, 3>, 4> paint{{{c1[0] + d, c1[1] + d, c1[2] + d},
                                                            {c1[0] - d, c1[1] - d, c1[2] - d},
                                                            {c2[0] + d, c2[1] + d, c2[2] + d},
@@ -256,8 +262,8 @@ void DecodeEtc2Rgb(const u8* b, std::array<std::array<u8, 4>, 16>& out, bool pun
             // Planar mode, always opaque
             const int ro = Extend6((b[0] >> 1) & 0x3F);
             const int go = Extend7(((b[0] & 1) << 6) | ((b[1] >> 1) & 0x3F));
-            const int bo = Extend6(((b[1] & 1) << 5) | (b[2] & 0x18) | ((b[2] & 3) << 1) |
-                                   (b[3] >> 7));
+            const int bo =
+                Extend6(((b[1] & 1) << 5) | (b[2] & 0x18) | ((b[2] & 3) << 1) | (b[3] >> 7));
             const int rh = Extend6((((b[3] >> 2) & 0x1F) << 1) | (b[3] & 1));
             const int gh = Extend7(b[4] >> 1);
             const int bh = Extend6(((b[4] & 1) << 5) | (b[5] >> 3));
@@ -328,7 +334,7 @@ void DecodeEac11(const u8* b, std::array<u8, 16>& out, bool is_signed) {
         const int m = mult == 0 ? mods[idx] : mods[idx] * mult * 8;
         u8 value;
         if (is_signed) {
-            const int base = std::max(static_cast<int>(static_cast<s8>(b[0])), -127);
+            const int base = (std::max)(static_cast<int>(static_cast<s8>(b[0])), -127);
             const int v = std::clamp(base * 8 + m, -1023, 1023);
             value = static_cast<u8>(static_cast<s8>((v * 127 + (v >= 0 ? 511 : -511)) / 1023));
         } else {
@@ -353,8 +359,8 @@ void DecompressEtc2(std::span<const u8> input, std::span<u8> output, BufferImage
                                pixel_format == PixelFormat::ETC2_RGB_PTA_SRGB;
     const bool has_alpha =
         pixel_format == PixelFormat::ETC2_RGBA_UNORM || pixel_format == PixelFormat::ETC2_RGBA_SRGB;
-    const bool is_signed = pixel_format == PixelFormat::EAC_R11_SNORM ||
-                           pixel_format == PixelFormat::EAC_R11G11_SNORM;
+    const bool is_signed =
+        pixel_format == PixelFormat::EAC_R11_SNORM || pixel_format == PixelFormat::EAC_R11G11_SNORM;
     const size_t pitch = static_cast<size_t>(width) * out_bpp;
     size_t input_offset = 0;
     for (u32 slice = 0; slice < depth; ++slice) {

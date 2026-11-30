@@ -11,8 +11,8 @@
 #include <deque>
 #include <memory>
 #include <mutex>
-#include "common/container/unordered_map.h"
 #include <utility>
+#include "common/container/unordered_map.h"
 
 #include "common/assert.h"
 #include "common/common_types.h"
@@ -270,13 +270,24 @@ void QueryCacheBase<Traits>::CounterReport(GPUVAddr addr, QueryType counter_type
     u8* pointer = impl->device_memory.template GetPointer<u8>(cpu_addr);
     u8* pointer_timestamp = impl->device_memory.template GetPointer<u8>(cpu_addr + 8);
     const bool is_occlusion = counter_type == QueryType::ZPassPixelCount64;
-    if (is_occlusion) impl->pending_occlusion_reports.fetch_add(1, std::memory_order_relaxed);
-    const bool is_synced = is_fence && (Settings::IsGPUFenceBehaviorDefault() ? !Settings::IsGPULevelHigh() : !Settings::IsGPUFenceBehaviorBalanced() && !Settings::IsGPUFenceBehaviorAccurate());
-    const bool order_payload = is_synced && counter_type == QueryType::Payload && (impl->pending_visibility_completions.load(std::memory_order_acquire) != 0 || impl->pending_occlusion_reports.load(std::memory_order_acquire) != 0);
-    if (order_payload) impl->pending_visibility_completions.fetch_add(1, std::memory_order_relaxed);
-    std::function<void()> operation([this, is_synced, streamer, query_base = query, query_location, pointer, pointer_timestamp, is_occlusion, order_payload, new_query_id] {
+    if (is_occlusion)
+        impl->pending_occlusion_reports.fetch_add(1, std::memory_order_relaxed);
+    const bool is_synced = is_fence && (Settings::IsGPUFenceBehaviorDefault()
+                                            ? !Settings::IsGPULevelHigh()
+                                            : !Settings::IsGPUFenceBehaviorBalanced() &&
+                                                  !Settings::IsGPUFenceBehaviorAccurate());
+    const bool order_payload =
+        is_synced && counter_type == QueryType::Payload &&
+        (impl->pending_visibility_completions.load(std::memory_order_acquire) != 0 ||
+         impl->pending_occlusion_reports.load(std::memory_order_acquire) != 0);
+    if (order_payload)
+        impl->pending_visibility_completions.fetch_add(1, std::memory_order_relaxed);
+    std::function<void()> operation([this, is_synced, streamer, query_base = query, query_location,
+                                     pointer, pointer_timestamp, is_occlusion, order_payload,
+                                     new_query_id] {
         SCOPE_EXIT {
-            if (is_occlusion) impl->pending_occlusion_reports.fetch_sub(1, std::memory_order_release);
+            if (is_occlusion)
+                impl->pending_occlusion_reports.fetch_sub(1, std::memory_order_release);
             if (order_payload) {
                 streamer->Free(new_query_id);
                 impl->pending_visibility_completions.fetch_sub(1, std::memory_order_release);

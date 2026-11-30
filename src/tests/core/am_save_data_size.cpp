@@ -6,13 +6,13 @@
 #include <memory>
 #include <string>
 
-#include <catch2/catch_test_macros.hpp>
 #include <format>
+#include <catch2/catch_test_macros.hpp>
 
 #include "common/common_types.h"
+#include "common/result.h"
 #include "common/uuid.h"
 #include "core/file_sys/fs_save_data_types.h"
-#include "common/result.h"
 #include "core/hle/service/am/service/application_functions.h"
 #include "core/hle/service/cmif_serialization.h"
 #include "core/hle/service/service.h"

@@ -111,8 +111,8 @@ public:
     explicit DrawIndirectCountPass(const Device& device_, Scheduler& scheduler_,
                                    DescriptorPool& descriptor_pool_,
                                    ComputePassDescriptorQueue& descriptor_queue_);
-    void Run(VkBuffer count, u32 count_offset, VkBuffer records, u32 record_offset,
-             VkBuffer output, u32 first, u32 end, u32 stride, bool indexed);
+    void Run(VkBuffer count, u32 count_offset, VkBuffer records, u32 record_offset, VkBuffer output,
+             u32 first, u32 end, u32 stride, bool indexed);
 
 private:
     Scheduler& scheduler;
@@ -182,25 +182,16 @@ public:
                              ComputePassDescriptorQueue& compute_pass_descriptor_queue_);
     ~BlockLinearUnswizzle3DPass();
 
-    void Unswizzle(Image& image,
-                   const StagingBufferRef& swizzled,
-                   std::span<const VideoCommon::SwizzleParameters> swizzles,
-                   u32 z_src_start, u32 z_image_start, u32 z_count,
-                   std::span<const u8> slice_has_data,
+    void Unswizzle(Image& image, const StagingBufferRef& swizzled,
+                   std::span<const VideoCommon::SwizzleParameters> swizzles, u32 z_src_start,
+                   u32 z_image_start, u32 z_count, std::span<const u8> slice_has_data,
                    bool image_already_uploaded);
 
-    void UnswizzleChunk(
-        Image &image,
-        const BlockLinearSwizzle3DParams &params,
-        u32 blocks_x, u32 blocks_y,
-        u32 z_src, u32 z_dst, u32 z_count,
-        u32 src_buffer_byte_bias);
+    void UnswizzleChunk(Image& image, const BlockLinearSwizzle3DParams& params, u32 blocks_x,
+                        u32 blocks_y, u32 z_src, u32 z_dst, u32 z_count, u32 src_buffer_byte_bias);
 
-    void UnswizzleZeroChunk(
-        Image &image,
-        u32 blocks_x, u32 blocks_y,
-        u32 bytes_per_block,
-        u32 z_dst, u32 z_count);
+    void UnswizzleZeroChunk(Image& image, u32 blocks_x, u32 blocks_y, u32 bytes_per_block,
+                            u32 z_dst, u32 z_count);
 
 private:
     Scheduler& scheduler;

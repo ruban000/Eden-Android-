@@ -40,10 +40,10 @@ public:
         std::pair<T, bool> result;
         // Fast path: a descriptor inside one device page needs a single translation and a
         // fixed-size copy instead of the generic page walk.
-        const u8* const ptr = (gpu_addr & (Core::DEVICE_PAGESIZE - 1)) + sizeof(T) <=
-                                      Core::DEVICE_PAGESIZE
-                                  ? gpu_memory.GetPointer(gpu_addr)
-                                  : nullptr;
+        const u8* const ptr =
+            (gpu_addr & (Core::DEVICE_PAGESIZE - 1)) + sizeof(T) <= Core::DEVICE_PAGESIZE
+                ? gpu_memory.GetPointer(gpu_addr)
+                : nullptr;
         if (ptr) [[likely]] {
             std::memcpy(std::addressof(result.first), ptr, sizeof(T));
         } else {

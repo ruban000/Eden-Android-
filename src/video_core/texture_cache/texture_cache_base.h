@@ -26,13 +26,13 @@
 #include <boost/container/static_vector.hpp>
 #include <queue>
 
+#include <ranges>
 #include "common/adaptive_recursive_mutex.h"
 #include "common/common_types.h"
 #include "common/hash.h"
 #include "common/literals.h"
 #include "common/lru_cache.h"
 #include "common/steady_clock.h"
-#include <ranges>
 
 #include "accelerated_swizzle.h"
 #include "common/scratch_buffer.h"
@@ -80,9 +80,7 @@ struct AsyncDecodeContext {
     bool cancelled{}; ///< Image was deleted while decoding, discard the result
 };
 
-
 using TextureCacheGPUMap = ::Common::unordered_map<u64, std::vector<ImageId>, Common::IdentityHash<u64>>;
-
 
 class TextureCacheChannelInfo : public ChannelInfo {
 public:
@@ -475,7 +473,8 @@ private:
     /// Destroys the snapshot image of an image, if any
     void DeleteFeedbackSnapshot(ImageId image_id);
 
-    /// Cancel and discard any in-flight/pending async unswizzle or decode work for an image, without deleting the image itself.
+    /// Cancel and discard any in-flight/pending async unswizzle or decode work for an image,
+    /// without deleting the image itself.
     void CancelPendingUnswizzle(ImageId image_id);
 
     /// Remove image views references from the cache
@@ -526,14 +525,14 @@ private:
     void TickAsyncDecode();
 
     void QueueAsyncUnswizzle(Image& image, ImageId image_id);
-    void ProcessSparseTexture(Image &image, ImageId image_id);
+    void ProcessSparseTexture(Image& image, ImageId image_id);
 
     void TickAsyncUnswizzle();
     void TickAsyncUnswizzleGpu(PendingUnswizzle& task, Image& image);
     void TickAsyncUnswizzleCpu(PendingUnswizzle& task, Image& image);
     void InitSparseUnswizzleTracking(PendingUnswizzle& task, Image& image);
     void ReadSparseCoalesced(PendingUnswizzle& task, Image& image, u8* staging_base,
-                              size_t staging_base_abs_offset, size_t read_start, size_t read_end);
+                             size_t staging_base_abs_offset, size_t read_start, size_t read_end);
 
     AsyncCpuUnswizzleChunk& AcquireCpuChunk(PendingUnswizzle& task);
     void ReleaseCpuChunk(PendingUnswizzle& task);
@@ -645,7 +644,9 @@ private:
     Common::ThreadWorker texture_unswizzle_worker{
         (std::clamp)(static_cast<size_t>(std::thread::hardware_concurrency()) / 2, size_t{2},
                      size_t{4}),
-        "TextureUnswizzle", {}, Common::ThreadPlacement::Background};
+        "TextureUnswizzle",
+        {},
+        Common::ThreadPlacement::Background};
 
     boost::container::static_vector<PendingUnswizzle, MAX_ASYNC_UNSWIZZLE_TASKS> unswizzle_queue;
 

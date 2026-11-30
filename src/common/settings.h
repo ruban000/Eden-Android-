@@ -715,10 +715,6 @@ struct Values {
     SwitchableSetting<bool> emulate_bgr565{linkage, false, "emulate_bgr565",
                                             Category::RendererHacks};
 
-
-
-
-
     SwitchableSetting<bool> use_asynchronous_shaders{linkage, false, "use_asynchronous_shaders",
                                                      Category::RendererHacks};
 
@@ -727,10 +723,8 @@ struct Values {
     SwitchableSetting<bool> async_texture_unswizzle{linkage, true, "async_texture_unswizzle",
                                                     Category::RendererHacks};
 
-    SwitchableSetting<DescriptorMaxCount, true> mp4_hack{linkage,
-                                                        DescriptorMaxCount::Count512,
-                                                        "mp4_hack",
-                                                        Category::RendererHacks};
+    SwitchableSetting<DescriptorMaxCount, true> mp4_hack{linkage, DescriptorMaxCount::Count512,
+                                                         "mp4_hack", Category::RendererHacks};
 
     SwitchableSetting<ExtendedDynamicState> dyna_state{linkage,
 #if defined(__ANDROID__)
@@ -760,7 +754,7 @@ struct Values {
                                                        "vertex_input_dynamic_state", Category::RendererExtensions};
 
     Setting<bool> enable_descriptor_buffer{linkage, false, "enable_descriptor_buffer",
-                                          Category::RendererExtensions};
+                                           Category::RendererExtensions};
 
     Setting<bool> renderer_debug{linkage, false, "debug", Category::RendererDebug};
     Setting<bool> renderer_shader_feedback{linkage, false, "shader_feedback",

@@ -25,8 +25,8 @@ struct HostTranslateInfo {
     bool support_position_varyings{}; ///< True when position varyings may be rebuilt from FragCoord
     bool support_geometry_varyings{}; ///< True when a generated geometry shader may hand the
                                       ///< fragment shader the vertices' varyings (no barycentrics)
-    bool support_pointer_windows{}; ///< True when global memory reached through loaded pointers
-                                    ///< can be emulated with host-managed storage buffer windows
+    bool support_pointer_windows{};   ///< True when global memory reached through loaded pointers
+                                      ///< can be emulated with host-managed storage buffer windows
     u32 max_descriptor_set_uniform_buffers{};
     u32 max_descriptor_set_uniform_buffers_dynamic{};
     u32 max_descriptor_set_storage_buffers{};

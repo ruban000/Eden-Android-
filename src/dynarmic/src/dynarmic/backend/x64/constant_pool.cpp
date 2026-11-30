@@ -6,11 +6,13 @@
  * SPDX-License-Identifier: 0BSD
  */
 
-#include <cstring>
+#include "dynarmic/backend/x64/constant_pool.h"
+
 #include <cassert>
+#include <cstring>
+
 #include "common/assert.h"
 #include "dynarmic/backend/x64/block_of_code.h"
-#include "dynarmic/backend/x64/constant_pool.h"
 
 namespace Dynarmic::Backend::X64 {
 

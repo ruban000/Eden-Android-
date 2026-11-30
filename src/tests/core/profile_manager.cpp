@@ -11,8 +11,8 @@
 #include <unistd.h>
 #endif
 
-#include <catch2/catch_test_macros.hpp>
 #include <format>
+#include <catch2/catch_test_macros.hpp>
 
 #include "common/fs/path_util.h"
 #include "core/hle/service/acc/profile_manager.h"

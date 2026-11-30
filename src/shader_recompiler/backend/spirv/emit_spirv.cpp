@@ -645,7 +645,7 @@ Id EmitContext::DefineStorageAccess(IR::Opcode opcode, u32 binding) {
         break;
     }
     const u32 alignment{profile.support_descriptor_aliasing ? width
-                                                            : std::min(width, u32{sizeof(u32)})};
+                                                            : (std::min)(width, u32{sizeof(u32)})};
     const Id native{OpLabel()};
     const Id lookup{OpLabel()};
     const Id end_lookup{OpLabel()};
@@ -671,8 +671,7 @@ Id EmitContext::DefineStorageAccess(IR::Opcode opcode, u32 binding) {
                           u32{sizeof(StorageBufferAddress)})};
     large_storage_buffer_address = OpCompositeExtract(U64, entry, 0U);
     const Id size{OpCompositeExtract(U64, entry, 1U)};
-    const Id has_address{
-        OpINotEqual(U1, large_storage_buffer_address, Constant(U64, u64{0}))};
+    const Id has_address{OpINotEqual(U1, large_storage_buffer_address, Constant(U64, u64{0}))};
     OpSelectionMerge(end_lookup, spv::SelectionControlMask::MaskNone);
     OpBranchConditional(has_address, bounds, end_lookup);
     AddLabel(bounds);

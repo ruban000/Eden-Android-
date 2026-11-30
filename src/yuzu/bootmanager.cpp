@@ -48,13 +48,13 @@
 #include <QOpenGLContext>
 #endif
 
+#include "common/frontend/framebuffer_layout.h"
+#include "common/frontend/graphics_context.h"
 #include "common/scm_rev.h"
 #include "common/settings.h"
 #include "common/settings_input.h"
 #include "core/core.h"
 #include "core/cpu_manager.h"
-#include "common/frontend/framebuffer_layout.h"
-#include "common/frontend/graphics_context.h"
 #include "input_common/drivers/keyboard.h"
 #include "input_common/drivers/mouse.h"
 #include "input_common/drivers/tas_input.h"

@@ -29,7 +29,8 @@ void main() {
     bool enabled = id >= first && id - first < current;
     uint words = 4 + indexed;
     for (uint word = 0; word < words; ++word) {
-        output_data[8 + id * words + word] = enabled ? records[record_offset + (id - first) * stride + word] : 0;
+        output_data[8 + id * words + word] =
+            enabled ? records[record_offset + (id - first) * stride + word] : 0;
     }
     if (id != 0) {
         return;

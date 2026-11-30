@@ -63,7 +63,7 @@ void SwizzleImpl(std::span<u8> output, std::span<const u8> input, u32 width, u32
     const u32 x_shift = GOB_SIZE_SHIFT + block_height + block_depth;
 
     if constexpr (BYTES_PER_PIXEL == 1 || BYTES_PER_PIXEL == 2 || BYTES_PER_PIXEL == 4 ||
-                 BYTES_PER_PIXEL == 8 || BYTES_PER_PIXEL == 16) {
+                  BYTES_PER_PIXEL == 8 || BYTES_PER_PIXEL == 16) {
         static constexpr u32 RUN_BYTES = 16;
         static constexpr u32 PIXELS_PER_RUN = RUN_BYTES / BYTES_PER_PIXEL;
 
@@ -217,7 +217,8 @@ void SwizzleSubrectImpl(std::span<u8> output, std::span<const u8> input, u32 wid
 template <bool TO_LINEAR>
 void Swizzle(std::span<u8> output, std::span<const u8> input, u32 bytes_per_pixel, u32 width,
              u32 height, u32 depth, u32 block_height, u32 block_depth, u32 stride_alignment) {
-// This is quite ugly and has duplicate code but I want to make sure this is an actual speedup on stuff like SteamDeck
+// This is quite ugly and has duplicate code but I want to make sure this is an actual speedup on
+// stuff like SteamDeck
 #if defined(ARCHITECTURE_x86_64)
     if constexpr (!TO_LINEAR) {
         switch (bytes_per_pixel) {
@@ -227,7 +228,8 @@ void Swizzle(std::span<u8> output, std::span<const u8> input, u32 bytes_per_pixe
         case 8:
         case 16:
             // This needs more testing but in my benchmarks this is roughly 1.5x faster than master
-            // A check for AVX-512 could be possible but my CPU doesn't support it so no way to test it
+            // A check for AVX-512 could be possible but my CPU doesn't support it so no way to test
+            // it
             if (Common::g_cpu_caps.avx2) {
                 UnswizzleGobPermuteAVX2(output, input, bytes_per_pixel, width, height, depth,
                                         block_height, block_depth, stride_alignment);

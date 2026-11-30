@@ -165,8 +165,7 @@ public:
      * System and is destroyed after KernelCore::Shutdown, where the last reference to a port
      * unregisters itself from an object container the kernel has already destroyed.
      */
-    void StartModule(void (*loop_process)(Core::System&),
-                     std::span<const std::string_view> names);
+    void StartModule(void (*loop_process)(Core::System&), std::span<const std::string_view> names);
 
     /// A session onto the service registered as @p name, the handler sm: would hand a guest.
     [[nodiscard]] SessionId OpenNamed(std::string_view name, SessionKind kind);

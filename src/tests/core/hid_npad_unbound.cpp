@@ -8,11 +8,11 @@
 
 #include "common/common_types.h"
 #include "core/core.h"
+#include "core/hle/service/hid/resources/applet_resource.h"
+#include "core/hle/service/hid/resources/npad/npad.h"
 #include "core/hle/service/kernel_helpers.h"
 #include "hid_core/frontend/emulated_controller.h"
 #include "hid_core/hid_core.h"
-#include "core/hle/service/hid/resources/applet_resource.h"
-#include "core/hle/service/hid/resources/npad/npad.h"
 #include "tests/core/kernel_fixture.h"
 
 // HID marks an applet's resource assigned before the npad binds its controllers, and a

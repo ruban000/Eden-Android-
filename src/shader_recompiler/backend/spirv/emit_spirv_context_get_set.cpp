@@ -630,7 +630,8 @@ Id EmitHostViewport(EmitContext& ctx) {
     if (!ctx.profile.unified_descriptor_binding) {
         throw NotImplementedException("SPIR-V Instruction");
     }
-    // Host viewport 0 is the first entry of the per-draw table (see DRAW_TABLE_HOST_VIEWPORT_OFFSET)
+    // Host viewport 0 is the first entry of the per-draw table (see
+    // DRAW_TABLE_HOST_VIEWPORT_OFFSET)
     const Id table_pointer{ctx.OpAccessChain(
         ctx.TypePointer(spv::StorageClass::PushConstant, ctx.U64), ctx.rescaling_push_constants,
         ctx.Const(ctx.pointer_windows_table_member_index))};

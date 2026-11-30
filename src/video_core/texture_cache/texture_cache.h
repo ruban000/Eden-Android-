@@ -7,13 +7,13 @@
 #pragma once
 
 #include <algorithm>
-#include <limits>
-#include <optional>
 #include <bit>
 #include <condition_variable>
 #include <cstring>
-#include "common/container/unordered_map.h"
+#include <limits>
+#include <optional>
 #include <boost/container/small_vector.hpp>
+#include "common/container/unordered_map.h"
 
 #include "common/alignment.h"
 #include "common/settings.h"
@@ -23,11 +23,11 @@
 #include "video_core/engines/kepler_compute.h"
 #include "video_core/guest_memory.h"
 #include "video_core/host1x/gpu_device_memory_manager.h"
+#include "video_core/texture_cache/accelerated_swizzle.h"
 #include "video_core/texture_cache/image_view_base.h"
 #include "video_core/texture_cache/samples_helper.h"
 #include "video_core/texture_cache/texture_cache_base.h"
 #include "video_core/texture_cache/util.h"
-#include "video_core/texture_cache/accelerated_swizzle.h"
 #include "video_core/textures/decoders.h"
 
 namespace VideoCommon {
@@ -149,7 +149,6 @@ void TextureCache<P>::RunGarbageCollector() {
         lru_cache.ForEachItemBelowResumable(frame_tick - ticks_to_destroy, Cleanup);
     }
 }
-
 
 template <class P>
 void TextureCache<P>::TickFrame() {
@@ -803,13 +802,13 @@ void TextureCache<P>::DownloadMemory(DAddr cpu_addr, size_t size) {
     boost::container::small_vector<ImageId, 16> region_images;
     ForEachImageInRegion(cpu_addr, size,
                          [this, &images, &region_images](ImageId image_id, ImageBase& image) {
-        region_images.push_back(image_id);
-        if (!IsDownloadable(image)) {
-            return;
-        }
-        image.flags &= ~ImageFlagBits::GpuModified;
-        images.push_back(image_id);
-    });
+                             region_images.push_back(image_id);
+                             if (!IsDownloadable(image)) {
+                                 return;
+                             }
+                             image.flags &= ~ImageFlagBits::GpuModified;
+                             images.push_back(image_id);
+                         });
     // Reactive flushing: lift CPU read protection only once the data has been written back.
     const auto reconcile_region = [this, &images, &region_images] {
         for (const ImageId image_id : images) {
@@ -1469,8 +1468,7 @@ void TextureCache<P>::RefreshContents(Image& image, ImageId image_id) {
     if (True(image.flags & ImageFlagBits::SparseUpload)) {
         if (!async_unswizzle) {
             ProcessSparseTexture(image, image_id);
-        }
-        else {
+        } else {
             QueueAsyncUnswizzle(image, image_id);
         }
         return;
@@ -1865,8 +1863,7 @@ void TextureCache<P>::TickAsyncUnswizzle() {
 
         // The front texture keeps the queue until it is done, so textures appear one after another
         // instead of all at once when the last one finishes
-    } while (!unswizzle_queue.empty() &&
-             Common::SteadyClock::Now() < frame_deadline);
+    } while (!unswizzle_queue.empty() && Common::SteadyClock::Now() < frame_deadline);
 }
 
 template <class P>
@@ -1900,10 +1897,9 @@ void TextureCache<P>::InitSparseUnswizzleTracking(PendingUnswizzle& task, Image&
         for (u32 g_start = 0; g_start < depth; g_start += group_slices) {
             const u32 g_end = (std::min)(g_start + group_slices, depth);
             const u64 group_abs_start = image.slice_offsets[g_start];
-            const u64 group_abs_end =
-                (g_end < image.slice_offsets.size())
-                    ? static_cast<u64>(image.slice_offsets[g_end])
-                    : group_abs_start + group_byte_size;
+            const u64 group_abs_end = (g_end < image.slice_offsets.size())
+                                          ? static_cast<u64>(image.slice_offsets[g_end])
+                                          : group_abs_start + group_byte_size;
 
             while (seg_idx < task.sparse_segments.size()) {
                 const auto& [seg_gpu_addr, seg_size] = task.sparse_segments[seg_idx];
@@ -1921,7 +1917,8 @@ void TextureCache<P>::InitSparseUnswizzleTracking(PendingUnswizzle& task, Image&
                 const auto& [seg_gpu_addr, seg_size] = task.sparse_segments[probe];
                 const u64 seg_start = seg_gpu_addr - image.gpu_addr;
                 const u64 seg_end = seg_start + seg_size;
-                if (seg_start >= group_abs_end) break;
+                if (seg_start >= group_abs_end)
+                    break;
                 if (seg_end > group_abs_start && seg_start < group_abs_end) {
                     group_has_data = true;
                     break;
@@ -1950,8 +1947,8 @@ void TextureCache<P>::InitSparseUnswizzleTracking(PendingUnswizzle& task, Image&
         if (first_populated < last_populated_excl) {
             const u32 group_slices_align = (std::max)(1u << task.swizzle_block_depth, 1u);
             task.active_z_start = (first_populated / group_slices_align) * group_slices_align;
-            task.active_z_end = (std::min)(
-                Common::AlignUp(last_populated_excl, group_slices_align), total_slices_init);
+            task.active_z_end = (std::min)(Common::AlignUp(last_populated_excl, group_slices_align),
+                                           total_slices_init);
         } else {
             task.active_z_start = 0;
             task.active_z_end = 0;
@@ -1961,8 +1958,8 @@ void TextureCache<P>::InitSparseUnswizzleTracking(PendingUnswizzle& task, Image&
 
 template <class P>
 void TextureCache<P>::ReadSparseCoalesced(PendingUnswizzle& task, Image& image, u8* staging_base,
-                                           size_t staging_base_abs_offset, size_t read_start,
-                                           size_t read_end) {
+                                          size_t staging_base_abs_offset, size_t read_start,
+                                          size_t read_end) {
     // This needs tuning as its just a number I pulled from out of nowhere
     const size_t max_gap_for_batch = 4096;
 
@@ -1973,8 +1970,13 @@ void TextureCache<P>::ReadSparseCoalesced(PendingUnswizzle& task, Image& image, 
         const size_t seg_abs_start = static_cast<size_t>(seg_gpu_addr - image.gpu_addr);
         const size_t seg_abs_end = seg_abs_start + seg_size;
 
-        if (seg_abs_end <= read_start) { ++task.segment_scan_cursor; continue; }
-        if (seg_abs_start >= read_end) { break; }
+        if (seg_abs_end <= read_start) {
+            ++task.segment_scan_cursor;
+            continue;
+        }
+        if (seg_abs_start >= read_end) {
+            break;
+        }
 
         const size_t ol_abs_start = (std::max)(seg_abs_start, read_start);
 
@@ -1986,11 +1988,16 @@ void TextureCache<P>::ReadSparseCoalesced(PendingUnswizzle& task, Image& image, 
             const size_t next_seg_abs_start = static_cast<size_t>(next_seg_addr - image.gpu_addr);
             const size_t next_seg_abs_end = next_seg_abs_start + next_seg_size;
 
-            if (next_seg_abs_start >= read_end) break;
-            if (next_seg_abs_end <= read_start) { ++batch_cursor; continue; }
+            if (next_seg_abs_start >= read_end)
+                break;
+            if (next_seg_abs_end <= read_start) {
+                ++batch_cursor;
+                continue;
+            }
 
             const size_t gap = next_seg_abs_start - batch_abs_end;
-            if (gap > max_gap_for_batch) break;
+            if (gap > max_gap_for_batch)
+                break;
 
             batch_abs_end = (std::min)(next_seg_abs_end, read_end);
             ++batch_cursor;
@@ -2006,10 +2013,11 @@ void TextureCache<P>::ReadSparseCoalesced(PendingUnswizzle& task, Image& image, 
         }
         zero_cursor = batch_abs_end;
 
-        gpu_memory->ReadBlockUnsafe(image.gpu_addr + ol_abs_start, staging_base + buffer_ol_rel_start,
-                                    batch_size);
+        gpu_memory->ReadBlockUnsafe(image.gpu_addr + ol_abs_start,
+                                    staging_base + buffer_ol_rel_start, batch_size);
 
-        if (seg_abs_end > read_end) break;
+        if (seg_abs_end > read_end)
+            break;
         task.segment_scan_cursor = batch_cursor;
     }
     if (zero_cursor < read_end) {
@@ -2037,18 +2045,23 @@ void TextureCache<P>::TickAsyncUnswizzleGpu(PendingUnswizzle& task, Image& image
         size_t max_batch_size = task.total_size;
         {
             const u32 batch_slices = (async_unswizzle_slices_per_batch == 0)
-                ? (task.active_z_end - task.active_z_start)
-                : async_unswizzle_slices_per_batch;
+                                         ? (task.active_z_end - task.active_z_start)
+                                         : async_unswizzle_slices_per_batch;
 
             size_t calculated_max = 0;
-            for (u32 z = task.active_z_start; z < task.active_z_end; z += (std::max)(batch_slices, 1u)) {
-                const u32 z_want_init = (std::min)(z + (std::max)(batch_slices, 1u), task.active_z_end);
+            for (u32 z = task.active_z_start; z < task.active_z_end;
+                 z += (std::max)(batch_slices, 1u)) {
+                const u32 z_want_init =
+                    (std::min)(z + (std::max)(batch_slices, 1u), task.active_z_end);
                 const u32 z_count_init = z_want_init - z;
 
                 const size_t group_off = (z < image.slice_offsets.size())
-                    ? static_cast<size_t>(image.slice_offsets[z]) : 0;
-                const size_t group_end = (z + z_count_init < image.slice_offsets.size())
-                    ? static_cast<size_t>(image.slice_offsets[z + z_count_init]) : task.total_size;
+                                             ? static_cast<size_t>(image.slice_offsets[z])
+                                             : 0;
+                const size_t group_end =
+                    (z + z_count_init < image.slice_offsets.size())
+                        ? static_cast<size_t>(image.slice_offsets[z + z_count_init])
+                        : task.total_size;
 
                 calculated_max = (std::max)(calculated_max, group_end - group_off);
             }
@@ -2060,8 +2073,7 @@ void TextureCache<P>::TickAsyncUnswizzleGpu(PendingUnswizzle& task, Image& image
             }
 
             if (task.active_z_start > 0 && task.active_z_start < image.slice_offsets.size()) {
-                task.current_offset =
-                    static_cast<size_t>(image.slice_offsets[task.active_z_start]);
+                task.current_offset = static_cast<size_t>(image.slice_offsets[task.active_z_start]);
                 task.last_submitted_slice = task.active_z_start;
             }
             task.current_batch_start_byte = task.current_offset;
@@ -2076,12 +2088,13 @@ void TextureCache<P>::TickAsyncUnswizzleGpu(PendingUnswizzle& task, Image& image
     }
 
     const size_t active_end_byte = (task.active_z_end < image.slice_offsets.size())
-                                       ? static_cast<size_t>(image.slice_offsets[task.active_z_end]) : task.total_size;
+                                       ? static_cast<size_t>(image.slice_offsets[task.active_z_end])
+                                       : task.total_size;
 
     const u32 total_slices = image.info.size.depth;
     const u32 effective_end = (async_unswizzle_slices_per_batch == 0 && task.is_sparse)
-        ? task.active_z_end
-        : total_slices;
+                                  ? task.active_z_end
+                                  : total_slices;
     const u32 batch =
         (async_unswizzle_slices_per_batch == 0 ? effective_end : async_unswizzle_slices_per_batch);
 
@@ -2089,14 +2102,13 @@ void TextureCache<P>::TickAsyncUnswizzleGpu(PendingUnswizzle& task, Image& image
     const u32 z_want = (std::min)(z_start + batch, effective_end);
 
     const size_t current_group_end_byte = (z_want < image.slice_offsets.size())
-                                            ? static_cast<size_t>(image.slice_offsets[z_want])
-                                            : active_end_byte;
+                                              ? static_cast<size_t>(image.slice_offsets[z_want])
+                                              : active_end_byte;
 
     if (task.current_offset < active_end_byte) {
-        const size_t batch_capacity_end_byte = (std::min)(
-            task.current_batch_start_byte + task.staging_buffer.mapped_span.size(),
-            (std::min)(active_end_byte, current_group_end_byte)
-        );
+        const size_t batch_capacity_end_byte =
+            (std::min)(task.current_batch_start_byte + task.staging_buffer.mapped_span.size(),
+                       (std::min)(active_end_byte, current_group_end_byte));
 
         if (task.current_offset < batch_capacity_end_byte) {
             const size_t remaining = batch_capacity_end_byte - task.current_offset;
@@ -2105,15 +2117,15 @@ void TextureCache<P>::TickAsyncUnswizzleGpu(PendingUnswizzle& task, Image& image
             u8* const staging_base = task.staging_buffer.mapped_span.data();
 
             const size_t read_start = task.current_offset;
-            const size_t read_end   = read_start + copy_amount;
+            const size_t read_end = read_start + copy_amount;
 
             if (task.is_sparse) {
                 ReadSparseCoalesced(task, image, staging_base, task.current_batch_start_byte,
                                     read_start, read_end);
             } else {
-                gpu_memory->ReadBlockUnsafe(image.gpu_addr + read_start,
-                                            staging_base + (read_start - task.current_batch_start_byte),
-                                            copy_amount);
+                gpu_memory->ReadBlockUnsafe(
+                    image.gpu_addr + read_start,
+                    staging_base + (read_start - task.current_batch_start_byte), copy_amount);
             }
             task.current_offset += copy_amount;
         }
@@ -2122,20 +2134,16 @@ void TextureCache<P>::TickAsyncUnswizzleGpu(PendingUnswizzle& task, Image& image
     const bool is_final_batch = task.current_offset >= active_end_byte;
 
     const std::span<const u8> sparse_hint =
-        task.is_sparse ? std::span<const u8>(task.slice_has_data)
-                       : std::span<const u8>{};
+        task.is_sparse ? std::span<const u8>(task.slice_has_data) : std::span<const u8>{};
 
     if (task.current_offset >= current_group_end_byte && z_want > z_start) {
         const u32 z_count = z_want - z_start;
-        const u32 z_src   = z_start;
+        const u32 z_src = z_start;
         const u32 z_image = z_src; // + 0 for full tasks
         const bool image_already_uploaded = task.already_uploaded;
 
-        runtime.AccelerateImageUpload(image, task.staging_buffer,
-                                      task.upload_swizzles,
-                                      z_src, z_image, z_count,
-                                      sparse_hint,
-                                      image_already_uploaded);
+        runtime.AccelerateImageUpload(image, task.staging_buffer, task.upload_swizzles, z_src,
+                                      z_image, z_count, sparse_hint, image_already_uploaded);
         task.already_uploaded = true;
 
         task.last_submitted_slice = z_want;
@@ -2178,23 +2186,24 @@ void TextureCache<P>::TickAsyncUnswizzleCpu(PendingUnswizzle& task, Image& image
         task.last_submitted_slice = 0;
 
         const u32 total_slices_init = info.size.depth;
-        const auto sp = VideoCommon::Accelerated::MakeBlockLinearSwizzle3DParams(
-            uploads[0], task.info);
+        const auto sp =
+            VideoCommon::Accelerated::MakeBlockLinearSwizzle3DParams(uploads[0], task.info);
         task.swizzled_slice_size = sp.slice_size;
         task.swizzle_block_depth = sp.block_depth;
 
         InitSparseUnswizzleTracking(task, image);
 
         const u32 batch_slices = (async_unswizzle_slices_per_batch == 0)
-            ? (task.active_z_end - task.active_z_start)
-            : async_unswizzle_slices_per_batch;
+                                     ? (task.active_z_end - task.active_z_start)
+                                     : async_unswizzle_slices_per_batch;
 
         size_t calculated_max = 0;
         const u32 group_slices = (std::min)(1u << task.swizzle_block_depth, total_slices_init);
 
-        // Complicated but I'd rather size the staging buffer to the slices we found rather than the whole texture
-        // Not every machine has 32GB of ram
-        for (u32 z = task.active_z_start; z < task.active_z_end; z += (std::max)(batch_slices, 1u)) {
+        // Complicated but I'd rather size the staging buffer to the slices we found rather than the
+        // whole texture Not every machine has 32GB of ram
+        for (u32 z = task.active_z_start; z < task.active_z_end;
+             z += (std::max)(batch_slices, 1u)) {
             const u32 z_want_init = (std::min)(z + (std::max)(batch_slices, 1u), task.active_z_end);
             const u32 z_count_init = z_want_init - z;
 
@@ -2203,9 +2212,12 @@ void TextureCache<P>::TickAsyncUnswizzleCpu(PendingUnswizzle& task, Image& image
             const u32 z_group_count = (std::min)(z_group_end, total_slices_init) - z_group_start;
 
             const size_t group_off = (z_group_start < image.slice_offsets.size())
-                ? static_cast<size_t>(image.slice_offsets[z_group_start]) : 0;
-            const size_t group_end = (z_group_start + z_group_count < image.slice_offsets.size())
-                ? static_cast<size_t>(image.slice_offsets[z_group_start + z_group_count]) : task.total_size;
+                                         ? static_cast<size_t>(image.slice_offsets[z_group_start])
+                                         : 0;
+            const size_t group_end =
+                (z_group_start + z_group_count < image.slice_offsets.size())
+                    ? static_cast<size_t>(image.slice_offsets[z_group_start + z_group_count])
+                    : task.total_size;
 
             calculated_max = (std::max)(calculated_max, group_end - group_off);
         }
@@ -2230,11 +2242,10 @@ void TextureCache<P>::TickAsyncUnswizzleCpu(PendingUnswizzle& task, Image& image
 
     const u32 total_slices = image.info.size.depth;
     const u32 effective_end = (async_unswizzle_slices_per_batch == 0 && task.is_sparse)
-        ? task.active_z_end
-        : total_slices;
-    const u32 batch = (async_unswizzle_slices_per_batch == 0)
-        ? effective_end
-        : async_unswizzle_slices_per_batch;
+                                  ? task.active_z_end
+                                  : total_slices;
+    const u32 batch =
+        (async_unswizzle_slices_per_batch == 0) ? effective_end : async_unswizzle_slices_per_batch;
 
     const u32 z_src = task.last_submitted_slice;
     const u32 z_want = (std::min)(z_src + batch, effective_end);
@@ -2250,9 +2261,12 @@ void TextureCache<P>::TickAsyncUnswizzleCpu(PendingUnswizzle& task, Image& image
         const u32 z_group_count = (std::min)(z_group_end_excl, total_slices) - z_group_start;
 
         current_group_off = (z_group_start < image.slice_offsets.size())
-            ? static_cast<size_t>(image.slice_offsets[z_group_start]) : 0;
-        current_group_end = (z_group_start + z_group_count < image.slice_offsets.size())
-            ? static_cast<size_t>(image.slice_offsets[z_group_start + z_group_count]) : task.total_size;
+                                ? static_cast<size_t>(image.slice_offsets[z_group_start])
+                                : 0;
+        current_group_end =
+            (z_group_start + z_group_count < image.slice_offsets.size())
+                ? static_cast<size_t>(image.slice_offsets[z_group_start + z_group_count])
+                : task.total_size;
     } else {
         current_group_off = task.total_size;
         current_group_end = task.total_size;
@@ -2272,14 +2286,15 @@ void TextureCache<P>::TickAsyncUnswizzleCpu(PendingUnswizzle& task, Image& image
         if (task.is_sparse) {
             ReadSparseCoalesced(task, image, staging_base, current_group_off, read_start, read_end);
         } else {
-            gpu_memory->ReadBlockUnsafe(image.gpu_addr + read_start, staging_base + buffer_offset_start,
-                                        copy_amount);
+            gpu_memory->ReadBlockUnsafe(image.gpu_addr + read_start,
+                                        staging_base + buffer_offset_start, copy_amount);
         }
         task.current_offset += copy_amount;
     }
 
     const size_t active_end_byte = (task.active_z_end < image.slice_offsets.size())
-        ? static_cast<size_t>(image.slice_offsets[task.active_z_end]) : task.total_size;
+                                       ? static_cast<size_t>(image.slice_offsets[task.active_z_end])
+                                       : task.total_size;
     const bool is_final_batch = task.current_offset >= active_end_byte;
     const bool batch_ready = task.current_offset >= current_group_end;
 
@@ -2302,7 +2317,8 @@ void TextureCache<P>::TickAsyncUnswizzleCpu(PendingUnswizzle& task, Image& image
         const u32 aligned_height = Common::AlignUp(image.info.size.height, 4u);
 
         if (!any_data) {
-            // I had no choice but to do this otherwise the area around the data within the texture will be filled with uninitialized junk from VRAM
+            // I had no choice but to do this otherwise the area around the data within the texture
+            // will be filled with uninitialized junk from VRAM
             const size_t upload_size = static_cast<size_t>(z_count_current) * task.bytes_per_slice;
             auto upload_staging = runtime.UploadStagingBuffer(upload_size);
             std::memset(upload_staging.mapped_span.data(), 0, upload_size);
@@ -2332,16 +2348,21 @@ void TextureCache<P>::TickAsyncUnswizzleCpu(PendingUnswizzle& task, Image& image
             const u32 z_group_end_excl = Common::AlignUp(z_src + z_count_current, group_slices);
             const u32 z_group_count = (std::min)(z_group_end_excl, total_slices) - z_group_start;
 
-            const size_t group_guest_off = (z_group_start < image.slice_offsets.size())
-                ? static_cast<size_t>(image.slice_offsets[z_group_start]) : 0;
-            const size_t group_guest_end = (z_group_start + z_group_count < image.slice_offsets.size())
-                ? static_cast<size_t>(image.slice_offsets[z_group_start + z_group_count]) : task.total_size;
+            const size_t group_guest_off =
+                (z_group_start < image.slice_offsets.size())
+                    ? static_cast<size_t>(image.slice_offsets[z_group_start])
+                    : 0;
+            const size_t group_guest_end =
+                (z_group_start + z_group_count < image.slice_offsets.size())
+                    ? static_cast<size_t>(image.slice_offsets[z_group_start + z_group_count])
+                    : task.total_size;
             const size_t group_guest_size = group_guest_end - group_guest_off;
 
             const u8* const staging_base = task.staging_buffer.mapped_span.data();
             std::span<const u8> swizzled_batch(staging_base, group_guest_size);
 
-            const size_t group_linear_size = static_cast<size_t>(z_group_count) * task.bytes_per_slice;
+            const size_t group_linear_size =
+                static_cast<size_t>(z_group_count) * task.bytes_per_slice;
 
             task.cpu_job_in_flight = true;
             AsyncCpuUnswizzleChunk* const chunk = &AcquireCpuChunk(task);
@@ -2364,9 +2385,10 @@ void TextureCache<P>::TickAsyncUnswizzleCpu(PendingUnswizzle& task, Image& image
             }
 
             const size_t worker_count = texture_unswizzle_worker.NumWorkers();
-            const size_t groups_per_job = subranges.empty()
-                ? size_t{1}
-                : (std::max)(size_t{1}, Common::DivCeil(subranges.size(), worker_count));
+            const size_t groups_per_job =
+                subranges.empty()
+                    ? size_t{1}
+                    : (std::max)(size_t{1}, Common::DivCeil(subranges.size(), worker_count));
 
             boost::container::small_vector<std::pair<u32, u32>, 32> jobs;
             for (size_t i = 0; i < subranges.size(); i += groups_per_job) {
@@ -2379,28 +2401,33 @@ void TextureCache<P>::TickAsyncUnswizzleCpu(PendingUnswizzle& task, Image& image
             chunk->jobs_pending.store(jobs.size(), std::memory_order_relaxed);
 
             for (const auto& [sub_start, sub_count] : jobs) {
-                const size_t sub_guest_off = (z_group_start + sub_start < image.slice_offsets.size())
-                    ? static_cast<size_t>(image.slice_offsets[z_group_start + sub_start]) - group_guest_off
-                    : (static_cast<size_t>(sub_start) * task.bytes_per_slice);
+                const size_t sub_guest_off =
+                    (z_group_start + sub_start < image.slice_offsets.size())
+                        ? static_cast<size_t>(image.slice_offsets[z_group_start + sub_start]) -
+                              group_guest_off
+                        : (static_cast<size_t>(sub_start) * task.bytes_per_slice);
                 const size_t sub_guest_end =
                     (z_group_start + sub_start + sub_count < image.slice_offsets.size())
-                        ? static_cast<size_t>(image.slice_offsets[z_group_start + sub_start + sub_count]) -
+                        ? static_cast<size_t>(
+                              image.slice_offsets[z_group_start + sub_start + sub_count]) -
                               group_guest_off
                         : group_guest_size;
                 const size_t sub_guest_size = sub_guest_end - sub_guest_off;
 
                 const size_t sub_linear_off = static_cast<size_t>(sub_start) * task.bytes_per_slice;
-                const size_t sub_linear_size = static_cast<size_t>(sub_count) * task.bytes_per_slice;
+                const size_t sub_linear_size =
+                    static_cast<size_t>(sub_count) * task.bytes_per_slice;
 
                 const u8* const swizzled_base = swizzled_batch.data();
                 u8* const linear_base = chunk->linear_staging.mapped_span.data();
 
                 texture_unswizzle_worker.QueueWork(
-                    [chunk, swizzled_base, sub_guest_off, sub_guest_size, linear_base, sub_linear_off,
-                     sub_linear_size, bytes_per_block = task.bytes_per_block,
+                    [chunk, swizzled_base, sub_guest_off, sub_guest_size, linear_base,
+                     sub_linear_off, sub_linear_size, bytes_per_block = task.bytes_per_block,
                      num_tiles = task.cpu_num_tiles, sub_count, block = task.cpu_block,
                      stride_alignment = task.cpu_stride_alignment]() mutable {
-                        std::span<const u8> job_swizzled(swizzled_base + sub_guest_off, sub_guest_size);
+                        std::span<const u8> job_swizzled(swizzled_base + sub_guest_off,
+                                                         sub_guest_size);
                         std::span<u8> job_linear(linear_base + sub_linear_off, sub_linear_size);
                         UnswizzleTexture(job_linear, job_swizzled, bytes_per_block, num_tiles.width,
                                          num_tiles.height, sub_count, block.height, block.depth,
@@ -2456,8 +2483,7 @@ void TextureCache<P>::TickAsyncUnswizzleCpu(PendingUnswizzle& task, Image& image
 }
 
 template <class P>
-TextureCache<P>::AsyncCpuUnswizzleChunk& TextureCache<P>::AcquireCpuChunk(
-    PendingUnswizzle& task) {
+TextureCache<P>::AsyncCpuUnswizzleChunk& TextureCache<P>::AcquireCpuChunk(PendingUnswizzle& task) {
     if (!task.cpu_chunk_slot) {
         const auto it = std::ranges::find(cpu_chunk_slot_used, false);
         ASSERT_MSG(it != cpu_chunk_slot_used.end(),
@@ -3350,12 +3376,11 @@ void TextureCache<P>::CancelPendingUnswizzle(ImageId image_id) {
             ReleaseCpuChunk(task);
         }
     }
-    unswizzle_queue.erase(
-        std::remove_if(unswizzle_queue.begin(), unswizzle_queue.end(),
-                        [image_id](const PendingUnswizzle& task) {
-                            return task.image_id == image_id;
-                        }),
-        unswizzle_queue.end());
+    unswizzle_queue.erase(std::remove_if(unswizzle_queue.begin(), unswizzle_queue.end(),
+                                         [image_id](const PendingUnswizzle& task) {
+                                             return task.image_id == image_id;
+                                         }),
+                          unswizzle_queue.end());
 }
 
 template <class P>
@@ -3479,9 +3504,8 @@ void TextureCache<P>::ClearStaleBufferViews(TextureCacheChannelInfo& channel) {
         return std::ranges::binary_search(stale, image_view_id);
     };
     std::erase_if(channel.buffer_view_ids, is_stale);
-    std::erase_if(channel.image_views, [&is_stale](const auto& entry) {
-        return is_stale(entry.second);
-    });
+    std::erase_if(channel.image_views,
+                  [&is_stale](const auto& entry) { return is_stale(entry.second); });
     for (const ImageViewId image_view_id : stale) {
         sentenced_image_view.Push(std::move(slot_image_views[image_view_id]));
         slot_image_views.erase(image_view_id);
@@ -3497,8 +3521,8 @@ void TextureCache<P>::ClearStaleBufferViews(TextureCacheChannelInfo& channel) {
         }
         has_deleted_images = true;
     }
-    LOG_INFO(HW_GPU, "Texture-buffer views: {} freed, {} kept, next cleanup above {}",
-             stale.size(), channel.buffer_view_ids.size(), channel.buffer_view_limit);
+    LOG_INFO(HW_GPU, "Texture-buffer views: {} freed, {} kept, next cleanup above {}", stale.size(),
+             channel.buffer_view_ids.size(), channel.buffer_view_limit);
 }
 
 template <class P>

@@ -11,8 +11,8 @@
 #include <boost/container/static_vector.hpp>
 
 #include "common/common_types.h"
-#include "core/hle/ipc.h"
 #include "common/result.h"
+#include "core/hle/ipc.h"
 
 namespace TestKernel {
 

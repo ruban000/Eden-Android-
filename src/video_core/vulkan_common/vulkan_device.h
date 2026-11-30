@@ -81,7 +81,6 @@ VK_DEFINE_HANDLE(VmaAllocator)
     FEATURE(KHR, WorkgroupMemoryExplicitLayout, WORKGROUP_MEMORY_EXPLICIT_LAYOUT,                  \
             workgroup_memory_explicit_layout)
 
-
 // Define miscellaneous extensions which may be used by the implementation here.
 #define FOR_EACH_VK_EXTENSION(EXTENSION)                                                           \
     EXTENSION(EXT, ASTC_DECODE_MODE, astc_decode_mode)                                             \
@@ -354,7 +353,8 @@ public:
     }
 
     u32 GetMaxDrawIndirectCount() const {
-        return extensions.draw_indirect_count ? properties.properties.limits.maxDrawIndirectCount : 0;
+        return extensions.draw_indirect_count ? properties.properties.limits.maxDrawIndirectCount
+                                              : 0;
     }
 
     std::array<u32, 3> GetMaxComputeWorkGroupCount() const {
@@ -367,18 +367,18 @@ public:
         return properties.properties.limits.maxPushConstantsSize;
     }
 
-#define FN_MAX_LIMIT_LIST \
-    FN_MAX_LIMIT_ELEM(ImageDimension2D) \
-    FN_MAX_LIMIT_ELEM(ComputeSharedMemorySize) \
-    FN_MAX_LIMIT_ELEM(PerStageDescriptorSampledImages) \
-    FN_MAX_LIMIT_ELEM(PerStageResources) \
-    FN_MAX_LIMIT_ELEM(DescriptorSetSamplers) \
-    FN_MAX_LIMIT_ELEM(DescriptorSetUniformBuffers) \
-    FN_MAX_LIMIT_ELEM(DescriptorSetUniformBuffersDynamic) \
-    FN_MAX_LIMIT_ELEM(DescriptorSetStorageBuffers) \
-    FN_MAX_LIMIT_ELEM(DescriptorSetStorageBuffersDynamic) \
-    FN_MAX_LIMIT_ELEM(DescriptorSetSampledImages) \
-    FN_MAX_LIMIT_ELEM(DescriptorSetStorageImages) \
+#define FN_MAX_LIMIT_LIST                                                                          \
+    FN_MAX_LIMIT_ELEM(ImageDimension2D)                                                            \
+    FN_MAX_LIMIT_ELEM(ComputeSharedMemorySize)                                                     \
+    FN_MAX_LIMIT_ELEM(PerStageDescriptorSampledImages)                                             \
+    FN_MAX_LIMIT_ELEM(PerStageResources)                                                           \
+    FN_MAX_LIMIT_ELEM(DescriptorSetSamplers)                                                       \
+    FN_MAX_LIMIT_ELEM(DescriptorSetUniformBuffers)                                                 \
+    FN_MAX_LIMIT_ELEM(DescriptorSetUniformBuffersDynamic)                                          \
+    FN_MAX_LIMIT_ELEM(DescriptorSetStorageBuffers)                                                 \
+    FN_MAX_LIMIT_ELEM(DescriptorSetStorageBuffersDynamic)                                          \
+    FN_MAX_LIMIT_ELEM(DescriptorSetSampledImages)                                                  \
+    FN_MAX_LIMIT_ELEM(DescriptorSetStorageImages)                                                  \
     FN_MAX_LIMIT_ELEM(DescriptorSetInputAttachments)
 #define FN_MAX_LIMIT_ELEM(name) \
     u32 GetMax##name() const { return properties.properties.limits.max##name; }

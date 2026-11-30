@@ -1397,8 +1397,10 @@ void DecompressBlock(ivec3 coord) {
                 // 8 bits of the interpolation (ASTC spec C.2.19)
                 const uvec4 e0 = endpoints0[local_partition];
                 const uvec4 e1 = endpoints1[local_partition];
-                const uvec4 C0 = is_srgb != 0u ? ((e0 << 8u) | uvec4(0x80u)) : ReplicateByteTo16(e0);
-                const uvec4 C1 = is_srgb != 0u ? ((e1 << 8u) | uvec4(0x80u)) : ReplicateByteTo16(e1);
+                const uvec4 C0 =
+                    is_srgb != 0u ? ((e0 << 8u) | uvec4(0x80u)) : ReplicateByteTo16(e0);
+                const uvec4 C1 =
+                    is_srgb != 0u ? ((e1 << 8u) | uvec4(0x80u)) : ReplicateByteTo16(e1);
                 const uvec4 C = (C0 * (uvec4(64) - weight_vec) + C1 * weight_vec + uvec4(32)) / 64u;
                 p = vec4(C >> 8u) / 255.0f;
             }
