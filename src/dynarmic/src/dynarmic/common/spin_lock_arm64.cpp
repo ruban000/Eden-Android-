@@ -10,6 +10,7 @@
 
 #include "dynarmic/backend/arm64/abi.h"
 #include "dynarmic/common/spin_lock.h"
+#include "dynarmic/common/spin_lock_arm64.h"
 
 namespace Dynarmic {
 
