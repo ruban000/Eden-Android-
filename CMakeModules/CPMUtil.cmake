@@ -1202,6 +1202,22 @@ function(AddCIPackage)
         set(pkgname ${platname}-${archname})
     endif()
 
+    # FFmpeg 8.x CI packages are tagged v<version> and keep the older package names
+    # (android-x86_64, macos-universal, mingw-arm64, windows-arm64). The hashes stay keyed by
+    # pkgname; only the tag and the file name change.
+    set(ARTIFACT_TAG "${ARTIFACT_VERSION}")
+    set(artifact_pkgname "${pkgname}")
+    if (ARTIFACT_REPO STREQUAL "crueter-ci/FFmpeg" AND ARTIFACT_VERSION MATCHES "^[0-8]\\.")
+        set(ARTIFACT_TAG "v${ARTIFACT_VERSION}")
+        if (platname STREQUAL "macos")
+            set(artifact_pkgname macos-universal)
+        elseif (platname STREQUAL "android" AND archname STREQUAL "amd64")
+            set(artifact_pkgname android-x86_64)
+        elseif (archname STREQUAL "aarch64" AND platname MATCHES "^(mingw|windows)$")
+            set(artifact_pkgname ${platname}-arm64)
+        endif()
+    endif()
+
     if(DEFINED pkgname)
         if (NOT "${PKG_ARGS_HASHES}" STREQUAL "")
             string(JSON pkg_hash GET "${PKG_ARGS_HASHES}" "${pkgname}")
@@ -1213,11 +1229,11 @@ function(AddCIPackage)
             message(FATAL_ERROR "CI package ${ARTIFACT_NAME} does not define a sha512sum hash map.")
         endif()
 
-        set(ARTIFACT "${ARTIFACT_NAME}-${pkgname}-${ARTIFACT_VERSION}.${ARTIFACT_EXT}")
+        set(ARTIFACT "${ARTIFACT_NAME}-${artifact_pkgname}-${ARTIFACT_VERSION}.${ARTIFACT_EXT}")
         AddPackage(
             NAME ${ARTIFACT_PACKAGE}
             REPO ${ARTIFACT_REPO}
-            VERSION ${ARTIFACT_VERSION}
+            VERSION ${ARTIFACT_TAG}
             ARTIFACT ${ARTIFACT}
             CUSTOM_KEY "${ARTIFACT_VERSION}-${pkgname}"
             HASH ${pkg_hash}

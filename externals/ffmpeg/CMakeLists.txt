@@ -179,7 +179,12 @@ elseif (MANAGARM)
 endif()
 
 if (YUZU_USE_BUNDLED_FFMPEG)
-    AddJsonPackage(ffmpeg-ci)
+    # Windows keeps FFmpeg 8.1: GPU video decoding fails there with the 9.x packages
+    if (WIN32)
+        AddJsonPackage(ffmpeg-ci-windows)
+    else()
+        AddJsonPackage(ffmpeg-ci)
+    endif()
 
     set(FFmpeg_INCLUDE_DIR
         "${FFmpeg_SOURCE_DIR}/include;${FFmpeg_HWACCEL_INCLUDE_DIRS}"
