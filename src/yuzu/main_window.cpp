@@ -774,6 +774,45 @@ private:
 
 } // Anonymous namespace
 
+namespace {
+
+/// Whether the command line names a game to boot, read as Core::ParseLaunchParams reads it
+/// (which can only run once: getopt keeps its position in a global)
+bool HasCommandLineGame(const QStringList& args) {
+    static const QStringList takes_value{QStringLiteral("-c"), QStringLiteral("--config"),
+                                         QStringLiteral("-m"), QStringLiteral("--multiplayer"),
+                                         QStringLiteral("-u"), QStringLiteral("--user"),
+                                         QStringLiteral("-p"), QStringLiteral("--program"),
+                                         QStringLiteral("-x"), QStringLiteral("--filter")};
+    for (qsizetype i = 1; i < args.size(); ++i) {
+        const QString& arg = args[i];
+        if (arg == QStringLiteral("--game") || arg.startsWith(QStringLiteral("--game="))) {
+            return true;
+        }
+        if (arg.startsWith(QStringLiteral("--"))) {
+            i += takes_value.contains(arg) ? 1 : 0;
+            continue;
+        }
+        if (arg.size() > 1 && arg.startsWith(QLatin1Char('-'))) {
+            if (arg == QStringLiteral("-hlaunch") || arg == QStringLiteral("-qlaunch") ||
+                arg == QStringLiteral("-setup")) {
+                continue;
+            }
+            // Short options, possibly bundled (-fg <game>)
+            if (arg.contains(QLatin1Char('g'))) {
+                return true;
+            }
+            i += takes_value.contains(arg) ? 1 : 0;
+            continue;
+        }
+        // A game file given without -g
+        return true;
+    }
+    return false;
+}
+
+} // namespace
+
 MainWindow::MainWindow(bool has_broken_vulkan, const QString &message, const QString &title)
     : ui{std::make_unique<Ui::MainWindow>()},
       input_subsystem{std::make_shared<InputCommon::InputSubsystem>()}, user_data_migrator{this} {
@@ -855,7 +894,14 @@ MainWindow::MainWindow(bool has_broken_vulkan, const QString &message, const QSt
 
     UpdateWindowTitle();
 
-    show();
+    // A game given on the command line boots once the game list scan is done (see below): the
+    // window stays hidden until then, but gets its native window now (the Vulkan device records
+    // below need it)
+    if (HasCommandLineGame(QApplication::arguments())) {
+        winId();
+    } else {
+        show();
+    }
 
 #ifdef ENABLE_UPDATE_CHECKER
     if (UISettings::values.check_for_updates) {
@@ -958,11 +1004,32 @@ MainWindow::MainWindow(bool has_broken_vulkan, const QString &message, const QSt
         }
 
         if (!lp.filepath.empty()) {
-            // The game list scan registers updates and DLC, so the game waits until it is done
+            // The game list scan registers updates and DLC, so the game waits until it is done.
+            // The window stays hidden meanwhile (main.cpp does not show it): the game list, or an
+            // empty window with its menus, would show for a moment before the game.
+            pending_command_line_boot = true;
             connect(
                 game_list, &GameList::PopulatingCompleted, this,
                 [this, filepath = QString::fromStdString(lp.filepath)] {
+                    pending_command_line_boot = false;
+                    // The window appears right before the boot (its render surface is made then):
+                    // already fullscreen and without the game list when it goes fullscreen
+                    const bool fullscreen = ui->action_Fullscreen->isChecked() &&
+                                            ui->action_Single_Window_Mode->isChecked();
+                    if (fullscreen) {
+                        game_list->hide();
+                        game_list_placeholder->hide();
+                        ShowFullscreen();
+                    } else {
+                        show();
+                    }
                     BootGame(filepath, ApplicationAppletParameters());
+                    if (!emulation_running) {
+                        if (fullscreen) {
+                            HideFullscreen();
+                        }
+                        OnGameListShowList(!game_list->IsEmpty());
+                    }
                 },
                 Qt::SingleShotConnection);
         } else if (lp.launch_setup) {

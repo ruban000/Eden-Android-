@@ -184,6 +184,12 @@ public:
     explicit MainWindow(bool has_broken_vulkan, const QString &message, const QString &title);
     ~MainWindow() override;
 
+    /// A game given on the command line is waiting for the game list scan: the window shows itself
+    /// once the game boots
+    bool IsWaitingForCommandLineBoot() const {
+        return pending_command_line_boot;
+    }
+
     bool DropAction(QDropEvent* event);
     void AcceptDropEvent(QDropEvent* event);
 
@@ -569,6 +575,8 @@ private:
 
     // Whether emulation is currently running in yuzu.
     bool emulation_running = false;
+    /// A game given on the command line waits for the game list scan, with the window hidden
+    bool pending_command_line_boot = false;
     // The path to the game currently running
     QString current_game_path;
     // Whether a user was set on the command line (skips UserSelector if it's forced to show up)
