@@ -193,9 +193,9 @@ static void* EmitExclusiveWriteCallTrampoline(oaknut::CodeGenerator& code, const
     return target;
 }
 
-A32AddressSpace::A32AddressSpace(const A32::UserConfig& conf)
-        : AddressSpace(conf.code_cache_size)
-        , conf(conf) {
+A32AddressSpace::A32AddressSpace(const A32::UserConfig& conf_)
+        : AddressSpace(conf_.code_cache_size)
+        , conf(conf_) {
     EmitPrelude();
 }
 

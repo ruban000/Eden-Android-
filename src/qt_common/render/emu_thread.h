@@ -4,6 +4,7 @@
 #pragma once
 
 #include <optional>
+#include <mutex>
 
 #include <QThread>
 #include "common/common_types.h"

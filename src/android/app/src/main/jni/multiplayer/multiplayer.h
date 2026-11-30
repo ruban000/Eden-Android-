@@ -7,12 +7,11 @@
 #include <vector>
 
 #include <common/common_types.h>
-#include <network/network.h>
-#include <network/announce_multiplayer_session.h>
+
+import network;
 
 namespace Core {
     class System;
-    class AnnounceMultiplayerSession;
 }
 
 enum class NetPlayStatus : s32 {

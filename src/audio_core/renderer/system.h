@@ -9,6 +9,7 @@
 #include <memory>
 #include <mutex>
 #include <span>
+#include <atomic>
 
 #include "audio_core/host.h"
 #include "audio_core/renderer/behavior/behavior_info.h"
