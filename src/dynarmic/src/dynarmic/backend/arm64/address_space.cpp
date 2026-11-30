@@ -25,16 +25,16 @@
 
 namespace Dynarmic::Backend::Arm64 {
 
-AddressSpace::AddressSpace(std::size_t code_cache_size)
+AddressSpace::AddressSpace(std::size_t code_cache_size_)
     : ir_block{IR::LocationDescriptor{0}}
-    , code_cache_size(code_cache_size)
+    , code_cache_size(code_cache_size_)
     , mem(code_cache_size)
     , code(mem.ptr(), mem.ptr())
     , fastmem_manager(exception_handler)
 {
-    ASSERT(code_cache_size <= 128 * 1024 * 1024 && "code_cache_size > 128 MiB not currently supported");
+    ASSERT(code_cache_size_ <= 128 * 1024 * 1024 && "code_cache_size > 128 MiB not currently supported");
 
-    exception_handler.Register(mem, code_cache_size);
+    exception_handler.Register(mem, code_cache_size_);
     exception_handler.SetFastmemCallback([this](u64 host_pc) {
         return FastmemCallback(host_pc);
     });
