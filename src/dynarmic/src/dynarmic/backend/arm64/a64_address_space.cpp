@@ -116,9 +116,9 @@ static void* EmitExclusiveReadCallTrampoline(oaknut::CodeGenerator& code, const 
 
     oaknut::Label l_addr, l_this;
 
-    auto fn = [](const A64::UserConfig& conf, A64::VAddr vaddr) -> T {
-        return conf.global_monitor->ReadAndMark<T>(conf.processor_id, vaddr, [&]() -> T {
-            return (conf.callbacks->*callback)(vaddr, sizeof(T));
+    auto fn = [](const A64::UserConfig& conf_, A64::VAddr vaddr) -> T {
+        return conf_.global_monitor->ReadAndMark<T>(conf_.processor_id, vaddr, [&]() -> T {
+            return (conf_.callbacks->*callback)(vaddr, sizeof(T));
         });
     };
 
@@ -171,9 +171,9 @@ static void* EmitExclusiveWriteCallTrampoline(oaknut::CodeGenerator& code, const
     using namespace oaknut::util;
 
     oaknut::Label l_addr, l_this;
-    auto fn = [](const A64::UserConfig& conf, A64::VAddr vaddr, T value) -> u32 {
-        return conf.global_monitor->DoExclusiveOperation<T>(conf.processor_id, vaddr, [&](T expected) -> bool {
-            return (conf.callbacks->*callback)(vaddr, value, expected);
+    auto fn = [](const A64::UserConfig& conf_, A64::VAddr vaddr, T value) -> u32 {
+        return conf_.global_monitor->DoExclusiveOperation<T>(conf_.processor_id, vaddr, [&](T expected) -> bool {
+            return (conf_.callbacks->*callback)(vaddr, value, expected);
         }) ? 0 : 1;
     };
 
@@ -251,9 +251,9 @@ static void* EmitExclusiveRead128CallTrampoline(oaknut::CodeGenerator& code, con
 
     oaknut::Label l_addr, l_this;
 
-    auto fn = [](const A64::UserConfig& conf, A64::VAddr vaddr) -> Vector {
-        return conf.global_monitor->ReadAndMark<Vector>(conf.processor_id, vaddr, [&]() -> Vector {
-            return conf.callbacks->MemoryRead128(vaddr);
+    auto fn = [](const A64::UserConfig& conf_, A64::VAddr vaddr) -> Vector {
+        return conf_.global_monitor->ReadAndMark<Vector>(conf_.processor_id, vaddr, [&]() -> Vector {
+            return conf_.callbacks->MemoryRead128(vaddr);
         });
     };
 
@@ -333,10 +333,10 @@ static void* EmitExclusiveWrite128CallTrampoline(oaknut::CodeGenerator& code, co
 
     oaknut::Label l_addr, l_this;
 
-    auto fn = [](const A64::UserConfig& conf, A64::VAddr vaddr, Vector value) -> u32 {
-        return conf.global_monitor->DoExclusiveOperation<Vector>(conf.processor_id, vaddr,
+    auto fn = [](const A64::UserConfig& conf_, A64::VAddr vaddr, Vector value) -> u32 {
+        return conf_.global_monitor->DoExclusiveOperation<Vector>(conf_.processor_id, vaddr,
                                                                  [&](Vector expected) -> bool {
-                                                                     return conf.callbacks->MemoryWriteExclusive128(vaddr, value, expected);
+                                                                     return conf_.callbacks->MemoryWriteExclusive128(vaddr, value, expected);
                                                                  })
                  ? 0
                  : 1;
@@ -364,10 +364,10 @@ A64AddressSpace::A64AddressSpace(const A64::UserConfig& conf)
     EmitPrelude();
 }
 
-void A64AddressSpace::GenerateIR(IR::Block& ir_block, IR::LocationDescriptor descriptor) const {
-    ir_block.Reset(descriptor);
-    A64::Translate(ir_block, A64::LocationDescriptor{descriptor}, conf);
-    Optimization::Optimize(ir_block, conf, {});
+void A64AddressSpace::GenerateIR(IR::Block& ir_block_, IR::LocationDescriptor descriptor) const {
+    ir_block_.Reset(descriptor);
+    A64::Translate(ir_block_, A64::LocationDescriptor{descriptor}, conf);
+    Optimization::Optimize(ir_block_, conf, {});
 }
 
 void A64AddressSpace::InvalidateCacheRanges(const boost::icl::interval_set<u64>& ranges) {

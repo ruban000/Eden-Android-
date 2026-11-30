@@ -24,11 +24,11 @@ namespace Dynarmic::A32 {
 using namespace Backend::Arm64;
 
 struct Jit::Impl final {
-    Impl(Jit* jit_interface, A32::UserConfig conf)
-            : jit_interface(jit_interface)
-            , conf(conf)
-            , current_address_space(conf)
-            , core(conf) {}
+    Impl(Jit* jit_interface_, A32::UserConfig conf_)
+            : jit_interface(jit_interface_)
+            , conf(conf_)
+            , current_address_space(conf_)
+            , core(conf_) {}
 
     HaltReason Run() {
         ASSERT(!jit_interface->is_executing);

@@ -117,9 +117,9 @@ static void* EmitExclusiveReadCallTrampoline(oaknut::CodeGenerator& code, const 
 
     oaknut::Label l_addr, l_this;
 
-    auto fn = [](const A32::UserConfig& conf, A32::VAddr vaddr) -> T {
-        return conf.global_monitor->ReadAndMark<T>(conf.processor_id, vaddr, [&]() -> T {
-            return (conf.callbacks->*callback)(vaddr, sizeof(T));
+    auto fn = [](const A32::UserConfig& conf_, A32::VAddr vaddr) -> T {
+        return conf_.global_monitor->ReadAndMark<T>(conf_.processor_id, vaddr, [&]() -> T {
+            return (conf_.callbacks->*callback)(vaddr, sizeof(T));
         });
     };
 
@@ -173,9 +173,9 @@ static void* EmitExclusiveWriteCallTrampoline(oaknut::CodeGenerator& code, const
 
     oaknut::Label l_addr, l_this;
 
-    auto fn = [](const A32::UserConfig& conf, A32::VAddr vaddr, T value) -> u32 {
-        return conf.global_monitor->DoExclusiveOperation<T>(conf.processor_id, vaddr, [&](T expected) -> bool {
-            return (conf.callbacks->*callback)(vaddr, value, expected);
+    auto fn = [](const A32::UserConfig& conf_, A32::VAddr vaddr, T value) -> u32 {
+        return conf_.global_monitor->DoExclusiveOperation<T>(conf_.processor_id, vaddr, [&](T expected) -> bool {
+            return (conf_.callbacks->*callback)(vaddr, value, expected);
         }) ? 0 : 1;
     };
 
@@ -199,10 +199,10 @@ A32AddressSpace::A32AddressSpace(const A32::UserConfig& conf)
     EmitPrelude();
 }
 
-void A32AddressSpace::GenerateIR(IR::Block& ir_block, IR::LocationDescriptor descriptor) const {
-    ir_block.Reset(descriptor);
-    A32::Translate(ir_block, A32::LocationDescriptor{descriptor}, conf);
-    Optimization::Optimize(ir_block, conf, {});
+void A32AddressSpace::GenerateIR(IR::Block& ir_block_, IR::LocationDescriptor descriptor) const {
+    ir_block_.Reset(descriptor);
+    A32::Translate(ir_block_, A32::LocationDescriptor{descriptor}, conf);
+    Optimization::Optimize(ir_block_, conf, {});
 }
 
 void A32AddressSpace::InvalidateCacheRanges(const boost::icl::interval_set<u32>& ranges) {

@@ -25,10 +25,10 @@ namespace Dynarmic::A64 {
 using namespace Backend::Arm64;
 
 struct Jit::Impl final {
-    Impl(Jit*, A64::UserConfig conf)
-            : conf(conf)
-            , current_address_space(conf)
-            , core(conf) {}
+    Impl(Jit*, A64::UserConfig conf_)
+            : conf(conf_)
+            , current_address_space(conf_)
+            , core(conf_) {}
 
     HaltReason Run() {
         ASSERT(!is_executing);
