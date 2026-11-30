@@ -11,7 +11,7 @@
 #include "ui_qt_amiibo_settings.h"
 
 #ifdef ENABLE_WEB_SERVICE
-#include "web_service/web_backend.h"
+import web_service;
 #endif
 
 #include "yuzu/applets/qt_amiibo_settings.h"

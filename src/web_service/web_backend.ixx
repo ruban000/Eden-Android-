@@ -4,14 +4,16 @@
 // SPDX-FileCopyrightText: 2017 Citra Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <memory>
 #include <string>
 
+export module web_service:backend;
+
 import network;
 
-namespace WebService {
+export namespace WebService {
 
 class Client {
 public:

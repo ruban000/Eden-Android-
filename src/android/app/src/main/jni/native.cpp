@@ -103,7 +103,7 @@ extern "C" {
 #include "video_core/shader_notify.h"
 
 #ifdef ENABLE_WEB_SERVICE
-#include "web_service/announce_room_json.h"
+import web_service;
 #endif
 
 import network;

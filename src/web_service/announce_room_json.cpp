@@ -4,11 +4,17 @@
 // SPDX-FileCopyrightText: Copyright 2017 Citra Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+module;
+
 #include "common/logging.h"
 #include "common/settings.h"
-#include "web_service/announce_room_json.h"
-#include "web_service/web_backend.h"
 
+#include <stop_token>
+
+module web_service;
+
+import :backend;
+import :announce;
 import jacinth;
 
 namespace AnnounceMultiplayerRoom {

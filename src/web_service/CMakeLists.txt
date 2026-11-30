@@ -6,10 +6,29 @@
 
 add_library(web_service STATIC
     announce_room_json.cpp
-    announce_room_json.h
     web_backend.cpp
-    web_backend.h
 )
+
+target_sources(web_service PUBLIC
+    FILE_SET web_service_modules TYPE CXX_MODULES FILES
+    announce_room_json.ixx
+    web_backend.ixx
+    module.ixx)
+
+# TODO: GCC fix your nonsense!!!
+set_source_files_properties(
+    announce_room_json.cpp
+    announce_room_json.ixx
+
+    web_backend.cpp
+    web_backend.ixx
+
+    module.ixx
+
+    PROPERTIES
+    SKIP_PRECOMPILE_HEADERS ON
+)
+
 
 create_target_directory_groups(web_service)
 target_link_libraries(web_service PRIVATE common hydro::carbon jacinth::jacinth PUBLIC network)
