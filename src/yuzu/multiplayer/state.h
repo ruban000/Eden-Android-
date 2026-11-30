@@ -7,8 +7,6 @@
 
 #include <QWidget>
 
-#include "common/web_result.h"
-
 import network;
 
 class QStandardItemModel;

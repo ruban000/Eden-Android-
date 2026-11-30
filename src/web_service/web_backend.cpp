@@ -17,9 +17,9 @@
 
 #include "common/logging.h"
 #include "web_service/web_backend.h"
-#include "common/web_result.h"
 
 import hydrocarbon;
+import network;
 
 namespace WebService {
 

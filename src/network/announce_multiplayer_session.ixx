@@ -13,13 +13,12 @@ module;
 #include <set>
 #include <thread>
 
-#include "common/web_result.h"
-
 export module network:session;
 
 import :room;
 import :announce_multiplayer_room;
 import common;
+import :web_result;
 
 export namespace Core {
 

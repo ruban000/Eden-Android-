@@ -9,9 +9,9 @@
 #include <memory>
 #include <string>
 
-namespace WebService {
+import network;
 
-struct WebResult;
+namespace WebService {
 
 class Client {
 public:

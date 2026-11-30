@@ -10,11 +10,11 @@ module;
 #include <vector>
 
 #include "common/common_types.h"
-#include "common/web_result.h"
 
 export module network:announce_multiplayer_room;
 
 import :socket_types;
+import :web_result;
 
 export namespace AnnounceMultiplayerRoom {
 

@@ -148,7 +148,6 @@ add_library(
     uuid.cpp
     uuid.h
     vector_math.h
-    web_result.h
     zstd_compression.cpp
     zstd_compression.h
     fs/ryujinx_compat.h fs/ryujinx_compat.cpp
@@ -162,6 +161,11 @@ target_sources(common PUBLIC
     FILE_SET common_modules TYPE CXX_MODULES FILES
     thread.ixx
     module.ixx)
+
+# TODO: GCC fix your nonsense!!!
+set_source_files_properties(thread.ixx thread.cpp module.ixx PROPERTIES
+    SKIP_PRECOMPILE_HEADERS ON
+)
 
 add_library(zbic_compression STATIC zbic_compression.cpp zbic_compression.h)
 target_link_libraries(zbic_compression PRIVATE zbic::zbic)

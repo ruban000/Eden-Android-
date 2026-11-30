@@ -7,3 +7,4 @@ export import :network;
 export import :packet;
 export import :socket_types;
 export import :announce_multiplayer_room;
+export import :web_result;

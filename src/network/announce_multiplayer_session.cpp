@@ -12,13 +12,13 @@ module;
 #include <vector>
 
 #include "common/assert.h"
-#include "common/web_result.h"
 
 module network;
 
 import :session;
 import :network;
 import :announce_multiplayer_room;
+import :web_result;
 
 namespace Core {
 
