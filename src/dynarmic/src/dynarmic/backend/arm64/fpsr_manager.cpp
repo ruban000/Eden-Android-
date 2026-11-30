@@ -16,8 +16,8 @@ namespace Dynarmic::Backend::Arm64 {
 
 using namespace oaknut::util;
 
-FpsrManager::FpsrManager(oaknut::CodeGenerator& code, std::size_t state_fpsr_offset)
-        : code{code}, state_fpsr_offset{state_fpsr_offset} {}
+FpsrManager::FpsrManager(oaknut::CodeGenerator& code_, std::size_t state_fpsr_offset_)
+        : code{code_}, state_fpsr_offset{state_fpsr_offset_} {}
 
 void FpsrManager::Spill() {
     if (!fpsr_loaded)
