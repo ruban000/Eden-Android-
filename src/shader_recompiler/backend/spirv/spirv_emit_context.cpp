@@ -521,8 +521,8 @@ EmitContext::EmitContext(const Profile& profile_, const RuntimeInfo& runtime_inf
         AddExtension("SPV_KHR_physical_storage_buffer");
         AddCapability(spv::Capability::PhysicalStorageBufferAddresses);
         SetMemoryModel(spv::AddressingModel::PhysicalStorageBuffer64, spv::MemoryModel::GLSL450);
-        for (const auto *block : program.blocks) {
-            for (const auto &inst : block->Instructions()) {
+        for (const auto* block : program.blocks) {
+            for (const auto& inst : block->Instructions()) {
                 const auto opcode{inst.GetOpcode()};
                 if ((opcode >= IR::Opcode::LoadStorageU8 &&
                      opcode <= IR::Opcode::WriteStorage128) ||
@@ -554,7 +554,7 @@ EmitContext::EmitContext(const Profile& profile_, const RuntimeInfo& runtime_inf
 EmitContext::~EmitContext() = default;
 
 Id EmitContext::StorageBufferBase(u32 binding, const StorageTypeDefinition& type,
-                                  Id StorageDefinitions::*member) {
+                                  Id StorageDefinitions::* member) {
     return emitting_large_storage
                ? OpConvertUToPtr(type.physical_array, large_storage_buffer_address)
                : ssbos[binding].*member;
@@ -644,9 +644,9 @@ void EmitContext::DefineCommonTypes(const Info& info) {
         S16 = Name(TypeInt(16, true), "s16");
     }
     // (The host viewport is read through a 64-bit device address of the per-draw table)
-    if (profile.support_int64 && (info.uses_int64 || info.uses_host_viewport ||
-                                  (profile.support_large_storage_buffers &&
-                                   !info.storage_buffers_descriptors.empty()))) {
+    if (profile.support_int64 &&
+        (info.uses_int64 || info.uses_host_viewport ||
+         (profile.support_large_storage_buffers && !info.storage_buffers_descriptors.empty()))) {
         AddCapability(spv::Capability::Int64);
         U64 = Name(TypeInt(64, false), "u64");
     }
@@ -1066,10 +1066,11 @@ void EmitContext::DefineGlobalMemoryFunctions(const Info& info) {
                     TypePointer(spv::StorageClass::PushConstant, U64), rescaling_push_constants,
                     Const(pointer_windows_table_member_index))};
                 const Id table{OpLoad(U64, table_pointer)};
-                const Id window_address{OpIAdd(
-                    U64, table,
-                    Constant(U64, u64{DRAW_TABLE_POINTER_WINDOWS_OFFSET} +
-                                      u64{ssbo.cbuf_offset} * NUM_POINTER_WINDOW_WORDS * sizeof(u32)))};
+                const Id window_address{
+                    OpIAdd(U64, table,
+                           Constant(U64, u64{DRAW_TABLE_POINTER_WINDOWS_OFFSET} +
+                                             u64{ssbo.cbuf_offset} * NUM_POINTER_WINDOW_WORDS *
+                                                 sizeof(u32)))};
                 const Id window_pointer{OpConvertUToPtr(
                     TypePointer(spv::StorageClass::PhysicalStorageBuffer, U32[4]), window_address)};
                 const Id window{OpLoad(U32[4], window_pointer, spv::MemoryAccessMask::Aligned,
@@ -1078,15 +1079,17 @@ void EmitContext::DefineGlobalMemoryFunctions(const Info& info) {
                 ssbo_addr = OpBitcast(U64, base_words);
                 ssbo_size = OpUConvert(U64, OpCompositeExtract(U32[1], window, 2U));
             } else {
-                if (!info.uses_nvn_global_memory || index >= info.nvn_buffer_used.size() || !info.nvn_buffer_used[index]) {
+                if (!info.uses_nvn_global_memory || index >= info.nvn_buffer_used.size() ||
+                    !info.nvn_buffer_used[index]) {
                     continue;
                 }
                 const Id ssbo_addr_cbuf_offset{Const(ssbo.cbuf_offset / 8)};
                 const Id ssbo_size_cbuf_offset{Const(ssbo.cbuf_offset / 4 + 2)};
-                const Id ssbo_addr_pointer{OpAccessChain(
-                    uniform_types.U32x2, cbufs[ssbo.cbuf_index].U32x2, zero, ssbo_addr_cbuf_offset)};
-                const Id ssbo_size_pointer{OpAccessChain(uniform_types.U32, cbufs[ssbo.cbuf_index].U32,
-                                                         zero, ssbo_size_cbuf_offset)};
+                const Id ssbo_addr_pointer{OpAccessChain(uniform_types.U32x2,
+                                                         cbufs[ssbo.cbuf_index].U32x2, zero,
+                                                         ssbo_addr_cbuf_offset)};
+                const Id ssbo_size_pointer{OpAccessChain(
+                    uniform_types.U32, cbufs[ssbo.cbuf_index].U32, zero, ssbo_size_cbuf_offset)};
 
                 const u64 ssbo_align_mask{~(profile.min_ssbo_alignment - 1U)};
                 const Id unaligned_addr{OpBitcast(U64, OpLoad(U32[2], ssbo_addr_pointer))};
@@ -1171,9 +1174,10 @@ void EmitContext::DefineGlobalMemoryFunctions(const Info& info) {
 
 void EmitContext::DefineRescalingInput(const Info& info) {
     const bool uses_tiling = profile.unified_descriptor_binding &&
-        std::ranges::any_of(info.texture_descriptors, [](const auto& desc) {
-            return desc.type == TextureType::ColorArray2D && !desc.is_multisample && !desc.is_integer;
-        });
+                             std::ranges::any_of(info.texture_descriptors, [](const auto& desc) {
+                                 return desc.type == TextureType::ColorArray2D &&
+                                        !desc.is_multisample && !desc.is_integer;
+                             });
     if (uses_tiling) {
         AddCapability(spv::Capability::ImageQuery);
     }

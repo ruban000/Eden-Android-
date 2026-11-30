@@ -464,16 +464,17 @@ bool BufferCache<P>::BindGraphicsStorageBuffer(size_t stage, size_t ssbo_index, 
 }
 
 template <class P>
-std::pair<GPUVAddr, u32> BufferCache<P>::BindGraphicsStorageBufferRange(
-    size_t stage, size_t ssbo_index, GPUVAddr gpu_addr, u32 size, bool is_written) {
+std::pair<GPUVAddr, u32> BufferCache<P>::BindGraphicsStorageBufferRange(size_t stage,
+                                                                        size_t ssbo_index,
+                                                                        GPUVAddr gpu_addr, u32 size,
+                                                                        bool is_written) {
     const bool already_enabled =
         ((channel_state->enabled_storage_buffers[stage] >> ssbo_index) & 1U) != 0;
     if constexpr (requires { runtime.ShouldLimitDynamicStorageBuffers(); }) {
         if (runtime.ShouldLimitDynamicStorageBuffers() && !already_enabled) {
             const u32 max_bindings = runtime.GetMaxDynamicStorageBuffers();
             if (channel_state->total_graphics_storage_buffers >= max_bindings) {
-                LOG_WARNING(HW_GPU,
-                            "Skipping graphics storage buffer {} due to driver limit {}",
+                LOG_WARNING(HW_GPU, "Skipping graphics storage buffer {} due to driver limit {}",
                             ssbo_index, max_bindings);
                 return {0, 0};
             }
@@ -1453,8 +1454,7 @@ void BufferCache<P>::UpdateVertexBuffer(u32 index) {
     u32 size = address_size; // TODO: Analyze stride and number of vertices
     // Disabled streams always bind NULL_BINDING, so skip the translation for them.
     const std::optional<DAddr> device_addr =
-        array.enable != 0 && size != 0 ? gpu_memory->GpuToCpuAddress(gpu_addr_begin)
-                                       : std::nullopt;
+        array.enable != 0 && size != 0 ? gpu_memory->GpuToCpuAddress(gpu_addr_begin) : std::nullopt;
     if (!device_addr) {
         channel_state->vertex_buffers[index] = NULL_BINDING;
         UpdateVertexBufferSlot(index, NULL_BINDING);

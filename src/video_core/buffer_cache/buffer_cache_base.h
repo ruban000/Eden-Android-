@@ -34,7 +34,6 @@
 #include "video_core/control/channel_state_cache.h"
 #include "video_core/delayed_destruction_ring.h"
 #include "video_core/dirty_flags.h"
-#include "video_core/engines/maxwell_3d.h"
 #include "video_core/engines/kepler_compute.h"
 #include "video_core/engines/maxwell_3d.h"
 #include "video_core/memory_manager.h"
@@ -181,8 +180,8 @@ class BufferCache : public VideoCommon::ChannelSetupCaches<BufferCacheChannelInf
 #endif
     static constexpr u64 CACHING_PAGESIZE = u64{1} << CACHING_PAGEBITS;
 
-    static constexpr size_t SUBPAGES_PER_CACHE_PAGE =
-        size_t{1} << (CACHING_PAGEBITS - Core::DEVICE_PAGEBITS);
+    static constexpr size_t SUBPAGES_PER_CACHE_PAGE = size_t{1}
+                                                      << (CACHING_PAGEBITS - Core::DEVICE_PAGEBITS);
     using BoundaryPage = std::array<BufferId, SUBPAGES_PER_CACHE_PAGE>;
 
     static constexpr bool IS_OPENGL = P::IS_OPENGL;
@@ -294,8 +293,8 @@ public:
     /// Binds a host-chosen range of GPU memory as a graphics storage buffer.
     /// Returns the bound GPU address (aligned down for the host) and size, or zeros on failure.
     std::pair<GPUVAddr, u32> BindGraphicsStorageBufferRange(size_t stage, size_t ssbo_index,
-                                                         GPUVAddr gpu_addr, u32 size,
-                                                         bool is_written);
+                                                            GPUVAddr gpu_addr, u32 size,
+                                                            bool is_written);
 
     void UnbindGraphicsTextureBuffers(size_t stage);
 
@@ -493,7 +492,6 @@ private:
     void UpdateComputeTextureBuffers();
 
     void MarkWrittenBuffer(BufferId buffer_id, DAddr device_addr, u32 size, bool needs_sync = false);
-
 
     [[nodiscard]] BufferId FindBuffer(DAddr device_addr, u32 size, bool sparse_compatible);
 

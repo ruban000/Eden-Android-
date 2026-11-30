@@ -640,13 +640,15 @@ boost::container::small_vector<VkBufferImageCopy, 16> TileLinearCopies(
         const u32 row_bytes = copy.bufferRowLength ? copy.bufferRowLength : copy.imageExtent.width;
         const auto add = [&](u32 layer, u32 guest_row, u32 host_row, u32 rows) {
             const s32 begin = (std::max)(copy.imageOffset.y, static_cast<s32>(guest_row));
-            const s32 end = (std::min)(copy.imageOffset.y + static_cast<s32>(copy.imageExtent.height),
-                                      static_cast<s32>(guest_row + rows));
+            const s32 end =
+                (std::min)(copy.imageOffset.y + static_cast<s32>(copy.imageExtent.height),
+                           static_cast<s32>(guest_row + rows));
             if (begin >= end) {
                 return;
             }
             auto region = copy;
-            region.bufferOffset += static_cast<VkDeviceSize>(begin - copy.imageOffset.y) * row_bytes;
+            region.bufferOffset +=
+                static_cast<VkDeviceSize>(begin - copy.imageOffset.y) * row_bytes;
             region.bufferImageHeight = 0;
             region.imageSubresource.baseArrayLayer = layer;
             region.imageOffset.y = host_row + begin - guest_row;
@@ -1025,8 +1027,8 @@ TextureCacheRuntime::TextureCacheRuntime(const Device& device_, Scheduler& sched
         }
     }
 
-    bl3d_unswizzle_pass.emplace(device, scheduler, descriptor_pool,
-                               staging_buffer_pool, compute_pass_descriptor_queue);
+    bl3d_unswizzle_pass.emplace(device, scheduler, descriptor_pool, staging_buffer_pool,
+                                compute_pass_descriptor_queue);
 }
 
 void TextureCacheRuntime::Finish() {
@@ -2003,8 +2005,7 @@ void TextureCacheRuntime::ReleaseSparseUnswizzleBuffer(Image& image) {
 Image::Image(TextureCacheRuntime& runtime_, const ImageInfo& info_, GPUVAddr gpu_addr_,
              VAddr cpu_addr_)
     : VideoCommon::ImageBase(info_, gpu_addr_, cpu_addr_), scheduler{&runtime_.scheduler},
-      runtime{&runtime_},
-      linear_tile_height{GetLinearTileHeight(runtime_.device, info)},
+      runtime{&runtime_}, linear_tile_height{GetLinearTileHeight(runtime_.device, info)},
       original_image(MakeImage(runtime_.device, runtime_.memory_allocator, info,
                                runtime->ViewFormats(info.format))),
       aspect_mask(ImageAspectMask(info.format)) {
@@ -2033,7 +2034,9 @@ Image::Image(TextureCacheRuntime& runtime_, const ImageInfo& info_, GPUVAddr gpu
         flags |= VideoCommon::ImageFlagBits::CostlyLoad;
     }
     // Sparse ones, and any of 16 MiB or more: done at once, those stall the frame they load in
-    if (IsPixelFormatBCn(info.format) && info.type == ImageType::e3D && info.resources.levels == 1 && info.resources.layers == 1 && (info.is_sparse || guest_size_bytes >= (16ULL << 20))) {
+    if (IsPixelFormatBCn(info.format) && info.type == ImageType::e3D &&
+        info.resources.levels == 1 && info.resources.layers == 1 &&
+        (info.is_sparse || guest_size_bytes >= (16ULL << 20))) {
         flags |= VideoCommon::ImageFlagBits::SparseUpload;
     }
     if (runtime->device.HasDebuggingToolAttached()) {
@@ -2068,7 +2071,7 @@ void Image::AllocateComputeUnswizzleBuffer(u32 max_slices) {
     using VideoCore::Surface::BytesPerBlock;
 
     const u32 block_bytes  = BytesPerBlock(info.format); // 8 for BC1, 16 for BC6H
-    const u32 block_width  = VideoCore::Surface::DefaultBlockWidth(info.format);
+    const u32 block_width = VideoCore::Surface::DefaultBlockWidth(info.format);
     const u32 block_height = VideoCore::Surface::DefaultBlockHeight(info.format);
 
     // BCn is 4x4x1 blocks
@@ -2199,8 +2202,8 @@ void Image::UploadMemory(VkBuffer buffer, VkDeviceSize offset,
                 offset + stencil_split_offset + copies[i].buffer_offset / 4;
         }
     } else if (linear_tile_height) {
-        vk_copies = TileLinearCopies(std::span(vk_copies.data(), vk_copies.size()), info.size.height,
-                                    linear_tile_height, true);
+        vk_copies = TileLinearCopies(std::span(vk_copies.data(), vk_copies.size()),
+                                     info.size.height, linear_tile_height, true);
     }
     const VkBuffer src_buffer = buffer;
     const VkImage vk_image = *original_image;
@@ -3422,19 +3425,16 @@ VkRenderPass Framebuffer::RenderPassVariant(u32 color_clear_mask, bool depth_ste
 
 void TextureCacheRuntime::AccelerateImageUpload(
     Image& image, const StagingBufferRef& map,
-    std::span<const VideoCommon::SwizzleParameters> swizzles,
-    u32 z_src_start, u32 z_image_start, u32 z_count,
-    std::span<const u8> slice_has_data,
-    bool image_already_uploaded) {
+    std::span<const VideoCommon::SwizzleParameters> swizzles, u32 z_src_start, u32 z_image_start,
+    u32 z_count, std::span<const u8> slice_has_data, bool image_already_uploaded) {
 
     if (IsPixelFormatASTC(image.info.format)) {
         return astc_decoder_pass->Assemble(image, map, swizzles);
     }
 
     if (bl3d_unswizzle_pass && IsPixelFormatBCn(image.info.format) && image.info.type == ImageType::e3D && image.info.resources.levels == 1 && image.info.resources.layers == 1) {
-        return bl3d_unswizzle_pass->Unswizzle(image, map, swizzles,
-            z_src_start, z_image_start, z_count,
-            slice_has_data, image_already_uploaded);
+        return bl3d_unswizzle_pass->Unswizzle(image, map, swizzles, z_src_start, z_image_start,
+                                              z_count, slice_has_data, image_already_uploaded);
     }
 
     ASSERT(false);
@@ -3488,8 +3488,8 @@ void TextureCacheRuntime::SynchronizePendingGpuWrite(Image& image) {
     };
     scheduler.RequestOutsideRenderPassOperationContext();
     scheduler.Record([barrier](vk::CommandBuffer cmdbuf) {
-        cmdbuf.PipelineBarrier(VK_PIPELINE_STAGE_TRANSFER_BIT,
-                               vk::PIPELINE_STAGE_GRAPHICS_COMPUTE, 0, barrier);
+        cmdbuf.PipelineBarrier(VK_PIPELINE_STAGE_TRANSFER_BIT, vk::PIPELINE_STAGE_GRAPHICS_COMPUTE,
+                               0, barrier);
     });
 }
 

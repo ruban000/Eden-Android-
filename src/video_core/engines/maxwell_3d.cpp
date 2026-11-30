@@ -710,15 +710,20 @@ u32 Maxwell3D::GetRegisterValue(u32 method) {
 }
 
 void Maxwell3D::DeferIndirectState(IndirectStateReader reader, u32 topology,
-                                  Regs::PrimitiveTopology draw_topology) {
+                                   Regs::PrimitiveTopology draw_topology) {
     ResolveIndirectState(false);
     // Bound retained snapshots if the guest never observes the resulting registers.
     if (pending_indirect_states.size() >= 64) {
         ResolveIndirectState();
     }
     pending_indirect_states.push_back({
-        std::move(reader), indirect_register_versions, indirect_shadow_versions,
-        indirect_draw_version, indirect_geometry_version, topology, draw_topology,
+        std::move(reader),
+        indirect_register_versions,
+        indirect_shadow_versions,
+        indirect_draw_version,
+        indirect_geometry_version,
+        topology,
+        draw_topology,
         regs.global_base_vertex_index,
         shadow_state.shadow_ram_control == Regs::ShadowRamControl::Track ||
             shadow_state.shadow_ram_control == Regs::ShadowRamControl::TrackWithFilter,
@@ -763,8 +768,8 @@ void Maxwell3D::ResolveIndirectState(bool wait) {
         }
         if (data[5] != 0 && pending.draw_version == indirect_draw_version) {
             auto& draw_state = draw_manager.draw_state;
-            draw_state.draw_mode = data[5] > 1 ? DrawManager::DrawMode::Instance
-                                               : DrawManager::DrawMode::General;
+            draw_state.draw_mode =
+                data[5] > 1 ? DrawManager::DrawMode::Instance : DrawManager::DrawMode::General;
             if (pending.geometry_version == indirect_geometry_version) {
                 draw_state.topology = pending.draw_topology;
                 draw_state.vertex_buffer.first = data[5] > 1 ? data[2] : data[3];

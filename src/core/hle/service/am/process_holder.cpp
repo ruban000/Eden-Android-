@@ -13,8 +13,7 @@ namespace Service::AM {
 
 ProcessHolder::ProcessHolder(Kernel::KernelCore& kernel, Kernel::KProcess* watched,
                              std::shared_ptr<Applet> applet)
-    : MultiWaitHolder(watched), m_kernel(kernel), m_watched(watched),
-      m_applet(std::move(applet)) {
+    : MultiWaitHolder(watched), m_kernel(kernel), m_watched(watched), m_applet(std::move(applet)) {
     m_watched->Open(m_kernel);
 }
 

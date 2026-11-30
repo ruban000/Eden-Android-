@@ -451,8 +451,8 @@ struct Memory::Impl {
     }
 
     /// Blocks (protect = true) or restores (protect = false) CPU read access to a region, on top of
-    /// the cached-page tracking. Driven by a reference counter in the device memory manager, so it is
-    /// only called when a page's count crosses 0 <-> 1.
+    /// the cached-page tracking. Driven by a reference counter in the device memory manager, so it
+    /// is only called when a page's count crosses 0 <-> 1.
     void RasterizerSetReadProtect(u64 vaddr, u64 size, bool protect) {
         if (vaddr == 0 || size == 0 || !AddressSpaceContains(*current_page_table, vaddr, size)) {
             return;
@@ -488,8 +488,9 @@ struct Memory::Impl {
         bool run_cached = false;
         const auto flush_run = [&] {
             if (run_pages > 0) {
-                const Common::MemoryPermission perm =
-                    run_cached ? Common::MemoryPermission::Read : Common::MemoryPermission::ReadWrite;
+                const Common::MemoryPermission perm = run_cached
+                                                          ? Common::MemoryPermission::Read
+                                                          : Common::MemoryPermission::ReadWrite;
                 host_buffer->Protect(run_begin << YUZU_PAGEBITS, run_pages << YUZU_PAGEBITS, perm);
             }
             run_pages = 0;

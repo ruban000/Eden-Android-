@@ -10,8 +10,8 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "common/common_types.h"
-#include "core/core.h"
 #include "common/result.h"
+#include "core/core.h"
 #include "core/hle/service/hle_ipc.h"
 #include "core/hle/service/ipc_helpers.h"
 #include "core/hle/service/service.h"
@@ -120,8 +120,8 @@ TEST_CASE("TestKernel::GuestProcess does not hand out the same heap twice", "[co
 TEST_CASE("TestKernel::ServiceHarness carries a command to a handler and the reply back",
           "[core][kernel]") {
     auto& harness = TestKernel::Harness();
-    const auto service = harness.Open(
-        std::make_shared<ArithmeticService>(TestKernel::Shared()), TestKernel::SessionKind::Plain);
+    const auto service = harness.Open(std::make_shared<ArithmeticService>(TestKernel::Shared()),
+                                      TestKernel::SessionKind::Plain);
 
     TestKernel::RequestBuilder request{1};
     request.PushRaw<u32>(7).PushRaw<u64>(35);
@@ -138,8 +138,8 @@ TEST_CASE("TestKernel::ServiceHarness carries a command to a handler and the rep
 // here, on a handler that cannot be the thing at fault.
 TEST_CASE("TestKernel::ServiceHarness addresses a domain object", "[core][kernel]") {
     auto& harness = TestKernel::Harness();
-    const auto service = harness.Open(
-        std::make_shared<ArithmeticService>(TestKernel::Shared()), TestKernel::SessionKind::Domain);
+    const auto service = harness.Open(std::make_shared<ArithmeticService>(TestKernel::Shared()),
+                                      TestKernel::SessionKind::Domain);
 
     TestKernel::RequestBuilder request{1};
     request.PushRaw<u32>(1).PushRaw<u64>(2);
@@ -169,8 +169,8 @@ TEST_CASE("TestKernel::ServiceHarness carries buffers to and from a handler", "[
     REQUIRE(sent.address != received.address);
 
     TestKernel::RequestBuilder request{1};
-    request.AddSendBuffer(sent.address, sent.size).AddReceiveBuffer(received.address,
-                                                                    received.size);
+    request.AddSendBuffer(sent.address, sent.size)
+        .AddReceiveBuffer(received.address, received.size);
 
     auto reply = harness.Call(service, request);
     REQUIRE(reply.GetResult() == ResultSuccess);
@@ -195,8 +195,8 @@ TEST_CASE("TestKernel::ServiceHarness holds a handler to the receive buffer it w
     const auto beyond = harness.Process().Reserve(sizeof(payload));
 
     TestKernel::RequestBuilder request{1};
-    request.AddSendBuffer(sent.address, sent.size).AddReceiveBuffer(received.address,
-                                                                    received.size);
+    request.AddSendBuffer(sent.address, sent.size)
+        .AddReceiveBuffer(received.address, received.size);
 
     auto reply = harness.Call(service, request);
     REQUIRE(reply.GetResult() == ResultSuccess);

@@ -6,12 +6,12 @@
 
 #include <algorithm>
 #include <bit>
-#include <optional>
-#include "common/container/unordered_map.h"
-#include <tuple>
 #include <limits>
+#include <optional>
+#include <tuple>
 #include <utility>
 #include <boost/container/small_vector.hpp>
+#include "common/container/unordered_map.h"
 
 #include "common/settings.h"
 #include "shader_recompiler/environment.h"
@@ -132,8 +132,7 @@ std::pair<IR::U32, u32> DynamicDescriptorIndex(const IR::U32& dynamic_offset) {
     if (inst != nullptr) {
         switch (inst->GetOpcode()) {
         case IR::Opcode::ShiftLeftLogical32:
-            if (inst->Arg(1).IsImmediate() && inst->Arg(1).U32() >= 2 &&
-                inst->Arg(1).U32() <= 15) {
+            if (inst->Arg(1).IsImmediate() && inst->Arg(1).U32() >= 2 && inst->Arg(1).U32() <= 15) {
                 return {IR::U32{inst->Arg(0)}, 1U << inst->Arg(1).U32()};
             }
             break;
@@ -668,7 +667,9 @@ std::optional<ConstBufferAddr> TryGetConstBuffer(const IR::Inst* inst, Environme
         .secondary_offset = 0,
         .secondary_shift_left = 0,
         .dynamic_offset = dynamic_offset,
-        .count = DynamicDescriptorCount(base_offset, stride, (std::min)({DESCRIPTOR_MAX_COUNT(), sampled_limit, resource_limit})),
+        .count = DynamicDescriptorCount(
+            base_offset, stride,
+            (std::min)({DESCRIPTOR_MAX_COUNT(), sampled_limit, resource_limit})),
         .has_secondary = false,
         .has_index_cbuf = uniform_index.has_value(),
         .index_cbuf_index = uniform_index ? uniform_index->cbuf_index : 0,
@@ -1105,8 +1106,7 @@ void TexturePass(Environment& env, IR::Program& program, const HostTranslateInfo
             IR::U32 element{array_index};
             if (element.IsEmpty()) {
                 element = IR::U32{ir.ShiftRightLogical(
-                    cbuf.dynamic_offset,
-                    ir.Imm32(static_cast<u32>(std::countr_zero(stride))))};
+                    cbuf.dynamic_offset, ir.Imm32(static_cast<u32>(std::countr_zero(stride))))};
             }
             inst->SetArg(0, ir.UMin(element, ir.Imm32(count - 1)));
         } else {

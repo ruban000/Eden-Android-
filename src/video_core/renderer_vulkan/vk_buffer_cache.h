@@ -245,8 +245,8 @@ public:
     }
 
 private:
-  void BindStorageBuffer(VkBuffer buffer, VkDeviceAddress address, VkDeviceSize offset,
-                         VkDeviceSize size);
+    void BindStorageBuffer(VkBuffer buffer, VkDeviceAddress address, VkDeviceSize offset,
+                           VkDeviceSize size);
 
     void BindBuffer(const Buffer& buffer, u32 offset, u32 size) {
         const VkBuffer handle = buffer.Handle();

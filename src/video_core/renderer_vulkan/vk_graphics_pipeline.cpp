@@ -397,8 +397,8 @@ bool GraphicsPipeline::ConfigureImpl(bool is_indexed) {
                     const auto [base, size] = buffer_cache.BindGraphicsStorageBufferRange(
                         stage, ssbo_index, bound.gpu_addr, (std::max<u32>)(bound.size, 0x100),
                         desc.is_written && is_used);
-                    u32* const words{&pointer_window_words[desc.cbuf_offset *
-                                                           NUM_POINTER_WINDOW_WORDS]};
+                    u32* const words{
+                        &pointer_window_words[desc.cbuf_offset * NUM_POINTER_WINDOW_WORDS]};
                     words[0] = static_cast<u32>(base);
                     words[1] = static_cast<u32>(base >> 32);
                     words[2] = is_used ? size : 0;
@@ -689,8 +689,7 @@ auto GraphicsPipeline::ComputePointerWindows()
                                         num_entries * sizeof(u64));
             for (const u64 pointer : pointer_table_scratch) {
                 // GPU virtual addresses are 40 bits wide
-                if (pointer != 0 && (pointer >> 40) == 0 &&
-                    gpu_memory->GpuToCpuAddress(pointer)) {
+                if (pointer != 0 && (pointer >> 40) == 0 && gpu_memory->GpuToCpuAddress(pointer)) {
                     pointers.push_back(pointer);
                 }
             }
@@ -839,13 +838,14 @@ bool GraphicsPipeline::ConfigureDraw(const RescalingPushConstant& rescaling,
         }
     }
     scheduler.Record([this, descriptor_data, bind_pipeline, update_descriptors,
-                      storage_buffer_table, pointer_windows_table,
-                      descriptor_buffer_offset, descriptor_buffer_chunk,
-                      bind_descriptor_buffer, rescaling_data = rescaling.Data(), is_rescaling,
-                      tiling_data = rescaling.TilingData(),
-                      update_rescaling, uses_render_area = render_area.uses_render_area,
+                      storage_buffer_table, pointer_windows_table, descriptor_buffer_offset,
+                      descriptor_buffer_chunk, bind_descriptor_buffer,
+                      rescaling_data = rescaling.Data(), is_rescaling,
+                      tiling_data = rescaling.TilingData(), update_rescaling,
+                      uses_render_area = render_area.uses_render_area,
                       render_area_data = render_area.words,
-                      uses_draw_table = uses_pointer_windows || uses_host_viewport](vk::CommandBuffer cmdbuf) {
+                      uses_draw_table =
+                          uses_pointer_windows || uses_host_viewport](vk::CommandBuffer cmdbuf) {
         if (bind_descriptor_buffer) {
             const VkDescriptorBufferBindingInfoEXT binding_info{
                 descriptor_buffer_ring.BindingInfo(descriptor_buffer_chunk)};

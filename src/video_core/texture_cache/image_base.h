@@ -44,7 +44,7 @@ enum class ImageFlagBits : u32 {
     IsRescalable = 1 << 15,
 
     AsynchronousDecode = 1 << 16,
-    IsDecoding = 1 << 17, ///< Is currently being decoded asynchronously.
+    IsDecoding = 1 << 17,   ///< Is currently being decoded asynchronously.
     SparseUpload = 1 << 18, ///< Marks sparse texture for async or GPU upload.
 
     ReadProtected = 1 << 19, ///< CPU reads of this image's pages are blocked until it is flushed

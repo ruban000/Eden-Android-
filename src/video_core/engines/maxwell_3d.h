@@ -3203,8 +3203,7 @@ public:
         return 0;
     }
 
-    void RefreshParameters(size_t first = 0,
-                           size_t count = (std::numeric_limits<size_t>::max)()) {
+    void RefreshParameters(size_t first = 0, size_t count = (std::numeric_limits<size_t>::max)()) {
         if (!current_macro_dirty) {
             return;
         }

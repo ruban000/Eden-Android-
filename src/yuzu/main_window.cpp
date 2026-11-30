@@ -3404,9 +3404,8 @@ void MainWindow::MergeConsoleProfileEdits(const std::array<Settings::PlayerInput
         // An external pad never gets the handheld's non-SDL motion: its absence on another
         // player is the engine's doing, not an edit, and must not wipe it from the set
         auto edited_motions = a.motions;
-        if (target != 0 ||
-            !(builtin_pad_id && own != pad_slots.end() &&
-              own->second == static_cast<int>(p1_entry ? 0 : i))) {
+        if (target != 0 || !(builtin_pad_id && own != pad_slots.end() &&
+                             own->second == static_cast<int>(p1_entry ? 0 : i))) {
             const auto& handheld_motions = SessionSet(0).motions;
             for (size_t k = 0; k < edited_motions.size(); ++k) {
                 const std::string& kept = p.motions[k];

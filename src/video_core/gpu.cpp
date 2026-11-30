@@ -60,7 +60,8 @@ struct GPU::Impl {
         , is_async{is_async_}
     {}
 
-    // Before the channels: the rasterizer's state tracker points into the bound channel's Maxwell3D.
+    // Before the channels: the rasterizer's state tracker points into the bound channel's
+    // Maxwell3D.
     ~Impl() {
         renderer.reset();
     }

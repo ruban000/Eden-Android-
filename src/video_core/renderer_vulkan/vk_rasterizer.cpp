@@ -20,18 +20,17 @@
 #include "common/scope_exit.h"
 #include "common/settings.h"
 #include "video_core/buffer_cache/buffer_cache.h"
-#include "video_core/gpu_logging/gpu_logging.h"
 #include "video_core/control/channel_state.h"
-#include "video_core/engines/maxwell_3d.h"
 #include "video_core/engines/kepler_compute.h"
 #include "video_core/engines/maxwell_3d.h"
+#include "video_core/gpu_logging/gpu_logging.h"
 #include "video_core/host1x/gpu_device_memory_manager.h"
 #include "video_core/renderer_vulkan/blit_image.h"
 #include "video_core/renderer_vulkan/fixed_pipeline_state.h"
 #include "video_core/renderer_vulkan/maxwell_to_vk.h"
 #include "video_core/renderer_vulkan/vk_buffer_cache.h"
-#include "video_core/renderer_vulkan/vk_compute_pipeline.h"
 #include "video_core/renderer_vulkan/vk_compute_pass.h"
+#include "video_core/renderer_vulkan/vk_compute_pipeline.h"
 #include "video_core/renderer_vulkan/vk_descriptor_pool.h"
 #include "video_core/renderer_vulkan/vk_pipeline_cache.h"
 #include "video_core/renderer_vulkan/vk_query_cache.h"
@@ -465,19 +464,22 @@ void RasterizerVulkan::DrawIndirect() {
     buffer_cache.SetDrawIndirect(nullptr);
 }
 
-bool RasterizerVulkan::DrawArraysIndirectCount(GPUVAddr count, GPUVAddr records, u32 first, u32 end, u32 stride, u32 topology) {
+bool RasterizerVulkan::DrawArraysIndirectCount(GPUVAddr count, GPUVAddr records, u32 first, u32 end,
+                                               u32 stride, u32 topology) {
     return DrawMultiIndirectCount(count, records, first, end, stride, topology, false);
 }
 
-bool RasterizerVulkan::DrawIndexedIndirectCount(GPUVAddr count, GPUVAddr records, u32 first, u32 end, u32 stride, u32 topology) {
+bool RasterizerVulkan::DrawIndexedIndirectCount(GPUVAddr count, GPUVAddr records, u32 first,
+                                                u32 end, u32 stride, u32 topology) {
     return DrawMultiIndirectCount(count, records, first, end, stride, topology, true);
 }
 
-bool RasterizerVulkan::DrawMultiIndirectCount(GPUVAddr count, GPUVAddr records, u32 first, u32 end, u32 stride, u32 topology, bool indexed) {
+bool RasterizerVulkan::DrawMultiIndirectCount(GPUVAddr count, GPUVAddr records, u32 first, u32 end,
+                                              u32 stride, u32 topology, bool indexed) {
     PruneIndirectSnapshots();
     constexpr u32 MAX_COMMANDS = 65536;
-    const u32 command_size = indexed ? sizeof(VkDrawIndexedIndirectCommand)
-                                     : sizeof(VkDrawIndirectCommand);
+    const u32 command_size =
+        indexed ? sizeof(VkDrawIndexedIndirectCommand) : sizeof(VkDrawIndirectCommand);
     if (first >= end || end > (std::min)(MAX_COMMANDS, device.GetMaxDrawIndirectCount()) ||
         stride < command_size || (count | records | stride) % sizeof(u32) != 0) {
         return false;
@@ -510,7 +512,8 @@ bool RasterizerVulkan::DrawMultiIndirectCount(GPUVAddr count, GPUVAddr records, 
     if (indexed) {
         manager.draw_state.index_buffer = maxwell3d->regs.index_buffer;
         manager.draw_state.index_buffer.first = 0;
-        manager.draw_state.index_buffer.count = static_cast<u32>(maxwell3d->EstimateIndexBufferSize());
+        manager.draw_state.index_buffer.count =
+            static_cast<u32>(maxwell3d->EstimateIndexBufferSize());
         maxwell3d->dirty.flags[VideoCommon::Dirty::IndexBuffer] = true;
     }
     manager.draw_state.topology = static_cast<Maxwell::PrimitiveTopology>(topology & 0xFFFF);
@@ -542,7 +545,8 @@ bool RasterizerVulkan::DrawMultiIndirectCount(GPUVAddr count, GPUVAddr records, 
         using VideoCommon::ObtainBufferOperation;
         using VideoCommon::ObtainBufferSynchronize;
         const auto obtain = [&](GPUVAddr address, u32 bytes) {
-            return buffer_cache.ObtainBuffer(address, bytes, ObtainBufferSynchronize::FullSynchronize,
+            return buffer_cache.ObtainBuffer(address, bytes,
+                                             ObtainBufferSynchronize::FullSynchronize,
                                              ObtainBufferOperation::DoNothing);
         };
         // Both ranges must exist before retaining references: the second can merge the first.
@@ -565,7 +569,8 @@ bool RasterizerVulkan::DrawMultiIndirectCount(GPUVAddr count, GPUVAddr records, 
             device, scheduler, descriptor_pool, compute_pass_descriptor_queue);
     }
     auto snapshot = std::make_shared<IndirectSnapshot>();
-    snapshot->commands = staging_pool.Request(32 + u64{end} * command_size, MemoryUsage::DeviceLocal, true);
+    snapshot->commands =
+        staging_pool.Request(32 + u64{end} * command_size, MemoryUsage::DeviceLocal, true);
     draw_indirect_count_pass->Run(count_buffer, count_offset, records_buffer, records_offset,
                                   snapshot->commands.buffer, first, end, stride, indexed);
     if (!indexed) {
@@ -579,7 +584,8 @@ bool RasterizerVulkan::DrawMultiIndirectCount(GPUVAddr count, GPUVAddr records, 
                 .srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT,
                 .dstAccessMask = VK_ACCESS_HOST_READ_BIT,
             };
-            cmdbuf.PipelineBarrier(VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_HOST_BIT, 0, barrier);
+            cmdbuf.PipelineBarrier(VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_HOST_BIT, 0,
+                                   barrier);
         });
     }
 
@@ -595,15 +601,15 @@ bool RasterizerVulkan::DrawMultiIndirectCount(GPUVAddr count, GPUVAddr records, 
     };
     buffer_cache.SetDrawIndirect(&manager.indirect_state);
     if (maxwell3d->ShouldExecute()) {
-        PrepareDraw(indexed, [this, buffer = snapshot->commands.buffer, first, end, stride,
-                              indexed, command_size] {
+        PrepareDraw(indexed, [this, buffer = snapshot->commands.buffer, first, end, stride, indexed,
+                              command_size] {
             if (indexed) {
                 const auto commands = buffer_cache.GetDrawIndirectBuffer();
                 scheduler.Record([buffer, commands_buffer = commands.first->Handle(),
-                                  commands_offset = commands.second,
-                                  max_draws = end - first, stride](vk::CommandBuffer cmdbuf) {
-                    cmdbuf.DrawIndexedIndirectCount(commands_buffer, commands_offset,
-                                                   buffer, sizeof(u32), max_draws, stride);
+                                  commands_offset = commands.second, max_draws = end - first,
+                                  stride](vk::CommandBuffer cmdbuf) {
+                    cmdbuf.DrawIndexedIndirectCount(commands_buffer, commands_offset, buffer,
+                                                    sizeof(u32), max_draws, stride);
                 });
             } else {
                 scheduler.Record([buffer, end, command_size](vk::CommandBuffer cmdbuf) {
@@ -633,7 +639,8 @@ bool RasterizerVulkan::DrawMultiIndirectCount(GPUVAddr count, GPUVAddr records, 
             }
             std::memcpy(state.data(), snapshot->state.mapped_span.data(), sizeof(state));
             return true;
-        }, topology, effective_topology);
+        },
+        topology, effective_topology);
     return true;
 }
 

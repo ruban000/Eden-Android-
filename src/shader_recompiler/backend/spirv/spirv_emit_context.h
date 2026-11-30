@@ -180,7 +180,7 @@ public:
 
     Id DefineStorageAccess(IR::Opcode opcode, u32 binding);
     Id StorageBufferBase(u32 binding, const StorageTypeDefinition& type,
-                         Id StorageDefinitions::*member);
+                         Id StorageDefinitions::* member);
     Id StorageLoad(Id type, Id pointer, u32 alignment);
     void StorageStore(Id pointer, Id value, u32 alignment);
     Id StorageCasFunction(Id function) const;

@@ -53,8 +53,9 @@ constexpr u32 POINTER_WINDOWS_TABLE_END = POINTER_WINDOWS_TABLE_OFFSET + sizeof(
 static_assert(POINTER_WINDOWS_TABLE_OFFSET % alignof(u64) == 0);
 static_assert(POINTER_WINDOWS_TABLE_END <= 128);
 // The table at POINTER_WINDOWS_TABLE_OFFSET is a per-draw device address table: host viewport 0
-// (x, y, width, height) for PositionVaryingPass first, then the pointer windows. Steamdeck-Experimental:
-// the push constants are full, so the viewport shares the windows' table instead of its own push constant.
+// (x, y, width, height) for PositionVaryingPass first, then the pointer windows.
+// Steamdeck-Experimental: the push constants are full, so the viewport shares the windows' table
+// instead of its own push constant.
 constexpr u32 DRAW_TABLE_HOST_VIEWPORT_OFFSET = 0;
 constexpr u32 DRAW_TABLE_POINTER_WINDOWS_OFFSET = 4 * sizeof(f32);
 

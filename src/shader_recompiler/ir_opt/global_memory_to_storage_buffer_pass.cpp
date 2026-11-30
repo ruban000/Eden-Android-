@@ -390,9 +390,8 @@ std::optional<StorageBufferAddr> StorageBufferDescriptorRead(const IR::Inst* ins
 
 /// Tries to track the storage buffer address used by a global memory instruction
 std::optional<StorageBufferAddr> Track(const IR::Value& value, const Bias* bias) {
-    return BreadthFirstSearch(value, [bias](const IR::Inst* inst) {
-        return StorageBufferDescriptorRead(inst, bias);
-    });
+    return BreadthFirstSearch(
+        value, [bias](const IR::Inst* inst) { return StorageBufferDescriptorRead(inst, bias); });
 }
 
 /// Like Track, but does not look through values loaded from global memory. An address that is
@@ -472,8 +471,8 @@ void CollectStorageBuffers(IR::Block& block, IR::Inst& inst, StorageInfo& info,
         return;
     }
     const IR::U32 low_addr{low_addr_info->value};
-    if (host_info.support_pointer_windows &&
-        !TrackWithoutLoads(low_addr, &nvn_bias) && !TrackWithoutLoads(low_addr, nullptr)) {
+    if (host_info.support_pointer_windows && !TrackWithoutLoads(low_addr, &nvn_bias) &&
+        !TrackWithoutLoads(low_addr, nullptr)) {
         // The address is not an offset into a storage buffer described in a constant buffer.
         // If it is a pointer loaded from a storage buffer, keep the instruction as a global
         // memory access; the host binds windows covering the pointed-to memory.

@@ -12,7 +12,6 @@
 #include <immintrin.h>
 #endif
 
-
 namespace Common {
 
 /// Recursive mutex that keeps trying to take the lock for a few microseconds before blocking.

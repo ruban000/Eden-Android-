@@ -483,9 +483,11 @@ if (ARCHITECTURE_x86_64)
             textures/decoders_avx2.h
     )
     if (MSVC AND NOT CMAKE_CXX_COMPILER_ID STREQUAL "Clang")
-        set_source_files_properties(textures/decoders_avx2.cpp PROPERTIES COMPILE_OPTIONS "/arch:AVX2")
+        set_source_files_properties(textures/decoders_avx2.cpp
+            PROPERTIES COMPILE_OPTIONS "/arch:AVX2")
     else()
-        set_source_files_properties(textures/decoders_avx2.cpp PROPERTIES COMPILE_OPTIONS "-mavx2")
+        set_source_files_properties(textures/decoders_avx2.cpp
+            PROPERTIES COMPILE_OPTIONS "-mavx2")
     endif()
 endif()
 

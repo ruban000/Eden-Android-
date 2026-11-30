@@ -7,13 +7,13 @@
 #pragma once
 
 #include <chrono>
+#include <concepts>
 #include <condition_variable>
 #include <memory>
 #include <mutex>
 #include <string>
 #include "common/container/unordered_map.h"
 #include "common/polyfill_thread.h"
-#include <concepts>
 
 #include "core/hle/kernel/k_port.h"
 #include "core/hle/kernel/svc.h"

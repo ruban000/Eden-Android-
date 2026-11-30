@@ -10,6 +10,7 @@
 #include <format>
 
 #include "common/alignment.h"
+#include "common/result.h"
 #include "common/thread.h"
 #include "core/core.h"
 #include "core/file_sys/program_metadata.h"
@@ -26,7 +27,6 @@
 #include "core/hle/kernel/k_session.h"
 #include "core/hle/kernel/k_thread.h"
 #include "core/hle/kernel/kernel.h"
-#include "common/result.h"
 #include "core/hle/service/filesystem/filesystem.h"
 #include "core/hle/service/hle_ipc.h"
 #include "core/hle/service/server_manager.h"
@@ -72,9 +72,9 @@ GuestProcess::GuestProcess(Kernel::KernelCore& kernel_, u64 heap_size) : kernel{
     }
     Kernel::KProcess::Register(kernel, process);
 
-    Demand(process->LoadFromMetadata(kernel, FileSys::ProgramMetadata::GetDefault(), CodeSize, 0,
-                                     0),
-           "LoadFromMetadata");
+    Demand(
+        process->LoadFromMetadata(kernel, FileSys::ProgramMetadata::GetDefault(), CodeSize, 0, 0),
+        "LoadFromMetadata");
 
     // The next two are the part of KProcess::Run this process will never reach, Run being private.
     // Without the handle table a reply carrying a handle writes into a table with no entries;
@@ -165,8 +165,8 @@ ServiceHarness::ServiceHarness(Core::System& system_) : system{system_} {
     // The thread the whole harness runs on, owned by the guest process so that it is the current
     // process there. Built here rather than on the thread itself because the reservation and the
     // registration are the caller's job in the kernel's own RunHostThreadFunc too.
-    Kernel::KScopedResourceReservation reservation{
-        kernel, std::addressof(guest->Process()), Kernel::LimitableResource::ThreadCountMax};
+    Kernel::KScopedResourceReservation reservation{kernel, std::addressof(guest->Process()),
+                                                   Kernel::LimitableResource::ThreadCountMax};
     if (!reservation.Succeeded()) {
         throw std::runtime_error{"the guest process cannot afford another thread"};
     }
@@ -331,10 +331,8 @@ void ServiceHarness::StartModule(void (*loop_process)(Core::System&),
     // Detached and never joined, the way every real module runs: LoopProcess only returns once
     // KernelCore::Shutdown has cleared the server managers, which is after the last test.
     system.Kernel()
-        .RunOnHostCoreProcess("hle-harness-module",
-                              [target = std::addressof(system), loop_process] {
-                                  loop_process(*target);
-                              })
+        .RunOnHostCoreProcess("hle-harness-module", [target = std::addressof(system),
+                                                     loop_process] { loop_process(*target); })
         .detach();
 }
 

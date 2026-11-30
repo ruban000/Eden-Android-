@@ -35,10 +35,10 @@ void IncrPdep(u32& value) {
 
 template <u32 BYTES_PER_PIXEL>
 __attribute__((target("avx2"))) void UnswizzleGobPermuteAVX2Impl(std::span<u8> output,
-                                                                  std::span<const u8> input,
-                                                                  u32 width, u32 height, u32 depth,
-                                                                  u32 block_height,
-                                                                  u32 block_depth, u32 stride) {
+                                                                 std::span<const u8> input,
+                                                                 u32 width, u32 height, u32 depth,
+                                                                 u32 block_height, u32 block_depth,
+                                                                 u32 stride) {
     static_assert(32 % BYTES_PER_PIXEL == 0, "BYTES_PER_PIXEL must evenly divide 32");
 
     static constexpr u32 RUN_BYTES = 32;

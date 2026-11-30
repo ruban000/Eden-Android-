@@ -724,11 +724,16 @@ Device::Device(VkInstance instance_, vk::PhysicalDevice physical_, VkSurfaceKHR 
     // VK_EXT_descriptor_buffer requires VK_KHR_buffer_device_address
     extensions.buffer_device_address = features.buffer_device_address.bufferDeviceAddress;
     if (extensions.descriptor_buffer) {
-        if (!Settings::values.enable_descriptor_buffer.GetValue() || !extensions.buffer_device_address) {
-            if (!extensions.buffer_device_address) LOG_WARNING(Render_Vulkan, "Descriptor buffer disabled: buffer device address is not supported.");
-            else LOG_INFO(Render_Vulkan, "Descriptor buffer disabled by setting (enable_descriptor_buffer=false).");
+        if (!Settings::values.enable_descriptor_buffer.GetValue() ||
+            !extensions.buffer_device_address) {
+            if (!extensions.buffer_device_address)
+                LOG_WARNING(Render_Vulkan,
+                            "Descriptor buffer disabled: buffer device address is not supported.");
+            else
+                LOG_INFO(Render_Vulkan,
+                         "Descriptor buffer disabled by setting (enable_descriptor_buffer=false).");
             RemoveExtensionFeature(extensions.descriptor_buffer, features.descriptor_buffer,
-                VK_EXT_DESCRIPTOR_BUFFER_EXTENSION_NAME);
+                                   VK_EXT_DESCRIPTOR_BUFFER_EXTENSION_NAME);
         }
     }
     if (!features.buffer_device_address.bufferDeviceAddress) {
