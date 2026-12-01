@@ -3163,6 +3163,13 @@ public:
         Tables tables{};
     } dirty;
 
+    /// Registers that can change the graphics pipeline key: every register but those only
+    /// bindings, draw ranges and uploads use (InitPipelineKeyRegisters)
+    std::array<u8, Regs::NUM_REGS> pipeline_key_regs{};
+    /// Goes up whenever one of those registers takes another value: the pipeline cache reuses
+    /// its last lookup while it stays the same
+    u64 pipeline_key_generation = 1;
+
     DrawManager draw_manager;
 
     GPUVAddr GetMacroAddress(size_t index) const {
@@ -3232,6 +3239,8 @@ public:
 
 private:
     void InitializeRegisterDefaults();
+
+    void InitPipelineKeyRegisters();
 
     void ProcessMacro(VideoCore::Host& system, u32 method, const u32* base_start, u32 amount, bool is_last_call);
 

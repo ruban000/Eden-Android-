@@ -36,6 +36,7 @@ Maxwell3D::Maxwell3D(MemoryManager& memory_manager_)
 {
     dirty.flags.flip();
     InitializeRegisterDefaults();
+    InitPipelineKeyRegisters();
     execution_mask.reset();
     for (size_t i = 0; i < execution_mask.size(); i++)
         execution_mask[i] = IsMethodExecutable(u32(i));
@@ -338,9 +339,40 @@ void Maxwell3D::ProcessDirtyRegisters(u32 method, u32 argument) {
             }
         }
     }
+    if (pipeline_key_regs[method] != 0 && regs.reg_array[method] != argument) {
+        ++pipeline_key_generation;
+    }
     regs.reg_array[method] = argument;
     for (auto const& table : dirty.tables)
         dirty.flags[table[method]] = true;
+}
+
+void Maxwell3D::InitPipelineKeyRegisters() {
+    // Every register counts but those only bindings, draw ranges and uploads use: most draws
+    // change only these. The draw registers carry the topology, which the cache compares itself.
+    // Registers written behind ProcessDirtyRegisters' back (the HLE macros' vertex and instance
+    // bases, draw.begin, clear_surface) are none of the key's.
+    pipeline_key_regs.fill(1);
+    const auto clear = [this](size_t offset, size_t size) {
+        std::fill_n(pipeline_key_regs.begin() + offset / sizeof(u32), size / sizeof(u32), u8{0});
+    };
+    clear(offsetof(Regs, const_buffer), sizeof(Regs::const_buffer));
+    clear(offsetof(Regs, bind_groups), sizeof(Regs::bind_groups));
+    for (size_t i = 0; i < Regs::NumVertexArrays; ++i) {
+        const size_t stream = offsetof(Regs, vertex_streams) + i * sizeof(Regs::VertexStream);
+        clear(stream + offsetof(Regs::VertexStream, address_high), 2 * sizeof(u32));
+    }
+    clear(offsetof(Regs, vertex_stream_limits), sizeof(Regs::vertex_stream_limits));
+    clear(offsetof(Regs, index_buffer), 4 * sizeof(u32)); // start and limit addresses
+    clear(offsetof(Regs, index_buffer) + offsetof(Regs::IndexBuffer, first), 2 * sizeof(u32));
+    clear(offsetof(Regs, vertex_buffer), sizeof(Regs::vertex_buffer));
+    clear(offsetof(Regs, draw), sizeof(Regs::draw));
+    clear(offsetof(Regs, vertex_id_base), sizeof(u32));
+    clear(offsetof(Regs, global_base_vertex_index), 2 * sizeof(u32)); // and the base instance
+    clear(offsetof(Regs, tex_header), sizeof(Regs::tex_header));
+    clear(offsetof(Regs, tex_sampler), sizeof(Regs::tex_sampler));
+    clear(offsetof(Regs, launch_dma), 2 * sizeof(u32)); // and inline_data
+    clear(offsetof(Regs, upload), sizeof(Regs::upload));
 }
 
 void Maxwell3D::ProcessMethodCall(u32 method, u32 argument, u32 nonshadow_argument, bool is_last_call) {
