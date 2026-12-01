@@ -29,9 +29,9 @@ using Vector = std::array<std::uint64_t, 2>;
 static_assert(sizeof(Vector) == sizeof(std::uint64_t) * 2, "Vector must be 128 bits in size");
 
 enum class Exception {
-    /// An UndefinedFault occured due to executing instruction with an unallocated encoding
+    /// An UndefinedFault occurred due to executing instruction with an unallocated encoding
     UnallocatedEncoding,
-    /// An UndefinedFault occured due to executing instruction containing a reserved value
+    /// An UndefinedFault occurred due to executing instruction containing a reserved value
     ReservedValue,
     /// An unpredictable instruction is to be executed. Implementation-defined behaviour should now happen.
     /// This behaviour is up to the user of this library to define.

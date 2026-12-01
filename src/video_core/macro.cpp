@@ -431,7 +431,7 @@ void MacroInterpreterImpl::Execute(Core::System& system, Engines::Maxwell3D& max
         keep_executing = Step(system, maxwell3d, false);
     }
 
-    // Assert the the macro used all the input parameters
+    // Assert the macro used all the input parameters
     ASSERT(next_parameter_index == parameters.size());
 }
 

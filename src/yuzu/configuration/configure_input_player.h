@@ -249,7 +249,7 @@ private:
     /// Stores a pair of "Connected Controllers" combobox index and Controller Type enum.
     std::vector<std::pair<int, Core::HID::NpadStyleIndex>> index_controller_type_pairs;
 
-    /// This will be the the setting function when an input is awaiting configuration.
+    /// This will be the setting function when an input is awaiting configuration.
     std::optional<std::function<void(const Common::ParamPackage&)>> input_setter;
 
     Core::HID::EmulatedController* emulated_controller;
