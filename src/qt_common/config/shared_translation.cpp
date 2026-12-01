@@ -43,8 +43,10 @@ std::unique_ptr<TranslationMap> InitializeTranslations(QObject* parent) {
     INSERT(Settings, console_bypass_steam, QString(), QString());
     INSERT(Settings, console_joycon_auto, tr("Use any controller as Joy-Cons"),
            tr("When the game takes no Pro Controller, controllers act as Joy-Cons (or P1 as the "
-              "handheld's controls, when the game takes no Joy-Cons). Off: Joy-Cons only when the "
-              "game takes nothing else."));
+              "handheld's controls, when the game takes no Joy-Cons). Your buttons, sticks and "
+              "motion are arranged to fit the Joy-Con, so the player's mapping can't be edited "
+              "meanwhile. A controller type you pick yourself is left as you set it. Off: "
+              "Joy-Cons only when the game takes nothing else."));
     INSERT(Settings, console_pause_disconnect, tr("Pause when a controller disconnects"),
            tr("Pauses when a player's controller is turned off, or has been gone for 3 seconds. "
               "+ on another controller goes on without that player."));
