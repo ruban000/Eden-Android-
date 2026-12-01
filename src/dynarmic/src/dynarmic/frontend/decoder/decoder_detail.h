@@ -124,7 +124,12 @@ struct detail {
     }
 };
 
-#define DYNARMIC_DECODER_GET_MATCHER(MatcherT, fn, name, bitstring) Decoder::detail::detail<MatcherT<V>>::GetMaskAndExpect(bitstring)
+// GetMaskAndExpect isn't consteval on Clang, so force compile-time evaluation here instead of
+// recomputing every mask on each decoded instruction.
+template<class MatcherT, auto bitstring>
+inline constexpr auto mask_and_expect = detail<MatcherT>::GetMaskAndExpect(bitstring);
+
+#define DYNARMIC_DECODER_GET_MATCHER(MatcherT, fn, name, bitstring) Decoder::detail::mask_and_expect<MatcherT<V>, bitstring>
 
 #define DYNARMIC_DECODER_GET_MATCHER_FUNCTION(MatcherT, fn, name, bitstring) Decoder::detail::detail<MatcherT<V>>::template GetMatcherFunction<bitstring, V>(visitor, instruction, &V::fn)
 
