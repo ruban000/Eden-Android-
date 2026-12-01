@@ -227,7 +227,7 @@ struct Values {
     SwitchableSetting<bool> console_bypass_steam{linkage, false, "console_bypass_steam",
                                                  Category::LibraryApplet};
     /// Modern Console: when a game only takes Joy-Cons, controllers act as Joy-Cons
-    SwitchableSetting<bool> console_joycon_auto{linkage, true, "console_joycon_auto",
+    SwitchableSetting<bool> console_joycon_auto{linkage, false, "console_joycon_auto",
                                                 Category::LibraryApplet};
     /// Modern Console: pause when a player's controller is turned off or gone for 3 seconds,
     /// resume when a controller takes the player again
