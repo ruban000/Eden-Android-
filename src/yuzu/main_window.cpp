@@ -371,6 +371,25 @@ enum class CalloutFlag : uint32_t {
 const int MainWindow::max_recent_files_item;
 
 namespace {
+/// A controller type as the menu bar's player tooltip names it
+QString ControllerTypeShortName(Settings::ControllerType type) {
+    switch (type) {
+    case Settings::ControllerType::ProController:
+        return QObject::tr("Pro Controller");
+    case Settings::ControllerType::DualJoyconDetached:
+        return QObject::tr("Dual Joy-Cons");
+    case Settings::ControllerType::LeftJoycon:
+        return QObject::tr("Left Joy-Con");
+    case Settings::ControllerType::RightJoycon:
+        return QObject::tr("Right Joy-Con");
+    case Settings::ControllerType::Handheld:
+        return QObject::tr("Handheld");
+    case Settings::ControllerType::GameCube:
+        return QObject::tr("GameCube Controller");
+    default:
+        return QObject::tr("another controller type");
+    }
+}
 
 constexpr std::array<std::pair<u32, const char*>, 5> default_game_icon_sizes{
     std::make_pair(0, QT_TRANSLATE_NOOP("MainWindow", "None")),
@@ -494,9 +513,13 @@ protected:
             }
             // With other players around: the grip, and the arrows swapping with a neighbour
             painter.setPen(ink);
+            // (A type set by hand: "· Manual", the console mode doesn't choose this player's type)
+            const QString manual =
+                row.hand_type.empty() ? QString{} : QObject::tr(" \u00B7 Manual");
             painter.drawText(label, Qt::AlignCenter,
-                             several ? QStringLiteral("\u283F P%1").arg(row.player + 1)
-                                     : QStringLiteral("P%1").arg(row.player + 1));
+                             (several ? QStringLiteral("\u283F P%1").arg(row.player + 1)
+                                      : QStringLiteral("P%1").arg(row.player + 1)) +
+                                 manual);
             if (several) {
                 const auto arrow = [&](QRectF area, bool left, bool enabled) {
                     QColor fill = ink;
@@ -638,7 +661,12 @@ protected:
                          : QObject::tr("P%1: %2\nClick: rumble and open its settings")
                                .arg(row.player + 1)
                                .arg(QString::fromStdString(row.name))) +
-                        battery,
+                        battery +
+                        (row.hand_type.empty()
+                             ? QString{}
+                             : QObject::tr("\nYour choice (%1) overrides the console mode's for "
+                                           "this player")
+                                   .arg(QString::fromStdString(row.hand_type))),
                     this);
             } else {
                 QToolTip::hideText();
@@ -658,12 +686,15 @@ private:
     /// Its percent after it ("100%" fits)
     static constexpr int percent_w = 28;
     static constexpr int battery_room = battery_w + percent_w + 4;
+    /// The room " · Manual" takes after P1 (a type set by hand)
+    static constexpr int manual_room = 52;
 
     /// A chip's width: wider with arrows and the grip (several players), and with a battery
     static int ChipWidth(const std::vector<Common::ControllerConsoleState::PlayerRow>& among,
                          std::size_t k, bool with_batteries) {
         return (among.size() > 1 ? chip_w_full : chip_w) +
-               (with_batteries && among[k].battery >= 0 ? battery_room : 0);
+               (with_batteries && among[k].battery >= 0 ? battery_room : 0) +
+               (among[k].hand_type.empty() ? 0 : manual_room);
     }
 
     QRectF ChipRect(int k) const {
@@ -7374,11 +7405,20 @@ void MainWindow::ApplyConsoleControllerMode() {
                                                                                             : 0;
             overlay_custom_name[static_cast<std::size_t>(i)] =
                 custom_names[static_cast<std::size_t>(i)];
+            // A type set by hand (the console mode only picks types for Pro Controller players, and
+            // P1 set to Handheld): shown so it's clear the console mode isn't choosing it
+            const auto& from = joycon_auto_from[static_cast<std::size_t>(i)];
+            const auto base = from ? *from : players[i].controller_type;
+            std::string hand_type;
+            if (base != Settings::ControllerType::ProController &&
+                !(i == 0 && base == Settings::ControllerType::Handheld)) {
+                hand_type = ControllerTypeShortName(base).toStdString();
+            }
             tab_rows.push_back({i, overlay_row_name[i].toStdString(), false, gone != 0, flash,
                                 flash_since, ConsoleBindingSets()[slot_set[i]].profile_name,
                                 turn_off, origin, guessed,
                                 custom_names[static_cast<std::size_t>(i)], battery.percent,
-                                battery.charging, battery.wired});
+                                battery.charging, battery.wired, hand_type});
         }
         {
             std::string handheld_name;
