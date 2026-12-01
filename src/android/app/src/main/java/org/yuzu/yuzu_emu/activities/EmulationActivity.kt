@@ -82,7 +82,6 @@ class EmulationActivity : AppCompatActivity(), SensorEventListener, InputManager
     private val gyro = FloatArray(3)
     private val accel = FloatArray(3)
     private var motionTimestamp: Long = 0
-    private var flipMotionOrientation: Boolean = false
 
     private val actionPause = "ACTION_EMULATOR_PAUSE"
     private val actionPlay = "ACTION_EMULATOR_PLAY"
@@ -497,32 +496,36 @@ class EmulationActivity : AppCompatActivity(), SensorEventListener, InputManager
         }
 
         val rotation = this.display?.rotation
-        if (rotation == Surface.ROTATION_90) {
-            flipMotionOrientation = true
-        }
-        if (rotation == Surface.ROTATION_270) {
-            flipMotionOrientation = false
+        val sx: Float
+        val sy: Float
+        when (rotation) {
+            Surface.ROTATION_90 -> {
+                sx = -event.values[1]
+                sy = event.values[0]
+            }
+            Surface.ROTATION_180 -> {
+                sx = -event.values[0]
+                sy = -event.values[1]
+            }
+            Surface.ROTATION_270 -> {
+                sx = event.values[1]
+                sy = -event.values[0]
+            }
+            else -> {
+                sx = event.values[0]
+                sy = event.values[1]
+            }
         }
 
         if (event.sensor.type == Sensor.TYPE_ACCELEROMETER) {
-            if (flipMotionOrientation) {
-                accel[0] = event.values[1] / SensorManager.GRAVITY_EARTH
-                accel[1] = -event.values[0] / SensorManager.GRAVITY_EARTH
-            } else {
-                accel[0] = -event.values[1] / SensorManager.GRAVITY_EARTH
-                accel[1] = event.values[0] / SensorManager.GRAVITY_EARTH
-            }
+            accel[0] = -sx / SensorManager.GRAVITY_EARTH
+            accel[1] = -sy / SensorManager.GRAVITY_EARTH
             accel[2] = -event.values[2] / SensorManager.GRAVITY_EARTH
         }
         if (event.sensor.type == Sensor.TYPE_GYROSCOPE) {
             // Investigate why sensor value is off by 6x
-            if (flipMotionOrientation) {
-                gyro[0] = -event.values[1] / 6.0f
-                gyro[1] = event.values[0] / 6.0f
-            } else {
-                gyro[0] = event.values[1] / 6.0f
-                gyro[1] = -event.values[0] / 6.0f
-            }
+            gyro[0] = sx / 6.0f
+            gyro[1] = sy / 6.0f
             gyro[2] = event.values[2] / 6.0f
         }
 
