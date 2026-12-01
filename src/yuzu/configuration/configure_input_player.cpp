@@ -991,18 +991,29 @@ void ConfigureInputPlayer::ApplyJoyConLock() {
     if (joycon_note) {
         joycon_note->setVisible(locked);
         if (locked) {
-            // (With the option off, a Joy-Con only because the game takes no Pro Controller)
+            // (With the option off, a Joy-Con only because the game takes no Pro Controller.)
+            // Sideways and an upright left Joy-Con move the buttons around, while the picture
+            // below stays an upright controller: say so, or the picture reads as the game's.
+            const bool moved =
+                held == 1 || GetControllerTypeFromIndex(ui->comboControllerType->currentIndex()) ==
+                                 Core::HID::NpadStyleIndex::JoyconLeft;
+            const QString fit =
+                moved ? tr("Eden turns your buttons, stick and motion to fit it, so the picture "
+                           "below shows your normal mapping, not the turned one. It can't be "
+                           "changed while it does.")
+                      : tr("your mapping below is arranged to fit it, and can't be changed while "
+                           "it does.");
             joycon_note->setText(
                 (held == 1 ? tr("P%1 plays as a sideways Joy-Con for this game")
                            : tr("P%1 plays as an upright Joy-Con for this game"))
                     .arg(player_index + 1) +
                 (Settings::values.console_joycon_auto.GetValue()
-                     ? tr(": your mapping below is arranged to fit it, and can't be changed while "
-                          "it does. To change it, edit your profile, or turn off Use Any "
-                          "Controller as Joy-Cons.")
-                     : tr(", because it takes no Pro Controller: your mapping below is arranged "
-                          "to fit it, and can't be changed while it does. To change it, edit "
-                          "your profile.")));
+                     ? tr(": %1 To change it, edit your profile, or turn off Use Any Controller "
+                          "as Joy-Cons.")
+                           .arg(fit)
+                     : tr(", because it takes no Pro Controller: %1 To change it, edit your "
+                          "profile.")
+                           .arg(fit)));
         }
     }
     if (card_status) {
