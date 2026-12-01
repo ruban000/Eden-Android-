@@ -7,6 +7,8 @@
 #include <array>
 #include <atomic>
 #include <bitset>
+#include <chrono>
+#include <condition_variable>
 #include <functional>
 #include <memory>
 #include <thread>
@@ -241,6 +243,16 @@ struct KernelCore::Impl {
             closing.swap(server_managers);
         }
         closing.clear();
+
+        // Wait for the service functions to return. They may still own objects after their
+        // server has stopped (e.g. AM's WindowSystem holds the application process), and those
+        // are only released if the function finishes before the cores are shut down.
+        std::unique_lock lk{service_function_lock};
+        if (!service_function_cv.wait_for(lk, std::chrono::seconds(5),
+                                          [this] { return num_service_functions == 0; })) {
+            LOG_WARNING(Kernel, "{} service functions did not return on shutdown",
+                        num_service_functions);
+        }
     }
 
     void InitializePhysicalCores() {
@@ -829,6 +841,10 @@ struct KernelCore::Impl {
     ::Common::unordered_set<KAutoObject*> registered_in_use_objects;
 
     std::mutex server_lock;
+
+    std::mutex service_function_lock;
+    std::condition_variable service_function_cv;
+    size_t num_service_functions{};
     std::vector<std::unique_ptr<Service::ServerManager>> server_managers;
     /// Set by CloseServices, under server_lock, until the next Initialize.
     bool services_closed{};
@@ -1167,8 +1183,19 @@ void KernelCore::RunOnGuestCoreProcess(std::string&& process_name, std::function
         // Running the thread opens its own reference, so close the one from Create.
         thread->Close(*this);
     };
+    {
+        std::scoped_lock lk{impl->service_function_lock};
+        impl->num_service_functions++;
+    }
+    auto wrapped_func = [this, func = std::move(func)] {
+        func();
+
+        std::scoped_lock lk{impl->service_function_lock};
+        impl->num_service_functions--;
+        impl->service_function_cv.notify_all();
+    };
     ASSERT(R_SUCCEEDED(KThread::InitializeServiceThread(
-        System(), thread, std::move(func), ServiceThreadPriority, ServiceThreadCore, process)));
+        System(), thread, std::move(wrapped_func), ServiceThreadPriority, ServiceThreadCore, process)));
 
     // Commit the thread reservation.
     thread_reservation.Commit();
