@@ -3,6 +3,8 @@
 // SPDX-FileCopyrightText: Copyright 2017 Citra Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+// ccache:disable
+
 module;
 
 #include <atomic>
