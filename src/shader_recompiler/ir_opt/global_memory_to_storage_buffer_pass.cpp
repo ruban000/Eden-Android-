@@ -388,10 +388,18 @@ std::optional<StorageBufferAddr> StorageBufferDescriptorRead(const IR::Inst* ins
     return storage_buffer;
 }
 
+/// A truth value (a comparison, a select's condition, a flag) carries no pointer: the search for a
+/// storage buffer's base never goes through one, or a constant buffer word that only feeds a
+/// comparison could be taken for the base, and the access would read another buffer
+bool StopsBaseSearch(const IR::Value& value) {
+    return !value.IsImmediate() && value.Type() == IR::Type::U1;
+}
+
 /// Tries to track the storage buffer address used by a global memory instruction
 std::optional<StorageBufferAddr> Track(const IR::Value& value, const Bias* bias) {
     return BreadthFirstSearch(
-        value, [bias](const IR::Inst* inst) { return StorageBufferDescriptorRead(inst, bias); });
+        value, [bias](const IR::Inst* inst) { return StorageBufferDescriptorRead(inst, bias); },
+        [](IR::Value operand) { return StopsBaseSearch(operand) ? IR::Value{u32{0}} : operand; });
 }
 
 /// Like Track, but does not look through values loaded from global memory. An address that is
@@ -415,7 +423,7 @@ std::optional<StorageBufferAddr> TrackWithoutLoads(const IR::Value& value, const
         }
         for (size_t arg = inst->NumArgs(); arg--;) {
             const IR::Value arg_value{inst->Arg(arg)};
-            if (arg_value.IsImmediate()) {
+            if (arg_value.IsImmediate() || StopsBaseSearch(arg_value)) {
                 continue;
             }
             const IR::Inst* const arg_inst{arg_value.InstRecursive()};
