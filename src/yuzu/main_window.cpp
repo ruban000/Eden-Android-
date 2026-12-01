@@ -783,7 +783,8 @@ bool HasCommandLineGame(const QStringList& args) {
                                          QStringLiteral("-m"), QStringLiteral("--multiplayer"),
                                          QStringLiteral("-u"), QStringLiteral("--user"),
                                          QStringLiteral("-p"), QStringLiteral("--program"),
-                                         QStringLiteral("-x"), QStringLiteral("--filter")};
+                                         QStringLiteral("-x"), QStringLiteral("--filter"),
+                                         QStringLiteral("-i"), QStringLiteral("--input-profile")};
     for (qsizetype i = 1; i < args.size(); ++i) {
         const QString& arg = args[i];
         if (arg == QStringLiteral("--game") || arg.startsWith(QStringLiteral("--game="))) {
