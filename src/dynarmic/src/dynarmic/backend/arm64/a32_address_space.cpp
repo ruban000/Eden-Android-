@@ -117,11 +117,19 @@ static void* EmitExclusiveReadCallTrampoline(oaknut::CodeGenerator& code, const 
 
     oaknut::Label l_addr, l_this;
 
-    auto fn = [](const A32::UserConfig& conf, A32::VAddr vaddr) -> T {
+    using Fn = T (*)(const A32::UserConfig&, A32::VAddr);
+    Fn fn = [](const A32::UserConfig& conf, A32::VAddr vaddr) -> T {
         return conf.global_monitor->ReadAndMark<T>(conf.processor_id, vaddr, [&]() -> T {
             return (conf.callbacks->*callback)(vaddr, sizeof(T));
         });
     };
+    if (conf.HasOptimization(OptimizationFlag::Unsafe_IgnoreGlobalMonitor)) {
+        fn = [](const A32::UserConfig& conf, A32::VAddr vaddr) -> T {
+            return conf.global_monitor->ReadAndMarkLocal<T>(conf.processor_id, vaddr, [&]() -> T {
+                return (conf.callbacks->*callback)(vaddr, sizeof(T));
+            });
+        };
+    }
 
     void* target = code.xptr<void*>();
     code.LDR(X0, l_this);
@@ -132,7 +140,7 @@ static void* EmitExclusiveReadCallTrampoline(oaknut::CodeGenerator& code, const 
     code.l(l_this);
     code.dx(std::bit_cast<u64>(&conf));
     code.l(l_addr);
-    code.dx(std::bit_cast<u64>(Common::FptrCast(fn)));
+    code.dx(std::bit_cast<u64>(fn));
 
     return target;
 }
@@ -173,11 +181,19 @@ static void* EmitExclusiveWriteCallTrampoline(oaknut::CodeGenerator& code, const
 
     oaknut::Label l_addr, l_this;
 
-    auto fn = [](const A32::UserConfig& conf, A32::VAddr vaddr, T value) -> u32 {
+    using Fn = u32 (*)(const A32::UserConfig&, A32::VAddr, T);
+    Fn fn = [](const A32::UserConfig& conf, A32::VAddr vaddr, T value) -> u32 {
         return conf.global_monitor->DoExclusiveOperation<T>(conf.processor_id, vaddr, [&](T expected) -> bool {
             return (conf.callbacks->*callback)(vaddr, value, expected);
         }) ? 0 : 1;
     };
+    if (conf.HasOptimization(OptimizationFlag::Unsafe_IgnoreGlobalMonitor)) {
+        fn = [](const A32::UserConfig& conf, A32::VAddr vaddr, T value) -> u32 {
+            return conf.global_monitor->DoExclusiveOperationLocal<T>(conf.processor_id, vaddr, [&](T expected) -> bool {
+                return (conf.callbacks->*callback)(vaddr, value, expected);
+            }) ? 0 : 1;
+        };
+    }
 
     void* target = code.xptr<void*>();
     code.LDR(X0, l_this);
@@ -188,7 +204,7 @@ static void* EmitExclusiveWriteCallTrampoline(oaknut::CodeGenerator& code, const
     code.l(l_this);
     code.dx(std::bit_cast<u64>(&conf));
     code.l(l_addr);
-    code.dx(std::bit_cast<u64>(Common::FptrCast(fn)));
+    code.dx(std::bit_cast<u64>(fn));
 
     return target;
 }

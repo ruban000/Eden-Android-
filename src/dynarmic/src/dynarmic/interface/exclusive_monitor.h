@@ -64,6 +64,31 @@ public:
         return result;
     }
 
+    /// Variants of ReadAndMark and DoExclusiveOperation for Unsafe_IgnoreGlobalMonitor. These only
+    /// track this processor's reservation and take no lock, so op must perform the write as an
+    /// atomic compare-and-swap against the expected value.
+    template<typename T, typename Function>
+    T ReadAndMarkLocal(size_t processor_id, VAddr address, Function op) {
+        static_assert(std::is_trivially_copyable_v<T>);
+        const T value = op();
+        exclusive_addresses[processor_id] = address & RESERVATION_GRANULE_MASK;
+        std::memcpy(exclusive_values[processor_id].data(), &value, sizeof(T));
+        return value;
+    }
+
+    template<typename T, typename Function>
+        requires std::is_trivially_copyable_v<T>
+    bool DoExclusiveOperationLocal(size_t processor_id, VAddr address, Function op) {
+        if (exclusive_addresses[processor_id] != (address & RESERVATION_GRANULE_MASK)) {
+            return false;
+        }
+        exclusive_addresses[processor_id] = INVALID_EXCLUSIVE_ADDRESS;
+
+        T saved_value;
+        std::memcpy(&saved_value, exclusive_values[processor_id].data(), sizeof(T));
+        return op(saved_value);
+    }
+
     /// Unmark everything.
     void Clear();
     /// Unmark processor id

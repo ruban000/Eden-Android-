@@ -988,6 +988,12 @@ TEST_CASE("A64: 128-bit exclusive read/write", "[a64]") {
         conf.global_monitor = &monitor;
     }
 
+    SECTION("Global Monitor, Unsafe_IgnoreGlobalMonitor") {
+        conf.global_monitor = &monitor;
+        conf.unsafe_optimizations = true;
+        conf.optimizations |= OptimizationFlag::Unsafe_IgnoreGlobalMonitor;
+    }
+
     A64::Jit jit{conf};
 
     env.code_mem.emplace_back(0xc87f0861);  // LDXP X1, X2, [X3]
@@ -1008,6 +1014,42 @@ TEST_CASE("A64: 128-bit exclusive read/write", "[a64]") {
     REQUIRE(jit.GetRegister(4) == 0);
     REQUIRE(env.MemoryRead(0x1234567812345678, sizeof(u64)) == 0xaf00d1e5badcafe0);
     REQUIRE(env.MemoryRead(0x1234567812345680, sizeof(u64)) == 0xd0d0cacad0d0caca);
+}
+
+TEST_CASE("A64: exclusive write without reservation fails", "[a64]") {
+    A64TestEnv env;
+    ExclusiveMonitor monitor{1};
+
+    A64::UserConfig conf;
+    conf.callbacks = &env;
+    conf.processor_id = 0;
+    conf.global_monitor = &monitor;
+
+    SECTION("Global Monitor") {}
+
+    SECTION("Unsafe_IgnoreGlobalMonitor") {
+        conf.unsafe_optimizations = true;
+        conf.optimizations |= OptimizationFlag::Unsafe_IgnoreGlobalMonitor;
+    }
+
+    A64::Jit jit{conf};
+
+    env.code_mem.emplace_back(0xc8047c65);  // STXR W4, X5, [X3]
+    env.code_mem.emplace_back(0x14000000);  // B .
+
+    const u64 address = 0x1234567812345678;
+    const u64 original = env.MemoryRead(address, sizeof(u64));
+
+    jit.SetPC(0);
+    jit.SetRegister(3, address);
+    jit.SetRegister(4, 0);
+    jit.SetRegister(5, 0xaf00d1e5badcafe0);
+
+    env.ticks_left = 2;
+    CheckedRun([&]() { jit.Run(); });
+
+    REQUIRE(jit.GetRegister(4) == 1);
+    REQUIRE(env.MemoryRead(address, sizeof(u64)) == original);
 }
 
 TEST_CASE("A64: CNTPCT_EL0", "[a64]") {
