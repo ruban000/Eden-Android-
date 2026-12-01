@@ -5,6 +5,8 @@
 
 #include <optional>
 #include <mutex>
+#include <stop_token>
+#include <condition_variable>
 
 #include <QThread>
 #include "common/common_types.h"

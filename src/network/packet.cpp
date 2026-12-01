@@ -6,14 +6,14 @@
 
 module;
 
+#include <cstring>
+#include <string>
+
 #ifdef _WIN32
 #include <winsock2.h>
 #else
 #include <arpa/inet.h>
 #endif
-
-#include <cstring>
-#include <string>
 
 #include "common/common_types.h"
 

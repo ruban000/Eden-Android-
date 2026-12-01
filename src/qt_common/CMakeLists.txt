@@ -100,4 +100,9 @@ if (NOT MSVC)
     target_link_libraries(qt_common PUBLIC QtCommonPCH)
 endif()
 
+# FIXME: GCC hack
+if (CXX_GCC)
+    target_compile_options(qt_common PUBLIC "-fmodules")
+endif()
+
 create_target_directory_groups(qt_common)
