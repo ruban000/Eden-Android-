@@ -12,6 +12,7 @@ add_library(frontend_common STATIC
     firmware_manager.cpp
     data_manager.h data_manager.cpp
     settings_generator.h settings_generator.cpp
+    sleep_inhibitor.h sleep_inhibitor.cpp
     mod_manager.h mod_manager.cpp)
 
 if (ENABLE_UPDATE_CHECKER)
@@ -23,4 +24,4 @@ endif()
 create_target_directory_groups(frontend_common)
 target_link_libraries(frontend_common
     PUBLIC core SimpleIni::SimpleIni frozen::frozen-headers
-    PRIVATE common Boost::headers)
+    PRIVATE common Boost::headers SDL3::SDL3)

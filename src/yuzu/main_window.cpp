@@ -16,6 +16,7 @@
 #include "common/settings.h"
 #include "common/settings_enums.h"
 #include "frontend_common/settings_generator.h"
+#include "frontend_common/sleep_inhibitor.h"
 #include "render/performance_overlay.h"
 #ifdef HAS_RESHADE
 #include "configuration/configure_post_processing.h"
@@ -919,7 +920,9 @@ MainWindow::MainWindow(bool has_broken_vulkan, const QString &message, const QSt
         VkDeviceInfo::PopulateRecords(vk_device_records, this->window()->windowHandle());
     }
 
-#if !defined(_WIN32)
+// On macOS, SDL's video subsystem pumps the Cocoa event queue whenever input is polled, which
+// fights with Qt's event loop and makes menus and dialogs unresponsive.
+#if !defined(_WIN32) && !defined(__APPLE__)
     SDL_InitSubSystem(SDL_INIT_VIDEO);
 
     // Set a screensaver inhibition reason string. Currently passed to DBus by SDL and visible to
@@ -7767,22 +7770,6 @@ void MainWindow::OnSigInterruptNotifierActivated() {
 }
 #endif // __unix__
 
-void MainWindow::PreventOSSleep() {
-#ifdef _WIN32
-    SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED);
-#else
-    SDL_DisableScreenSaver();
-#endif
-}
-
-void MainWindow::AllowOSSleep() {
-#ifdef _WIN32
-    SetThreadExecutionState(ES_CONTINUOUS);
-#else
-    SDL_EnableScreenSaver();
-#endif
-}
-
 bool MainWindow::LoadROM(const QString& filename, Service::AM::FrontendAppletParameters params) {
     // Shutdown previous session if the emu thread is still active...
     if (QtCommon::emu_thread != nullptr)
@@ -8085,7 +8072,7 @@ bool MainWindow::OnShutdownBegin() {
         HideFullscreen();
     }
 
-    AllowOSSleep();
+    FrontendCommon::SetSleepInhibited(false);
 
     // Disable unlimited frame rate and turbo/slow modes
     Settings::values.use_speed_limit.SetValue(true);
@@ -9012,7 +8999,7 @@ void MainWindow::OnMenuRecentFile() {
 }
 
 void MainWindow::OnStartGame() {
-    PreventOSSleep();
+    FrontendCommon::SetSleepInhibited(true);
 
     QtCommon::emu_thread->SetRunning(true);
 
@@ -9043,7 +9030,7 @@ void MainWindow::OnPauseGame() {
     QtCommon::emu_thread->SetRunning(false);
     play_time_manager->Stop();
     UpdateMenuState();
-    AllowOSSleep();
+    FrontendCommon::SetSleepInhibited(false);
     Common::FeralGamemode::Stop();
 }
 

@@ -298,9 +298,6 @@ private:
 
     void SetupPrepareForSleep();
 
-    void PreventOSSleep();
-    void AllowOSSleep();
-
     bool LoadROM(const QString& filename, Service::AM::FrontendAppletParameters params);
     void BootGame(const QString& filename, Service::AM::FrontendAppletParameters params,
                   StartGameType with_config = StartGameType::Normal);
