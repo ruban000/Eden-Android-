@@ -3,6 +3,8 @@
 
 #include <regex>
 #include <cctype>
+#include <cstring>
+#include <vector>
 
 #include "common/assert.h"
 #include "common/logging.h"
@@ -35,7 +37,7 @@ LaunchParams ParseLaunchParams(Core::System& system, int argc, char *argv[], wch
         {"program", optional_argument, 0, 'p'},
         {"user", required_argument, 0, 'u'},
         {"version", no_argument, 0, 'v'},
-        {"input-profile", no_argument, 0, 'i'},
+        {"input-profile", required_argument, 0, 'i'},
         {"null-render", no_argument, 0, 'n'},
         {"singlecore", no_argument, 0, 's'},
         {"filter", no_argument, 0, 'x'},
@@ -43,8 +45,32 @@ LaunchParams ParseLaunchParams(Core::System& system, int argc, char *argv[], wch
         // clang-format on
     };
 
+    // -hlaunch, -qlaunch and -setup are single-dash words, kept for the shortcuts the Qt frontend
+    // made. getopt_long reads them as bundled short options (-qlaunch: q, l and a unknown, then
+    // -u taking "nch"), so they are taken out before it runs, wherever they are on the line
+    std::vector<char*> args{argv[0]};
+    std::vector<wchar_t*> args_w{argv_w != nullptr ? argv_w[0] : nullptr};
+    for (int i = 1; i < argc; ++i) {
+        if (std::strcmp(argv[i], "-hlaunch") == 0) {
+            p.launch_hlaunch = true;
+        } else if (std::strcmp(argv[i], "-qlaunch") == 0) {
+            p.launch_qlaunch = true;
+        } else if (std::strcmp(argv[i], "-setup") == 0) {
+            p.launch_setup = true;
+        } else {
+            args.push_back(argv[i]);
+            args_w.push_back(argv_w != nullptr ? argv_w[i] : nullptr);
+        }
+    }
+    argc = int(args.size());
+    args.push_back(nullptr); // getopt expects argv[argc] to be null
+    args_w.push_back(nullptr);
+    argv = args.data();
+    argv_w = argv_w != nullptr ? args_w.data() : nullptr;
+
     while (optind < argc) {
-        if (int arg = getopt_long(argc, argv, "dc:fhg:m:p:u:vinsx", long_options, &option_index); arg != -1) {
+        if (int arg = getopt_long(argc, argv, "dc:fhg:m:p:u:vi:nsx", long_options, &option_index);
+            arg != -1) {
             switch (char(arg)) {
             case 'd':
                 p.override_gdb_port = uint16_t(atoi(optarg));
@@ -128,23 +154,14 @@ LaunchParams ParseLaunchParams(Core::System& system, int argc, char *argv[], wch
                 break;
             }
         } else {
-            // only kept due to shortcuts made by Qt frontend which use "-qlaunch"
-            if (strcmp(argv[optind], "-hlaunch") == 0) {
-                p.launch_hlaunch = true;
-            } else if (strcmp(argv[optind], "-qlaunch") == 0) {
-                p.launch_qlaunch = true;
-            } else if (strcmp(argv[optind], "-setup") == 0) {
-                p.launch_setup = true;
-            } else {
-                // qt feeds utf8 data, sdl frontend feeds raw utf16 data
+            // qt feeds utf8 data, sdl frontend feeds raw utf16 data
 #ifdef _WIN32
-                p.filepath = argv_w != nullptr
-                    ? Common::UTF16ToUTF8(argv_w[optind])
-                    : argv[optind];
+            p.filepath = argv_w != nullptr
+                ? Common::UTF16ToUTF8(argv_w[optind])
+                : argv[optind];
 #else
-                p.filepath = argv[optind];
+            p.filepath = argv[optind];
 #endif
-            }
             optind++;
         }
     }
