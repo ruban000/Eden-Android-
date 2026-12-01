@@ -49,6 +49,9 @@ struct ControllerConsoleState {
         int battery = -1;
         bool charging = false;
         bool wired = false;
+        /// The controller type set by hand ("" none): the console mode keeps it and picks no type
+        /// for this player, so the menu bar marks the player as manual
+        std::string hand_type;
     };
     /// True while an automatic assignment mode runs (the engine owns the players)
     bool engine_active = false;
