@@ -58,7 +58,7 @@ using RoomList = std::vector<Room>;
  */
 class Backend {
 public:
-    virtual ~Backend() = default;
+    virtual ~Backend();
 
     /**
      * Sets the Information that gets used for the announce
@@ -116,7 +116,7 @@ public:
  */
 class NullBackend : public Backend {
 public:
-    ~NullBackend() = default;
+    ~NullBackend() override;
     void SetRoomInformation(const std::string& /*name*/, const std::string& /*description*/,
                             const u16 /*port*/, const u32 /*max_player*/, const u32 /*net_version*/,
                             const bool /*has_password*/,

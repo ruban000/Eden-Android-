@@ -23,6 +23,12 @@ import :network;
 import :announce_multiplayer_room;
 import :web_result;
 
+// FIXME: Ugly hack to fix vtable emission shenanigans on GCC.
+namespace AnnounceMultiplayerRoom {
+Backend::~Backend() {}
+NullBackend::~NullBackend() {}
+}
+
 namespace Core {
 
 AnnounceMultiplayerSession::AnnounceMultiplayerSession(BackendFactory factory)
