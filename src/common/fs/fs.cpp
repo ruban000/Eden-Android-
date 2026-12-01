@@ -4,6 +4,8 @@
 // SPDX-FileCopyrightText: Copyright 2021 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <set>
+
 #include "common/fs/file.h"
 #include "common/fs/fs.h"
 #ifdef __ANDROID__
@@ -457,10 +459,23 @@ void IterateDirEntriesRecursively(const std::filesystem::path& path, const DirEn
 
     std::error_code ec;
     bool callback_error = false;
-    // MSVC should now be fixed... right... right?!?!?!
-    for (const auto& entry : fs::recursive_directory_iterator(path, ec)) {
-        if ((True(filter & DirEntryFilter::File) && entry.status().type() == fs::file_type::regular)
-        || (True(filter & DirEntryFilter::Directory) && entry.status().type() == fs::file_type::directory)) {
+    // Follow directory symlinks, but enter each real directory only once so link loops end.
+    std::set<fs::path> visited_dirs{fs::canonical(path, ec)};
+    ec.clear();
+    auto it = fs::recursive_directory_iterator(path, fs::directory_options::follow_directory_symlink, ec);
+    for (; !ec && it != fs::recursive_directory_iterator(); it.increment(ec)) {
+        const auto& entry = *it;
+        std::error_code status_ec;
+        const auto type = entry.status(status_ec).type();
+        if (type == fs::file_type::directory) {
+            std::error_code canonical_ec;
+            const auto real_path = fs::canonical(entry.path(), canonical_ec);
+            if (canonical_ec || !visited_dirs.insert(real_path).second) {
+                it.disable_recursion_pending();
+            }
+        }
+        if ((True(filter & DirEntryFilter::File) && type == fs::file_type::regular)
+        || (True(filter & DirEntryFilter::Directory) && type == fs::file_type::directory)) {
             if (!callback(entry)) {
                 callback_error = true;
             }
