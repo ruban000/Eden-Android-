@@ -159,6 +159,16 @@ private:
     GraphicsPipelineCacheKey graphics_key{};
     GraphicsPipeline* current_pipeline{};
 
+    /// What the last full graphics lookup was made with (CurrentGraphicsPipeline)
+    struct LastLookup {
+        GraphicsPipeline* pipeline{};
+        const Tegra::Engines::Maxwell3D* engine{};
+        u64 generation{};
+        Maxwell::PrimitiveTopology topology{};
+        Tegra::Engines::Maxwell3D::EngineHint hint{};
+        std::array<u64, 6> hashes{};
+    } last_lookup;
+
     ::Common::unordered_map<ComputePipelineCacheKey, std::unique_ptr<ComputePipeline>> compute_cache;
     ::Common::unordered_map<GraphicsPipelineCacheKey, std::unique_ptr<GraphicsPipeline>> graphics_cache;
 

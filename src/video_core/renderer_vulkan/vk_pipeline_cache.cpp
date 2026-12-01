@@ -36,6 +36,7 @@
 #include "video_core/renderer_vulkan/vk_pipeline_cache.h"
 #include "video_core/renderer_vulkan/vk_scheduler.h"
 #include "video_core/renderer_vulkan/vk_shader_util.h"
+#include "video_core/renderer_vulkan/vk_state_tracker.h"
 #include "video_core/renderer_vulkan/vk_update_descriptor.h"
 #include "video_core/shader_cache.h"
 #include "video_core/shader_environment.h"
@@ -571,16 +572,45 @@ GraphicsPipeline* PipelineCache::CurrentGraphicsPipeline() {
         current_pipeline = nullptr;
         return nullptr;
     }
+    // Most draws change only bindings: when no register of the key changed since the last full
+    // lookup, and the shaders, topology, engine hint and the dirty flags Refresh consumes are the
+    // same, the key is the one current_pipeline was found for
+    const auto topology = maxwell3d->draw_manager.draw_state.topology;
+    const auto& flags = maxwell3d->dirty.flags;
+    if (current_pipeline != nullptr && current_pipeline == last_lookup.pipeline &&
+        maxwell3d == last_lookup.engine &&
+        maxwell3d->pipeline_key_generation == last_lookup.generation &&
+        topology == last_lookup.topology && maxwell3d->engine_state == last_lookup.hint &&
+        graphics_key.unique_hashes == last_lookup.hashes && !flags[Dirty::VertexInput] &&
+        !flags[Dirty::ViewportSwizzles] && !flags[Dirty::Blending]) {
+        return BuiltPipeline(current_pipeline);
+    }
+    const u64 generation = maxwell3d->pipeline_key_generation;
     graphics_key.state.Refresh(*maxwell3d, dynamic_features);
 
+    GraphicsPipeline* found = nullptr;
+    bool transitioned = false;
     if (current_pipeline) {
         GraphicsPipeline* const next{current_pipeline->Next(graphics_key)};
         if (next) {
             current_pipeline = next;
-            return BuiltPipeline(current_pipeline);
+            found = BuiltPipeline(current_pipeline);
+            transitioned = true;
         }
     }
-    return CurrentGraphicsPipelineSlowPath();
+    if (!transitioned) {
+        found = CurrentGraphicsPipelineSlowPath();
+    }
+    // A slow path that made no pipeline leaves current_pipeline as it was: nothing to reuse then
+    last_lookup = {
+        .pipeline = (transitioned || found != nullptr) ? current_pipeline : nullptr,
+        .engine = maxwell3d,
+        .generation = generation,
+        .topology = topology,
+        .hint = maxwell3d->engine_state,
+        .hashes = graphics_key.unique_hashes,
+    };
+    return found;
 }
 
 ComputePipeline* PipelineCache::CurrentComputePipeline() {
