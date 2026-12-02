@@ -98,9 +98,9 @@ void TextureCache<P>::RunGarbageCollector() {
     const auto Configure = [&](bool allow_aggressive) {
         high_priority_mode = total_used_memory >= expected_memory;
         aggressive_mode = allow_aggressive && total_used_memory >= critical_memory;
-        // The ladder: only genuinely idle images (120 ticks) when healthy, younger
-        // under pressure. The per-image protections hold until the critical level.
-        ticks_to_destroy = aggressive_mode ? 10ULL : high_priority_mode ? 25ULL : 120ULL;
+        // Healthy: images idle for 50 ticks, as before the unified GC (test build: the unified GC's
+        // sweep is under test for a device loss on an AMD iGPU on Windows)
+        ticks_to_destroy = aggressive_mode ? 10ULL : high_priority_mode ? 25ULL : 50ULL;
         num_iterations = aggressive_mode ? 40 : (high_priority_mode ? 20 : 10);
     };
     const auto Cleanup = [this, &num_iterations, &high_priority_mode, &aggressive_mode](ImageId image_id) {
@@ -130,12 +130,14 @@ void TextureCache<P>::RunGarbageCollector() {
             image.DownloadMemory(map, copies);
             runtime.Finish();
             SwizzleImage(*gpu_memory, image.gpu_addr, image.info, copies, map.mapped_span, swizzle_data_buffer);
+            ++gc_downloads;
         }
         if (True(image.flags & ImageFlagBits::Tracked)) {
             UntrackImage(image, image_id);
         }
         UnregisterImage(image_id);
         DeleteImage(image_id, image.scale_tick > frame_tick + 5);
+        ++gc_freed;
         if (aggressive_mode && total_used_memory < critical_memory) {
             num_iterations >>= 2;
             aggressive_mode = false;
@@ -146,12 +148,21 @@ void TextureCache<P>::RunGarbageCollector() {
         return num_iterations == 0;
     };
     Configure(false);
-    // The resumable sweep: each stale image is visited once and the sweep continues on
-    // later frames. No storm, no re-scanning protected images, no budget bookkeeping.
-    lru_cache.ForEachItemBelowResumable(frame_tick - ticks_to_destroy, Cleanup);
+    // Test build: the sweep starts from the oldest image every frame, as before the unified GC
+    lru_cache.ForEachItemBelow(frame_tick - ticks_to_destroy, Cleanup);
     if (total_used_memory >= critical_memory) {
         Configure(true);
-        lru_cache.ForEachItemBelowResumable(frame_tick - ticks_to_destroy, Cleanup);
+        lru_cache.ForEachItemBelow(frame_tick - ticks_to_destroy, Cleanup);
+    }
+    if (total_used_memory >= expected_memory && frame_tick - gc_log_tick >= GC_LOG_TICKS) {
+        LOG_INFO(HW_GPU,
+                 "Texture GC under pressure: {} MiB used, expected {} MiB, critical {} MiB; {} "
+                 "images freed, {} downloaded since the last report",
+                 total_used_memory >> 20, expected_memory >> 20, critical_memory >> 20, gc_freed,
+                 gc_downloads);
+        gc_log_tick = frame_tick;
+        gc_freed = 0;
+        gc_downloads = 0;
     }
 }
 
