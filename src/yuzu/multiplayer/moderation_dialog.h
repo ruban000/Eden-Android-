@@ -7,8 +7,9 @@
 #pragma once
 
 #include <memory>
-#include <optional>
+
 #include <QDialog>
+#include <QStringList>
 
 import network;
 
@@ -27,11 +28,11 @@ public:
 
 signals:
     void StatusMessageReceived(const Network::StatusMessageEntry&);
-    void BanListReceived(const Network::Room::BanList&);
+    void BanListReceived(const QStringList &names, const QStringList &ips);
 
 private:
     void LoadBanList();
-    void PopulateBanList(const Network::Room::BanList& ban_list);
+    void PopulateBanList(const QStringList &names, const QStringList &ips);
     void SendUnbanRequest(const QString& subject);
     void OnStatusMessageReceived(const Network::StatusMessageEntry& status_message);
 
@@ -40,5 +41,3 @@ private:
     Network::RoomMember::CallbackHandle<Network::StatusMessageEntry> callback_handle_status_message;
     Network::RoomMember::CallbackHandle<Network::Room::BanList> callback_handle_ban_list;
 };
-
-Q_DECLARE_METATYPE(Network::Room::BanList);

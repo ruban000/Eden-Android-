@@ -3,6 +3,7 @@
 // SPDX-FileCopyrightText: Copyright 2018 Citra Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <algorithm>
 #include <QStandardItem>
 #include <QStandardItemModel>
 #include "ui_moderation_dialog.h"
@@ -22,8 +23,6 @@ ModerationDialog::ModerationDialog(QWidget* parent)
     : QDialog(parent), ui(std::make_unique<Ui::ModerationDialog>()) {
     ui->setupUi(this);
 
-    qRegisterMetaType<Network::Room::BanList>();
-
     if (auto member = Network::GetRoomMember().lock()) {
         callback_handle_status_message = member->BindOnStatusMessageReceived(
             [this](const Network::StatusMessageEntry& status_message) {
@@ -32,7 +31,21 @@ ModerationDialog::ModerationDialog(QWidget* parent)
         connect(this, &ModerationDialog::StatusMessageReceived, this,
                 &ModerationDialog::OnStatusMessageReceived);
         callback_handle_ban_list = member->BindOnBanListReceived(
-            [this](const Network::Room::BanList& ban_list) { emit BanListReceived(ban_list); });
+            [this](const Network::Room::BanList& ban_list) {
+                    const auto to_string_list = [](const auto &entries) {
+                        QStringList res;
+                        res.reserve(qsizetype(entries.size()));
+
+                        std::ranges::transform(
+                            entries, std::back_inserter(res),
+                            [](const std::string& s) { return QString::fromStdString(s); });
+
+                        return res;
+                    };
+
+                    const auto& [names, ips] = ban_list;
+                    emit BanListReceived(to_string_list(names), to_string_list(ips));
+                });
         connect(this, &ModerationDialog::BanListReceived, this, &ModerationDialog::PopulateBanList);
     }
 
@@ -78,15 +91,15 @@ void ModerationDialog::LoadBanList() {
     }
 }
 
-void ModerationDialog::PopulateBanList(const Network::Room::BanList& ban_list) {
+void ModerationDialog::PopulateBanList(const QStringList &names, const QStringList &ips) {
     model->removeRows(0, model->rowCount());
-    for (const auto& username : ban_list.first) {
-        QStandardItem* subject_item = new QStandardItem(QString::fromStdString(username));
+    for (const auto& username : names) {
+        QStandardItem* subject_item = new QStandardItem(username);
         QStandardItem* type_item = new QStandardItem(tr("Username"));
         model->invisibleRootItem()->appendRow({subject_item, type_item});
     }
-    for (const auto& ip : ban_list.second) {
-        QStandardItem* subject_item = new QStandardItem(QString::fromStdString(ip));
+    for (const auto& ip : ips) {
+        QStandardItem* subject_item = new QStandardItem(ip);
         QStandardItem* type_item = new QStandardItem(tr("IP Address"));
         model->invisibleRootItem()->appendRow({subject_item, type_item});
     }
