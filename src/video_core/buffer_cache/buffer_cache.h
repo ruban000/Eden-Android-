@@ -631,6 +631,19 @@ template <class P>
 void BufferCache<P>::CommitAsyncFlushesHigh() {
     AccumulateFlushes();
 
+    // [test] MiO: EDEN_TEST_NO_READBACK skips every async buffer readback (the guest CPU keeps its old bytes): does
+    // the game need them at all, and what would not copying them gain?
+    static const bool no_readback = [] {
+        const bool set = std::getenv("EDEN_TEST_NO_READBACK") != nullptr;
+        LOG_WARNING(HW_GPU, "Test switch EDEN_TEST_NO_READBACK: {}", set ? "ON" : "off");
+        return set;
+    }();
+    if (no_readback) {
+        committed_gpu_modified_ranges.clear();
+        async_buffers.emplace_back(std::optional<Async_Buffer>{});
+        return;
+    }
+
     if (committed_gpu_modified_ranges.empty()) {
         async_buffers.emplace_back(std::optional<Async_Buffer>{});
         return;
