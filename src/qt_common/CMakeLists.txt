@@ -79,7 +79,7 @@ target_compile_definitions(qt_common PUBLIC
 
 target_link_libraries(qt_common PRIVATE core common Qt6::Core Qt6::Concurrent SimpleIni::SimpleIni QuaZip::QuaZip)
 target_link_libraries(qt_common PUBLIC frozen::frozen-headers Vulkan::Headers)
-target_link_libraries(qt_common PRIVATE gamemode::headers frontend_common OpenSSL::SSL OpenSSL::Crypto)
+target_link_libraries(qt_common PRIVATE gamemode::headers frontend_common OpenSSL::SSL OpenSSL::Crypto network)
 
 if (ENABLE_OPENGL)
     target_compile_definitions(qt_common PUBLIC HAS_OPENGL)
@@ -98,11 +98,6 @@ if (NOT MSVC)
     add_library(QtCommonPCH INTERFACE)
     target_precompile_headers(QtCommonPCH INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/qt_pch.h)
     target_link_libraries(qt_common PUBLIC QtCommonPCH)
-endif()
-
-# FIXME: GCC hack
-if (CXX_GCC)
-    target_compile_options(qt_common PUBLIC "-fmodules")
 endif()
 
 create_target_directory_groups(qt_common)
