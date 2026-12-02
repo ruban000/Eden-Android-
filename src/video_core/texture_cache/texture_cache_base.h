@@ -635,6 +635,7 @@ private:
 
     Common::ScratchBuffer<u8> swizzle_data_buffer;
     Common::ScratchBuffer<u8> unswizzle_data_buffer;
+    Common::ScratchBuffer<u8> swizzle_stats_buffer;  // [test] MiO upload stats
 
     u64 modification_tick = 0;
     u64 frame_tick = 0;

@@ -268,6 +268,7 @@ add_library(video_core STATIC
     textures/decoders.h
     textures/texture.cpp
     textures/texture.h
+    upload_stats.h
     textures/workers.cpp
     textures/workers.h
     transform_feedback.cpp

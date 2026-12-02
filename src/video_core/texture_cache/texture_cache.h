@@ -18,6 +18,7 @@
 #include "common/alignment.h"
 #include "common/settings.h"
 #include "common/slot_vector.h"
+#include "video_core/upload_stats.h"
 #include "video_core/control/channel_state.h"
 #include "video_core/dirty_flags.h"
 #include "video_core/engines/kepler_compute.h"
@@ -1508,6 +1509,13 @@ template <typename StagingBuffer>
 void TextureCache<P>::UploadImageContents(Image& image, StagingBuffer& staging) {
     const std::span<u8> mapped_span = staging.mapped_span;
     const GPUVAddr gpu_addr = image.gpu_addr;
+    if (UploadStats::Enabled()) {  // [test] MiO: the guest bytes of a whole-image upload
+        swizzle_stats_buffer.resize_destructive(image.guest_size_bytes);
+        gpu_memory->ReadBlockUnsafe(gpu_addr, swizzle_stats_buffer.data(), image.guest_size_bytes);
+        UploadStats::Stats::Get().Record(
+            UploadStats::Texture, gpu_addr ^ (u64{image.guest_size_bytes} << 40), 0, gpu_addr,
+            std::span<const u8>(swizzle_stats_buffer.data(), image.guest_size_bytes));
+    }
 
     if (True(image.flags & ImageFlagBits::AcceleratedUpload)) {
         gpu_memory->ReadBlock(gpu_addr, mapped_span.data(), mapped_span.size_bytes(),

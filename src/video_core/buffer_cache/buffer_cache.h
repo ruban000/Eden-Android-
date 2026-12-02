@@ -17,6 +17,7 @@
 #include "video_core/guest_memory.h"
 #include "video_core/host1x/gpu_device_memory_manager.h"
 #include "video_core/texture_cache/util.h"
+#include "video_core/upload_stats.h"
 
 namespace VideoCommon {
 
@@ -245,6 +246,9 @@ bool BufferCache<P>::DMACopy(GPUVAddr src_address, GPUVAddr dest_address, u64 am
     const bool has_new_downloads = tmp_intervals.size() != 0;
     for (const auto& pair : tmp_intervals) {
         gpu_modified_ranges.Add(pair.first, pair.second);
+        if (UploadStats::Enabled()) {  // [test] MiO
+            UploadStats::Stats::Get().GpuWrote(pair.first, pair.second);
+        }
     }
     const auto& copy = copies[0];
     src_buffer.MarkUsage(copy.src_offset, copy.size);
@@ -1044,6 +1048,12 @@ void BufferCache<P>::BindHostGraphicsUniformBuffer(size_t stage, u32 index, u32 
                     const std::span<u8> span =
                         runtime.BindMappedUniformBuffer(stage, binding_index, size);
                     std::memcpy(span.data(), guest, size);
+                    if (UploadStats::Enabled()) {  // [test] MiO
+                        UploadStats::Stats::Get().Record(
+                            UploadStats::Uniform,
+                            UploadStats::Stats::UniformKey(stage, binding_index, device_addr, size),
+                            0, device_addr, span);
+                    }
                     return;
                 }
             }
@@ -1051,6 +1061,12 @@ void BufferCache<P>::BindHostGraphicsUniformBuffer(size_t stage, u32 index, u32 
         // Stream buffer path to avoid stalling on non-Nvidia drivers or Vulkan
         const std::span<u8> span = runtime.BindMappedUniformBuffer(stage, binding_index, size);
         device_memory.ReadBlockUnsafe(device_addr, span.data(), size);
+        if (UploadStats::Enabled()) {  // [test] MiO
+            UploadStats::Stats::Get().Record(
+                UploadStats::Uniform,
+                UploadStats::Stats::UniformKey(stage, binding_index, device_addr, size), 0,
+                device_addr, span);
+        }
         return;
     }
     // Classic cached path
@@ -1612,6 +1628,9 @@ void BufferCache<P>::MarkWrittenBuffer(BufferId buffer_id, DAddr device_addr, u3
     memory_tracker.MarkRegionAsGpuModified(device_addr, size);
     gpu_modified_ranges.Add(device_addr, size);
     uncommitted_gpu_modified_ranges.Add(device_addr, size);
+    if (UploadStats::Enabled()) {  // [test] MiO
+        UploadStats::Stats::Get().GpuWrote(device_addr, size);
+    }
 }
 
 template <class P>
@@ -1999,6 +2018,12 @@ void BufferCache<P>::MappedUploadMemory([[maybe_unused]] Buffer& buffer,
             u8* const src_pointer = staging_pointer.data() + copy.src_offset;
             const DAddr device_addr = buffer.CpuAddr() + copy.dst_offset;
             device_memory.ReadBlockUnsafe(device_addr, src_pointer, copy.size);
+            if (UploadStats::Enabled()) {  // [test] MiO
+                UploadStats::Stats::Get().Record(
+                    UploadStats::Buffer,
+                    UploadStats::Stats::BufferKey(buffer.CpuAddr(), buffer.SizeBytes()),
+                    copy.dst_offset, device_addr, std::span<const u8>(src_pointer, copy.size));
+            }
             // Apply the staging offset
             copy.src_offset += upload_staging.offset;
         }
@@ -2117,6 +2142,11 @@ void BufferCache<P>::DownloadBufferMemory(Buffer& buffer, DAddr device_addr, u64
 
 template <class P>
 void BufferCache<P>::DeleteBuffer(BufferId buffer_id, bool do_not_mark) {
+    if (UploadStats::Enabled()) {  // [test] MiO
+        const Buffer& gone = slot_buffers[buffer_id];
+        UploadStats::Stats::Get().DropHost(
+            UploadStats::Stats::BufferKey(gone.CpuAddr(), gone.SizeBytes()));
+    }
     if constexpr (requires { runtime.OnBufferDeleted(slot_buffers[buffer_id]); }) {
         runtime.OnBufferDeleted(slot_buffers[buffer_id]);
     }

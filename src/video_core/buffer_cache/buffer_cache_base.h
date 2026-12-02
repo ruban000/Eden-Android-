@@ -29,6 +29,7 @@
 #include "common/range_sets.h"
 #include "common/scope_exit.h"
 #include "common/slot_vector.h"
+#include "video_core/upload_stats.h"
 #include "video_core/buffer_cache/buffer_base.h"
 #include "video_core/buffer_cache/virtual_range_cache.h"
 #include "video_core/control/channel_state_cache.h"
@@ -327,6 +328,9 @@ public:
         // at boot when MarkAsWritten queued commit obligations.
         memory_tracker.MarkRegionAsGpuModified(device_addr, size);
         gpu_modified_ranges.Add(device_addr, size);
+        if (UploadStats::Enabled()) {  // [test] MiO
+            UploadStats::Stats::Get().GpuWrote(device_addr, size);
+        }
     }
 
     [[nodiscard]] std::pair<Buffer*, u32> ObtainCPUBuffer(DAddr gpu_addr, u32 size,
