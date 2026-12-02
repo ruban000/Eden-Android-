@@ -25,7 +25,7 @@ target_sources(network PUBLIC
 
 create_target_directory_groups(network)
 
-target_link_libraries(network PRIVATE common enet::enet Boost::headers)
+target_link_libraries(network PRIVATE enet::enet Boost::headers PUBLIC common)
 
 # Solaris uses /lib/amd64/libsocket.so and /lib/amd64/libnsl.so
 if (SOLARIS)
