@@ -169,6 +169,13 @@ public:
         if (has_started) {
             return;
         }
+        // A samples query has to begin and end in the same render pass scope. A deferred clear or a
+        // DrawTexture enables the counter before its render pass exists, and EndRenderPass then ends
+        // the query inside the pass, which Vulkan doesn't allow (AMD's Windows driver can time out on
+        // it). Wait for the next draw inside a render pass to start it instead.
+        if (!scheduler.IsRenderPassActive()) {
+            return;
+        }
 
         ReserveHostQuery();
 
