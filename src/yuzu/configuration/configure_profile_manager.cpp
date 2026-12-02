@@ -286,7 +286,7 @@ void ConfigureProfileManager::EditUser() {
     username.reserve(32);
 
     std::ranges::copy_if(profile.username, std::back_inserter(username),
-                         [](u8 byte) { return byte != 0; });
+                         [](u8 b) { return b != 0; });
 
     NewUserDialog* dialog = new NewUserDialog(uuid.value(), username, tr("Edit User"), this);
 
