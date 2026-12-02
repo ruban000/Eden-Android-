@@ -11,6 +11,11 @@
 #define NOMINMAX
 #endif
 
+// load cstdlib with C++ linkage before win headers kill themselves
+#if defined(__MINGW32__) && defined(__cplusplus)
+#include <cstdlib>
+#endif
+
 #include <windows.h>
 #include <winsock2.h>
 #include <ws2tcpip.h>

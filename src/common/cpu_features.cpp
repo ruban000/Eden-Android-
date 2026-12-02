@@ -16,9 +16,6 @@
 #include <vector>
 #ifdef _WIN32
 #include <windows.h>
-#elif defined(__DragonFly__) || defined(__FreeBSD__)
-#include <sys/types.h>
-#include <machine/cpufunc.h>
 #elif defined(__ANDROID__)
 #include <sys/system_properties.h>
 #endif
@@ -34,32 +31,37 @@
 #include "common/x64/rdtsc.h"
 #ifdef _MSC_VER
 #include <intrin.h>
-static inline u64 xgetbv(u32 index) { return _xgetbv(index); }
 #else
-static inline void __cpuidex(int info[4], u32 function_id, u32 subfunction_id) {
-#if defined(__DragonFly__) || defined(__FreeBSD__)
-    // Despite the name, this is just do_cpuid() with ECX as second input.
-    cpuid_count((u_int)function_id, (u_int)subfunction_id, (u_int*)info);
-#else
-    info[0] = function_id;    // eax
-    info[2] = subfunction_id; // ecx
-    __asm__("cpuid"
-            : "=a"(info[0]), "=b"(info[1]), "=c"(info[2]), "=d"(info[3])
-            : "a"(function_id), "c"(subfunction_id));
+#include <cpuid.h>
 #endif
-}
-static inline void __cpuid(int info[4], u32 function_id) { return __cpuidex(info, function_id, 0); }
-#define _XCR_XFEATURE_ENABLED_MASK 0
-static inline u64 xgetbv(u32 index) {
-    u32 eax, edx;
-    __asm__ __volatile__("xgetbv" : "=a"(eax), "=d"(edx) : "c"(index));
-    return ((u64)edx << 32) | eax;
-}
-#endif // _MSC_VER
 #endif
 
 namespace Common {
 #ifdef ARCHITECTURE_x86_64
+namespace {
+
+void ReadCpuid(u32 (&info)[4], u32 leaf, u32 subleaf = 0) {
+#ifdef _MSC_VER
+    int registers[4];
+    __cpuidex(registers, static_cast<int>(leaf), static_cast<int>(subleaf));
+    std::memcpy(info, registers, sizeof(info));
+#else
+    __cpuid_count(leaf, subleaf, info[0], info[1], info[2], info[3]);
+#endif
+}
+
+u64 ReadXcr0() {
+#ifdef _MSC_VER
+    return _xgetbv(0);
+#else
+    u32 eax, edx;
+    __asm__ __volatile__("xgetbv" : "=a"(eax), "=d"(edx) : "c"(0));
+    return (static_cast<u64>(edx) << 32) | eax;
+#endif
+}
+
+} // namespace
+
 CPUCaps::Manufacturer CPUCaps::ParseManufacturer(std::string_view brand_string) {
     if (brand_string == "GenuineIntel") {
         return Manufacturer::Intel;
@@ -118,10 +120,10 @@ const CPUCaps g_cpu_caps = [] {
 
     // Assumes the CPU supports the CPUID instruction. Those that don't would likely not support
     // yuzu at all anyway
-    int cpu_id[4];
+    u32 cpu_id[4];
 
     // Detect CPU's CPUID capabilities and grab manufacturer string
-    __cpuid(cpu_id, 0x00000000);
+    ReadCpuid(cpu_id, 0x00000000);
     const u32 max_std_fn = cpu_id[0]; // EAX
 
     std::memset(caps.brand_string, 0, std::size(caps.brand_string));
@@ -134,13 +136,13 @@ const CPUCaps g_cpu_caps = [] {
     // Set reasonable default cpu string even if brand string not available
     std::strncpy(caps.cpu_string, caps.brand_string, std::size(caps.brand_string));
 
-    __cpuid(cpu_id, 0x80000000);
+    ReadCpuid(cpu_id, 0x80000000);
 
     const u32 max_ex_fn = cpu_id[0];
 
     // Detect family and other miscellaneous features
     if (max_std_fn >= 1) {
-        __cpuid(cpu_id, 0x00000001);
+        ReadCpuid(cpu_id, 0x00000001);
         caps.sse3 = Common::Bit<0>(cpu_id[2]);
         caps.pclmulqdq = Common::Bit<1>(cpu_id[2]);
         caps.ssse3 = Common::Bit<9>(cpu_id[2]);
@@ -156,7 +158,7 @@ const CPUCaps g_cpu_caps = [] {
         //  - Is the XSAVE bit set in CPUID?
         //  - XGETBV result has the XCR bit set.
         if (Common::Bit<28>(cpu_id[2]) && Common::Bit<27>(cpu_id[2])) {
-            if ((xgetbv(_XCR_XFEATURE_ENABLED_MASK) & 0x6) == 0x6) {
+            if ((ReadXcr0() & 0x6) == 0x6) {
                 caps.avx = true;
                 if (Common::Bit<12>(cpu_id[2]))
                     caps.fma = true;
@@ -164,7 +166,7 @@ const CPUCaps g_cpu_caps = [] {
         }
 
         if (max_std_fn >= 7) {
-            __cpuidex(cpu_id, 0x00000007, 0x00000000);
+            ReadCpuid(cpu_id, 0x00000007);
             // Can't enable AVX{2,512} unless the XSAVE/XGETBV checks above passed
             if (caps.avx) {
                 caps.avx2 = Common::Bit<5>(cpu_id[1]);
@@ -188,28 +190,28 @@ const CPUCaps g_cpu_caps = [] {
 
     if (max_ex_fn >= 0x80000004) {
         // Extract CPU model string
-        __cpuid(cpu_id, 0x80000002);
+        ReadCpuid(cpu_id, 0x80000002);
         std::memcpy(caps.cpu_string, cpu_id, sizeof(cpu_id));
-        __cpuid(cpu_id, 0x80000003);
+        ReadCpuid(cpu_id, 0x80000003);
         std::memcpy(caps.cpu_string + 16, cpu_id, sizeof(cpu_id));
-        __cpuid(cpu_id, 0x80000004);
+        ReadCpuid(cpu_id, 0x80000004);
         std::memcpy(caps.cpu_string + 32, cpu_id, sizeof(cpu_id));
     }
 
     if (max_ex_fn >= 0x80000001) {
         // Check for more features
-        __cpuid(cpu_id, 0x80000001);
+        ReadCpuid(cpu_id, 0x80000001);
         caps.lzcnt = Common::Bit<5>(cpu_id[2]);
         caps.monitorx = Common::Bit<29>(cpu_id[2]);
     }
 
     if (max_ex_fn >= 0x80000007) {
-        __cpuid(cpu_id, 0x80000007);
+        ReadCpuid(cpu_id, 0x80000007);
         caps.invariant_tsc = Common::Bit<8>(cpu_id[3]);
     }
 
     if (max_std_fn >= 0x15) {
-        __cpuid(cpu_id, 0x15);
+        ReadCpuid(cpu_id, 0x15);
         caps.tsc_crystal_ratio_denominator = cpu_id[0];
         caps.tsc_crystal_ratio_numerator = cpu_id[1];
         caps.crystal_frequency = cpu_id[2];
@@ -226,15 +228,13 @@ const CPUCaps g_cpu_caps = [] {
     }
 
     if (max_std_fn >= 0x16) {
-        __cpuid(cpu_id, 0x16);
+        ReadCpuid(cpu_id, 0x16);
         caps.base_frequency = cpu_id[0];
         caps.max_frequency = cpu_id[1];
         caps.bus_frequency = cpu_id[2];
     }
     return caps;
 }();
-
-#else
 
 #endif
 
