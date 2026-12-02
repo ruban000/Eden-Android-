@@ -27,6 +27,7 @@
 #include "video_core/texture_cache/image_view_base.h"
 #include "video_core/texture_cache/samples_helper.h"
 #include "video_core/texture_cache/texture_cache_base.h"
+#include "video_core/test_switch.h"
 #include "video_core/texture_cache/util.h"
 #include "video_core/textures/decoders.h"
 
@@ -95,15 +96,21 @@ void TextureCache<P>::RunGarbageCollector() {
     bool aggressive_mode = false;
     u64 ticks_to_destroy = 0;
     size_t num_iterations = 0;
+    // Diagnostic switch (Eden-Experimental only): master's sweep in place of #4684's
+    static const bool master_gc = VideoCommon::TestSwitch("EDEN_TEST_MASTER_GC", false);
     const auto Configure = [&](bool allow_aggressive) {
         high_priority_mode = total_used_memory >= expected_memory;
         aggressive_mode = allow_aggressive && total_used_memory >= critical_memory;
         // The ladder: only genuinely idle images (120 ticks) when healthy, younger
         // under pressure. The per-image protections hold until the critical level.
-        ticks_to_destroy = aggressive_mode ? 10ULL : high_priority_mode ? 25ULL : 120ULL;
+        ticks_to_destroy = aggressive_mode       ? 10ULL
+                           : high_priority_mode ? 25ULL
+                           : master_gc          ? 50ULL
+                                                : 120ULL;
         num_iterations = aggressive_mode ? 40 : (high_priority_mode ? 20 : 10);
     };
     const auto Cleanup = [this, &num_iterations, &high_priority_mode, &aggressive_mode](ImageId image_id) {
+        const auto done = [&] { return !master_gc && num_iterations == 0; };
         if (num_iterations == 0) {
             return true;
         }
@@ -122,7 +129,7 @@ void TextureCache<P>::RunGarbageCollector() {
         // high-priority level. This is what keeps games like Hades 2 from thrashing.
         if ((!aggressive_mode && True(image.flags & ImageFlagBits::CostlyLoad)) ||
             (!high_priority_mode && must_download)) {
-            return num_iterations == 0;
+            return done();
         }
         if (must_download) {
             auto map = runtime.DownloadStagingBuffer(image.unswizzled_size_bytes);
@@ -143,15 +150,22 @@ void TextureCache<P>::RunGarbageCollector() {
             num_iterations >>= 1;
             high_priority_mode = false;
         }
-        return num_iterations == 0;
+        return done();
     };
     Configure(false);
     // The resumable sweep: each stale image is visited once and the sweep continues on
     // later frames. No storm, no re-scanning protected images, no budget bookkeeping.
-    lru_cache.ForEachItemBelowResumable(frame_tick - ticks_to_destroy, Cleanup);
+    const auto sweep = [&] {
+        if (master_gc) {
+            lru_cache.ForEachItemBelow(frame_tick - ticks_to_destroy, Cleanup);
+        } else {
+            lru_cache.ForEachItemBelowResumable(frame_tick - ticks_to_destroy, Cleanup);
+        }
+    };
+    sweep();
     if (total_used_memory >= critical_memory) {
         Configure(true);
-        lru_cache.ForEachItemBelowResumable(frame_tick - ticks_to_destroy, Cleanup);
+        sweep();
     }
 }
 
@@ -166,7 +180,8 @@ void TextureCache<P>::TickFrame() {
     }
     for (const size_t channel_id : active_channel_ids) {
         auto& channel = channel_storage[channel_id];
-        if (channel.buffer_view_ids.size() > channel.buffer_view_limit) {
+        static const bool master_views = VideoCommon::TestSwitch("EDEN_TEST_MASTER_GC", false);
+        if (!master_views && channel.buffer_view_ids.size() > channel.buffer_view_limit) {
             ClearStaleBufferViews(channel);
         }
     }

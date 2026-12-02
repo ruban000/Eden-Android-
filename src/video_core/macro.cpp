@@ -32,6 +32,7 @@
 #include "common/assert.h"
 #include "common/bit_field.h"
 #include "common/logging.h"
+#include "video_core/test_switch.h"
 #include "video_core/engines/maxwell_3d.h"
 
 namespace Tegra {
@@ -204,7 +205,8 @@ void HLE_MultiDrawArraysIndirectCount::Execute(VideoCore::Host& system,
         maxwell3d.RefreshParameters();
         MacroInterpreterImpl{code}.Execute(system, maxwell3d, parameters, method);
     };
-    if (parameters.size() < 5) {
+    static const bool no_gpu_indirect = VideoCommon::TestSwitch("EDEN_TEST_NO_GPU_INDIRECT");
+    if (no_gpu_indirect || parameters.size() < 5) {
         return fallback();
     }
 
@@ -312,7 +314,8 @@ void HLE_MultiDrawIndexedIndirectCount::Execute(VideoCore::Host& system,
         maxwell3d.RefreshParameters();
         MacroInterpreterImpl{code}.Execute(system, maxwell3d, parameters, method);
     };
-    if (parameters.size() < 5) {
+    static const bool no_gpu_indirect = VideoCommon::TestSwitch("EDEN_TEST_NO_GPU_INDIRECT");
+    if (no_gpu_indirect || parameters.size() < 5) {
         return fallback();
     }
 

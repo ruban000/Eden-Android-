@@ -257,6 +257,7 @@ add_library(video_core STATIC
     texture_cache/texture_cache.h
     texture_cache/texture_cache_base.h
     texture_cache/types.h
+    test_switch.h
     texture_cache/util.cpp
     texture_cache/util.h
     textures/astc.h

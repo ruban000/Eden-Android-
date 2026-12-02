@@ -18,6 +18,7 @@
 #include "common/literals.h"
 #include "video_core/renderer_vulkan/vk_scheduler.h"
 #include "video_core/renderer_vulkan/vk_staging_buffer_pool.h"
+#include "video_core/test_switch.h"
 #include "video_core/vulkan_common/vulkan_device.h"
 #include "video_core/vulkan_common/vulkan_wrapper.h"
 
@@ -71,6 +72,11 @@ StagingBufferPool::StagingBufferPool(const Device& device_, MemoryAllocator& mem
     : device{device_}, memory_allocator{memory_allocator_}, scheduler{scheduler_},
       stream_buffer_size{GetStreamBufferSize(device)}, region_size{stream_buffer_size /
                                                                    StagingBufferPool::NUM_SYNCS} {
+    // Name every diagnostic switch in the log at startup, on or off
+    VideoCommon::TestSwitch("EDEN_TEST_NO_GPU_INDIRECT");
+    VideoCommon::TestSwitch("EDEN_TEST_NO_BIG_STAGING");
+    VideoCommon::TestSwitch("EDEN_TEST_NO_LARGE_SSBO");
+    VideoCommon::TestSwitch("EDEN_TEST_MASTER_GC", false);
     VkBufferCreateInfo stream_ci = {
         .sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,
         .pNext = nullptr,
@@ -205,11 +211,12 @@ std::optional<StagingBufferRef> StagingBufferPool::TryGetReservedBuffer(size_t s
 
 StagingBufferRef StagingBufferPool::CreateStagingBuffer(size_t size, MemoryUsage usage, bool deferred) {
     auto const log2_size = Common::Log2Ceil<u32>(u32(size));
+    static const bool no_big_staging = VideoCommon::TestSwitch("EDEN_TEST_NO_BIG_STAGING");
     VkBufferCreateInfo buffer_ci = {
         .sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,
         .pNext = nullptr,
         .flags = 0,
-        .size = size > MAX_STREAM_BUFFER_SIZE ? size : 1ULL << log2_size,
+        .size = !no_big_staging && size > MAX_STREAM_BUFFER_SIZE ? size : 1ULL << log2_size,
         .usage = VK_BUFFER_USAGE_TRANSFER_SRC_BIT | VK_BUFFER_USAGE_TRANSFER_DST_BIT |
                  VK_BUFFER_USAGE_UNIFORM_BUFFER_BIT | VK_BUFFER_USAGE_STORAGE_BUFFER_BIT |
                  VK_BUFFER_USAGE_INDEX_BUFFER_BIT | VK_BUFFER_USAGE_VERTEX_BUFFER_BIT |
@@ -225,7 +232,8 @@ StagingBufferRef StagingBufferPool::CreateStagingBuffer(size_t size, MemoryUsage
         buffer_ci.usage |= VK_BUFFER_USAGE_SHADER_DEVICE_ADDRESS_BIT;
     }
     // Reuse is tried first; reclaim completed oversized uploads before allocating more staging.
-    for (u64 levels = oversized_upload_levels; levels != 0; levels &= levels - 1) {
+    for (u64 levels = no_big_staging ? 0 : oversized_upload_levels; levels != 0;
+         levels &= levels - 1) {
         const auto level = std::countr_zero(levels);
         ReleaseLevel(upload_cache, level);
         if (upload_cache[level].entries.empty()) {
@@ -253,7 +261,8 @@ StagingBufferRef StagingBufferPool::CreateStagingBuffer(size_t size, MemoryUsage
         .tick = deferred ? (std::numeric_limits<u64>::max)() : scheduler.CurrentTick(),
         .deferred = deferred,
     });
-    if (usage == MemoryUsage::Upload && buffer_ci.size > MAX_STREAM_BUFFER_SIZE) {
+    if (!no_big_staging && usage == MemoryUsage::Upload &&
+        buffer_ci.size > MAX_STREAM_BUFFER_SIZE) {
         oversized_upload_levels |= u64{1} << log2_size;
     }
     return entry.Ref();
