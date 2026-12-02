@@ -1803,7 +1803,15 @@ void ConfigureInputPlayer::SetConnectableControllers() {
         add_item(Core::HID::NpadStyleIndex::JoyconRight, tr("Right Joycon"));
     }
 
-    if (player_index == 0 && npad_style_set.handheld == 1) {
+    // (Docked with a console mode on, P1 can't play as the Handheld controller: the console mode
+    // plays it as a Pro Controller or Joy-Cons, so the list leaves it out unless P1 is one now)
+    const auto mode = Settings::values.controller_applet_mode.GetValue();
+    const bool console_docked = (mode == Settings::AppletMode::ConsoleMode ||
+                                 mode == Settings::AppletMode::HandheldConsoleMode) &&
+                                Settings::IsDockedMode() &&
+                                emulated_controller->GetNpadStyleIndex(true) !=
+                                    Core::HID::NpadStyleIndex::Handheld;
+    if (player_index == 0 && npad_style_set.handheld == 1 && !console_docked) {
         add_item(Core::HID::NpadStyleIndex::Handheld, tr("Handheld"));
     }
 
