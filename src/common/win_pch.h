@@ -44,3 +44,4 @@
 #undef None
 #undef True
 #undef GetCurrentTime
+#undef MemoryBarrier
