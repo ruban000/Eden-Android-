@@ -7,11 +7,14 @@
 //   host:  into the same host destination (same buffer and offset; same stage/binding for streamed uniforms),
 //          with no GPU write to those pages since: these could be skipped;
 //   guest: from the same guest address, into any destination (a new buffer included): NOT all skippable.
+// Readbacks (rdb: GPU->CPU, written into guest memory): same_host = bytes already equal in guest memory.
 
 #pragma once
 
 #include <array>
 #include <chrono>
+#include <cstring>
+#include <vector>
 #include <cstdlib>
 #include <mutex>
 #include <span>
@@ -24,7 +27,7 @@
 
 namespace VideoCommon::UploadStats {
 
-enum Site : size_t { Buffer, Uniform, Texture, NumSites };
+enum Site : size_t { Buffer, Uniform, Texture, Readback, NumSites };
 
 inline bool Enabled() {
     static const bool on = [] {
@@ -75,6 +78,21 @@ public:
         Report();
     }
 
+    // A GPU->CPU readback: old = guest memory before, data = what is written over it.
+    void RecordReadback(std::span<const u8> old, std::span<const u8> data) {
+        std::scoped_lock lock{mutex};
+        Counts& c = window[Readback];
+        ++c.calls;
+        c.bytes += data.size();
+        for (size_t done = 0; done < data.size(); done += PAGE) {
+            const size_t len = (std::min)(data.size() - done, static_cast<size_t>(PAGE));
+            if (std::memcmp(old.data() + done, data.data() + done, len) == 0) {
+                c.same_host += len;
+            }
+        }
+        Report();
+    }
+
     // A host buffer is gone: what was uploaded into it no longer counts.
     void DropHost(u64 host) {
         std::scoped_lock lock{mutex};
@@ -113,7 +131,7 @@ private:
         }
         const double secs = std::chrono::duration<double>(now - last).count();
         last = now;
-        static constexpr std::array names{"buf", "ubo", "tex"};
+        static constexpr std::array names{"buf", "ubo", "tex", "rdb"};
         for (size_t i = 0; i < NumSites; ++i) {
             const Counts& c = window[i];
             total[i].calls += c.calls;

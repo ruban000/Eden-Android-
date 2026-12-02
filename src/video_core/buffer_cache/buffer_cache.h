@@ -742,6 +742,12 @@ void BufferCache<P>::PopAsyncBuffers() {
         const u64 dst_offset = copy.dst_offset - base_offset;
         const u8* read_mapped_memory = base + dst_offset;
         async_downloads.ForEachInRange(device_addr, copy.size, [&](DAddr start, DAddr end, s32) {
+            if (UploadStats::Enabled()) {  // [test] MiO
+                std::vector<u8> old(end - start);
+                device_memory.ReadBlockUnsafe(start, old.data(), old.size());
+                UploadStats::Stats::Get().RecordReadback(
+                    old, std::span<const u8>(&read_mapped_memory[start - device_addr], end - start));
+            }
             device_memory.WriteBlockUnsafe(start, &read_mapped_memory[start - device_addr],
                                            end - start);
         });
@@ -2128,6 +2134,12 @@ void BufferCache<P>::DownloadBufferMemory(Buffer& buffer, DAddr device_addr, u64
             // Undo the modified offset
             const u64 dst_offset = copy.dst_offset - download_staging.offset;
             const u8* copy_mapped_memory = mapped_memory + dst_offset;
+            if (UploadStats::Enabled()) {  // [test] MiO
+                std::vector<u8> old(copy.size);
+                device_memory.ReadBlockUnsafe(copy_device_addr, old.data(), old.size());
+                UploadStats::Stats::Get().RecordReadback(
+                    old, std::span<const u8>(copy_mapped_memory, copy.size));
+            }
             device_memory.WriteBlockUnsafe(copy_device_addr, copy_mapped_memory, copy.size);
         }
     } else {
