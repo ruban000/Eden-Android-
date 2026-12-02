@@ -98,6 +98,10 @@ void TextureCache<P>::RunGarbageCollector() {
     size_t num_iterations = 0;
     // Diagnostic switch (Eden-Experimental only): master's sweep in place of #4684's
     static const bool master_gc = VideoCommon::TestSwitch("EDEN_TEST_MASTER_GC", false);
+    // Finer: only master's idle age (50 ticks), or only master's full sweep
+    static const bool age50 = master_gc || VideoCommon::TestSwitch("EDEN_TEST_GC_AGE50", false);
+    static const bool full_sweep =
+        master_gc || VideoCommon::TestSwitch("EDEN_TEST_GC_FULL_SWEEP", false);
     const auto Configure = [&](bool allow_aggressive) {
         high_priority_mode = total_used_memory >= expected_memory;
         aggressive_mode = allow_aggressive && total_used_memory >= critical_memory;
@@ -105,12 +109,12 @@ void TextureCache<P>::RunGarbageCollector() {
         // under pressure. The per-image protections hold until the critical level.
         ticks_to_destroy = aggressive_mode       ? 10ULL
                            : high_priority_mode ? 25ULL
-                           : master_gc          ? 50ULL
+                           : age50              ? 50ULL
                                                 : 120ULL;
         num_iterations = aggressive_mode ? 40 : (high_priority_mode ? 20 : 10);
     };
     const auto Cleanup = [this, &num_iterations, &high_priority_mode, &aggressive_mode](ImageId image_id) {
-        const auto done = [&] { return !master_gc && num_iterations == 0; };
+        const auto done = [&] { return !full_sweep && num_iterations == 0; };
         if (num_iterations == 0) {
             return true;
         }
@@ -156,7 +160,7 @@ void TextureCache<P>::RunGarbageCollector() {
     // The resumable sweep: each stale image is visited once and the sweep continues on
     // later frames. No storm, no re-scanning protected images, no budget bookkeeping.
     const auto sweep = [&] {
-        if (master_gc) {
+        if (full_sweep) {
             lru_cache.ForEachItemBelow(frame_tick - ticks_to_destroy, Cleanup);
         } else {
             lru_cache.ForEachItemBelowResumable(frame_tick - ticks_to_destroy, Cleanup);

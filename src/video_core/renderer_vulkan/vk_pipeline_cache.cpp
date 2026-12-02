@@ -526,7 +526,9 @@ PipelineCache::PipelineCache(Tegra::MaxwellDeviceMemoryManager& device_memory_,
     }
     // Only graphics pipelines bind pointer windows; their metadata uses device addresses.
     graphics_host_info = host_info;
-    graphics_host_info.support_pointer_windows = profile.support_large_storage_buffers;
+    graphics_host_info.support_pointer_windows =
+        profile.support_large_storage_buffers &&
+        !VideoCommon::TestSwitch("EDEN_TEST_NO_POINTER_WINDOWS", false);
 
     if (device.GetMaxVertexInputAttributes() < Maxwell::NumVertexAttributes) {
         LOG_WARNING(Render_Vulkan, "maxVertexInputAttributes is too low: {} < {}",
