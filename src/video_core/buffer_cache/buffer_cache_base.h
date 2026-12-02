@@ -18,6 +18,7 @@
 #include <vector>
 
 #include "common/container/unordered_map.h"
+#include "common/container/unordered_set.h"
 #include <boost/container/static_vector.hpp>
 #include <boost/container/small_vector.hpp>
 
@@ -30,6 +31,7 @@
 #include "common/scope_exit.h"
 #include "common/slot_vector.h"
 #include "video_core/upload_stats.h"
+#include "video_core/test_switch.h"
 #include "video_core/buffer_cache/buffer_base.h"
 #include "video_core/buffer_cache/virtual_range_cache.h"
 #include "video_core/control/channel_state_cache.h"
@@ -42,6 +44,13 @@
 #include "video_core/texture_cache/types.h"
 
 namespace VideoCommon {
+
+/// [test] MiO lazy readback (EDEN_TEST_LAZY_READBACK, test branch only): GPU-written buffer data is
+/// downloaded when the guest CPU reads it, not at every fence.
+inline bool LazyReadbackOn() {
+    static const bool on = TestSwitch("EDEN_TEST_LAZY_READBACK", false);
+    return on;
+}
 
 using BufferId = Common::SlotId;
 
@@ -247,6 +256,13 @@ public:
     void DownloadMemory(DAddr device_addr, u64 size);
 
     std::optional<VideoCore::RasterizerDownloadArea> GetFlushArea(DAddr device_addr, u64 size);
+
+    /// [test] MiO lazy readback (EDEN_TEST_LAZY_READBACK): true when part of the range is GPU-written
+    /// data that was never downloaded and whose pages are read-protected; a CPU read must flush it.
+    [[nodiscard]] bool HasLazyReadback(DAddr device_addr, u64 size);
+
+    /// [test] Logs the lazy readback counters every few seconds (no-op without the switch).
+    void ReportLazyReadback(bool force = false);
 
     bool InlineMemory(DAddr dest_address, size_t copy_size, std::span<const u8> inlined_buffer);
 
@@ -595,6 +611,18 @@ private:
     Common::RangeSet<DAddr> uncommitted_gpu_modified_ranges;
     Common::RangeSet<DAddr> gpu_modified_ranges;
     std::deque<Common::RangeSet<DAddr>> committed_gpu_modified_ranges;
+
+    // [test] MiO lazy readback: device pages (DEVICE_PAGESIZE) holding GPU-written bytes that were not
+    // downloaded at the fence. Each page in the set holds one read-protect count.
+    void LazyProtectCommitted();
+    void LazyRelease(DAddr device_addr, u64 size);
+    void LazyUpdateProtect(std::vector<u64>& pages, s32 delta);
+    ::Common::unordered_set<u64> lazy_pages;
+    u64 lazy_protected_bytes = 0;  // counters since the last report
+    u64 lazy_downloads = 0;
+    u64 lazy_download_bytes = 0;
+    u64 lazy_download_ns = 0;
+    u64 lazy_report_ns = 0;
 
     // Async Buffers
     Common::OverlapRangeSet<DAddr> async_downloads;

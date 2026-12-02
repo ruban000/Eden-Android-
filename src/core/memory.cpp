@@ -6,6 +6,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <algorithm>
+#include <cstdlib>
 #include <cstring>
 #include <mutex>
 #include <shared_mutex>
@@ -776,10 +777,14 @@ struct Memory::Impl {
         }
         const size_t core = system.GetCurrentHostThreadID();
         auto& current_area = rasterizer_read_areas[core];
+        // [test] MiO lazy readback: a read of a read-protected page must reach OnCPURead even inside
+        // the last area: the GPU may have written new data there since that area was flushed.
+        static const bool lazy_readback = std::getenv("EDEN_TEST_LAZY_READBACK") != nullptr;
+        const bool must_ask = lazy_readback && IsReadProtected(v_address, size);
         gpu_device_memory->ApplyOpOnPointer(p, scratch_buffers[core], [&](DAddr address) {
             const DAddr end_address = address + size;
-            if (current_area.start_address <= address && end_address <= current_area.end_address)
-                [[likely]] {
+            if (!must_ask && current_area.start_address <= address &&
+                end_address <= current_area.end_address) [[likely]] {
                 return;
             }
             current_area = system.GPU().OnCPURead(address, size);
