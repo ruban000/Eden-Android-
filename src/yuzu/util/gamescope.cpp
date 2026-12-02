@@ -280,14 +280,14 @@ private:
 
     // A prompt or short form: a few lines and fields, nothing to gain from filling the screen
     static bool IsSmallPrompt(QWidget* dialog) {
-        static constexpr const char* small[] = {
+        static constexpr const char* smallDialogs[] = {
             "QMessageBox",       "QInputDialog",          "AboutDialog",
             "DataDialog",        "DirectConnectWindow",   "HostRoomWindow",
             "RyujinxDialog",     "LimitableInputDialog",  "SetPlayTimeDialog",
             "SequenceDialog",    "NewUserDialog",         "ConfigureProfileManagerDeleteDialog",
             "MigrationDialog",   "CalibrationConfigurationDialog",
         };
-        for (const char* name : small) {
+        for (const char* name : smallDialogs) {
             if (dialog->inherits(name)) {
                 return true;
             }

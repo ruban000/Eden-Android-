@@ -27,6 +27,8 @@
 
 import jacinth;
 
+#undef far
+
 struct YuzuVersionData {
     std::string scm_rev;
     std::string scm_branch;

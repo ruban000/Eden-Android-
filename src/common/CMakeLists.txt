@@ -244,6 +244,10 @@ endif()
 target_link_libraries(common PRIVATE OpenSSL::SSL hydro::carbon jacinth::jacinth)
 target_link_libraries(common PUBLIC Boost::filesystem Boost::context)
 
+if (CXX_CLANG AND WIN32)
+    target_precompile_headers(common PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/win_pch.h")
+endif()
+
 if (lz4_ADDED)
     target_include_directories(common PRIVATE ${lz4_SOURCE_DIR}/lib)
 endif()
