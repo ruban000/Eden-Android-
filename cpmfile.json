@@ -83,19 +83,6 @@
         "repo": "crueter-ci/FFmpeg",
         "version": "9.0.2-1790726865-946fcce07b"
     },
-    "ffmpeg-ci-windows": {
-        "ci": true,
-        "hashes": {
-            "mingw-aarch64": "bf116b842591fc9130972db6d30aceb99c616e7bf54a47ec41480929fb86a42aedcb87e5663e764c9ac2c1c2be445a1e37016dfaecd35164cbbd4025394ac6c9",
-            "mingw-amd64": "fa4d039783a72a1f0e52f675970d5e659cc0ddf154c316311b337283c97f32949d0576a842dbabd5bf16ffc21931c215ef41e1db3be43a38700781fc89e8d344",
-            "windows-aarch64": "ea04d9114ce163eed07f50b081761eb2d5a9f30d37f4fd24d23262a731ce2ff15235aa89d7b323cfd48bd680141adc3456cd7ce8a9f45fce4faa7d7c2193d26c",
-            "windows-amd64": "c9fa5aaa73c4a9a09bbed78fd525beed897eb8cd5407d74c514f3cab72881f631a4d23e8957f1da54c1e76aa0bacb34e8d973cb6c3b45955171727df0c6de494"
-        },
-        "name": "ffmpeg",
-        "package": "FFmpeg",
-        "repo": "crueter-ci/FFmpeg",
-        "version": "8.1-55f88acbe3"
-    },
     "frozen": {
         "hash": "b8dfe741c82bc178dfc9749d4ab5a130cee718d9ee7b71d9b547cf5f7f23027ed0152ad250012a8546399fcc1e12187efc68d89d6731256c4d2df7d04eef8d5c",
         "package": "frozen",
