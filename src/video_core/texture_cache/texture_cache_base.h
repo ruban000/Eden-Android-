@@ -574,11 +574,6 @@ private:
     bool has_deleted_images = false;
     bool is_rescaling = false;
     u64 total_used_memory = 0;
-    // Garbage collector work under memory pressure, logged at most every GC_LOG_TICKS frames
-    static constexpr u64 GC_LOG_TICKS = 600;
-    u64 gc_log_tick = 0;
-    size_t gc_freed = 0;
-    size_t gc_downloads = 0;
     u64 minimum_memory;
     u64 expected_memory;
     u64 critical_memory;
