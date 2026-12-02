@@ -777,7 +777,8 @@ private:
         const auto same = [](const auto& a, const auto& b) {
             return a.player == b.player && a.active == b.active && a.name == b.name &&
                    a.flash == b.flash && a.flash_since == b.flash_since &&
-                   a.battery == b.battery && a.charging == b.charging;
+                   a.battery == b.battery && a.charging == b.charging &&
+                   a.hand_type == b.hand_type;
         };
         const qint64 now_ms = QDateTime::currentMSecsSinceEpoch();
         const bool blinking = std::any_of(now.begin(), now.end(), [now_ms](const auto& r) {
