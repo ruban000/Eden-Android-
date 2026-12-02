@@ -72,6 +72,8 @@ struct Profile {
     /// Fragment outputs have to be declared even if they are not written to avoid undefined values.
     /// See Ori and the Blind Forest's main menu for reference.
     bool need_declared_frag_colors{};
+    /// Sanitize non-finite (NaN/Inf) float fragment outputs to 0.0 to prevent HDR/bloom corruption.
+    bool sanitize_frag_color_outputs{};
     /// Prevents fast math optimizations that may cause inaccuracies
     bool need_fastmath_off{};
     /// Some GPU vendors use a different rounding precision when calculating texture pixel

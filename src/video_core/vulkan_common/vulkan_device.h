@@ -317,6 +317,26 @@ public:
         return properties.driver.driverID;
     }
 
+    /// Returns true if the driver is Mesa Turnip.
+    bool IsTurnip() const {
+        return GetDriverID() == VK_DRIVER_ID_MESA_TURNIP;
+    }
+
+    /// Returns true if the driver is Mesa Turnip 26.1.0 or newer.
+    bool IsTurnip26_1OrNewer() const {
+        return IsTurnip() && GetDriverVersion() >= VK_MAKE_API_VERSION(0, 26, 1, 0);
+    }
+
+    /// Returns true if the physical device is an Adreno 8xx GPU.
+    bool IsAdreno8xx() const {
+        if ((properties.properties.deviceID >> 24) == 0x44) {
+            return true;
+        }
+        const auto model_name = GetModelName();
+        return model_name.find("Adreno (TM) 8") != std::string_view::npos ||
+               model_name.find("Adreno 8") != std::string_view::npos;
+    }
+
     bool IsSparseBindingSupported() const {
         return features.features.sparseBinding && graphics_family_sparse_binding;
     }

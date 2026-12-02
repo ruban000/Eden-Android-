@@ -489,9 +489,17 @@ void EmitSetPatch(EmitContext& ctx, IR::Patch patch, Id value) {
 void EmitSetFragColor(EmitContext& ctx, u32 index, u32 component, Id value) {
     const Id component_id{ctx.Const(component)};
     const AttributeType type{ctx.runtime_info.color_output_types[index]};
+    const auto sanitize_float = [&ctx](Id val) -> Id {
+        if (!ctx.profile.sanitize_frag_color_outputs) {
+            return val;
+        }
+        const Id is_non_finite{
+            ctx.OpLogicalOr(ctx.U1, ctx.OpIsNan(ctx.U1, val), ctx.OpIsInf(ctx.U1, val))};
+        return ctx.OpSelect(ctx.F32[1], is_non_finite, ctx.f32_zero_value, val);
+    };
     if (type == AttributeType::Float) {
         const Id pointer{ctx.OpAccessChain(ctx.output_f32, ctx.frag_color.at(index), component_id)};
-        ctx.OpStore(pointer, value);
+        ctx.OpStore(pointer, sanitize_float(value));
     } else if (type == AttributeType::UnsignedInt) {
         const Id pointer{ctx.OpAccessChain(ctx.output_u32, ctx.frag_color.at(index), component_id)};
         ctx.OpStore(pointer, ctx.OpBitcast(ctx.U32[1], value));
