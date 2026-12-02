@@ -6,12 +6,9 @@
 
 #include <atomic>
 #include <chrono>
-#include <climits>
 #include <cstdio>
 #include <cstdlib>
 #include <format>
-#include <regex>
-#include <thread>
 
 #if defined(__ANDROID__)
 #include <android/log.h>
@@ -36,9 +33,6 @@
 #include "common/logging.h"
 #include "common/settings.h"
 #include "common/string_util.h"
-#include "common/bounded_threadsafe_queue.h"
-
-import common;
 
 namespace Common::Log {
 
