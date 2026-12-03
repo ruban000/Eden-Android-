@@ -1,9 +1,12 @@
 // SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+module;
+
+#include <span>
 #include <cstring>
 
-#include "common/zbic_compression.h"
+#include "common/common_types.h"
 
 #define ZSTD_ZBIC_SUPPORT 1
 #define ZSTDLIB_VISIBLE static
@@ -27,6 +30,8 @@
 #pragma warning(pop)
 #endif
 #undef g_ZSTD_threading_useless_symbol
+
+module common.zbic;
 
 namespace Common::Compression {
 

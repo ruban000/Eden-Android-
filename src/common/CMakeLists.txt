@@ -167,12 +167,16 @@ target_sources(common PUBLIC FILE_SET common_modules
     memory_detect.ixx
     zstd_compression.ixx)
 
-add_library(zbic_compression STATIC zbic_compression.cpp zbic_compression.h)
+# separate to not leak its zstd impl into common
+add_library(zbic_compression STATIC zbic_compression.cpp)
+target_sources(zbic_compression PUBLIC FILE_SET zbic_compression_modules
+    TYPE CXX_MODULES FILES zbic_compression.ixx)
+
 target_link_libraries(zbic_compression PRIVATE zbic::zbic)
 target_compile_options(zbic_compression PRIVATE
     "$<$<CXX_COMPILER_ID:Clang,GNU>:-Wno-unused-function;-Wno-missing-declarations;-Wno-shadow>")
 
-target_link_libraries(common PUBLIC zbic_compression)
+target_link_libraries(common INTERFACE zbic_compression)
 
 if(WIN32)
     target_sources(common PRIVATE windows/timer_resolution.cpp

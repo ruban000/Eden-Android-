@@ -14,7 +14,6 @@
 #include "common/hex_util.h"
 #include "common/logging.h"
 #include "common/lz4_compression.h"
-#include "common/zbic_compression.h"
 #include "common/settings.h"
 #include "common/swap.h"
 #include "core/core.h"
@@ -29,6 +28,8 @@
 #ifdef HAS_NCE
 #include "core/arm/nce/patcher.h"
 #endif
+
+import common.zbic;
 
 namespace Loader {
 namespace {

@@ -1,12 +1,15 @@
 // SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#pragma once
+module;
 
 #include <span>
+
 #include "common/common_types.h"
 
-namespace Common::Compression {
+export module common.zbic;
+
+export namespace Common::Compression {
 
 [[nodiscard]] bool IsZBIC(std::span<const u8> src);
 
