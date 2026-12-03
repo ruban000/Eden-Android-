@@ -77,6 +77,8 @@ else()
         -pedantic
         -Wno-missing-braces
         -Wno-return-type
+        -Wno-shadow
+        -Wno-shadow-uncaptured-local
         -fno-rtti
         #-fno-exceptions
     )
