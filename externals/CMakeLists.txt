@@ -89,9 +89,6 @@ endif()
 # Vulkan stuff
 AddDependentPackages(vulkan-headers vulkan-utility-libraries)
 
-# frozen
-AddJsonPackage(frozen)
-
 # DiscordRPC
 if (USE_DISCORD_PRESENCE)
     if (ARCHITECTURE_arm64)
@@ -273,11 +270,6 @@ if (VulkanMemoryAllocator_ADDED)
             /wd4189
         )
     endif()
-endif()
-
-# cpp-jwt
-if (ENABLE_WEB_SERVICE OR ENABLE_UPDATE_CHECKER)
-    AddJsonPackage(cpp-jwt)
 endif()
 
 # FFMpeg

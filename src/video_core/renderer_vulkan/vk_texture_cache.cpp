@@ -1309,7 +1309,8 @@ void TextureCacheRuntime::ReinterpretImage(Image& dst, Image& src,
 
         cmdbuf.PipelineBarrier(vk::PIPELINE_STAGE_GRAPHICS_COMPUTE_TRANSFER, VK_PIPELINE_STAGE_TRANSFER_BIT,
                        0, READ_BARRIER, {}, middle_out_barrier);
-        cmdbuf.CopyBufferToImage(copy_buffer, dst_image, VK_IMAGE_LAYOUT_GENERAL, vk_out_copies);
+        cmdbuf.CopyBufferToImage(copy_buffer, dst_image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+                                 vk_out_copies);
         cmdbuf.PipelineBarrier(VK_PIPELINE_STAGE_TRANSFER_BIT, vk::PIPELINE_STAGE_GRAPHICS_COMPUTE,
                        0, {}, {}, post_barriers);
     });
@@ -1598,19 +1599,23 @@ void TextureCacheRuntime::CopyImage(Image& dst, Image& src,
     // As per the size-compatible formats section of vulkan, copy manually via ReinterpretImage
     // these images that aren't size-compatible
     if (BytesPerBlock(src.info.format) != BytesPerBlock(dst.info.format)) {
-#ifdef _WIN32
-        // On Windows, linear images cause device loss when used in image copies.
-        // Tested with TitleID: 0x010067300059A00 (Mario + Rabbids Kingdom Battle)
-        if (src.info.type == ImageType::Linear || dst.info.type == ImageType::Linear) {
-            return;
-        }
-#endif
-        auto oneCopy = VideoCommon::ImageCopy{
+        // Copy the whole image, clamped to the texels the source can provide. ReinterpretImage
+        // rescales the source width by the format ratio, so an unclamped destination-sized copy
+        // would read past the source image and fill destination rows out of order.
+        const u32 bpp_src = BytesPerBlock(src.info.format) / DefaultBlockWidth(src.info.format);
+        const u32 bpp_dst = BytesPerBlock(dst.info.format) / DefaultBlockWidth(dst.info.format);
+        const VideoCommon::ImageCopy one_copy{
             .src_offset = VideoCommon::Offset3D(0, 0, 0),
             .dst_offset = VideoCommon::Offset3D(0, 0, 0),
-            .extent = dst.info.size
+            .extent =
+                {
+                    .width = (std::min)(dst.info.size.width,
+                                        src.info.size.width * bpp_src / bpp_dst),
+                    .height = (std::min)(dst.info.size.height, src.info.size.height),
+                    .depth = (std::min)(dst.info.size.depth, src.info.size.depth),
+                },
         };
-        return ReinterpretImage(dst, src, std::span{&oneCopy, 1});
+        return ReinterpretImage(dst, src, std::span{&one_copy, 1});
     }
     boost::container::small_vector<VkImageCopy, 16> vk_copies(copies.size());
     const VkImageAspectFlags aspect_mask = dst.AspectMask();
@@ -2131,13 +2136,13 @@ bool Image::UploadSwizzledFromBuffer(VkBuffer buffer, VkDeviceSize offset) {
     if (ENABLE_MSAA_RESOLVE_CONSUME) {
         runtime->InvalidateResolveShadow(Handle());
     }
-    auto [linear_buffer, copies] =
+    auto [linear_buffer, swizzle_copies] =
         runtime->bl2d_buffer_unswizzle_pass->Unswizzle(*this, buffer, offset);
     const VkImage vk_image = *original_image;
     const VkImageAspectFlags vk_aspect_mask = aspect_mask;
     const bool was_initialized = std::exchange(initialized, true);
     scheduler->Record([linear_buffer, vk_image, vk_aspect_mask, was_initialized,
-                       copies = std::move(copies)](vk::CommandBuffer cmdbuf) {
+                       copies = std::move(swizzle_copies)](vk::CommandBuffer cmdbuf) {
         CopyBufferToImage(cmdbuf, linear_buffer, vk_image, vk_aspect_mask, was_initialized, copies);
     });
     return true;

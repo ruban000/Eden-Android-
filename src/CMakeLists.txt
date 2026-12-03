@@ -94,7 +94,6 @@ if (MSVC AND NOT CXX_CLANG)
         /Zo
         /permissive-
         /EHsc
-        /std:c++20
         /utf-8
         /volatile:iso
         /Zc:externConstexpr
@@ -203,7 +202,7 @@ else()
         endif()
     endif()
 
-    if (APPLE AND CXX_CLANG)
+    if (APPLE AND CXX_CLANG AND NOT CMAKE_CROSSCOMPILING)
         add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:-stdlib=libc++>)
     endif()
 
