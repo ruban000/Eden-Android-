@@ -623,6 +623,8 @@ private:
     u64 lazy_download_bytes = 0;
     u64 lazy_download_ns = 0;
     u64 lazy_report_ns = 0;
+    u64 lazy_cpu_faults = 0;  // HasLazyReadback hits (guest CPU reads through OnCPURead)
+    ::Common::unordered_map<u64, u64> lazy_download_sites;  // first page of a download -> count
 
     // Async Buffers
     Common::OverlapRangeSet<DAddr> async_downloads;

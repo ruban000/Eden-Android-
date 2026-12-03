@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <format>
 #include <cstring>
 #include <memory>
 #include <numeric>
@@ -2197,6 +2198,7 @@ void BufferCache<P>::DownloadBufferMemory(Buffer& buffer, DAddr device_addr, u64
         }
     }
     if (lazy) {
+        ++lazy_download_sites[(buffer.CpuAddr() + copies.front().src_offset) >> Core::DEVICE_PAGEBITS];
         ++lazy_downloads;
         lazy_download_bytes += total_size_bytes;
         lazy_download_ns += static_cast<u64>(std::chrono::duration_cast<std::chrono::nanoseconds>(
@@ -2214,6 +2216,7 @@ bool BufferCache<P>::HasLazyReadback(DAddr device_addr, u64 size) {
     const u64 last = (device_addr + size - 1) >> Core::DEVICE_PAGEBITS;
     for (u64 page = first; page <= last; ++page) {
         if (lazy_pages.contains(page)) {
+            ++lazy_cpu_faults;
             return true;
         }
     }
@@ -2321,6 +2324,16 @@ void BufferCache<P>::ReportLazyReadback(bool force) {
              static_cast<double>(lazy_downloads) / secs,
              static_cast<double>(lazy_download_bytes) / secs / 1e6,
              static_cast<double>(lazy_download_ns) / secs / 1e6, lazy_pages.size());
+    std::vector<std::pair<u64, u64>> sites(lazy_download_sites.begin(), lazy_download_sites.end());
+    std::sort(sites.begin(), sites.end(), [](const auto& a, const auto& b) { return a.second > b.second; });
+    std::string top;
+    for (size_t i = 0; i < sites.size() && i < 6; ++i) {
+        top += std::format(" {:#x}x{}", sites[i].first << Core::DEVICE_PAGEBITS, sites[i].second);
+    }
+    LOG_INFO(HW_GPU, "lazy readback: of those, {} from guest CPU reads (rest = GPU-side reads); top pages:{}",
+             lazy_cpu_faults, top);
+    lazy_download_sites.clear();
+    lazy_cpu_faults = 0;
     lazy_report_ns = now;
     lazy_protected_bytes = lazy_downloads = lazy_download_bytes = lazy_download_ns = 0;
 }
