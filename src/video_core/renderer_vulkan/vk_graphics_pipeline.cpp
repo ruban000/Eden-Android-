@@ -789,7 +789,8 @@ bool GraphicsPipeline::ConfigureDraw(const RescalingPushConstant& rescaling,
         }
     }
 
-    const VkDeviceAddress storage_buffer_table{buffer_cache.runtime.UploadStorageBufferAddresses()};
+    const VkDeviceAddress storage_buffer_table{buffer_cache.runtime.UploadStorageBufferAddresses(
+        uses_large_storage, wants_large_storage)};
     // Per-draw table: host viewport 0, then the pointer windows (DRAW_TABLE_*_OFFSET)
     VkDeviceAddress pointer_windows_table{};
     if (uses_pointer_windows || uses_host_viewport) {

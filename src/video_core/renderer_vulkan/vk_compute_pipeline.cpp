@@ -307,7 +307,8 @@ bool ComputePipeline::Configure(Tegra::Engines::KeplerCompute& kepler_compute,
         uses_descriptor_buffer && scheduler.UpdateDescriptorBufferChunk(descriptor_buffer_chunk)};
 
     const bool is_rescaling = !info.texture_descriptors.empty() || !info.image_descriptors.empty();
-    const VkDeviceAddress storage_buffer_table{buffer_cache.runtime.UploadStorageBufferAddresses()};
+    const VkDeviceAddress storage_buffer_table{buffer_cache.runtime.UploadStorageBufferAddresses(
+        uses_large_storage, wants_large_storage)};
     scheduler.Record([this, descriptor_data, is_rescaling, descriptor_buffer_offset,
                       storage_buffer_table, descriptor_buffer_chunk, bind_descriptor_buffer,
                       rescaling_data = rescaling.Data(),

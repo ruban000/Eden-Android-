@@ -223,7 +223,9 @@ public:
         has_large_storage_buffer = false;
     }
 
-    VkDeviceAddress UploadStorageBufferAddresses();
+    // A pipeline built without the large storage table (the default) gets 0; if it bound an
+    // oversized buffer, `wants_table` is set so the pipeline cache builds its table variant.
+    VkDeviceAddress UploadStorageBufferAddresses(bool has_table, bool& wants_table);
 
     void BindTextureBuffer(Buffer& buffer, u32 offset, u32 size,
                            VideoCore::Surface::PixelFormat format) {

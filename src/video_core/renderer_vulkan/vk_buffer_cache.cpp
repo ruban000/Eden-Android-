@@ -585,8 +585,13 @@ void BufferCacheRuntime::BindStorageBuffer(VkBuffer buffer, VkDeviceAddress addr
                                             : VK_WHOLE_SIZE);
 }
 
-VkDeviceAddress BufferCacheRuntime::UploadStorageBufferAddresses() {
+VkDeviceAddress BufferCacheRuntime::UploadStorageBufferAddresses(bool has_table,
+                                                                 bool& wants_table) {
     if (!has_large_storage_buffer) {
+        return 0;
+    }
+    if (!has_table) {
+        wants_table = true;
         return 0;
     }
     const size_t size{storage_buffer_addresses.size() * sizeof(storage_buffer_addresses[0])};
