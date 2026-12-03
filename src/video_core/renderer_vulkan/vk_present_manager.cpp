@@ -4,6 +4,8 @@
 // SPDX-FileCopyrightText: Copyright 2023 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <cstdlib>
+
 #include "common/settings.h"
 #include "common/thread.h"
 #include "common/frontend/emu_window.h"
@@ -13,6 +15,7 @@
 #include "video_core/renderer_vulkan/vk_present_manager.h"
 #include "video_core/renderer_vulkan/vk_scheduler.h"
 #include "video_core/renderer_vulkan/vk_swapchain.h"
+#include "video_core/test_switch.h"
 #include "video_core/vulkan_common/vulkan_device.h"
 #include "video_core/vulkan_common/vulkan_surface.h"
 #include "video_core/vulkan_common/vulkan_wrapper.h"
@@ -196,7 +199,13 @@ void PresentManager::Present(Frame* frame) {
         // The frame's work was flushed just before this, so the hand-off sits alone in a new chunk:
         // send it to the worker now. Otherwise it waits for the next flush, which can come a frame
         // later when little else flushes (frames presented ~20 ms late, then early: uneven pacing).
-        scheduler.DispatchWork();
+        // [test] EE: behind a switch until tested more widely; on with EDEN_TEST_PRESENT_DISPATCH or with
+        // lazy readback (EDEN_TEST_LAZY_READBACK), which needs it.
+        static const bool dispatch = VideoCommon::TestSwitch("EDEN_TEST_PRESENT_DISPATCH", false) ||
+                                     std::getenv("EDEN_TEST_LAZY_READBACK") != nullptr;
+        if (dispatch) {
+            scheduler.DispatchWork();
+        }
     } else {
         scheduler.WaitWorker();
         CopyToSwapchain(frame);
