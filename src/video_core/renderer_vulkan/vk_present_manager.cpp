@@ -199,10 +199,10 @@ void PresentManager::Present(Frame* frame) {
         // The frame's work was flushed just before this, so the hand-off sits alone in a new chunk:
         // send it to the worker now. Otherwise it waits for the next flush, which can come a frame
         // later when little else flushes (frames presented ~20 ms late, then early: uneven pacing).
-        // [test] EE: behind a switch until tested more widely; on with EDEN_TEST_PRESENT_DISPATCH or with
-        // lazy readback (EDEN_TEST_LAZY_READBACK), which needs it.
+        // [test] EE: behind a switch until tested more widely; on with EDEN_TEST_PRESENT_DISPATCH (knob bit 1)
+        // or with lazy readback (EDEN_TEST_LAZY_READBACK, knob bit 0), which needs it.
         static const bool dispatch = VideoCommon::TestSwitch("EDEN_TEST_PRESENT_DISPATCH", false) ||
-                                     std::getenv("EDEN_TEST_LAZY_READBACK") != nullptr;
+                                     VideoCommon::TestEnabled("EDEN_TEST_LAZY_READBACK");
         if (dispatch) {
             scheduler.DispatchWork();
         }

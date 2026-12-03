@@ -36,6 +36,7 @@
 #include "video_core/host1x/gpu_device_memory_manager.h"
 #include "video_core/host1x/host1x.h"
 #include "video_core/rasterizer_download_area.h"
+#include "video_core/test_switch.h"
 
 namespace Core::Memory {
 
@@ -779,7 +780,7 @@ struct Memory::Impl {
         auto& current_area = rasterizer_read_areas[core];
         // [test] MiO lazy readback: a read of a read-protected page must reach OnCPURead even inside
         // the last area: the GPU may have written new data there since that area was flushed.
-        static const bool lazy_readback = std::getenv("EDEN_TEST_LAZY_READBACK") != nullptr;
+        static const bool lazy_readback = VideoCommon::TestEnabled("EDEN_TEST_LAZY_READBACK");
         const bool must_ask = lazy_readback && IsReadProtected(v_address, size);
         gpu_device_memory->ApplyOpOnPointer(p, scratch_buffers[core], [&](DAddr address) {
             const DAddr end_address = address + size;
