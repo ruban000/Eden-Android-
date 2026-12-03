@@ -193,6 +193,10 @@ void PresentManager::Present(Frame* frame) {
             present_queue.push_back(frame);
             frame_cv.notify_one();
         });
+        // The frame's work was flushed just before this, so the hand-off sits alone in a new chunk:
+        // send it to the worker now. Otherwise it waits for the next flush, which can come a frame
+        // later when little else flushes (frames presented ~20 ms late, then early: uneven pacing).
+        scheduler.DispatchWork();
     } else {
         scheduler.WaitWorker();
         CopyToSwapchain(frame);
