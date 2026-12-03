@@ -152,7 +152,6 @@ add_library(
     vector_math.h
     web_result.h
     zstd_compression.cpp
-    zstd_compression.h
     fs/ryujinx_compat.h fs/ryujinx_compat.cpp
     fs/symlink.h fs/symlink.cpp
     cpu_features.cpp
@@ -165,7 +164,8 @@ target_sources(common PUBLIC FILE_SET common_modules
     TYPE CXX_MODULES FILES
     module.ixx
 
-    memory_detect.ixx)
+    memory_detect.ixx
+    zstd_compression.ixx)
 
 add_library(zbic_compression STATIC zbic_compression.cpp zbic_compression.h)
 target_link_libraries(zbic_compression PRIVATE zbic::zbic)

@@ -4,10 +4,19 @@
 // SPDX-FileCopyrightText: Copyright 2019 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+module;
+
+#include <span>
+#include <vector>
 #include <algorithm>
+
 #include <zstd.h>
 
-#include "common/zstd_compression.h"
+#include "common/common_types.h"
+
+module common;
+
+import :zstd;
 
 namespace Common::Compression {
 

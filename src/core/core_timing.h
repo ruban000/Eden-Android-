@@ -19,7 +19,6 @@
 
 #include "common/common_types.h"
 #include "common/thread.h"
-#include "common/cpu_features.h"
 
 namespace Core::Timing {
 
