@@ -661,11 +661,37 @@ void BufferCache<P>::CommitAsyncFlushesHigh() {
     // [test] MiO lazy readback: no download at the fence. The ranges stay GPU-modified and their pages
     // lose CPU read access; a guest CPU read faults into OnCPURead, which downloads them then.
     if (LazyReadbackOn()) {
+        ReportLazyReadback();
+        // Ranges on pages the CPU reads stay on the normal (async download) path below.
+        Common::RangeSet<DAddr> eager;
+        if (!lazy_hot_pages.empty()) {
+            for (Common::RangeSet<DAddr>& range_set : committed_gpu_modified_ranges) {
+                range_set.ForEach([&](DAddr start, DAddr end) {
+                    for (u64 page = start >> Core::DEVICE_PAGEBITS;
+                         page <= (end - 1) >> Core::DEVICE_PAGEBITS; ++page) {
+                        if (!lazy_hot_pages.contains(page)) {
+                            continue;
+                        }
+                        const DAddr page_start = page << Core::DEVICE_PAGEBITS;
+                        const DAddr s0 = (std::max)(start, page_start);
+                        const DAddr e0 = (std::min)(end, page_start + Core::DEVICE_PAGESIZE);
+                        eager.Add(s0, e0 - s0);
+                    }
+                });
+            }
+            eager.ForEach([&](DAddr start, DAddr end) {
+                for (Common::RangeSet<DAddr>& range_set : committed_gpu_modified_ranges) {
+                    range_set.Subtract(start, end - start);
+                }
+            });
+        }
         LazyProtectCommitted();
         committed_gpu_modified_ranges.clear();
-        async_buffers.emplace_back(std::optional<Async_Buffer>{});
-        ReportLazyReadback();
-        return;
+        if (eager.Empty()) {
+            async_buffers.emplace_back(std::optional<Async_Buffer>{});
+            return;
+        }
+        committed_gpu_modified_ranges.emplace_back(std::move(eager));
     }
 
     if (committed_gpu_modified_ranges.empty()) {
@@ -2217,6 +2243,11 @@ bool BufferCache<P>::HasLazyReadback(DAddr device_addr, u64 size) {
     for (u64 page = first; page <= last; ++page) {
         if (lazy_pages.contains(page)) {
             ++lazy_cpu_faults;
+            // The CPU reads this range: from now on its pages are downloaded at the fence again
+            // (async, no wait), the old way; only data nobody reads stays on the GPU.
+            for (u64 hot = first; hot <= last; ++hot) {
+                lazy_hot_pages.insert(hot);
+            }
             return true;
         }
     }

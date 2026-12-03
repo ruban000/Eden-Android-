@@ -618,6 +618,7 @@ private:
     void LazyRelease(DAddr device_addr, u64 size);
     void LazyUpdateProtect(std::vector<u64>& pages, s32 delta);
     ::Common::unordered_set<u64> lazy_pages;
+    ::Common::unordered_set<u64> lazy_hot_pages;  // pages the guest CPU read: downloaded at the fence again
     u64 lazy_protected_bytes = 0;  // counters since the last report
     u64 lazy_downloads = 0;
     u64 lazy_download_bytes = 0;
