@@ -10,6 +10,7 @@
 #include <cstddef>
 #include <fstream>
 #include <iostream>
+#include <limits>
 #include <memory>
 #include <numeric>
 #include <span>
@@ -485,7 +486,7 @@ PipelineCache::PipelineCache(Tegra::MaxwellDeviceMemoryManager& device_memory_,
                                         device.IsShaderInt64Supported() &&
                                         !VideoCommon::TestSwitch("EDEN_TEST_NO_LARGE_SSBO");
     large_storage_capable = device_address_capable &&
-                            device.GetMaxStorageBufferRange() < std::numeric_limits<u32>::max();
+                            device.GetMaxStorageBufferRange() < (std::numeric_limits<u32>::max)();
     LOG_INFO(Render_Vulkan, "Large storage buffers: per pipeline, {} (maxStorageBufferRange {:#x})",
              large_storage_capable ? "on oversized binds" : "never needed",
              device.GetMaxStorageBufferRange());
