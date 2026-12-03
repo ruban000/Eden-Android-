@@ -524,6 +524,12 @@ PipelineCache::PipelineCache(Tegra::MaxwellDeviceMemoryManager& device_memory_,
         host_info.support_barycentric_varyings = false;
         host_info.support_geometry_varyings = false;
     }
+    if (VideoCommon::TestSwitch("EDEN_TEST_NO_VARYINGS")) {
+        // [test] only the D24 varying passes off, the large storage buffer table stays on
+        host_info.support_position_varyings = false;
+        host_info.support_barycentric_varyings = false;
+        host_info.support_geometry_varyings = false;
+    }
     // Only graphics pipelines bind pointer windows; their metadata uses device addresses.
     graphics_host_info = host_info;
     graphics_host_info.support_pointer_windows =

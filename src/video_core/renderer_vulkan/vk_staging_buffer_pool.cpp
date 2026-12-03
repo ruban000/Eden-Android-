@@ -76,6 +76,7 @@ StagingBufferPool::StagingBufferPool(const Device& device_, MemoryAllocator& mem
     VideoCommon::TestSwitch("EDEN_TEST_NO_GPU_INDIRECT");
     VideoCommon::TestSwitch("EDEN_TEST_NO_BIG_STAGING");
     VideoCommon::TestSwitch("EDEN_TEST_NO_LARGE_SSBO");
+    VideoCommon::TestSwitch("EDEN_TEST_NO_VARYINGS");
     VideoCommon::TestSwitch("EDEN_TEST_MASTER_GC", false);
     VkBufferCreateInfo stream_ci = {
         .sType = VK_STRUCTURE_TYPE_BUFFER_CREATE_INFO,
