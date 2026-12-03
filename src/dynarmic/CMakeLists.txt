@@ -78,7 +78,6 @@ else()
         -Wno-missing-braces
         -Wno-return-type
         -Wno-shadow
-        -Wno-shadow-uncaptured-local
         -fno-rtti
         #-fno-exceptions
     )
@@ -90,15 +89,21 @@ else()
         # Reg64, but GCC doesn't know that.
         list(APPEND DYNARMIC_CXX_FLAGS
             -Wno-array-bounds
-            -Wstack-usage=16386)
+            -Wno-missing-declarations
+            -Wstack-usage=4096)
     endif()
+
     if (CXX_CLANG)
         list(APPEND DYNARMIC_CXX_FLAGS
             # Bracket depth determines maximum size of a fold expression in Clang since 9c9974c3ccb6.
             # And this in turns limits the size of a std::array.
             -fbracket-depth=1024
+
             # Clang mistakenly blames CMake for using unused arguments during compilation
-            -Wno-unused-command-line-argument)
+            -Wno-unused-command-line-argument
+
+            # Annoying.
+            -Wno-shadow-uncaptured-local)
     endif()
 endif()
 
