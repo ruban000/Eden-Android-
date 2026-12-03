@@ -149,7 +149,7 @@ add_library(
     result.h
     uuid.cpp
     uuid.h
-    vector_math.h
+    vector_math.cpp
     zstd_compression.cpp
     fs/ryujinx_compat.h fs/ryujinx_compat.cpp
     fs/symlink.h fs/symlink.cpp
@@ -164,6 +164,8 @@ target_sources(common PUBLIC FILE_SET common_modules
     module.ixx
 
     memory_detect.ixx
+
+    vector_math.ixx
     web_result.ixx
     zstd_compression.ixx)
 

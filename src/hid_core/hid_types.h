@@ -15,7 +15,8 @@
 #include "common/common_types.h"
 #include "common/point.h"
 #include "common/uuid.h"
-#include "common/vector_math.h"
+
+import common;
 
 namespace Core::HID {
 

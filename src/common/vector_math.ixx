@@ -5,14 +5,24 @@
 // SPDX-FileCopyrightText: 2014 Dolphin Emulator Project
 // SPDX-License-Identifier: BSD-3-Clause AND GPL-2.0-or-later
 
-#pragma once
+module;
 
-#include <cmath>
+#include <array>
+#include <cstddef>
 #include <type_traits>
 
-namespace Common {
+export module common:vector;
 
-template <typename T, size_t N>
+namespace Common::Detail {
+// AMAZING GCC BEHAVIOR
+// including cmath here will make it so EVERY SINGLE CONSUMER has to include cmath before it
+// AWESOME!!!!!!!!!!!!!!!!!!
+float VectorLengthSqrt(float squared_length);
+} // namespace Common::Detail
+
+export namespace Common {
+
+template <typename T, std::size_t N>
 class Vec {
 public:
     std::array<T, N> elems{};
@@ -26,7 +36,7 @@ public:
 
     [[nodiscard]] constexpr Vec<decltype(T{} + T{}), N> operator+(const Vec o) const noexcept {
         Vec<decltype(T{} + T{}), N> r{};
-        for (size_t i = 0; i < N; ++i)
+        for (std::size_t i = 0; i < N; ++i)
             r.elems[i] = elems[i] + o.elems[i];
         return r;
     }
@@ -34,7 +44,7 @@ public:
 
     [[nodiscard]] constexpr Vec<decltype(T{} - T{}), N> operator-(const Vec o) const noexcept {
         Vec<decltype(T{} - T{}), N> r{};
-        for (size_t i = 0; i < N; ++i)
+        for (std::size_t i = 0; i < N; ++i)
             r.elems[i] = elems[i] - o.elems[i];
         return r;
     }
@@ -43,14 +53,14 @@ public:
     template <typename U = T>
     [[nodiscard]] constexpr Vec<std::enable_if_t<std::is_signed_v<U>, U>, N> operator-() const noexcept {
         Vec<U, N> r{};
-        for (size_t i = 0; i < N; ++i)
+        for (std::size_t i = 0; i < N; ++i)
             r.elems[i] = -elems[i];
         return r;
     }
 
     [[nodiscard]] constexpr Vec<decltype(T{} * T{}), N> operator*(const Vec o) const noexcept {
         Vec<decltype(T{} * T{}), N> r{};
-        for (size_t i = 0; i < N; ++i)
+        for (std::size_t i = 0; i < N; ++i)
             r.elems[i] = elems[i] * o.elems[i];
         return r;
     }
@@ -59,7 +69,7 @@ public:
         using TV = decltype(T{} * V{});
         using C = std::common_type_t<T, V>;
         Vec<TV, N> r{};
-        for (size_t i = 0; i < N; ++i)
+        for (std::size_t i = 0; i < N; ++i)
             r.elems[i] = TV(C(elems[i]) * C(f));
         return r;
     }
@@ -71,7 +81,7 @@ public:
         using TV = decltype(T{} / V{});
         using C = std::common_type_t<T, V>;
         Vec<TV, N> r{};
-        for (size_t i = 0; i < N; ++i)
+        for (std::size_t i = 0; i < N; ++i)
             r.elems[i] = TV(C(elems[i]) / C(f));
         return r;
     }
@@ -80,12 +90,12 @@ public:
 
     [[nodiscard]] constexpr T Length2() const noexcept {
         T r{};
-        for (size_t i = 0; i < N; ++i)
+        for (std::size_t i = 0; i < N; ++i)
             r += elems[i] * elems[i];
         return r;
     }
     // Only implemented for T=float
-    [[nodiscard]] T Length() const { return T(std::sqrt(float(Length2()))); }
+    [[nodiscard]] T Length() const { return T(Detail::VectorLengthSqrt(float(Length2()))); }
     [[nodiscard]] Vec<T, N> Normalized() const { return *this / Length(); }
     [[nodiscard]] constexpr T& operator[](std::size_t i) noexcept { return elems[i]; }
     [[nodiscard]] constexpr const T& operator[](std::size_t i) const noexcept { return elems[i]; }
@@ -122,11 +132,11 @@ public:
     }
 };
 
-template <typename T, size_t N, typename V>
+template <typename T, std::size_t N, typename V>
 [[nodiscard]] constexpr Vec<T, N> operator*(const V f, const Vec<T, N> v) noexcept {
     using C = std::common_type_t<T, V>;
     Vec<T, N> r{};
-    for (size_t i = 0; i < N; ++i)
+    for (std::size_t i = 0; i < N; ++i)
         r.elems[i] = T(C(f) * C(v.elems[i]));
     return r;
 }

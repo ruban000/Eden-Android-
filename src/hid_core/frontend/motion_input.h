@@ -7,7 +7,8 @@
 #pragma once
 
 #include "common/common_types.h"
-#include "common/vector_math.h"
+
+import common;
 
 namespace Core::HID {
 

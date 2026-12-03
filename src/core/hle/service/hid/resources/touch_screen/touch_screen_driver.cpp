@@ -5,6 +5,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <algorithm>
+
 #include "common/settings.h"
 #include "common/frontend/emu_window.h"
 #include "hid_core/hid_core.h"

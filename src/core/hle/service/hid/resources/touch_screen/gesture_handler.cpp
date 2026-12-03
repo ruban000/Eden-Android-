@@ -5,6 +5,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <numbers>
+#include <cmath>
+
 #include "common/math_util.h"
 #include "core/hle/service/hid/resources/touch_screen/gesture_handler.h"
 
