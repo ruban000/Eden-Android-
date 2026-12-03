@@ -312,6 +312,9 @@ private:
     /// Refresh the contents (pixel data) of an image
     [[nodiscard]] bool IsDownloadable(const ImageBase& image) const noexcept;
 
+    /// Returns the GPU memory manager of the address space the image was created in
+    [[nodiscard]] Tegra::MemoryManager* ImageGpuMemory(const ImageBase& image) const;
+
     void RefreshContents(Image& image, ImageId image_id);
 
     /// Upload data from guest to an image

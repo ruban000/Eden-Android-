@@ -144,7 +144,10 @@ void TextureCache<P>::RunGarbageCollector() {
             const auto copies = FullDownloadCopies(image.info);
             image.DownloadMemory(map, copies);
             runtime.Finish();
-            SwizzleImage(*gpu_memory, image.gpu_addr, image.info, copies, map.mapped_span, swizzle_data_buffer);
+            if (Tegra::MemoryManager* const image_memory = ImageGpuMemory(image)) {
+                SwizzleImage(*image_memory, image.gpu_addr, image.info, copies, map.mapped_span,
+                             swizzle_data_buffer);
+            }
         }
         if (True(image.flags & ImageFlagBits::Tracked)) {
             UntrackImage(image, image_id);
@@ -628,6 +631,13 @@ void TextureCache<P>::UpdateImagesFromBuffer(DAddr cpu_addr, size_t size, Buffer
 }
 
 template <class P>
+Tegra::MemoryManager* TextureCache<P>::ImageGpuMemory(const ImageBase& image) const {
+    std::unique_lock<std::mutex> lk(config_mutex);
+    const auto it = address_spaces.find(image.gpu_memory_id);
+    return it != address_spaces.end() ? it->second.gpu_memory : nullptr;
+}
+
+template <class P>
 bool TextureCache<P>::IsDownloadable(const ImageBase& image) const noexcept {
     if (!image.IsSafeGpuCopy()) {
         return false;
@@ -664,8 +674,10 @@ void TextureCache<P>::DownloadMemory(DAddr cpu_addr, size_t size) {
         const auto copies = FullDownloadCopies(image.info);
         image.DownloadMemory(map, copies);
         runtime.Finish();
-        SwizzleImage(*gpu_memory, image.gpu_addr, image.info, copies, map.mapped_span,
-                     swizzle_data_buffer);
+        if (Tegra::MemoryManager* const image_memory = ImageGpuMemory(image)) {
+            SwizzleImage(*image_memory, image.gpu_addr, image.info, copies, map.mapped_span,
+                         swizzle_data_buffer);
+        }
     }
 }
 
@@ -962,7 +974,10 @@ void TextureCache<P>::PopAsyncFlushes() {
                 download_buffer.offset -= Common::AlignUp(image.unswizzled_size_bytes, 64);
                 std::span<u8> download_span =
                     download_buffer.mapped_span.subspan(download_buffer.offset);
-                SwizzleImage(*gpu_memory, image.gpu_addr, image.info, copies, download_span, swizzle_data_buffer);
+                if (Tegra::MemoryManager* const image_memory = ImageGpuMemory(image)) {
+                    SwizzleImage(*image_memory, image.gpu_addr, image.info, copies, download_span,
+                                 swizzle_data_buffer);
+                }
             } else {
                 const BufferDownload& buffer_info = slot_buffer_downloads[download_info.object_id];
                 std::span<u8> download_span =
@@ -1010,7 +1025,10 @@ void TextureCache<P>::PopAsyncFlushes() {
             }
             const ImageBase& image = slot_images[download_info.object_id];
             const auto copies = FullDownloadCopies(image.info);
-            SwizzleImage(*gpu_memory, image.gpu_addr, image.info, copies, download_span, swizzle_data_buffer);
+            if (Tegra::MemoryManager* const image_memory = ImageGpuMemory(image)) {
+                SwizzleImage(*image_memory, image.gpu_addr, image.info, copies, download_span,
+                             swizzle_data_buffer);
+            }
             download_map.offset += image.unswizzled_size_bytes;
             download_span = download_span.subspan(image.unswizzled_size_bytes);
         }
@@ -1667,6 +1685,7 @@ ImageId TextureCache<P>::JoinImages(const ImageInfo& info, GPUVAddr gpu_addr, DA
     }
 
     const ImageId new_image_id = slot_images.insert(runtime, new_info, gpu_addr, cpu_addr);
+    slot_images[new_image_id].gpu_memory_id = gpu_memory->GetID();
     Image& new_image = slot_images[new_image_id];
 
     new_image.allocation_tick = frame_tick;

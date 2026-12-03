@@ -97,6 +97,7 @@ struct ImageBase {
     bool has_scaled = false;
 
     size_t channel = 0;
+    size_t gpu_memory_id = 0; ///< Address space (MemoryManager ID) the image belongs to
 
     ImageFlagBits flags = ImageFlagBits::CpuModified;
 
