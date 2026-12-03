@@ -479,9 +479,15 @@ PipelineCache::PipelineCache(Tegra::MaxwellDeviceMemoryManager& device_memory_,
     // Oversized binds need buffer device address + Int64; a device whose storage buffer range
     // covers every 32-bit guest size never has one (AMD's Windows driver lost the device in
     // Xenoblade 2 with the table compiled into every shader).
-    large_storage_capable = device.IsBufferDeviceAddressSupported() &&
-                            device.IsShaderInt64Supported() &&
+    // Device addresses also carry the per-draw table (host viewport for the #4575 varying
+    // passes, #4813 pointer windows).
+    const bool device_address_capable =
+        device.IsBufferDeviceAddressSupported() && device.IsShaderInt64Supported();
+    large_storage_capable = device_address_capable &&
                             device.GetMaxStorageBufferRange() < (std::numeric_limits<u32>::max)();
+    LOG_INFO(Render_Vulkan, "Large storage buffers: per pipeline, {} (maxStorageBufferRange {:#x})",
+             large_storage_capable ? "on oversized binds" : "never needed",
+             device.GetMaxStorageBufferRange());
     large_profile = profile;
     large_profile.support_large_storage_buffers = true;
     host_info = Shader::HostTranslateInfo{
@@ -526,7 +532,7 @@ PipelineCache::PipelineCache(Tegra::MaxwellDeviceMemoryManager& device_memory_,
         .support_attribute_texture_handle = true,
     };
     host_info.ApplyDescriptorLimitPolicy();
-    if (!profile.support_large_storage_buffers) {
+    if (!device_address_capable) {
         // The varying passes read the host viewport from the per-draw table, through its device
         // address: without buffer device address and 64-bit integers they stay off
         host_info.support_position_varyings = false;
@@ -535,8 +541,7 @@ PipelineCache::PipelineCache(Tegra::MaxwellDeviceMemoryManager& device_memory_,
     }
     // Only graphics pipelines bind pointer windows; their metadata uses device addresses.
     graphics_host_info = host_info;
-    graphics_host_info.support_pointer_windows =
-        device.IsBufferDeviceAddressSupported() && device.IsShaderInt64Supported();
+    graphics_host_info.support_pointer_windows = device_address_capable;
 
     if (device.GetMaxVertexInputAttributes() < Maxwell::NumVertexAttributes) {
         LOG_WARNING(Render_Vulkan, "maxVertexInputAttributes is too low: {} < {}",
@@ -1049,6 +1054,12 @@ std::unique_ptr<GraphicsPipeline> PipelineCache::CreateGraphicsPipeline(
             Shader::Optimization::PositionVaryingPass(programs[1], programs[5]);
         }
     }
+    // Pointer windows (#4813) are emitted inside the large storage path: a pipeline that uses
+    // them is built with the table from the start; any other only after an oversized bind.
+    bool table{large_storage};
+    for (const Shader::IR::Program& program : programs) {
+        table |= program.info.uses_pointer_windows;
+    }
     std::array<const Shader::Info*, Maxwell::MaxShaderStage> infos{};
     std::array<vk::ShaderModule, Maxwell::MaxShaderStage> modules;
 
@@ -1074,7 +1085,7 @@ std::unique_ptr<GraphicsPipeline> PipelineCache::CreateGraphicsPipeline(
             runtime_info.convert_depth_mode = false;
         }
         ConvertLegacyToGeneric(program, runtime_info);
-        const std::vector<u32> code{EmitSPIRV(large_storage ? large_profile : profile, runtime_info,
+        const std::vector<u32> code{EmitSPIRV(table ? large_profile : profile, runtime_info,
                                               program, binding)};
         device.SaveShader(code);
         modules[stage_index] = BuildShader(device, code);
@@ -1108,7 +1119,7 @@ std::unique_ptr<GraphicsPipeline> PipelineCache::CreateGraphicsPipeline(
         scheduler, buffer_cache, texture_cache, vulkan_pipeline_cache, &shader_notify, device,
         descriptor_pool, guest_descriptor_queue, descriptor_buffer_ring, thread_worker, statistics,
         render_pass_cache, key, std::move(modules), infos);
-    pipeline->SetLargeStorage(large_storage);
+    pipeline->SetLargeStorage(table);
     return pipeline;
 
 } catch (const Shader::Exception& exception) {
