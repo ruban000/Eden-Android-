@@ -12,12 +12,12 @@
 
 #include "common/logging.h"
 #include "common/settings.h"
-#include "common/web_result.h"
 
 #include <thread>
 #include <chrono>
 
 import web_service;
+import common;
 
 namespace IDCache = Common::Android;
 

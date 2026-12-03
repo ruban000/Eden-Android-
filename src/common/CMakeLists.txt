@@ -150,7 +150,6 @@ add_library(
     uuid.cpp
     uuid.h
     vector_math.h
-    web_result.h
     zstd_compression.cpp
     fs/ryujinx_compat.h fs/ryujinx_compat.cpp
     fs/symlink.h fs/symlink.cpp
@@ -165,6 +164,7 @@ target_sources(common PUBLIC FILE_SET common_modules
     module.ixx
 
     memory_detect.ixx
+    web_result.ixx
     zstd_compression.ixx)
 
 # separate to not leak its zstd impl into common

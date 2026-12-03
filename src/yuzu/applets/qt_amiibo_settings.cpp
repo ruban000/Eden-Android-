@@ -9,7 +9,6 @@
 #include "input_common/drivers/virtual_amiibo.h"
 #include "input_common/main.h"
 #include "ui_qt_amiibo_settings.h"
-#include "common/web_result.h"
 
 #include "yuzu/applets/qt_amiibo_settings.h"
 #include "yuzu/main_window.h"
@@ -18,6 +17,7 @@
 import web_service;
 #endif
 
+import common;
 import jacinth;
 
 struct Amiibo {

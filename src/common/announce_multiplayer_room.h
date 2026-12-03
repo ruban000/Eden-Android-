@@ -10,7 +10,8 @@
 #include <vector>
 #include "common/common_types.h"
 #include "common/socket_types.h"
-#include "common/web_result.h"
+
+import common;
 
 namespace AnnounceMultiplayerRoom {
 
