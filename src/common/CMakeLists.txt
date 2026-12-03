@@ -83,7 +83,6 @@ add_library(
     lz4_compression.h
     math_util.h
     memory_detect.cpp
-    memory_detect.h
     multi_level_page_table.cpp
     multi_level_page_table.h
     overflow.h
@@ -160,6 +159,13 @@ add_library(
     cpu_features.h
     net/net.h net/net.cpp
     container/unordered_map.h container/unordered_set.h)
+
+# module sources
+target_sources(common PUBLIC FILE_SET common_modules
+    TYPE CXX_MODULES FILES
+    module.ixx
+
+    memory_detect.ixx)
 
 add_library(zbic_compression STATIC zbic_compression.cpp zbic_compression.h)
 target_link_libraries(zbic_compression PRIVATE zbic::zbic)

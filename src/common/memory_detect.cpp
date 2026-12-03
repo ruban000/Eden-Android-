@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: Copyright 2020 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+module;
+
 #ifdef _WIN32
 // clang-format off
 #include <windows.h>
@@ -17,7 +19,9 @@
 #endif
 #endif
 
-#include "common/memory_detect.h"
+module common;
+
+import :memory_detect;
 
 namespace Common {
 
