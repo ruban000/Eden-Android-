@@ -24,15 +24,12 @@
 #endif
 
 #include <boost/algorithm/string/replace.hpp>
-#include <format>
 
 #include "common/fs/file.h"
 #include "common/fs/fs.h"
 #include "common/fs/fs_paths.h"
 #include "common/fs/path_util.h"
 #include "common/literals.h"
-#include "common/polyfill_thread.h"
-#include "common/thread.h"
 
 #include "common/logging.h"
 #include "common/settings.h"

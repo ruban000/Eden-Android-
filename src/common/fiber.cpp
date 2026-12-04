@@ -4,13 +4,19 @@
 // SPDX-FileCopyrightText: Copyright 2020 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+module;
+
 #include <thread>
 #include <mutex>
+#include <functional>
 
 #include "common/assert.h"
-#include "common/fiber.h"
 
 #include <boost/context/detail/fcontext.hpp>
+
+module common.thread;
+
+import :fiber;
 
 namespace Common {
 

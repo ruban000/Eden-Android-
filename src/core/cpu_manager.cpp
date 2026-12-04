@@ -4,9 +4,7 @@
 // SPDX-FileCopyrightText: Copyright 2018 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include "common/fiber.h"
 #include "common/scope_exit.h"
-#include "common/thread.h"
 #include "common/settings.h"
 #include "core/core.h"
 #include "core/core_timing.h"
@@ -17,6 +15,8 @@
 #include "core/hle/kernel/kernel.h"
 #include "core/hle/kernel/physical_core.h"
 #include "video_core/gpu.h"
+
+import common.thread;
 
 namespace Core {
 

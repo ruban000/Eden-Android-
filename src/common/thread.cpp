@@ -5,16 +5,19 @@
 // SPDX-FileCopyrightText: 2014 Citra Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+module;
+
 #include <chrono>
 #include <limits>
 #include <string>
 #include <thread>
+#include <mutex>
 
 #include "common/adpf.h"
 #include "common/error.h"
 #include "common/logging.h"
 #include "common/assert.h"
-#include "common/thread.h"
+
 #ifdef __APPLE__
 #include <mach/mach.h>
 #elif defined(__HAIKU__)
@@ -44,7 +47,36 @@
 #ifdef __linux__
 #include <sys/resource.h>
 #include <algorithm>
+#endif
 
+#ifdef __ANDROID__
+#include <sys/utsname.h>
+#include <atomic>
+#include <cerrno>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <fstream>
+#include <vector>
+#endif
+
+#include "common/cpu_features.h"
+#ifdef ARCHITECTURE_x86_64
+#ifdef _MSC_VER
+#include <intrin.h>
+#else
+#include <x86intrin.h>
+#endif
+#include "common/x64/rdtsc.h"
+#endif
+
+module common.thread;
+
+import :thread;
+
+namespace Common {
+
+#ifdef __linux__
 namespace {
 constexpr int NICE_AUDIO = -16;
 constexpr int NICE_URGENT_DISPLAY = -8;
@@ -83,16 +115,6 @@ int NiceValueForPriority(Common::ThreadPriority priority) {
 #endif
 
 #ifdef __ANDROID__
-#include <sys/utsname.h>
-#include <atomic>
-#include <cerrno>
-#include <cstdio>
-#include <cstdlib>
-#include <cstring>
-#include <fstream>
-#include <mutex>
-#include <vector>
-
 namespace {
 constexpr size_t ANDROID_MINIMUM_PERFORMANCE_CORES = 4;
 
@@ -436,18 +458,6 @@ void RememberCurrentThreadNice(pid_t tid, s32 nice_value) {
 }
 } // Anonymous namespace
 #endif
-
-#include "common/cpu_features.h"
-#ifdef ARCHITECTURE_x86_64
-#ifdef _MSC_VER
-#include <intrin.h>
-#else
-#include <x86intrin.h>
-#endif
-#include "common/x64/rdtsc.h"
-#endif
-
-namespace Common {
 
 void SetCurrentThreadPriority(ThreadPriority new_priority) {
 #ifdef _WIN32

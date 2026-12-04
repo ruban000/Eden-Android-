@@ -15,8 +15,8 @@
 #include "audio_core/adsp/mailbox.h"
 #include "audio_core/host.h"
 #include "common/common_types.h"
-#include "common/polyfill_thread.h"
-#include "common/thread.h"
+
+import common.thread;
 
 namespace Kernel {
 class KProcess;

@@ -5,7 +5,7 @@
 // SPDX-FileCopyrightText: 2014 Citra Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <atomic>
 #include <chrono>
@@ -13,10 +13,13 @@
 #include <cstddef>
 #include <mutex>
 #include <thread>
-#include "common/common_types.h"
-#include "common/polyfill_thread.h"
+#include <utility>
 
-namespace Common {
+#include "common/common_types.h"
+
+export module common.thread:thread;
+
+export namespace Common {
 
 class Event {
 public:
@@ -90,6 +93,16 @@ private:
     std::size_t waiting = 0;
     std::size_t generation = 0; // Incremented once each time the barrier is used
 };
+
+template <typename Rep, typename Period>
+bool StoppableTimedWait(std::stop_token token, const std::chrono::duration<Rep, Period>& rel_time) {
+    std::condition_variable_any cv;
+    std::mutex m;
+
+    // Perform the timed wait.
+    std::unique_lock lk{m};
+    return !cv.wait_for(lk, token, rel_time, [&] { return token.stop_requested(); });
+}
 
 enum class ThreadPriority : u32 {
     Low = 0,

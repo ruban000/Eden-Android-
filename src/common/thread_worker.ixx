@@ -4,7 +4,7 @@
 // SPDX-FileCopyrightText: Copyright 2020 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <atomic>
 #include <condition_variable>
@@ -16,12 +16,13 @@
 #include <vector>
 #include <queue>
 
-#include "common/polyfill_thread.h"
-#include "common/thread.h"
+export module common.thread:worker;
 
 import common;
 
-namespace Common {
+import :thread;
+
+export namespace Common {
 
 template <class StateType = void>
 class StatefulThreadWorker {

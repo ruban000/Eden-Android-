@@ -11,7 +11,6 @@
 #include <span>
 #include <utility>
 #include "common/common_types.h"
-#include "common/polyfill_thread.h"
 #include "common/settings.h"
 #include "video_core/cache_types.h"
 #include "video_core/engines/fermi_2d.h"

@@ -9,8 +9,9 @@
 #include <optional>
 
 #include "common/common_types.h"
-#include "common/thread.h"
 #include "input_common/input_engine.h"
+
+import common.thread;
 
 namespace InputCommon::CemuhookUDP {
 

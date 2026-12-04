@@ -52,7 +52,6 @@ extern "C" {
 #include "common/scope_exit.h"
 #include "common/settings.h"
 #include "common/string_util.h"
-#include "common/thread.h"
 #include "core/play_time_manager.h"
 #include "core/constants.h"
 #include "core/core.h"
@@ -86,9 +85,6 @@ extern "C" {
 #include "core/loader/loader.h"
 #include "frontend_common/config.h"
 #include "frontend_common/firmware_manager.h"
-#ifdef ENABLE_UPDATE_CHECKER
-#include "frontend_common/update_checker.h"
-#endif
 #include "hid_core/frontend/emulated_controller.h"
 #include "hid_core/hid_core.h"
 #include "hid_core/hid_types.h"
@@ -104,9 +100,15 @@ extern "C" {
 #include "video_core/shader_notify.h"
 #include "network/announce_multiplayer_session.h"
 
+#ifdef ENABLE_UPDATE_CHECKER
+#include "frontend_common/update_checker.h"
+#endif
+
 #ifdef ENABLE_WEB_SERVICE
 import web_service;
 #endif
+
+import common.thread;
 
 #define jconst [[maybe_unused]] const auto
 #define jauto [[maybe_unused]] auto

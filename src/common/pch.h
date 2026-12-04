@@ -17,3 +17,7 @@
 #include <mutex>
 #include <stop_token>
 #include <thread>
+#include <variant>
+#include <ranges>
+#include <deque>
+#include <queue>

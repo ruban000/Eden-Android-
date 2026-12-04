@@ -17,7 +17,6 @@
 #include "common/bit_util.h"
 #include "common/common_funcs.h"
 #include "common/common_types.h"
-#include "common/fiber.h"
 #include "common/logging.h"
 #include "common/settings.h"
 #include "common/random.h"
@@ -41,6 +40,8 @@
 #include "core/hle/kernel/svc_types.h"
 #include "common/result.h"
 #include "core/memory.h"
+
+import common.thread;
 
 namespace {
 

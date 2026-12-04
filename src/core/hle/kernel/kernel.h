@@ -14,7 +14,6 @@
 #include "common/container/unordered_map.h"
 #include <vector>
 
-#include "common/polyfill_thread.h"
 #include "core/hardware_properties.h"
 #include "core/hle/kernel/k_auto_object.h"
 #include "core/hle/kernel/k_slab_heap.h"

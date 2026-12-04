@@ -11,7 +11,6 @@
 #include <bit>
 #include <numeric>
 #include "common/settings.h"
-#include "common/thread_worker.h"
 #include "shader_recompiler/shader_info.h"
 #include "video_core/renderer_opengl/gl_graphics_pipeline.h"
 #include "video_core/renderer_opengl/gl_shader_manager.h"
@@ -27,6 +26,8 @@
 #elif defined(__GNUC__) || defined(__clang__)
 #define LAMBDA_FORCEINLINE [[gnu::always_inline]]
 #endif
+
+import common.thread;
 
 namespace OpenGL {
 namespace {

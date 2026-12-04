@@ -49,7 +49,6 @@ add_library(
     error.cpp
     error.h
     fiber.cpp
-    fiber.h
     fixed_point.h
     free_region_manager.h
     frontend/emu_window.cpp
@@ -123,11 +122,8 @@ add_library(
     string_util.h
     swap.h
     thread.cpp
-    thread.h
     adpf.cpp
     adpf.h
-    thread_queue_list.h
-    thread_worker.h
     time_zone.cpp
     random.cpp
     random.h
@@ -157,6 +153,13 @@ target_sources(common PUBLIC FILE_SET common_modules
 
     memory_detect.ixx
 
+    # common.thread
+    fiber.ixx
+    thread_queue_list.ixx
+    thread_worker.ixx
+    thread.ixx
+    thread_module.ixx
+
     threadsafe_queue.ixx
     time_zone.ixx
     tiny_mt.ixx
@@ -177,6 +180,11 @@ target_sources(zbic_compression PUBLIC FILE_SET zbic_compression_modules
 target_link_libraries(zbic_compression PRIVATE zbic::zbic Threads::Threads)
 target_compile_options(zbic_compression PRIVATE
     "$<$<CXX_COMPILER_ID:Clang,GNU>:-Wno-unused-function;-Wno-missing-declarations;-Wno-shadow>")
+
+if (CXX_CLANG AND NOT MSVC)
+    target_compile_options(zbic_compression PRIVATE
+        $<$<COMPILE_LANGUAGE:C,CXX>:-fsized-deallocation>)
+endif()
 
 target_link_libraries(common INTERFACE zbic_compression)
 

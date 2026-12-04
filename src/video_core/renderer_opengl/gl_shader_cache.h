@@ -10,13 +10,14 @@
 #include "common/container/unordered_map.h"
 
 #include "common/common_types.h"
-#include "common/thread_worker.h"
 #include "shader_recompiler/host_translate_info.h"
 #include "shader_recompiler/profile.h"
 #include "video_core/renderer_opengl/gl_compute_pipeline.h"
 #include "video_core/renderer_opengl/gl_graphics_pipeline.h"
 #include "video_core/renderer_opengl/gl_shader_context.h"
 #include "video_core/shader_cache.h"
+
+import common.thread;
 
 namespace Tegra {
 class MemoryManager;

@@ -16,9 +16,7 @@
 #include "core/hle/kernel/k_spin_lock.h"
 #include "core/hle/kernel/k_thread.h"
 
-namespace Common {
-class Fiber;
-}
+import common.thread;
 
 namespace Core {
 class System;

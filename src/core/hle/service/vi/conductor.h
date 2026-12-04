@@ -10,10 +10,10 @@
 #include "common/container/unordered_map.h"
 
 #include "common/common_types.h"
-#include "common/polyfill_thread.h"
-#include "common/thread.h"
 
 #include "core/hle/service/vi/vsync_manager.h"
+
+import common.thread;
 
 namespace Core {
 class System;

@@ -11,13 +11,14 @@
 #include <mutex>
 #include <stdexcept>
 #include <thread>
-#include "common/container/unordered_map.h"
 #include <vector>
 
 #include <catch2/catch_test_macros.hpp>
 
+#include "common/container/unordered_map.h"
 #include "common/common_types.h"
-#include "common/fiber.h"
+
+import common.thread;
 
 namespace Common {
 

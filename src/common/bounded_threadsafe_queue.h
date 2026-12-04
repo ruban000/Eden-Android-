@@ -11,7 +11,6 @@
 #include <mutex>
 #include <new>
 
-#include "common/polyfill_thread.h"
 
 namespace Common {
 

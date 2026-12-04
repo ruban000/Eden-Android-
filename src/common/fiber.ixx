@@ -4,16 +4,16 @@
 // SPDX-FileCopyrightText: Copyright 2020 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <functional>
 #include <memory>
 
-namespace boost::context::detail {
-struct transfer_t;
-}
+#include <boost/context/detail/fcontext.hpp>
 
-namespace Common {
+export module common.thread:fiber;
+
+export namespace Common {
 
 /**
  * Fiber class

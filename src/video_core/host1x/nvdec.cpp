@@ -7,7 +7,6 @@
 #include <variant>
 #include "common/assert.h"
 
-#include "common/polyfill_thread.h"
 #include "common/settings.h"
 #include "video_core/host1x/codecs/h264.h"
 #include "video_core/host1x/codecs/vp8.h"

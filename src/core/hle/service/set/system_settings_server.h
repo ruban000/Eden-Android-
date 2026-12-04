@@ -12,7 +12,6 @@
 #include <thread>
 #include <utility>
 
-#include "common/polyfill_thread.h"
 #include "common/result.h"
 #include "core/hle/service/cmif_types.h"
 #include "core/hle/service/psc/time/common.h"

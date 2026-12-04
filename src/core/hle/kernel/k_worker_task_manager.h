@@ -4,7 +4,8 @@
 #pragma once
 
 #include "common/common_types.h"
-#include "common/thread_worker.h"
+
+import common.thread;
 
 namespace Kernel {
 

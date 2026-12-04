@@ -32,9 +32,7 @@
 #include "core/hle/kernel/svc_types.h"
 #include "common/result.h"
 
-namespace Common {
-class Fiber;
-}
+import common.thread;
 
 namespace Core {
 namespace Memory {

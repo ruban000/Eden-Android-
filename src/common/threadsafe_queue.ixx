@@ -15,7 +15,6 @@ module;
 #include <mutex>
 #include <utility>
 
-#include "common/polyfill_thread.h"
 
 export module common:threadsafe_queue;
 

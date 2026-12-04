@@ -2,12 +2,15 @@
 // SPDX-FileCopyrightText: 2014 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <array>
 #include <deque>
+#include <algorithm>
 
-namespace Common {
+export module common.thread:queue;
+
+export namespace Common {
 
 template <class T, unsigned int N>
 struct ThreadQueueList {

@@ -27,7 +27,6 @@ extern "C" {
 #include "common/assert.h"
 #include "common/bit_field.h"
 #include "common/logging.h"
-#include "common/polyfill_thread.h"
 #include "common/settings.h"
 
 #include "video_core/engines/maxwell_3d.h"

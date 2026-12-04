@@ -6,7 +6,6 @@
 
 #pragma once
 
-#include "common/polyfill_thread.h"
 #include "core/hle/service/sm/sm.h"
 
 namespace Service {

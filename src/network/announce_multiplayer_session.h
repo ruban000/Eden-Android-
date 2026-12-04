@@ -11,9 +11,11 @@
 #include <mutex>
 #include <set>
 #include <thread>
+
 #include "common/announce_multiplayer_room.h"
 #include "common/common_types.h"
-#include "common/thread.h"
+
+import common.thread;
 
 namespace Network {
 class Room;

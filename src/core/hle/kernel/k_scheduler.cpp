@@ -8,7 +8,6 @@
 
 #include "common/assert.h"
 #include "common/bit_util.h"
-#include "common/fiber.h"
 #include "common/logging.h"
 #include "core/arm/arm_interface.h"
 #include "core/core.h"
@@ -21,6 +20,8 @@
 #include "core/hle/kernel/k_thread.h"
 #include "core/hle/kernel/kernel.h"
 #include "core/hle/kernel/physical_core.h"
+
+import common.thread;
 
 namespace Kernel {
 
