@@ -180,14 +180,16 @@ target_sources(common_types PUBLIC FILE_SET CXX_MODULES FILES
     uint128.ixx
     types_module.ixx)
 
-target_link_libraries(common PUBLIC common_types PRIVATE Threads::Threads)
+target_link_libraries(common_types PUBLIC Threads::Threads)
+
+target_link_libraries(common PUBLIC common_types)
 
 # separate zbic to not leak its zstd impl into common
 add_library(zbic_compression STATIC zbic_compression.cpp)
 target_sources(zbic_compression PUBLIC FILE_SET zbic_compression_modules
     TYPE CXX_MODULES FILES zbic_compression.ixx)
 
-target_link_libraries(zbic_compression PUBLIC common_types PRIVATE zbic::zbic Threads::Threads)
+target_link_libraries(zbic_compression PUBLIC common_types PRIVATE zbic::zbic)
 target_compile_options(zbic_compression PRIVATE
     "$<$<CXX_COMPILER_ID:Clang,GNU>:-Wno-unused-function;-Wno-missing-declarations;-Wno-shadow>")
 
@@ -264,14 +266,14 @@ else()
 endif()
 
 if(CXX_CLANG AND NOT MSVC)
-    target_compile_options(common PRIVATE
+    target_compile_options(common PUBLIC
         $<$<COMPILE_LANGUAGE:C,CXX>:-fsized-deallocation>
         $<$<COMPILE_LANGUAGE:C,CXX>:-Wunreachable-code-aggressive>)
 
-    target_compile_options(zbic_compression PRIVATE
+    target_compile_options(zbic_compression PUBLIC
         $<$<COMPILE_LANGUAGE:C,CXX>:-fsized-deallocation>)
 
-    target_compile_options(common_types PRIVATE
+    target_compile_options(common_types PUBLIC
         $<$<COMPILE_LANGUAGE:C,CXX>:-fsized-deallocation>)
 endif()
 
