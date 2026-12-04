@@ -9,6 +9,7 @@
 #include <atomic>
 #include <condition_variable>
 #include <mutex>
+#include <thread>
 #include <boost/container/deque.hpp>
 
 #include "common/common_types.h"

@@ -12,6 +12,8 @@
 #include "core/hle/service/acc/profile_manager.h"
 #include "core/play_time_manager.h"
 
+#include <thread>
+#include <stop_token>
 #include <format>
 #include <algorithm>
 

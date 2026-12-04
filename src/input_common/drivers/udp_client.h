@@ -7,6 +7,7 @@
 #pragma once
 
 #include <optional>
+#include <thread>
 
 #include "common/common_types.h"
 #include "input_common/input_engine.h"

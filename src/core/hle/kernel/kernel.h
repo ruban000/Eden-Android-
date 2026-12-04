@@ -11,8 +11,10 @@
 #include <list>
 #include <memory>
 #include <string>
-#include "common/container/unordered_map.h"
 #include <vector>
+#include <thread>
+
+#include "common/container/unordered_map.h"
 
 #include "core/hardware_properties.h"
 #include "core/hle/kernel/k_auto_object.h"

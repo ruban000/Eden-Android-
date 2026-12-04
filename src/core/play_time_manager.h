@@ -7,6 +7,8 @@
 #pragma once
 
 #include <map>
+#include <stop_token>
+#include <thread>
 
 #include "common/common_funcs.h"
 #include "common/common_types.h"
