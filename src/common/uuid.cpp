@@ -8,7 +8,7 @@ module;
 
 #include <bit>
 #include <optional>
-
+#include <span>
 #include <format>
 
 #include "common/assert.h"
