@@ -111,7 +111,7 @@ private:
 
     // Connection status
     std::atomic<bool> is_connected{};
-    u64 delta_time;
+    u64 delta_time{DefaultReportDeltaTime}; // Replaced with the measured report interval
     std::size_t error_counter{};
     std::shared_ptr<JoyconHandle> hidapi_handle;
     std::chrono::time_point<std::chrono::steady_clock> last_update;

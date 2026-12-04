@@ -39,7 +39,7 @@ void JoyconPoller::ReadActiveMode(std::span<u8> buffer, const MotionStatus& moti
     }
 
     if (ring_status.is_enabled) {
-        UpdateRing(data.ring_input, ring_status);
+        UpdateRing(data.GetRingInput(), ring_status);
     }
 
     callbacks.on_battery_data(data.battery_status);
@@ -121,12 +121,16 @@ void JoyconPoller::UpdateActiveLeftPadInput(const InputReportActive& input,
     callbacks.on_stick_data(static_cast<int>(PadAxes::LeftStickY), left_axis_y);
 
     if (motion_status.is_enabled) {
-        auto left_motion = GetMotionInput(input, motion_status);
-        // Rotate motion axis to the correct direction
-        left_motion.accel_y = -left_motion.accel_y;
-        left_motion.accel_z = -left_motion.accel_z;
-        left_motion.gyro_x = -left_motion.gyro_x;
-        callbacks.on_motion_data(static_cast<int>(PadMotion::LeftMotion), left_motion);
+        // https://github.com/libsdl-org/SDL/issues/3411
+        // Samples are stored from newest to oldest, integrate them chronologically
+        for (std::size_t sample = ImuSamplesPerReport; sample-- > 0;) {
+            auto left_motion = GetMotionInput(input, motion_status, sample);
+            // Rotate motion axis to the correct direction
+            left_motion.accel_y = -left_motion.accel_y;
+            left_motion.accel_z = -left_motion.accel_z;
+            left_motion.gyro_x = -left_motion.gyro_x;
+            callbacks.on_motion_data(static_cast<int>(PadMotion::LeftMotion), left_motion);
+        }
     }
 }
 
@@ -157,12 +161,15 @@ void JoyconPoller::UpdateActiveRightPadInput(const InputReportActive& input,
     callbacks.on_stick_data(static_cast<int>(PadAxes::RightStickY), right_axis_y);
 
     if (motion_status.is_enabled) {
-        auto right_motion = GetMotionInput(input, motion_status);
-        // Rotate motion axis to the correct direction
-        right_motion.accel_x = -right_motion.accel_x;
-        right_motion.accel_y = -right_motion.accel_y;
-        right_motion.gyro_z = -right_motion.gyro_z;
-        callbacks.on_motion_data(static_cast<int>(PadMotion::RightMotion), right_motion);
+        // Samples are stored from newest to oldest, integrate them chronologically
+        for (std::size_t sample = ImuSamplesPerReport; sample-- > 0;) {
+            auto right_motion = GetMotionInput(input, motion_status, sample);
+            // Rotate motion axis to the correct direction
+            right_motion.accel_x = -right_motion.accel_x;
+            right_motion.accel_y = -right_motion.accel_y;
+            right_motion.gyro_z = -right_motion.gyro_z;
+            callbacks.on_motion_data(static_cast<int>(PadMotion::RightMotion), right_motion);
+        }
     }
 }
 
@@ -204,12 +211,15 @@ void JoyconPoller::UpdateActiveProPadInput(const InputReportActive& input,
     callbacks.on_stick_data(static_cast<int>(PadAxes::RightStickY), right_axis_y);
 
     if (motion_status.is_enabled) {
-        auto pro_motion = GetMotionInput(input, motion_status);
-        pro_motion.gyro_x = -pro_motion.gyro_x;
-        pro_motion.accel_y = -pro_motion.accel_y;
-        pro_motion.accel_z = -pro_motion.accel_z;
-        callbacks.on_motion_data(static_cast<int>(PadMotion::LeftMotion), pro_motion);
-        callbacks.on_motion_data(static_cast<int>(PadMotion::RightMotion), pro_motion);
+        // Samples are stored from newest to oldest, integrate them chronologically
+        for (std::size_t sample = ImuSamplesPerReport; sample-- > 0;) {
+            auto pro_motion = GetMotionInput(input, motion_status, sample);
+            pro_motion.gyro_x = -pro_motion.gyro_x;
+            pro_motion.accel_y = -pro_motion.accel_y;
+            pro_motion.accel_z = -pro_motion.accel_z;
+            callbacks.on_motion_data(static_cast<int>(PadMotion::LeftMotion), pro_motion);
+            callbacks.on_motion_data(static_cast<int>(PadMotion::RightMotion), pro_motion);
+        }
     }
 }
 
@@ -342,24 +352,25 @@ f32 JoyconPoller::GetGyroValue(s16 raw, const MotionSensorCalibration& cal,
     return value;
 }
 
-s16 JoyconPoller::GetRawIMUValues(std::size_t sensor, size_t axis,
+s16 JoyconPoller::GetRawIMUValues(std::size_t sample, std::size_t axis,
                                   const InputReportActive& input) const {
-    return input.motion_input[(sensor * 3) + axis];
+    return input.motion_input[(sample * 6) + axis];
 }
 
 MotionData JoyconPoller::GetMotionInput(const InputReportActive& input,
-                                        const MotionStatus& motion_status) const {
+                                        const MotionStatus& motion_status,
+                                        std::size_t sample) const {
     MotionData motion{};
     const auto& accel_cal = motion_calibration.accelerometer;
     const auto& gyro_cal = motion_calibration.gyro;
-    const s16 raw_accel_x = input.motion_input[1];
-    const s16 raw_accel_y = input.motion_input[0];
-    const s16 raw_accel_z = input.motion_input[2];
-    const s16 raw_gyro_x = input.motion_input[4];
-    const s16 raw_gyro_y = input.motion_input[3];
-    const s16 raw_gyro_z = input.motion_input[5];
+    const s16 raw_accel_x = GetRawIMUValues(sample, 1, input);
+    const s16 raw_accel_y = GetRawIMUValues(sample, 0, input);
+    const s16 raw_accel_z = GetRawIMUValues(sample, 2, input);
+    const s16 raw_gyro_x = GetRawIMUValues(sample, 4, input);
+    const s16 raw_gyro_y = GetRawIMUValues(sample, 3, input);
+    const s16 raw_gyro_z = GetRawIMUValues(sample, 5, input);
 
-    motion.delta_timestamp = motion_status.delta_time;
+    motion.delta_timestamp = motion_status.delta_time / ImuSamplesPerReport;
     motion.accel_x =
         GetAccelerometerValue(raw_accel_x, accel_cal[1], motion_status.accelerometer_sensitivity);
     motion.accel_y =
@@ -370,7 +381,6 @@ MotionData JoyconPoller::GetMotionInput(const InputReportActive& input,
     motion.gyro_y = GetGyroValue(raw_gyro_y, gyro_cal[0], motion_status.gyro_sensitivity);
     motion.gyro_z = GetGyroValue(raw_gyro_z, gyro_cal[2], motion_status.gyro_sensitivity);
 
-    // TODO(German77): Return all three samples data
     return motion;
 }
 

@@ -63,6 +63,8 @@ Common::Input::DriverResult JoyconDriver::InitializeDevice() {
     // Reset Counters
     error_counter = 0;
     hidapi_handle->packet_counter = 0;
+    delta_time = DefaultReportDeltaTime;
+    last_update = {};
 
     // Reset external device status
     starlink_connected = false;
@@ -195,9 +197,11 @@ void JoyconDriver::OnNewData(std::span<u8> buffer) {
     case ReportMode::NFC_IR_MODE_60HZ:
     case ReportMode::SIMPLE_HID_MODE: {
         const auto now = std::chrono::steady_clock::now();
-        const auto new_delta_time = static_cast<u64>(
-            std::chrono::duration_cast<std::chrono::microseconds>(now - last_update).count());
-        delta_time = ((delta_time * 8) + (new_delta_time * 2)) / 10;
+        if (last_update != std::chrono::steady_clock::time_point{}) {
+            const auto new_delta_time = static_cast<u64>(
+                std::chrono::duration_cast<std::chrono::microseconds>(now - last_update).count());
+            delta_time = ((delta_time * 8) + (new_delta_time * 2)) / 10;
+        }
         last_update = now;
         joycon_poller->UpdateColor(color);
         break;
@@ -217,7 +221,7 @@ void JoyconDriver::OnNewData(std::span<u8> buffer) {
     if (ring_connected && report_mode == ReportMode::STANDARD_FULL_60HZ) {
         InputReportActive data{};
         memcpy(&data, buffer.data(), sizeof(InputReportActive));
-        calibration_protocol->GetRingCalibration(ring_calibration, data.ring_input);
+        calibration_protocol->GetRingCalibration(ring_calibration, data.GetRingInput());
     }
 
     const RingStatus ring_status{

@@ -65,11 +65,12 @@ private:
                      GyroSensitivity sensitivity) const;
 
     /// Returns a raw motion value from a buffer
-    s16 GetRawIMUValues(size_t sensor, size_t axis, const InputReportActive& input) const;
+    s16 GetRawIMUValues(std::size_t sample, std::size_t axis,
+                        const InputReportActive& input) const;
 
-    /// Returns motion data from a buffer
+    /// Returns motion data from a single sample of a buffer
     MotionData GetMotionInput(const InputReportActive& input,
-                              const MotionStatus& motion_status) const;
+                              const MotionStatus& motion_status, std::size_t sample) const;
 
     ControllerType device_type{};
 

@@ -24,6 +24,8 @@
 namespace InputCommon::Joycon {
 constexpr u32 MaxErrorCount = 50;
 constexpr u32 MaxBufferSize = 368;
+constexpr std::size_t ImuSamplesPerReport = 3;
+constexpr u64 DefaultReportDeltaTime = 15000;
 constexpr std::array<u8, 8> DefaultVibrationBuffer{0x0, 0x1, 0x40, 0x40, 0x0, 0x1, 0x40, 0x40};
 
 using MacAddress = std::array<u8, 6>;
@@ -533,11 +535,14 @@ struct InputReportActive {
     std::array<u8, 3> left_stick_state;
     std::array<u8, 3> right_stick_state;
     u8 vibration_code;
-    std::array<s16, 6 * 2> motion_input;
-    INSERT_PADDING_BYTES(0x2);
-    s16 ring_input;
+    std::array<s16, 6 * ImuSamplesPerReport> motion_input;
+
+    /// Ring-Con flex data replaces the Y axis of the last IMU sample
+    [[nodiscard]] s16 GetRingInput() const {
+        return motion_input[((ImuSamplesPerReport - 1) * 6) + 1];
+    }
 };
-static_assert(sizeof(InputReportActive) == 0x29, "InputReportActive is an invalid size");
+static_assert(sizeof(InputReportActive) == 0x31, "InputReportActive is an invalid size");
 
 struct InputReportNfcIr {
     ReportMode report_mode;
