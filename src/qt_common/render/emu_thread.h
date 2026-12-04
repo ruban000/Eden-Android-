@@ -8,7 +8,8 @@
 #include <QThread>
 #include "common/common_types.h"
 #include "common/logging.h"
-#include "common/thread.h"
+
+import common;
 
 namespace Core {
 class System;

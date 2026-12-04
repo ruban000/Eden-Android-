@@ -5,7 +5,7 @@
 // SPDX-FileCopyrightText: 2014 Citra Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <atomic>
 #include <chrono>
@@ -13,10 +13,13 @@
 #include <cstddef>
 #include <mutex>
 #include <thread>
+
 #include "common/common_types.h"
 #include "common/polyfill_thread.h"
 
-namespace Common {
+export module common:thread;
+
+export namespace Common {
 
 class Event {
 public:

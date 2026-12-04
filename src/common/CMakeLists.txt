@@ -123,7 +123,6 @@ add_library(
     string_util.h
     swap.h
     thread.cpp
-    thread.h
     adpf.cpp
     adpf.h
     thread_queue_list.h
@@ -157,6 +156,7 @@ target_sources(common PUBLIC FILE_SET common_modules
 
     memory_detect.ixx
 
+    thread.ixx
     threadsafe_queue.ixx
     time_zone.ixx
     tiny_mt.ixx

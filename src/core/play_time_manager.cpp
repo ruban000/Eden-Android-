@@ -9,12 +9,13 @@
 #include "common/fs/path_util.h"
 #include "common/logging.h"
 #include "common/settings.h"
-#include "common/thread.h"
 #include "core/hle/service/acc/profile_manager.h"
 #include "core/play_time_manager.h"
 
 #include <format>
 #include <algorithm>
+
+import common;
 
 namespace PlayTime {
 

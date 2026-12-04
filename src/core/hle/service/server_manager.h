@@ -12,11 +12,12 @@
 #include <vector>
 
 #include "common/polyfill_thread.h"
-#include "common/thread.h"
 #include "common/result.h"
 #include "core/hle/service/hle_ipc.h"
 #include "core/hle/service/os/multi_wait.h"
 #include "core/hle/service/os/mutex.h"
+
+import common;
 
 namespace Core {
 class System;

@@ -6,12 +6,14 @@
 
 #include <format>
 #include <set>
-#include <common/settings_input.h>
-#include <common/thread.h>
 #include <jni.h>
+
+#include "common/settings_input.h"
 #include "common/android/android_common.h"
 #include "common/android/id_cache.h"
 #include "input_common/drivers/android.h"
+
+import common;
 
 namespace InputCommon {
 

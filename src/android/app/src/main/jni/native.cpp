@@ -52,7 +52,6 @@ extern "C" {
 #include "common/scope_exit.h"
 #include "common/settings.h"
 #include "common/string_util.h"
-#include "common/thread.h"
 #include "core/play_time_manager.h"
 #include "core/constants.h"
 #include "core/core.h"
@@ -107,6 +106,8 @@ extern "C" {
 #ifdef ENABLE_WEB_SERVICE
 import web_service;
 #endif
+
+import common;
 
 #define jconst [[maybe_unused]] const auto
 #define jauto [[maybe_unused]] auto
