@@ -10,7 +10,7 @@
 #include <memory>
 #include <type_traits>
 
-#include "common/common_types.h"
+import common.types;
 
 namespace Common {
 

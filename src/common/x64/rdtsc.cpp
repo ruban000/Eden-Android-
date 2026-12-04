@@ -10,6 +10,7 @@
 #include "common/x64/rdtsc.h"
 
 import common;
+import common.types;
 
 namespace Common::X64 {
 

@@ -9,9 +9,10 @@
 #include <span>
 #include <vector>
 
-#include "common/common_types.h"
 #include "core/hle/service/nvdrv/core/container.h"
 #include "common/nvnflinger/nvdata.h"
+
+import common.types;
 
 namespace Core {
 class System;

@@ -17,11 +17,11 @@
 
 #include <SDL3/SDL.h>
 
-#include "common/common_types.h"
 #include "input_common/input_engine.h"
 
 import common;
 import common.uuid;
+import common.types;
 
 union SDL_Event;
 

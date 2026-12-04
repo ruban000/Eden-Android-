@@ -16,6 +16,8 @@
 #include "core/memory.h"
 #include "core/hle/kernel/k_thread.h"
 
+import common.types;
+
 namespace Core::NCE {
 
 using namespace Common::Literals;

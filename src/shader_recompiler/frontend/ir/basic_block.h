@@ -14,10 +14,11 @@
 #include <numeric>
 #include <boost/intrusive/list.hpp>
 
-#include "common/common_types.h"
 #include "shader_recompiler/frontend/ir/condition.h"
 #include "shader_recompiler/frontend/ir/value.h"
 #include "shader_recompiler/object_pool.h"
+
+import common.types;
 
 namespace Shader::IR {
 

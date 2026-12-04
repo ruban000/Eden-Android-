@@ -15,10 +15,11 @@
 #include <queue>
 
 #include "common/alignment.h"
-#include "common/common_types.h"
 #include "common/settings.h"
 #include "video_core/renderer_vulkan/vk_master_semaphore.h"
 #include "video_core/vulkan_common/vulkan_wrapper.h"
+
+import common.types;
 
 namespace VideoCommon {
 template <typename Trait>

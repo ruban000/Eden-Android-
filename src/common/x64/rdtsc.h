@@ -7,7 +7,7 @@
 #include <intrin.h>
 #endif
 
-#include "common/common_types.h"
+import common.types;
 
 namespace Common::X64 {
 

@@ -7,7 +7,6 @@
 #pragma once
 
 #include "common/common_funcs.h"
-#include "common/common_types.h"
 #include "hid_core/hid_types.h"
 #include "core/hle/service/hid/resources/debug_pad/debug_pad_types.h"
 #include "core/hle/service/hid/resources/keyboard/keyboard_types.h"
@@ -18,6 +17,7 @@
 #include "core/hle/service/hid/resources/touch_screen/touch_types.h"
 
 import common;
+import common.types;
 
 namespace Service::HID {
 static const std::size_t HidEntryCount = 17;

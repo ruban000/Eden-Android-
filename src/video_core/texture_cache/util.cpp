@@ -19,7 +19,6 @@
 #include "common/alignment.h"
 #include "common/assert.h"
 #include "common/bit_util.h"
-#include "common/common_types.h"
 #include "common/div_ceil.h"
 #include "common/scratch_buffer.h"
 #include "common/settings.h"
@@ -36,6 +35,8 @@
 #include "video_core/textures/astc.h"
 #include "video_core/textures/bcn.h"
 #include "video_core/textures/decoders.h"
+
+import common.types;
 
 namespace VideoCommon {
 

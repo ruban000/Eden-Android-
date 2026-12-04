@@ -3,9 +3,10 @@
 
 #pragma once
 
-#include "common/common_types.h"
 #include "shader_recompiler/exception.h"
 #include "shader_recompiler/frontend/maxwell/translate/impl/impl.h"
+
+import common.types;
 
 namespace Shader::Maxwell {
 

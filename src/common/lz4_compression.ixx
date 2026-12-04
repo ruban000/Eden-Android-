@@ -6,9 +6,9 @@ module;
 #include <span>
 #include <vector>
 
-#include "common/common_types.h"
-
 export module common.compression:lz4;
+
+import common.types;
 
 export namespace Common::Compression {
 

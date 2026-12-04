@@ -8,7 +8,8 @@
 #include "audio_core/renderer/behavior/behavior_info.h"
 #include "audio_core/renderer/memory/memory_pool_info.h"
 #include "audio_core/renderer/upsampler/upsampler_manager.h"
-#include "common/common_types.h"
+
+import common.types;
 
 namespace AudioCore {
 /**

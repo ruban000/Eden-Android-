@@ -14,7 +14,8 @@
 #include <cstring>
 #include <type_traits>
 #include <bit>
-#include "common/common_types.h"
+
+import common.types;
 
 namespace Common {
 

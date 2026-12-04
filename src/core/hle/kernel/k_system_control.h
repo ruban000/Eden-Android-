@@ -3,9 +3,10 @@
 
 #pragma once
 
-#include "common/common_types.h"
 
 #define BOARD_NINTENDO_NX
+
+import common.types;
 
 #ifdef BOARD_NINTENDO_NX
 

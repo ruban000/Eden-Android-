@@ -16,7 +16,6 @@
 
 #include "common/container/unordered_map.h"
 
-#include "common/common_types.h"
 #include "common/input.h"
 #include "common/param_package.h"
 #include "common/settings.h"
@@ -26,6 +25,7 @@
 
 import common;
 import common.uuid;
+import common.types;
 
 namespace Core::HID {
 const std::size_t max_emulated_controllers = 2;

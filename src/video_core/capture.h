@@ -8,9 +8,10 @@
 
 #include "common/alignment.h"
 #include "common/bit_util.h"
-#include "common/common_types.h"
 #include "common/frontend/framebuffer_layout.h"
 #include "video_core/surface.h"
+
+import common.types;
 
 namespace VideoCore::Capture {
 

@@ -11,8 +11,9 @@
 #include <atomic>
 #include <mutex>
 
-#include "common/common_types.h"
 #include "common/nvnflinger/nvdata.h"
+
+import common.types;
 
 namespace Tegra::Host1x {
 class Host1x;

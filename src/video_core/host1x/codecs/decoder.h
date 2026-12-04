@@ -14,9 +14,10 @@
 #include "common/container/unordered_map.h"
 #include <queue>
 
-#include "common/common_types.h"
 #include "video_core/host1x/ffmpeg.h"
 #include "video_core/host1x/nvdec_common.h"
+
+import common.types;
 
 namespace Tegra {
 

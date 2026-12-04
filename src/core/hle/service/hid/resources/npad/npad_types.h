@@ -10,9 +10,10 @@
 
 #include "common/bit_field.h"
 #include "common/common_funcs.h"
-#include "common/common_types.h"
 #include "hid_core/hid_types.h"
 #include <vector>
+
+import common.types;
 
 namespace Core::HID {
 class EmulatedController;

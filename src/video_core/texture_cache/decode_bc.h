@@ -5,9 +5,10 @@
 
 #include <span>
 
-#include "common/common_types.h"
 #include "video_core/surface.h"
 #include "video_core/texture_cache/types.h"
+
+import common.types;
 
 namespace VideoCommon {
 

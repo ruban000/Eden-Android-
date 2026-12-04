@@ -15,6 +15,7 @@
 #include "core/hle/service/hid/resources/controller_base.h"
 
 import common;
+import common.types;
 
 namespace Kernel {
 class KEvent;

@@ -11,7 +11,6 @@
 #include <map>
 #include <optional>
 
-#include "common/common_types.h"
 #include <oaknut/code_block.hpp>
 #include <oaknut/oaknut.hpp>
 #include "common/container/unordered_map.h"
@@ -22,6 +21,8 @@
 #include "dynarmic/interface/halt_reason.h"
 #include "dynarmic/ir/basic_block.h"
 #include "dynarmic/ir/location_descriptor.h"
+
+import common.types;
 
 namespace Dynarmic::Backend::Arm64 {
 

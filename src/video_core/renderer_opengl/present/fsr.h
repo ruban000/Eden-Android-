@@ -5,10 +5,11 @@
 
 #include <string_view>
 
-#include "common/common_types.h"
 #include "common/math_util.h"
 #include "video_core/fsr.h"
 #include "video_core/renderer_opengl/gl_resource_manager.h"
+
+import common.types;
 
 namespace OpenGL {
 

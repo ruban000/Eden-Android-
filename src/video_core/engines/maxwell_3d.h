@@ -17,7 +17,6 @@
 #include "common/assert.h"
 #include "common/bit_field.h"
 #include "common/common_funcs.h"
-#include "common/common_types.h"
 #include "common/math_util.h"
 #include "video_core/engines/const_buffer_info.h"
 #include "video_core/engines/engine_interface.h"
@@ -27,6 +26,8 @@
 #include "video_core/macro.h"
 #include "video_core/textures/texture.h"
 #include "video_core/engines/maxwell_3d.h"
+
+import common.types;
 
 namespace Tegra {
 class MemoryManager;

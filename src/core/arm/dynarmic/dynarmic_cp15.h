@@ -6,7 +6,8 @@
 #include <optional>
 
 #include <dynarmic/interface/A32/coprocessor.h>
-#include "common/common_types.h"
+
+import common.types;
 
 namespace Core {
 

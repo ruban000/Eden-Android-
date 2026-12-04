@@ -10,7 +10,8 @@
 #include "common/assert.h"
 #include "common/bit_field.h"
 #include "common/common_funcs.h"
-#include "common/common_types.h"
+
+import common.types;
 
 // All the constants in this file come from <https://switchbrew.org/wiki/Error_codes>
 

@@ -8,7 +8,8 @@
 #include "audio_core/renderer/command/icommand.h"
 #include "audio_core/renderer/performance/performance_entry_addresses.h"
 #include "audio_core/renderer/performance/performance_manager.h"
-#include "common/common_types.h"
+
+import common.types;
 
 namespace AudioCore::ADSP::AudioRenderer {
 class CommandListProcessor;

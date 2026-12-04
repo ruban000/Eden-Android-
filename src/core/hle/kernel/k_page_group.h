@@ -10,9 +10,10 @@
 
 #include "common/alignment.h"
 #include "common/assert.h"
-#include "common/common_types.h"
 #include "core/hle/kernel/memory_types.h"
 #include "common/result.h"
+
+import common.types;
 
 namespace Kernel {
 

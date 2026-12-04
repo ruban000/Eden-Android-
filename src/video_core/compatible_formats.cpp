@@ -4,9 +4,10 @@
 #include <array>
 #include <cstddef>
 
-#include "common/common_types.h"
 #include "video_core/compatible_formats.h"
 #include "video_core/surface.h"
+
+import common.types;
 
 namespace VideoCore::Surface {
 namespace {

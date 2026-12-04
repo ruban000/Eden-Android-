@@ -10,7 +10,6 @@
 #include <boost/container/static_vector.hpp>
 
 #include "common/assert.h"
-#include "common/common_types.h"
 #include "common/logging.h"
 #include "common/swap.h"
 #include "core/core.h"
@@ -24,6 +23,8 @@
 #include "core/hle/service/cmif_serialization.h"
 #include "core/hle/service/filesystem/filesystem.h"
 #include "core/hle/service/ns/platform_service_manager.h"
+
+import common.types;
 
 namespace Service::NS {
 

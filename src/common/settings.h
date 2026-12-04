@@ -15,11 +15,12 @@
 #include <utility>
 #include <vector>
 
-#include "common/common_types.h"
 #include "common/settings_common.h"
 #include "common/settings_enums.h"
 #include "common/settings_input.h"
 #include "common/settings_setting.h"
+
+import common.types;
 
 namespace Settings {
 

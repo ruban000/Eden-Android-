@@ -3,8 +3,9 @@
 
 #pragma once
 
-#include "common/common_types.h"
 #include "core/hle/kernel/k_thread.h"
+
+import common.types;
 
 namespace Kernel {
 

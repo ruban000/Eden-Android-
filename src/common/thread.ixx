@@ -15,9 +15,9 @@ module;
 #include <thread>
 #include <utility>
 
-#include "common/common_types.h"
-
 export module common.thread:thread;
+
+import common.types;
 
 export namespace Common {
 

@@ -19,6 +19,7 @@
 #include "common/result.h"
 
 import common;
+import common.types;
 
 namespace Common {
 enum class MemoryPermission : u32;

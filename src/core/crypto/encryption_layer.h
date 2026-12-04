@@ -3,8 +3,9 @@
 
 #pragma once
 
-#include "common/common_types.h"
 #include "core/file_sys/vfs/vfs.h"
+
+import common.types;
 
 namespace Core::Crypto {
 

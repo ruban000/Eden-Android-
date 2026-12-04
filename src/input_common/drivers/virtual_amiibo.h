@@ -8,8 +8,9 @@
 #include <string>
 #include <vector>
 
-#include "common/common_types.h"
 #include "input_common/input_engine.h"
+
+import common.types;
 
 namespace Common::FS {
 class IOFile;

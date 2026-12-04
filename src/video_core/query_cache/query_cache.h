@@ -14,7 +14,6 @@
 #include <utility>
 
 #include "common/assert.h"
-#include "common/common_types.h"
 #include "common/logging.h"
 #include "common/scope_exit.h"
 #include "common/settings.h"
@@ -27,6 +26,8 @@
 #include "video_core/query_cache/query_cache_base.h"
 #include "video_core/query_cache/query_stream.h"
 #include "video_core/query_cache/types.h"
+
+import common.types;
 
 namespace VideoCommon {
 

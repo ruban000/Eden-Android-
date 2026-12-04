@@ -9,11 +9,12 @@
 #include <span>
 #include <vector>
 
-#include "common/common_types.h"
 #include "common/scratch_buffer.h"
 #include "video_core/host1x/codecs/decoder.h"
 #include "video_core/host1x/codec_types.h"
 #include "video_core/host1x/nvdec_common.h"
+
+import common.types;
 
 namespace Tegra {
 

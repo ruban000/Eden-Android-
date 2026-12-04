@@ -10,7 +10,6 @@
 
 #include "common/assert.h"
 #include "common/bit_field.h"
-#include "common/common_types.h"
 #include "core/hle/kernel/k_auto_object.h"
 #include "core/hle/kernel/k_spin_lock.h"
 #include "core/hle/kernel/k_thread.h"
@@ -18,6 +17,8 @@
 #include "core/hle/kernel/svc_common.h"
 #include "core/hle/kernel/svc_results.h"
 #include "common/result.h"
+
+import common.types;
 
 namespace Kernel {
 

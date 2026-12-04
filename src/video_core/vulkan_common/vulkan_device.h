@@ -14,9 +14,10 @@
 #include "common/container/unordered_map.h"
 #include <vector>
 
-#include "common/common_types.h"
 #include "common/logging.h"
 #include "video_core/vulkan_common/vulkan_wrapper.h"
+
+import common.types;
 
 VK_DEFINE_HANDLE(VmaAllocator)
 

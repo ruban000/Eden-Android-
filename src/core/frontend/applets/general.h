@@ -4,9 +4,10 @@
 #pragma once
 
 #include <functional>
-#include "common/common_types.h"
 
 #include "core/frontend/applets/applet.h"
+
+import common.types;
 
 namespace Core::Frontend {
 

@@ -9,9 +9,10 @@
 #include <string>
 #include <string_view>
 #include <vector>
-#include "common/common_types.h"
 #include "common/settings_enums.h"
 #include "vulkan/vulkan_core.h"
+
+import common.types;
 
 static const std::vector<VkPresentModeKHR> default_present_modes{VK_PRESENT_MODE_IMMEDIATE_KHR,
                                                                  VK_PRESENT_MODE_FIFO_KHR};

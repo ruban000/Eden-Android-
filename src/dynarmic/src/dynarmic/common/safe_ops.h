@@ -11,9 +11,10 @@
 #include <type_traits>
 
 #include "dynarmic/mcl/bit.hpp"
-#include "common/common_types.h"
 
 #include "dynarmic/common/u128.h"
+
+import common.types;
 
 namespace Dynarmic::Safe {
 

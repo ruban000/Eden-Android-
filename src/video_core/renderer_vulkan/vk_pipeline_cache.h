@@ -15,7 +15,6 @@
 #include <type_traits>
 #include <vector>
 
-#include "common/common_types.h"
 #include "common/container/unordered_map.h"
 
 #include "shader_recompiler/frontend/ir/basic_block.h"
@@ -35,6 +34,7 @@
 #include "video_core/shader_cache.h"
 
 import common.thread;
+import common.types;
 
 namespace Shader::IR {
 struct Program;

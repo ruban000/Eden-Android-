@@ -13,7 +13,6 @@
 #include <vector>
 #include <boost/container/small_vector.hpp>
 
-#include "common/common_types.h"
 #include "common/multi_level_page_table.h"
 #include "common/range_map.h"
 #include "common/scratch_buffer.h"
@@ -23,6 +22,8 @@
 #include "video_core/cache_types.h"
 #include "video_core/host1x/gpu_device_memory_manager.h"
 #include "video_core/pte_kind.h"
+
+import common.types;
 
 namespace VideoCore {
 class RasterizerInterface;

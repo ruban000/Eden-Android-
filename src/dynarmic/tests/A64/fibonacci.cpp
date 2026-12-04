@@ -11,10 +11,11 @@
 #include "common/container/unordered_map.h"
 
 #include <catch2/catch_test_macros.hpp>
-#include "common/common_types.h"
 #include <oaknut/oaknut.hpp>
 
 #include "dynarmic/interface/A64/a64.h"
+
+import common.types;
 
 using namespace Dynarmic;
 

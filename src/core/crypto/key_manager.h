@@ -16,8 +16,9 @@
 #include <variant>
 #include <format>
 #include "common/common_funcs.h"
-#include "common/common_types.h"
 #include "core/crypto/partition_data_manager.h"
+
+import common.types;
 
 namespace Common::FS {
 class IOFile;

@@ -14,7 +14,8 @@
 
 #include "common/alignment.h"
 #include "common/assert.h"
-#include "common/common_types.h"
+
+import common.types;
 
 namespace Kernel {
 

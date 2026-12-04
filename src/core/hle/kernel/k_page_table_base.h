@@ -23,6 +23,8 @@
 #include "common/result.h"
 #include "core/memory.h"
 
+import common.types;
+
 namespace Kernel {
 
 enum class DisableMergeAttribute : u8 {

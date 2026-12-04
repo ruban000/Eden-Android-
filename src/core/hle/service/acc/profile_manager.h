@@ -10,12 +10,12 @@
 #include <optional>
 
 #include "common/common_funcs.h"
-#include "common/common_types.h"
 #include "common/swap.h"
 #include "common/result.h"
 
 import common;
 import common.uuid;
+import common.types;
 
 namespace Service::Account {
 

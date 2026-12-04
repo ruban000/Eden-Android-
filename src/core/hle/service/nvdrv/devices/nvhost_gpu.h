@@ -10,11 +10,12 @@
 #include <vector>
 #include "common/bit_field.h"
 #include "common/common_funcs.h"
-#include "common/common_types.h"
 #include "common/swap.h"
 #include "core/hle/service/nvdrv/devices/nvdevice.h"
 #include "common/nvnflinger/nvdata.h"
 #include "video_core/dma_pusher.h"
+
+import common.types;
 
 namespace Core::Memory {
 class Memory;

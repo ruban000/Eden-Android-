@@ -12,6 +12,7 @@
 #include "common/result.h"
 
 import common;
+import common.types;
 
 namespace Core {
 class System;

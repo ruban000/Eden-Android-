@@ -8,10 +8,10 @@
 
 #include <atomic>
 
-#include "common/common_types.h"
 #include "common/sparse_large_vector.h"
 
 import common;
+import common.types;
 
 namespace Common {
 

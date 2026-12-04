@@ -6,9 +6,12 @@
 
 #pragma once
 
+#include <cstdint>
+
 #include "common/host_memory.h"
 
 import common;
+import common.types;
 
 namespace Core {
 

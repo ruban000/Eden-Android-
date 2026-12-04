@@ -7,7 +7,8 @@
 #pragma once
 
 #include <numeric>
-#include "common/common_types.h"
+
+import common.types;
 
 namespace FSR {
 // Reimplementations of the constant generating functions in ffx_fsr1.h

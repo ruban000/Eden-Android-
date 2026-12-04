@@ -6,7 +6,7 @@
 
 #pragma once
 
-import common;
+import common.types;
 
 namespace Kernel {
 

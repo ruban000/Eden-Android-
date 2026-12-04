@@ -7,7 +7,6 @@
 #include <algorithm>
 #include <array>
 
-#include "common/common_types.h"
 #include "common/fs/file.h"
 #include "common/fs/path_util.h"
 #include "common/logging.h"
@@ -30,6 +29,7 @@
 #include "core/loader/loader.h"
 
 import common.uuid;
+import common.types;
 
 namespace Service::Account {
 

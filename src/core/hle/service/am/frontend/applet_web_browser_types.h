@@ -11,8 +11,9 @@
 #include <vector>
 
 #include "common/common_funcs.h"
-#include "common/common_types.h"
 #include "common/swap.h"
+
+import common.types;
 
 namespace Service::AM::Frontend {
 

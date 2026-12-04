@@ -8,7 +8,8 @@
 #include "audio_core/renderer/mix/mix_info.h"
 #include "audio_core/renderer/nodes/edge_matrix.h"
 #include "audio_core/renderer/nodes/node_states.h"
-#include "common/common_types.h"
+
+import common.types;
 
 namespace AudioCore::Renderer {
 class SplitterContext;

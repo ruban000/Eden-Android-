@@ -15,9 +15,10 @@
 
 #include "common/bit_field.h"
 #include "common/common_funcs.h"
-#include "common/common_types.h"
 #include "common/guest_memory_access.h"
 #include "video_core/host1x/control.h"
+
+import common.types;
 
 namespace Tegra {
 

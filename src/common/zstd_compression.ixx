@@ -9,9 +9,9 @@ module;
 #include <span>
 #include <vector>
 
-#include "common/common_types.h"
-
 export module common.compression:zstd;
+
+import common.types;
 
 export namespace Common::Compression {
 

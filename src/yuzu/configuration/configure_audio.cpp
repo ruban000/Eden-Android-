@@ -12,7 +12,6 @@
 
 #include "audio_core/sink/sink.h"
 #include "audio_core/sink/sink_details.h"
-#include "common/common_types.h"
 #include "common/settings.h"
 #include "common/settings_common.h"
 #include "core/core.h"
@@ -22,6 +21,8 @@
 #include "yuzu/configuration/configuration_shared.h"
 #include "yuzu/configuration/configure_audio.h"
 #include "yuzu/configuration/shared_widget.h"
+
+import common.types;
 
 ConfigureAudio::ConfigureAudio(const Core::System& system_,
                                std::shared_ptr<std::vector<ConfigurationShared::Tab*>> group_,

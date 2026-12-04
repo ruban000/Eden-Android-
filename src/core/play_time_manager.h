@@ -9,9 +9,11 @@
 #include <map>
 #include <stop_token>
 #include <thread>
+#include <string>
 
 #include "common/common_funcs.h"
-#include "common/common_types.h"
+
+import common.types;
 
 namespace Service::Account {
 class ProfileManager;

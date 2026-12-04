@@ -23,6 +23,8 @@
 #include "common/guest_memory_access.h"
 #include "video_core/host1x/device_memory_manager.h"
 
+import common.types;
+
 namespace Core {
 
 namespace {

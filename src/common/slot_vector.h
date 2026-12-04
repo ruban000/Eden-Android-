@@ -14,8 +14,9 @@
 #include <vector>
 
 #include "common/assert.h"
-#include "common/common_types.h"
 #include <ranges>
+
+import common.types;
 
 namespace Common {
 

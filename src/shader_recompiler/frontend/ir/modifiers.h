@@ -7,8 +7,9 @@
 #pragma once
 
 #include "common/bit_field.h"
-#include "common/common_types.h"
 #include "shader_recompiler/shader_info.h"
+
+import common.types;
 
 namespace Shader::IR {
 

@@ -3,12 +3,13 @@
 
 #include <optional>
 
-#include "common/common_types.h"
 #include "shader_recompiler/exception.h"
 #include "shader_recompiler/frontend/maxwell/decode.h"
 #include "shader_recompiler/frontend/maxwell/indirect_branch_table_track.h"
 #include "shader_recompiler/frontend/maxwell/opcodes.h"
 #include "shader_recompiler/frontend/maxwell/translate/impl/load_constant.h"
+
+import common.types;
 
 namespace Shader::Maxwell {
 namespace {

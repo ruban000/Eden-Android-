@@ -27,13 +27,14 @@
 #endif
 
 #include "common/assert.h"
-#include "common/common_types.h"
 #include "common/logging.h"
 #include "common/settings.h"
 #include "core/internal_network/network.h"
 #include "core/internal_network/network_interface.h"
 #include "core/internal_network/sockets.h"
 #include "network/network.h"
+
+import common.types;
 
 namespace Network {
 

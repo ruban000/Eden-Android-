@@ -11,7 +11,8 @@
 
 #include "audio_core/host.h"
 #include "audio_core/sink/sink_stream.h"
-#include "common/common_types.h"
+
+import common.types;
 
 namespace AudioCore::Sink {
 

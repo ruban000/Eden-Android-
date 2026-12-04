@@ -11,7 +11,8 @@
 #include "audio_core/common/common.h"
 #include "audio_core/host.h"
 #include "audio_core/renderer/command/command_list_header.h"
-#include "common/common_types.h"
+
+import common.types;
 
 namespace Core::Memory {
 class GuestMemoryAccess;

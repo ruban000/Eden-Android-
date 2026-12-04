@@ -10,7 +10,8 @@
 #include "audio_core/renderer/effect/effect_result_state.h"
 #include "audio_core/renderer/memory/address_info.h"
 #include "audio_core/renderer/memory/pool_mapper.h"
-#include "common/common_types.h"
+
+import common.types;
 
 namespace AudioCore::Renderer {
 /**

@@ -7,8 +7,9 @@
 #pragma once
 
 #include "common/bit_field.h"
-#include "common/common_types.h"
 #include "common/literals.h"
+
+import common.types;
 
 namespace Kernel::Svc {
 

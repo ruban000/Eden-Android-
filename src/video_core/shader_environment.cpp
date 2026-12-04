@@ -13,7 +13,6 @@
 
 #include "common/assert.h"
 #include "common/cityhash.h"
-#include "common/common_types.h"
 #include "common/div_ceil.h"
 #include "common/fs/fs.h"
 #include "common/fs/path_util.h"
@@ -26,6 +25,8 @@
 #include "video_core/shader_environment.h"
 #include "video_core/texture_cache/format_lookup_table.h"
 #include "video_core/textures/texture.h"
+
+import common.types;
 
 namespace VideoCommon {
 

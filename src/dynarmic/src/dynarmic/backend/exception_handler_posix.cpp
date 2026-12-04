@@ -24,7 +24,6 @@
 
 #include "common/assert.h"
 #include "common/logging.h"
-#include "common/common_types.h"
 #include "dynarmic/backend/exception_handler.h"
 #include "dynarmic/common/context.h"
 #if defined(ARCHITECTURE_x86_64)
@@ -39,6 +38,8 @@
 #else
 #    error "Invalid architecture"
 #endif
+
+import common.types;
 
 namespace Dynarmic::Backend {
 

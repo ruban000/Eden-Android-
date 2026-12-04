@@ -12,13 +12,14 @@
 #include "common/container/unordered_map.h"
 
 #include "common/assert.h"
-#include "common/common_types.h"
 #include "dynarmic/mcl/is_instance_of_template.hpp"
 
 #include "dynarmic/backend/loongarch64/stack_layout.h"
 #include "dynarmic/ir/cond.h"
 #include "dynarmic/ir/microinstruction.h"
 #include "dynarmic/ir/value.h"
+
+import common.types;
 
 namespace Dynarmic::Backend::LoongArch64 {
 

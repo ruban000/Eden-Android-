@@ -8,7 +8,8 @@
 
 #include "audio_core/renderer/nodes/edge_matrix.h"
 #include "common/alignment.h"
-#include "common/common_types.h"
+
+import common.types;
 
 namespace AudioCore::Renderer {
 /**

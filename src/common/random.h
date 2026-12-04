@@ -4,7 +4,8 @@
 #pragma once
 
 #include <random>
-#include "common/common_types.h"
+
+import common.types;
 
 namespace Common::Random {
     [[nodiscard]] u32 Random32(u32 seed) noexcept;

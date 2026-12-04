@@ -8,11 +8,12 @@
 
 #include <list>
 
-#include "common/common_types.h"
 #include "core/hle/kernel/k_event.h"
 #include "core/hle/service/psc/time/clocks/system_clock_core.h"
 #include "core/hle/service/psc/time/common.h"
 #include "core/hle/service/psc/time/shared_memory.h"
+
+import common.types;
 
 namespace Kernel {
 class KernelCore;

@@ -15,11 +15,12 @@
 #include <vector>
 #include <span>
 
-#include "common/common_types.h"
 #include "common/guest_memory_access.h"
 #include "common/range_mutex.h"
 #include "common/scratch_buffer.h"
 #include "common/sparse_large_vector.h"
+
+import common.types;
 
 namespace Core {
 

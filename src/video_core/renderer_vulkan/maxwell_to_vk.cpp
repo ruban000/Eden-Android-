@@ -7,7 +7,6 @@
 #include <iterator>
 
 #include "common/assert.h"
-#include "common/common_types.h"
 #include "common/logging.h"
 #include "common/settings.h"
 #include "video_core/engines/maxwell_3d.h"
@@ -15,6 +14,8 @@
 #include "video_core/surface.h"
 #include "video_core/vulkan_common/vulkan_device.h"
 #include "video_core/vulkan_common/vulkan_wrapper.h"
+
+import common.types;
 
 namespace Vulkan::MaxwellToVK {
 

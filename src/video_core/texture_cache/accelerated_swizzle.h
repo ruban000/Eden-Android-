@@ -5,9 +5,10 @@
 
 #include <array>
 
-#include "common/common_types.h"
 #include "video_core/texture_cache/image_info.h"
 #include "video_core/texture_cache/types.h"
+
+import common.types;
 
 namespace VideoCommon::Accelerated {
 

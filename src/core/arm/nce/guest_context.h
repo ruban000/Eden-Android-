@@ -6,9 +6,10 @@
 #include <atomic>
 
 #include "common/common_funcs.h"
-#include "common/common_types.h"
 #include "core/arm/arm_interface.h"
 #include "core/arm/nce/arm_nce_asm_definitions.h"
+
+import common.types;
 
 namespace Core {
 

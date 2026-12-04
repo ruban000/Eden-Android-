@@ -20,7 +20,6 @@
 #include <boost/container/static_vector.hpp>
 #include <boost/container/small_vector.hpp>
 
-#include "common/common_types.h"
 #include "common/div_ceil.h"
 #include "common/literals.h"
 #include "common/lru_cache.h"
@@ -38,6 +37,8 @@
 #include "video_core/memory_manager.h"
 #include "video_core/surface.h"
 #include "video_core/texture_cache/types.h"
+
+import common.types;
 
 namespace VideoCommon {
 

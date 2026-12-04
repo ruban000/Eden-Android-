@@ -11,9 +11,9 @@ module;
 #include <string>
 #include <type_traits>
 
-#include "common/common_types.h"
-
 export module common.uuid;
+
+import common.types;
 
 export {
 

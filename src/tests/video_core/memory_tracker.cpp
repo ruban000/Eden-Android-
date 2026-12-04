@@ -10,11 +10,12 @@
 
 #include <catch2/catch_test_macros.hpp>
 
-#include "common/common_types.h"
 #include "video_core/buffer_cache/memory_tracker_base.h"
 #include "core/device_memory.h"
 #include "core/memory.h"
 #include "video_core/host1x/gpu_device_memory_manager.h"
+
+import common.types;
 
 namespace {
 using Range = std::pair<u64, u64>;

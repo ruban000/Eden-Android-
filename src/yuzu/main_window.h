@@ -26,7 +26,6 @@
 #include <QTranslator>
 #include <qaction.h>
 
-#include "common/common_types.h"
 #include "common/settings_enums.h"
 #include "common/settings_input.h"
 #include "frontend_common/content_manager.h"
@@ -51,6 +50,7 @@
 #endif
 
 import common.uuid;
+import common.types;
 
 class QtConfig;
 class EmuThread;

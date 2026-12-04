@@ -9,7 +9,8 @@
 #include "audio_core/common/common.h"
 #include "audio_core/common/wave_buffer.h"
 #include "audio_core/renderer/command/icommand.h"
-#include "common/common_types.h"
+
+import common.types;
 
 namespace AudioCore::ADSP::AudioRenderer {
 class CommandListProcessor;

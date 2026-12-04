@@ -10,11 +10,12 @@
 #include <vector>
 
 #include "common/alignment.h"
-#include "common/common_types.h"
 #include "common/div_ceil.h"
 #include "common/assert.h"
 #include "video_core/memory_manager.h"
 #include "video_core/rasterizer_interface.h"
+
+import common.types;
 
 namespace VideoCommon {
 

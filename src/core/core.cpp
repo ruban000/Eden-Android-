@@ -73,6 +73,8 @@
 // This is defined by synchapi.h and conflicts with Timing::CreateEvent
 #undef CreateEvent
 
+import common.types;
+
 namespace Core {
 
 FileSys::VirtualFile GetGameFileFromPath(const FileSys::VirtualFilesystem& vfs,

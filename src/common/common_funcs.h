@@ -10,7 +10,8 @@
 #include <iterator>
 #include <utility>
 #include <cstdlib> // for exit
-#include "common/common_types.h"
+
+import common.types;
 
 /// Textually concatenates two tokens. The double-expansion is required by the C preprocessor.
 #define CONCAT2(x, y) DO_CONCAT2(x, y)

@@ -4,7 +4,8 @@
 #pragma once
 
 #include "audio_core/renderer/command/commands.h"
-#include "common/common_types.h"
+
+import common.types;
 
 namespace AudioCore::Renderer {
 /**

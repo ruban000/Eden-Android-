@@ -7,7 +7,8 @@
 
 #include "audio_core/common/common.h"
 #include "audio_core/renderer/upsampler/upsampler_state.h"
-#include "common/common_types.h"
+
+import common.types;
 
 namespace AudioCore::Renderer {
 class UpsamplerManager;

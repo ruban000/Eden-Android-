@@ -11,8 +11,9 @@
 
 #include <array>
 
-#include "common/common_types.h"
 #include "common/nvnflinger/nvdata.h"
+
+import common.types;
 
 namespace Service::android {
 

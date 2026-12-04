@@ -6,8 +6,9 @@
 #include <cstring>
 #include <span>
 #include <catch2/catch_test_macros.hpp>
-#include "common/common_types.h"
 #include "common/scratch_buffer.h"
+
+import common.types;
 
 namespace Common {
 

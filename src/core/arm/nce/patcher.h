@@ -10,12 +10,12 @@
 #include <oaknut/oaknut.hpp>
 
 #include "common/logging.h"
-#include "common/common_types.h"
 #include "common/settings.h"
 #include "core/hle/kernel/code_set.h"
 #include <utility>
 
 import common;
+import common.types;
 
 using ModuleID = std::array<u8, 32>;  // NSO build ID
 struct PatchCacheKey {

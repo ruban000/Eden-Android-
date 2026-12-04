@@ -8,7 +8,7 @@
 #include <mutex>
 #include <vector>
 
-#include "common/common_types.h"
+import common.types;
 
 namespace Common {
 template <typename VaType, size_t AddressSpaceBits>

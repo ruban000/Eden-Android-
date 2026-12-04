@@ -13,8 +13,9 @@
 
 #include "common/alignment.h"
 #include "common/common_funcs.h"
-#include "common/common_types.h"
 #include "video_core/buffer_cache/word_manager.h"
+
+import common.types;
 
 namespace VideoCommon {
 

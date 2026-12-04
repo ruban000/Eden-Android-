@@ -15,7 +15,6 @@
 
 #include "common/assert.h"
 #include "common/atomic_ops.h"
-#include "common/common_types.h"
 #include "common/heap_tracker.h"
 #include "common/logging.h"
 #include "common/page_table.h"
@@ -33,6 +32,8 @@
 #include "video_core/host1x/gpu_device_memory_manager.h"
 #include "video_core/host1x/host1x.h"
 #include "video_core/rasterizer_download_area.h"
+
+import common.types;
 
 namespace Core::Memory {
 

@@ -7,7 +7,7 @@
 #include <deque>
 #include <utility>
 
-#include "common/common_types.h"
+import common.types;
 
 namespace VideoCommon {
 

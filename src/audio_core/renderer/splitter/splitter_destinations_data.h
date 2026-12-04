@@ -10,7 +10,8 @@
 #include <span>
 
 #include "audio_core/common/common.h"
-#include "common/common_types.h"
+
+import common.types;
 
 namespace AudioCore::Renderer {
 /**

@@ -7,7 +7,8 @@
 
 #include "audio_core/renderer/nodes/bit_array.h"
 #include "common/alignment.h"
-#include "common/common_types.h"
+
+import common.types;
 
 namespace AudioCore::Renderer {
 /**

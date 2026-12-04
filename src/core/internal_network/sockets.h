@@ -11,8 +11,9 @@
 #include <span>
 #include <utility>
 
-#include "common/common_types.h"
 #include "core/internal_network/network.h"
+
+import common.types;
 
 // TODO: C++20 Replace std::vector usages with std::span
 

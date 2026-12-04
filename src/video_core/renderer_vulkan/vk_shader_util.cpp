@@ -3,10 +3,11 @@
 
 #include <cstring>
 
-#include "common/common_types.h"
 #include "video_core/renderer_vulkan/vk_shader_util.h"
 #include "video_core/vulkan_common/vulkan_device.h"
 #include "video_core/vulkan_common/vulkan_wrapper.h"
+
+import common.types;
 
 namespace Vulkan {
 

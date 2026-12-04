@@ -16,9 +16,10 @@
 #include <assert.h>
 
 #include "common/bit_field.h"
-#include "common/common_types.h"
 #include "core/hle/service/nvdrv/core/container.h"
 #include "common/nvnflinger/nvdata.h"
+
+import common.types;
 
 namespace Tegra {
 

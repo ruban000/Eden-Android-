@@ -12,9 +12,9 @@ module;
 
 #include <zstd.h>
 
-#include "common/common_types.h"
-
 module common.compression;
+
+import common.types;
 
 import :zstd;
 

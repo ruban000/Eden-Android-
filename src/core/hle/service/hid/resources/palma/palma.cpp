@@ -12,6 +12,8 @@
 #include "hid_core/hid_core.h"
 #include "core/hle/service/hid/resources/palma/palma.h"
 
+import common.types;
+
 namespace Service::HID {
 
 Palma::Palma(Core::HID::HIDCore& hid_core_, KernelHelpers::ServiceContext& service_context_)

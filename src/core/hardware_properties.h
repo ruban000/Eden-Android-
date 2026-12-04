@@ -3,11 +3,13 @@
 
 #pragma once
 
+#include <cstdint>
 #include <array>
 #include <tuple>
 
 #include "common/bit_util.h"
-#include "common/common_types.h"
+
+import common.types;
 
 namespace Core {
 

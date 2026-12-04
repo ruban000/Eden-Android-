@@ -10,12 +10,13 @@
 #include <span>
 #include "common/container/unordered_map.h"
 
-#include "common/common_types.h"
 #include "video_core/buffer_cache/buffer_cache_base.h"
 #include "video_core/buffer_cache/memory_tracker_base.h"
 #include "video_core/renderer_opengl/gl_device.h"
 #include "video_core/renderer_opengl/gl_resource_manager.h"
 #include "video_core/renderer_opengl/gl_staging_buffer_pool.h"
+
+import common.types;
 
 namespace OpenGL {
 

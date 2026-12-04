@@ -16,9 +16,9 @@
 #include <catch2/catch_test_macros.hpp>
 
 #include "common/container/unordered_map.h"
-#include "common/common_types.h"
 
 import common.thread;
+import common.types;
 
 namespace Common {
 

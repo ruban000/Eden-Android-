@@ -2,8 +2,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <stdexcept>
-#include "common/common_types.h"
 #include "common/stream.h"
+
+import common.types;
 
 namespace Common {
 

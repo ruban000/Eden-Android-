@@ -7,9 +7,10 @@
 #pragma once
 
 #include "common/bit_field.h"
-#include "common/common_types.h"
 #include "hid_core/irsensor/irs_types.h"
 #include "core/hle/service/hid/irsensor/processor_base.h"
+
+import common.types;
 
 namespace Service::IRS {
 class TeraPluginProcessor final : public ProcessorBase {

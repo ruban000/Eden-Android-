@@ -16,7 +16,6 @@
 #include "common/assert.h"
 #include "common/bit_util.h"
 #include "common/common_funcs.h"
-#include "common/common_types.h"
 #include "common/logging.h"
 #include "common/settings.h"
 #include "common/random.h"
@@ -42,6 +41,7 @@
 #include "core/memory.h"
 
 import common.thread;
+import common.types;
 
 namespace {
 

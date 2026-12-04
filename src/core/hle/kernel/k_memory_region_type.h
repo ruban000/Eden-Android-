@@ -5,10 +5,11 @@
 
 #include "common/bit_util.h"
 #include "common/common_funcs.h"
-#include "common/common_types.h"
 
 #define ARCH_ARM64
 #define BOARD_NINTENDO_NX
+
+import common.types;
 
 namespace Kernel {
 

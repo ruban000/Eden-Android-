@@ -11,6 +11,8 @@
 #include "core/hle/kernel/k_memory_block.h"
 #include "core/hle/kernel/k_typed_address.h"
 
+import common.types;
+
 namespace Kernel {
 
 class KMemoryBlockManagerUpdateAllocator {

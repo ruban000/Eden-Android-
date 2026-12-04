@@ -4,8 +4,9 @@
 #pragma once
 
 #include <memory>
-#include "common/common_types.h"
 #include "core/loader/loader.h"
+
+import common.types;
 
 namespace Core {
 class System;

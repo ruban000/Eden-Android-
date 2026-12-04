@@ -23,11 +23,14 @@ module;
 #endif
 
 #ifdef __APPLE__
-#include "common/common_types.h"
 #include <cstdint>
 #endif
 
+#include <cwchar>
+
 module common;
+
+import common.types;
 
 import :memory_detect;
 

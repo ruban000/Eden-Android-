@@ -4,6 +4,8 @@
 module;
 
 #include <algorithm>
+#include <span>
+
 #include <lz4hc.h>
 
 #include "common/assert.h"

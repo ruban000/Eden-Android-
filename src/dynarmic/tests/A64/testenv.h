@@ -12,9 +12,10 @@
 
 #include "common/container/unordered_map.h"
 #include "common/assert.h"
-#include "common/common_types.h"
 #include "dynarmic/interface/A64/a64.h"
 #include "dynarmic/interface/A64/config.h"
+
+import common.types;
 
 using Vector = Dynarmic::A64::Vector;
 

@@ -14,7 +14,6 @@
 
 #include "common/alignment.h"
 #include "common/common_funcs.h"
-#include "common/common_types.h"
 #include "common/logging.h"
 #include "common/settings.h"
 #include "common/random.h"
@@ -34,6 +33,8 @@
 #ifdef HAS_NCE
 #include "core/arm/nce/patcher.h"
 #endif
+
+import common.types;
 
 namespace Loader {
 

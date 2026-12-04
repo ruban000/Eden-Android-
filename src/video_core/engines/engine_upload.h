@@ -6,8 +6,9 @@
 #include <span>
 
 #include "common/bit_field.h"
-#include "common/common_types.h"
 #include "common/scratch_buffer.h"
+
+import common.types;
 
 namespace Tegra {
 class MemoryManager;

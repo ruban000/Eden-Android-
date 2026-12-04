@@ -29,10 +29,14 @@
  * http://code.google.com/p/gekko-gc-emu/
  */
 
-#pragma once
+module;
 
 #include <array>
 #include <cstdint>
+
+export module common.types:types;
+
+export {
 
 using u8 = std::uint8_t;   ///< 8-bit unsigned byte
 using u16 = std::uint16_t; ///< 16-bit unsigned short
@@ -54,3 +58,5 @@ using GPUVAddr = u64; ///< Represents a pointer in the GPU virtual address space
 
 using u128 = std::array<std::uint64_t, 2>;
 static_assert(sizeof(u128) == 16, "u128 must be 128 bits wide");
+
+}

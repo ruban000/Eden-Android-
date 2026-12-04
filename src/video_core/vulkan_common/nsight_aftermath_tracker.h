@@ -5,7 +5,6 @@
 
 #include <span>
 
-#include "common/common_types.h"
 
 #ifdef HAS_NSIGHT_AFTERMATH
 #include <filesystem>
@@ -20,6 +19,8 @@
 
 #include "common/dynamic_library.h"
 #endif
+
+import common.types;
 
 namespace Vulkan {
 

@@ -11,8 +11,9 @@
 #include "audio_core/common/common.h"
 #include "audio_core/renderer/behavior/behavior_info.h"
 #include "audio_core/renderer/memory/address_info.h"
-#include "common/common_types.h"
 #include "common/fixed_point.h"
+
+import common.types;
 
 namespace AudioCore::Renderer {
 struct UpsamplerInfo;

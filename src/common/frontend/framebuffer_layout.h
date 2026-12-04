@@ -6,8 +6,9 @@
 
 #pragma once
 
-#include "common/common_types.h"
 #include "common/math_util.h"
+
+import common.types;
 
 namespace Settings {
 enum class AspectRatio : u32;

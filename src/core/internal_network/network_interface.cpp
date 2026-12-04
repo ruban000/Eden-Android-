@@ -42,12 +42,13 @@
 #endif
 #endif
 
-#include "common/common_types.h"
 #include "common/logging.h"
 #include "common/settings.h"
 #include "common/string_util.h"
 #include "core/internal_network/emu_net_state.h"
 #include "core/internal_network/network_interface.h"
+
+import common.types;
 
 namespace Network {
 

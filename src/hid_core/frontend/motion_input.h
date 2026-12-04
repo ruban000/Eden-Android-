@@ -6,9 +6,9 @@
 
 #pragma once
 
-#include "common/common_types.h"
 
 import common;
+import common.types;
 
 namespace Core::HID {
 

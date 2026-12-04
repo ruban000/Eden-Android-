@@ -7,13 +7,15 @@
 module;
 
 #include <array>
+#include <cstdint>
 #include <cstring>
 #include <algorithm>
 
 #include "common/alignment.h"
-#include "common/common_types.h"
 
 export module common:tiny_mt;
+
+import common.types;
 
 export namespace Common {
 

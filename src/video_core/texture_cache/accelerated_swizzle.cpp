@@ -5,12 +5,13 @@
 #include <bit>
 
 #include "common/alignment.h"
-#include "common/common_types.h"
 #include "common/div_ceil.h"
 #include "video_core/surface.h"
 #include "video_core/texture_cache/accelerated_swizzle.h"
 #include "video_core/texture_cache/util.h"
 #include "video_core/textures/decoders.h"
+
+import common.types;
 
 namespace VideoCommon::Accelerated {
 

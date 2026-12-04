@@ -17,11 +17,11 @@
 #include "common/container/unordered_map.h"
 #include <vector>
 
-#include "common/common_types.h"
 #include "shader_recompiler/environment.h"
 #include "video_core/engines/maxwell_3d.h"
 
 import common;
+import common.types;
 
 namespace Tegra {
 class Memorymanager;

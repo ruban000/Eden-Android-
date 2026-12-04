@@ -35,7 +35,6 @@ add_library(
     cityhash.cpp
     cityhash.h
     common_funcs.h
-    common_types.h
     concepts.h
     container_hash.h
     demangle.cpp
@@ -168,26 +167,29 @@ target_sources(common PUBLIC FILE_SET common_modules
     time_zone.ixx
     tiny_mt.ixx
     tree.ixx
-    typed_address.ixx
-    uint128.ixx
     unique_function.ixx
     uuid.ixx
     vector_math.ixx
     web_result.ixx)
 
-# separate to not leak its zstd impl into common
+# used by zbic and common
+add_library(common_types STATIC)
+target_sources(common_types PUBLIC FILE_SET CXX_MODULES FILES
+    common_types.ixx
+    typed_address.ixx
+    uint128.ixx
+    types_module.ixx)
+
+target_link_libraries(common PUBLIC common_types PRIVATE Threads::Threads)
+
+# separate zbic to not leak its zstd impl into common
 add_library(zbic_compression STATIC zbic_compression.cpp)
 target_sources(zbic_compression PUBLIC FILE_SET zbic_compression_modules
     TYPE CXX_MODULES FILES zbic_compression.ixx)
 
-target_link_libraries(zbic_compression PRIVATE zbic::zbic Threads::Threads)
+target_link_libraries(zbic_compression PUBLIC common_types PRIVATE zbic::zbic Threads::Threads)
 target_compile_options(zbic_compression PRIVATE
     "$<$<CXX_COMPILER_ID:Clang,GNU>:-Wno-unused-function;-Wno-missing-declarations;-Wno-shadow>")
-
-if (CXX_CLANG AND NOT MSVC)
-    target_compile_options(zbic_compression PRIVATE
-        $<$<COMPILE_LANGUAGE:C,CXX>:-fsized-deallocation>)
-endif()
 
 target_link_libraries(common INTERFACE zbic_compression)
 
@@ -265,6 +267,12 @@ if(CXX_CLANG AND NOT MSVC)
     target_compile_options(common PRIVATE
         $<$<COMPILE_LANGUAGE:C,CXX>:-fsized-deallocation>
         $<$<COMPILE_LANGUAGE:C,CXX>:-Wunreachable-code-aggressive>)
+
+    target_compile_options(zbic_compression PRIVATE
+        $<$<COMPILE_LANGUAGE:C,CXX>:-fsized-deallocation>)
+
+    target_compile_options(common_types PRIVATE
+        $<$<COMPILE_LANGUAGE:C,CXX>:-fsized-deallocation>)
 endif()
 
 if (BOOST_NO_HEADERS)

@@ -13,9 +13,9 @@
 #include <thread>
 
 #include "common/announce_multiplayer_room.h"
-#include "common/common_types.h"
 
 import common.thread;
+import common.types;
 
 namespace Network {
 class Room;

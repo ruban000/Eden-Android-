@@ -10,7 +10,6 @@
 
 #include "common/assert.h"
 #include "common/bit_field.h"
-#include "common/common_types.h"
 #include "common/logging.h"
 #include "common/settings.h"
 #include "core/core_timing.h"
@@ -25,6 +24,8 @@
 #include "core/hle/service/hid/resources/npad/npad.h"
 #include "core/hle/service/hid/resources/npad/npad_vibration.h"
 #include "core/hle/service/hid/resources/shared_memory_format.h"
+
+import common.types;
 
 namespace Service::HID {
 

@@ -13,7 +13,6 @@
 
 #include <zstd.h>
 
-#include "common/common_types.h"
 #include "common/logging.h"
 #include "core/crypto/aes_util.h"
 #include "core/crypto/key_manager.h"
@@ -21,6 +20,7 @@
 #include "core/file_sys/vfs/vfs.h"
 
 import common;
+import common.types;
 
 namespace Core::Crypto {
 

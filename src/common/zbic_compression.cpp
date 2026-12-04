@@ -6,7 +6,6 @@ module;
 #include <span>
 #include <cstring>
 
-#include "common/common_types.h"
 
 #define ZSTD_ZBIC_SUPPORT 1
 #define ZSTDLIB_VISIBLE static
@@ -32,6 +31,8 @@ module;
 #undef g_ZSTD_threading_useless_symbol
 
 module common.zbic;
+
+import common.types;
 
 namespace Common::Compression {
 

@@ -10,13 +10,14 @@
 #include <optional>
 #include <span>
 #include <utility>
-#include "common/common_types.h"
 #include "common/settings.h"
 #include "video_core/cache_types.h"
 #include "video_core/engines/fermi_2d.h"
 #include "video_core/gpu.h"
 #include "video_core/query_cache/types.h"
 #include "video_core/rasterizer_download_area.h"
+
+import common.types;
 
 namespace Tegra {
 class MemoryManager;

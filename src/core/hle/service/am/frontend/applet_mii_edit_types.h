@@ -9,11 +9,11 @@
 #include <array>
 
 #include "common/common_funcs.h"
-#include "common/common_types.h"
 #include "core/hle/service/mii/types/char_info.h"
 
 import common;
 import common.uuid;
+import common.types;
 
 namespace Service::AM::Frontend {
 

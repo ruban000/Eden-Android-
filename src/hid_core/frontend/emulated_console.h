@@ -14,7 +14,6 @@
 #include "common/container/unordered_map.h"
 
 #include "common/common_funcs.h"
-#include "common/common_types.h"
 #include "common/input.h"
 #include "common/param_package.h"
 #include "common/point.h"
@@ -22,6 +21,7 @@
 #include "hid_core/hid_types.h"
 
 import common;
+import common.types;
 
 namespace Core::HID {
 static constexpr std::size_t MaxTouchDevices = 32;

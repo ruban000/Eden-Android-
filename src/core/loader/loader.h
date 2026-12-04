@@ -15,9 +15,10 @@
 #include <vector>
 
 #include "common/common_funcs.h"
-#include "common/common_types.h"
 #include "core/file_sys/control_metadata.h"
 #include "core/file_sys/vfs/vfs.h"
+
+import common.types;
 
 namespace Core {
 class System;

@@ -11,10 +11,11 @@
 #include <memory>
 
 #include "common/common_funcs.h"
-#include "common/common_types.h"
 #include "common/frontend/framebuffer_layout.h"
 #include "video_core/gpu.h"
 #include "video_core/rasterizer_interface.h"
+
+import common.types;
 
 namespace Core::Frontend {
 class EmuWindow;

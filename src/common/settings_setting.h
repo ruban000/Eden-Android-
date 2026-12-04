@@ -13,9 +13,10 @@
 #include <string>
 #include <type_traits>
 #include <format>
-#include "common/common_types.h"
 #include "common/settings_common.h"
 #include "common/settings_enums.h"
+
+import common.types;
 
 namespace Settings {
 

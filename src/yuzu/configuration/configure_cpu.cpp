@@ -8,7 +8,6 @@
 #include <typeinfo>
 #include <vector>
 #include <QComboBox>
-#include "common/common_types.h"
 #include "common/settings.h"
 #include "common/settings_enums.h"
 #include "configuration/shared_widget.h"
@@ -16,6 +15,8 @@
 #include "ui_configure_cpu.h"
 #include "yuzu/configuration/configuration_shared.h"
 #include "yuzu/configuration/configure_cpu.h"
+
+import common.types;
 
 ConfigureCpu::ConfigureCpu(const Core::System& system_,
                            std::shared_ptr<std::vector<ConfigurationShared::Tab*>> group_,

@@ -11,7 +11,6 @@
 #include <type_traits>
 #include <format>
 
-#include "common/common_types.h"
 #include "common/intrusive_list.h"
 #include "common/cpu_features.h"
 #include "core/hle/kernel/k_event.h"
@@ -20,6 +19,7 @@
 
 import common;
 import common.uuid;
+import common.types;
 
 namespace Core {
 class System;

@@ -17,10 +17,11 @@
 #include <boost/container/static_vector.hpp>
 
 #include "common/alignment.h"
-#include "common/common_types.h"
 #include <ranges>
 #include "video_core/textures/astc.h"
 #include "video_core/textures/workers.h"
+
+import common.types;
 
 class InputBitStream {
 public:

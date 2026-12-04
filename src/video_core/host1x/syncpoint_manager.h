@@ -10,7 +10,7 @@
 #include <list>
 #include <mutex>
 
-#include "common/common_types.h"
+import common.types;
 
 namespace Tegra {
 

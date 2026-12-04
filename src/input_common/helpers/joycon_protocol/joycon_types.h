@@ -19,7 +19,8 @@
 
 #include "common/bit_field.h"
 #include "common/common_funcs.h"
-#include "common/common_types.h"
+
+import common.types;
 
 namespace InputCommon::Joycon {
 constexpr u32 MaxErrorCount = 50;

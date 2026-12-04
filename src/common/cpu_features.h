@@ -13,7 +13,7 @@
 #include <memory>
 #include <ratio>
 
-#include "common/common_types.h"
+import common.types;
 
 namespace Common {
 

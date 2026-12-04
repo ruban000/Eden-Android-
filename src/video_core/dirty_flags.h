@@ -10,8 +10,9 @@
 #include <cstddef>
 #include <iterator>
 
-#include "common/common_types.h"
 #include "video_core/engines/maxwell_3d.h"
+
+import common.types;
 
 namespace VideoCommon::Dirty {
 

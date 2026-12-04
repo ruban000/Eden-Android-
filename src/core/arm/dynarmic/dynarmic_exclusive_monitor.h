@@ -5,8 +5,9 @@
 
 #include <dynarmic/interface/exclusive_monitor.h>
 
-#include "common/common_types.h"
 #include "core/arm/exclusive_monitor.h"
+
+import common.types;
 
 namespace Core::Memory {
 class Memory;

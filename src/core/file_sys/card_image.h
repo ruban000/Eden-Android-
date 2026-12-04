@@ -6,9 +6,10 @@
 #include <array>
 #include <memory>
 #include <vector>
-#include "common/common_types.h"
 #include "common/swap.h"
 #include "core/file_sys/vfs/vfs.h"
+
+import common.types;
 
 namespace Core::Crypto {
 class KeyManager;

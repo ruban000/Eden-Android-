@@ -20,7 +20,6 @@
 #include <queue>
 #include <ranges>
 
-#include "common/common_types.h"
 #include "common/hash.h"
 #include "common/literals.h"
 #include "common/lru_cache.h"
@@ -45,6 +44,7 @@
 #include "video_core/textures/texture.h"
 
 import common.thread;
+import common.types;
 
 namespace Tegra {
 namespace Control {

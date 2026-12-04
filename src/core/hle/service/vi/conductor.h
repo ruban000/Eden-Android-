@@ -9,11 +9,11 @@
 #include <memory>
 #include "common/container/unordered_map.h"
 
-#include "common/common_types.h"
 
 #include "core/hle/service/vi/vsync_manager.h"
 
 import common.thread;
+import common.types;
 
 namespace Core {
 class System;

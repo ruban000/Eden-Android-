@@ -5,7 +5,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "common/assert.h"
-#include "common/common_types.h"
 #include "common/logging.h"
 #include "core/core.h"
 #include "core/file_sys/savedata_factory.h"
@@ -13,6 +12,7 @@
 
 import common;
 import common.uuid;
+import common.types;
 
 namespace FileSys {
 

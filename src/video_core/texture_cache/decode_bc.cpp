@@ -9,8 +9,9 @@
 #include <span>
 #include <bc_decoder.h>
 
-#include "common/common_types.h"
 #include "video_core/texture_cache/decode_bc.h"
+
+import common.types;
 
 namespace VideoCommon {
 

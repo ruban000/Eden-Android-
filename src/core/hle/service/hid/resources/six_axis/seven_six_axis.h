@@ -6,11 +6,11 @@
 
 #pragma once
 
-#include "common/common_types.h"
 #include "core/hle/service/hid/resources/controller_base.h"
 #include "core/hle/service/hid/resources/ring_lifo.h"
 
 import common;
+import common.types;
 
 namespace Kernel {
 class KProcess;

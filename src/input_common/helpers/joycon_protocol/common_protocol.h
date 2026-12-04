@@ -12,8 +12,9 @@
 #include <span>
 #include <vector>
 
-#include "common/common_types.h"
 #include "input_common/helpers/joycon_protocol/joycon_types.h"
+
+import common.types;
 
 namespace InputCommon::Joycon {
 

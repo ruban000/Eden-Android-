@@ -12,7 +12,8 @@
 #include "audio_core/renderer/performance/performance_entry.h"
 #include "audio_core/renderer/performance/performance_entry_addresses.h"
 #include "audio_core/renderer/performance/performance_frame_header.h"
-#include "common/common_types.h"
+
+import common.types;
 
 namespace AudioCore::Renderer {
 class BehaviorInfo;

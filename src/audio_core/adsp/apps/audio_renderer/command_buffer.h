@@ -4,7 +4,8 @@
 #pragma once
 
 #include "audio_core/common/common.h"
-#include "common/common_types.h"
+
+import common.types;
 
 namespace Kernel {
 class KProcess;

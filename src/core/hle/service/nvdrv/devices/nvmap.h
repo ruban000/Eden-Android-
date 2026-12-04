@@ -10,10 +10,11 @@
 #include "common/container/unordered_map.h"
 #include <vector>
 #include "common/common_funcs.h"
-#include "common/common_types.h"
 #include "common/swap.h"
 #include "core/hle/service/nvdrv/core/nvmap.h"
 #include "core/hle/service/nvdrv/devices/nvdevice.h"
+
+import common.types;
 
 namespace Service::Nvidia::NvCore {
 class Container;

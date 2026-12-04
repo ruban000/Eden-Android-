@@ -5,7 +5,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <cstring>
-#include "common/common_types.h"
 #include "core/core.h"
 #include "core/core_timing.h"
 #include "common/frontend/emu_window.h"
@@ -15,6 +14,8 @@
 #include "hid_core/frontend/emulated_devices.h"
 #include "hid_core/hid_core.h"
 #include "core/hle/service/hid/resources/six_axis/seven_six_axis.h"
+
+import common.types;
 
 namespace Service::HID {
 SevenSixAxis::SevenSixAxis(Core::System& system_)

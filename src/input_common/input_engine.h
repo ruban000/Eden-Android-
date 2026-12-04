@@ -10,13 +10,13 @@
 #include <mutex>
 #include "common/container/unordered_map.h"
 
-#include "common/common_types.h"
 #include "common/input.h"
 #include "common/param_package.h"
 #include "input_common/main.h"
 
 import common;
 import common.uuid;
+import common.types;
 
 // Pad Identifier of data source
 struct PadIdentifier {

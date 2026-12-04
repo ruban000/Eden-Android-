@@ -12,7 +12,6 @@
 #include <variant>
 
 #include "common/common_funcs.h"
-#include "common/common_types.h"
 #include "common/socket_types.h"
 
 #ifdef _WIN32
@@ -20,6 +19,8 @@
 #else
 #include <netinet/in.h>
 #endif
+
+import common.types;
 
 namespace Common {
 template <typename T, typename E>

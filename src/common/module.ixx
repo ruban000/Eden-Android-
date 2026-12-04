@@ -9,8 +9,6 @@ export import :threadsafe_queue;
 export import :time_zone;
 export import :tiny_mt;
 export import :tree;
-export import :typed_address;
-export import :uint128;
 export import :unique;
 export import :vector;
 export import :web_result;

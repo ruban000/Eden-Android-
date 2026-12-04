@@ -6,13 +6,14 @@
 
 #pragma once
 
-#include "common/common_types.h"
 
 #if _MSC_VER
 #include <intrin.h>
 #else
 #include <cstring>
 #endif
+
+import common.types;
 
 namespace Common {
 

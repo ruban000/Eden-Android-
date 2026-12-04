@@ -10,7 +10,8 @@
 #include <map>
 #include <string>
 #include <typeindex>
-#include "common/common_types.h"
+
+import common.types;
 
 namespace Settings {
 

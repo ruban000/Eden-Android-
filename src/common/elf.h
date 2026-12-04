@@ -6,7 +6,7 @@
 #include <array>
 #include <cstddef>
 
-#include "common_types.h"
+import common.types;
 
 namespace Common {
 namespace ELF {

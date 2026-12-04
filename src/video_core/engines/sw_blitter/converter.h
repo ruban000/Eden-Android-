@@ -6,9 +6,10 @@
 #include <memory>
 #include <span>
 
-#include "common/common_types.h"
 
 #include "video_core/gpu.h"
+
+import common.types;
 
 namespace Tegra::Engines::Blitter {
 

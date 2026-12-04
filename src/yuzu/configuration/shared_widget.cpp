@@ -42,12 +42,13 @@
 #include <qnamespace.h>
 
 #include "common/assert.h"
-#include "common/common_types.h"
 #include "common/logging.h"
 #include "common/settings.h"
 #include "common/settings_common.h"
 #include "qt_common/config/shared_translation.h"
 #include "qt_common/qt_compat.h"
+
+import common.types;
 
 namespace ConfigurationShared {
 

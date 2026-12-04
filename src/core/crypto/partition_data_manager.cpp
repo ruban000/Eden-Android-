@@ -7,7 +7,6 @@
 #include <array>
 #include <cstring>
 #include "common/common_funcs.h"
-#include "common/common_types.h"
 #include "common/hex_util.h"
 #include "common/string_util.h"
 #include "common/swap.h"
@@ -18,6 +17,8 @@
 #include "core/file_sys/vfs/vfs_offset.h"
 #include "core/file_sys/vfs/vfs_vector.h"
 #include "core/loader/loader.h"
+
+import common.types;
 
 using Common::AsArray;
 

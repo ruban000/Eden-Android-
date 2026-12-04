@@ -3,11 +3,12 @@
 
 #pragma once
 
-#include "common/common_types.h"
 #include "core/hle/kernel/global_scheduler_context.h"
 #include "core/hle/kernel/k_hardware_timer.h"
 #include "core/hle/kernel/k_thread.h"
 #include "core/hle/kernel/kernel.h"
+
+import common.types;
 
 namespace Kernel {
 

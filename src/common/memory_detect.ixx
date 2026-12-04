@@ -6,9 +6,9 @@
 
 module;
 
-#include "common/common_types.h"
-
 export module common:memory_detect;
+
+import common.types;
 
 export namespace Common {
 

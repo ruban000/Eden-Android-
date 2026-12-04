@@ -9,8 +9,9 @@
 #include <cstddef>
 #include <mutex>
 #include "common/container/unordered_map.h"
-#include "common/common_types.h"
 #include "core/hle/service/hle_ipc.h"
+
+import common.types;
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 // Namespace Service

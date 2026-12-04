@@ -9,13 +9,13 @@
 #include <random>
 #include <span>
 
-#include "common/common_types.h"
 #include "common/random.h"
 #include "common/swap.h"
 #include "core/hle/service/mii/mii_types.h"
 
 import common;
 import common.uuid;
+import common.types;
 
 namespace Service::Mii {
 class MiiUtil {

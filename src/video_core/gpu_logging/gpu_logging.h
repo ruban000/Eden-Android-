@@ -13,7 +13,7 @@
 #include "common/container/unordered_map.h"
 #include <vector>
 
-#include "common/common_types.h"
+import common.types;
 
 // Forward declarations
 namespace Common::FS {

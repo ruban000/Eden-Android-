@@ -17,9 +17,9 @@ module;
 #include <cstring>
 #endif
 
-#include "common/common_types.h"
+export module common.types:uint128;
 
-export module common:uint128;
+import :types;
 
 export namespace Common {
 

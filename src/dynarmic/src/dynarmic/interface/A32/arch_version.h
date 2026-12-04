@@ -5,12 +5,12 @@
 
 #pragma once
 
-#include <stdint.h>
+import common.types;
 
 namespace Dynarmic {
 namespace A32 {
 
-enum class ArchVersion : std::uint8_t {
+enum class ArchVersion : u8 {
     v3,
     v4,
     v4T,

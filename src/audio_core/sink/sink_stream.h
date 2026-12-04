@@ -18,10 +18,10 @@
 #include "audio_core/common/common.h"
 #include "audio_core/host.h"
 #include "common/bounded_threadsafe_queue.h"
-#include "common/common_types.h"
 #include "common/ring_buffer.h"
 
 import common.thread;
+import common.types;
 
 namespace AudioCore::Sink {
 

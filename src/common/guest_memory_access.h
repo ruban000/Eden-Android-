@@ -5,10 +5,10 @@
 
 #include <cstddef>
 
-#include "common/common_types.h"
 #include "common/guest_memory.h"
 
 import common;
+import common.types;
 
 namespace Core::Memory {
 

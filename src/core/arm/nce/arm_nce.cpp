@@ -20,6 +20,8 @@
 #include <sys/syscall.h>
 #include <unistd.h>
 
+import common.types;
+
 namespace Core {
 
 namespace {

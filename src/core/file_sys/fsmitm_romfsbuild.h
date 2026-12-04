@@ -6,8 +6,9 @@
 #include <map>
 #include <memory>
 #include <string>
-#include "common/common_types.h"
 #include "core/file_sys/vfs/vfs.h"
+
+import common.types;
 
 namespace FileSys {
 

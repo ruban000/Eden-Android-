@@ -11,9 +11,10 @@
 #include <array>
 #include "common/bit_field.h"
 #include "common/common_funcs.h"
-#include "common/common_types.h"
 #include "common/point.h"
 #include "hid_core/hid_types.h"
+
+import common.types;
 
 namespace Service::HID {
 constexpr std::size_t MaxFingers = 16;

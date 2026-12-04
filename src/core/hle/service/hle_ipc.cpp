@@ -12,7 +12,6 @@
 
 #include "common/assert.h"
 #include "common/common_funcs.h"
-#include "common/common_types.h"
 #include "common/logging.h"
 #include "common/scratch_buffer.h"
 #include "common/guest_memory.h"
@@ -26,6 +25,8 @@
 #include "core/hle/service/hle_ipc.h"
 #include "core/hle/service/ipc_helpers.h"
 #include "core/memory.h"
+
+import common.types;
 
 namespace Service {
 

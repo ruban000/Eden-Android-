@@ -4,12 +4,14 @@
 #pragma once
 
 #include <optional>
+#include <condition_variable>
+#include <stop_token>
 
 #include <QThread>
-#include "common/common_types.h"
 #include "common/logging.h"
 
 import common.thread;
+import common.types;
 
 namespace Core {
 class System;

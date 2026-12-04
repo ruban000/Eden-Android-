@@ -5,9 +5,10 @@
 
 #include <array>
 
-#include "common/common_types.h"
 #include "core/hle/kernel/memory_types.h"
 #include "core/hle/kernel/slab_helpers.h"
+
+import common.types;
 
 namespace Kernel {
 

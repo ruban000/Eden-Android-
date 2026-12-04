@@ -9,9 +9,9 @@ module;
 #include <type_traits>
 #include <format>
 
-#include "common/common_types.h"
+export module common.types:address;
 
-export module common:typed_address;
+import :types;
 
 export {
 

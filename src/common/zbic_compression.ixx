@@ -5,9 +5,9 @@ module;
 
 #include <span>
 
-#include "common/common_types.h"
-
 export module common.zbic;
+
+import common.types;
 
 export namespace Common::Compression {
 

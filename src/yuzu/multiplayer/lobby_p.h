@@ -10,7 +10,8 @@
 #include <QPixmap>
 #include <QStandardItem>
 #include <QStandardItemModel>
-#include "common/common_types.h"
+
+import common.types;
 
 namespace Column {
 enum List {

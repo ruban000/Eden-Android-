@@ -10,7 +10,6 @@
 #include <unordered_map>
 #include <variant>
 
-#include "common/common_types.h"
 
 // fd types?
 #include "video_core/host.h"
@@ -22,6 +21,8 @@
 #include "video_core/host1x/gpu_device_memory_manager.h"
 #include "video_core/host1x/syncpoint_manager.h"
 #include "video_core/memory_manager.h"
+
+import common.types;
 
 namespace FFmpeg {
 class Frame;

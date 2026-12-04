@@ -10,7 +10,6 @@
 #include <span>
 #include <vector>
 
-#include "common/common_types.h"
 #include "common/dynamic_library.h"
 #include "common/logging.h"
 #include <ranges>
@@ -18,6 +17,8 @@
 #include "common/frontend/emu_window.h"
 #include "video_core/vulkan_common/vulkan_instance.h"
 #include "video_core/vulkan_common/vulkan_wrapper.h"
+
+import common.types;
 
 namespace Vulkan {
 namespace {

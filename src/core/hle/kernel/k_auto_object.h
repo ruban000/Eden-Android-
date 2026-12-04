@@ -13,8 +13,9 @@
 
 #include "common/assert.h"
 #include "common/common_funcs.h"
-#include "common/common_types.h"
 #include "core/hle/kernel/k_class_token.h"
+
+import common.types;
 
 namespace Kernel {
 

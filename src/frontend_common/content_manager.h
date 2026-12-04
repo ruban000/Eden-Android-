@@ -9,7 +9,6 @@
 #include <format>
 
 #include <boost/algorithm/string.hpp>
-#include "common/common_types.h"
 #include "common/literals.h"
 #include "core/core.h"
 #include "core/file_sys/common_funcs.h"
@@ -22,6 +21,8 @@
 #include "core/hle/service/filesystem/filesystem.h"
 #include "core/loader/loader.h"
 #include "core/loader/nca.h"
+
+import common.types;
 
 namespace ContentManager {
 

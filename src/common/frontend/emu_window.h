@@ -9,8 +9,9 @@
 #include <memory>
 #include <utility>
 
-#include "common/common_types.h"
 #include "common/frontend/framebuffer_layout.h"
+
+import common.types;
 
 namespace Core::Frontend {
 

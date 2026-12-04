@@ -8,9 +8,9 @@ module;
 
 #include <string>
 
-#include "common/common_types.h"
-
 export module common:web_result;
+
+import common.types;
 
 export namespace WebService {
 struct WebResult {

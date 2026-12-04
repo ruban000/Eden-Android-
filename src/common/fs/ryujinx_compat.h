@@ -3,9 +3,10 @@
 
 #pragma once
 
-#include "common/common_types.h"
 #include <filesystem>
 #include <vector>
+
+import common.types;
 
 namespace Common::FS {
 
