@@ -102,6 +102,10 @@ public:
     [[nodiscard]] std::vector<Common::ParamPackage> KeptMotions() const;
     void RestoreMotions(const std::vector<Common::ParamPackage>& motions);
 
+    /// Rebuilds the controller type list for a console mode or docked choice not applied yet
+    /// (the Handheld entry follows it live), keeping the selected type
+    void RefreshControllerTypes(bool docked);
+
 signals:
     /// Emitted when this controller is (dis)connected by the user.
     void Connected(bool connected);
@@ -158,6 +162,9 @@ private:
 
     /// Sets the available controllers.
     void SetConnectableControllers();
+
+    /// The docked choice the type list follows before it is applied (unset: the setting)
+    std::optional<bool> docked_preview;
 
     /// Gets the Controller Type for a given controller combobox index.
     Core::HID::NpadStyleIndex GetControllerTypeFromIndex(int index) const;

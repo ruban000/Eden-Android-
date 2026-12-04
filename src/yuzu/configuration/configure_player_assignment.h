@@ -5,6 +5,7 @@
 
 #include <functional>
 #include <map>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -130,6 +131,8 @@ private:
     QWidget* builtin_row = nullptr;
     QComboBox* builtin_picker = nullptr;
     QPushButton* builtin_identify = nullptr;
+    /// builtin_pad_blocked before Identify cleared it (restored when Identify is stopped)
+    std::optional<std::string> blocked_before_identify;
     QLabel* builtin_status = nullptr;
     /// Removing the handheld's controller (the ✕), and allowing a removed one again
     QToolButton* builtin_remove = nullptr;

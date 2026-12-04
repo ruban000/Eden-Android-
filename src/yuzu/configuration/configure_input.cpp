@@ -244,6 +244,15 @@ void ConfigureInput::Initialize(InputCommon::InputSubsystem* input_subsystem,
         if (mirror_console_mode) {
             mirror_console_mode();
         }
+        // Player 1's type list follows the console mode (Controllers page, applies at once) and
+        // the docked choice before Apply: Handheld shows or hides live (user feedback 12-04)
+        const int types_key = static_cast<int>(mode) * 2 + (ui->radioDocked->isChecked() ? 1 : 0);
+        if (types_key != shown_types_key) {
+            if (shown_types_key != -1) {
+                player_controllers[0]->RefreshControllerTypes(ui->radioDocked->isChecked());
+            }
+            shown_types_key = types_key;
+        }
         // The tabs show the battery percent only while they all fit with it (else the bar
         // scrolls, or squeezes the labels on macOS). Judged with "100%" so it doesn't flicker.
         bool tab_percents = true;

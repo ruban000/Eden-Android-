@@ -925,6 +925,17 @@ ConfigurePlayerAssignment::ConfigurePlayerAssignment(QWidget* parent) : QWidget(
 }
 
 ConfigurePlayerAssignment::~ConfigurePlayerAssignment() {
+    {
+        // Closing the settings stops an Identify still waiting for a press
+        auto& state = Common::GetControllerConsoleState();
+        std::scoped_lock lock{state.mutex};
+        if (state.identify_armed) {
+            state.identify_armed = false;
+            if (blocked_before_identify) {
+                Settings::values.builtin_pad_blocked.SetValue(*blocked_before_identify);
+            }
+        }
+    }
     if (!applied) {
         Settings::values.controller_applet_mode.SetValue(
             static_cast<Settings::AppletMode>(original_mode));
@@ -1079,10 +1090,14 @@ void ConfigurePlayerAssignment::RefreshBuiltin() {
         builtin_status->setText(
             tr("Waiting for a button press (%1 seconds)...").arg(std::max<qint64>(0, left)));
         // (The line below counts down)
-        builtin_identify->setText(tr("Press a button..."));
+        builtin_identify->setText(tr("Stop"));
+        builtin_identify->setToolTip(
+            tr("Press a button on the handheld's controller, or click to stop"));
         return;
     }
+    blocked_before_identify.reset(); // (it identified, or timed out: what it found stays)
     builtin_identify->setText(tr("Identify"));
+    builtin_identify->setToolTip(QString{});
 
     // Stored per launch kind: the Steam handle under Steam, else the pad's identity
     const bool steam = Common::SteamPadsInUse();
@@ -1591,9 +1606,20 @@ void ConfigurePlayerAssignment::OnBuiltinPicked(int index) {
 }
 
 void ConfigurePlayerAssignment::OnIdentifyPressed() {
-    Settings::values.builtin_pad_blocked.SetValue(std::string{});
     auto& state = Common::GetControllerConsoleState();
     std::scoped_lock lock{state.mutex};
+    if (state.identify_armed) {
+        // A second click stops it (user feedback 12-04: a click by mistake grabbed the next
+        // button press, even in the remap screen); nothing it cleared stays cleared
+        state.identify_armed = false;
+        if (blocked_before_identify) {
+            Settings::values.builtin_pad_blocked.SetValue(*blocked_before_identify);
+            blocked_before_identify.reset();
+        }
+        return;
+    }
+    blocked_before_identify = Settings::values.builtin_pad_blocked.GetValue();
+    Settings::values.builtin_pad_blocked.SetValue(std::string{});
     state.identify_armed = true;
     state.identify_armed_at = std::chrono::steady_clock::now();
 }

@@ -16,6 +16,7 @@
 #include <QMenu>
 #include <QMessageBox>
 #include <QMouseEvent>
+#include <QSignalBlocker>
 #include <QTimer>
 #include <QToolButton>
 #include <QVBoxLayout>
@@ -1776,6 +1777,24 @@ void ConfigureInputPlayer::UpdateUI() {
     }
 }
 
+void ConfigureInputPlayer::RefreshControllerTypes(bool docked) {
+    if (debug) {
+        return;
+    }
+    docked_preview = docked;
+    const auto selected = GetControllerTypeFromIndex(ui->comboControllerType->currentIndex());
+    {
+        // Same type kept: no change reaches the emulated controller
+        const QSignalBlocker blocker{ui->comboControllerType};
+        SetConnectableControllers();
+        ui->comboControllerType->setCurrentIndex(GetIndexFromControllerType(selected));
+    }
+    if (GetControllerTypeFromIndex(ui->comboControllerType->currentIndex()) != selected) {
+        // (the selected type left the list: let the usual change path apply the new one)
+        emit ui->comboControllerType->currentIndexChanged(ui->comboControllerType->currentIndex());
+    }
+}
+
 void ConfigureInputPlayer::SetConnectableControllers() {
     const auto npad_style_set = hid_core.GetSupportedStyleTag();
     index_controller_type_pairs.clear();
@@ -1806,11 +1825,11 @@ void ConfigureInputPlayer::SetConnectableControllers() {
     // (Docked with a console mode on, P1 can't play as the Handheld controller: the console mode
     // plays it as a Pro Controller or Joy-Cons, so the list leaves it out unless P1 is one now)
     const auto mode = Settings::values.controller_applet_mode.GetValue();
-    const bool console_docked = (mode == Settings::AppletMode::ConsoleMode ||
-                                 mode == Settings::AppletMode::HandheldConsoleMode) &&
-                                Settings::IsDockedMode() &&
-                                emulated_controller->GetNpadStyleIndex(true) !=
-                                    Core::HID::NpadStyleIndex::Handheld;
+    const bool console_docked =
+        (mode == Settings::AppletMode::ConsoleMode ||
+         mode == Settings::AppletMode::HandheldConsoleMode) &&
+        docked_preview.value_or(Settings::IsDockedMode()) &&
+        emulated_controller->GetNpadStyleIndex(true) != Core::HID::NpadStyleIndex::Handheld;
     if (player_index == 0 && npad_style_set.handheld == 1 && !console_docked) {
         add_item(Core::HID::NpadStyleIndex::Handheld, tr("Handheld"));
     }
