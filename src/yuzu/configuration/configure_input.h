@@ -132,6 +132,8 @@ private:
     ConfigurePlayerAssignment* assignment = nullptr;
     /// Redraws the player tabs when the engine reloads the controllers
     QTimer* follow_timer = nullptr;
+    /// The console mode and docked choice player 1's type list shows (-1: not yet read)
+    int shown_types_key = -1;
     unsigned long long followed_generation = 0;
     std::function<void()> mirror_console_mode;
     /// The settings dialog's tab widget whose tab clicks rumble the players' controllers
