@@ -5,6 +5,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <format>
+#include <thread>
 
 #include <common/fs/fs.h>
 #include <common/fs/path_util.h>

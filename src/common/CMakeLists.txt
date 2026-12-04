@@ -174,7 +174,7 @@ add_library(zbic_compression STATIC zbic_compression.cpp)
 target_sources(zbic_compression PUBLIC FILE_SET zbic_compression_modules
     TYPE CXX_MODULES FILES zbic_compression.ixx)
 
-target_link_libraries(zbic_compression PRIVATE zbic::zbic)
+target_link_libraries(zbic_compression PRIVATE zbic::zbic Threads::Threads)
 target_compile_options(zbic_compression PRIVATE
     "$<$<CXX_COMPILER_ID:Clang,GNU>:-Wno-unused-function;-Wno-missing-declarations;-Wno-shadow>")
 

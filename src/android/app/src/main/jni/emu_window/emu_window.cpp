@@ -11,6 +11,7 @@
 #include <cmath>
 #include <cstdint>
 #include <dlfcn.h>
+#include <thread>
 
 #include "common/android/id_cache.h"
 #include "common/logging.h"

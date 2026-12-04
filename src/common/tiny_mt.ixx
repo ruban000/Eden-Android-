@@ -8,6 +8,7 @@ module;
 
 #include <array>
 #include <cstring>
+#include <algorithm>
 
 #include "common/alignment.h"
 #include "common/common_types.h"
