@@ -4,14 +4,17 @@
 // SPDX-FileCopyrightText: Copyright 2021 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <array>
+#include <cstring>
 
 #include "common/alignment.h"
 #include "common/common_types.h"
 
-namespace Common {
+export module common:tiny_mt;
+
+export namespace Common {
 
 // Implementation of TinyMT (mersenne twister RNG).
 // Like Nintendo, we will use the sample parameters.

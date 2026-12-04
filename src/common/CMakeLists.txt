@@ -131,7 +131,6 @@ add_library(
     threadsafe_queue.h
     time_zone.cpp
     time_zone.h
-    tiny_mt.h
     random.cpp
     random.h
     nvnflinger/buffer_transform_flags.h
@@ -160,6 +159,7 @@ target_sources(common PUBLIC FILE_SET common_modules
 
     memory_detect.ixx
 
+    tiny_mt.ixx
     tree.ixx
     typed_address.ixx
     uint128.ixx

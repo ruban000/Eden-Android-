@@ -12,12 +12,12 @@ module;
 #include <format>
 
 #include "common/assert.h"
-#include "common/tiny_mt.h"
 #include "common/random.h"
 
 module common;
 
 import :uuid;
+import :tiny_mt;
 
 namespace Common {
 
