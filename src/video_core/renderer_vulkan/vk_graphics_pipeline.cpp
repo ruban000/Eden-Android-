@@ -1058,14 +1058,19 @@ void GraphicsPipeline::MakePipeline(VkRenderPass render_pass) {
     };
     const bool smooth_lines_supported =
         device.IsExtLineRasterizationSupported() && device.SupportsSmoothLines();
+    // RECTANGULAR modes need the rectangularLines feature (VUID 02768); without it, DEFAULT
+    const bool rectangular_lines_supported =
+        device.IsExtLineRasterizationSupported() && device.SupportsRectangularLines();
     const bool stippled_lines_supported =
-        device.IsExtLineRasterizationSupported() && device.SupportsStippledRectangularLines();
+        rectangular_lines_supported && device.SupportsStippledRectangularLines();
     VkPipelineRasterizationLineStateCreateInfoEXT line_state{
         .sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_LINE_STATE_CREATE_INFO_EXT,
         .pNext = nullptr,
         .lineRasterizationMode = key.state.smooth_lines != 0 && smooth_lines_supported
                                      ? VK_LINE_RASTERIZATION_MODE_RECTANGULAR_SMOOTH_EXT
-                                     : VK_LINE_RASTERIZATION_MODE_RECTANGULAR_EXT,
+                                 : rectangular_lines_supported
+                                     ? VK_LINE_RASTERIZATION_MODE_RECTANGULAR_EXT
+                                     : VK_LINE_RASTERIZATION_MODE_DEFAULT_EXT,
         .stippledLineEnable =
             (dynamic.line_stipple_enable && stippled_lines_supported) ? VK_TRUE : VK_FALSE,
         .lineStippleFactor = key.state.line_stipple_factor,
