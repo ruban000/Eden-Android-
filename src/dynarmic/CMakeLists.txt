@@ -103,7 +103,8 @@ else()
             -Wno-unused-command-line-argument
 
             # Annoying.
-            -Wno-shadow-uncaptured-local)
+            -Wno-shadow-uncaptured-local
+            -Wno-return-type)
     endif()
 endif()
 

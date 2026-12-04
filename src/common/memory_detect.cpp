@@ -19,6 +19,11 @@ module;
 #endif
 #endif
 
+#ifdef __APPLE__
+#include "common/common_types.h"
+#include <cstdint>
+#endif
+
 module common;
 
 import :memory_detect;
