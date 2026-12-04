@@ -310,6 +310,11 @@ endif()
 
 if (ANDROID AND ARCHITECTURE_arm64)
     AddJsonPackage(libadrenotools)
+
+    # internal adrenotools targets
+    foreach(target gsl_alloc_hook file_redirect_hook main_hook hook_impl adrenotools linkernsbypass)
+        target_compile_options(${target} PRIVATE $<$<COMPILE_LANGUAGE:C,CXX>:-w>)
+    endforeach()
 endif()
 
 AddJsonPackage(gamemode)
