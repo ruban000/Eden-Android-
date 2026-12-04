@@ -9,8 +9,9 @@
 #include <span>
 #include <thread>
 
-#include "common/threadsafe_queue.h"
 #include "input_common/helpers/joycon_protocol/joycon_types.h"
+
+import common;
 
 namespace Common::Input {
 enum class DriverResult;

@@ -4,7 +4,7 @@
 // SPDX-FileCopyrightText: 2010 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 // a simple lockless thread-safe,
 // single reader, single writer queue
@@ -17,7 +17,9 @@
 
 #include "common/polyfill_thread.h"
 
-namespace Common {
+export module common:threadsafe_queue;
+
+export namespace Common {
 template <typename T, bool with_stop_token = false>
 class SPSCQueue {
 public:

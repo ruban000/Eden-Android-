@@ -128,7 +128,6 @@ add_library(
     adpf.h
     thread_queue_list.h
     thread_worker.h
-    threadsafe_queue.h
     time_zone.cpp
     random.cpp
     random.h
@@ -158,6 +157,7 @@ target_sources(common PUBLIC FILE_SET common_modules
 
     memory_detect.ixx
 
+    threadsafe_queue.ixx
     time_zone.ixx
     tiny_mt.ixx
     tree.ixx

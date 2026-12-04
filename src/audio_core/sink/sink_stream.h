@@ -13,6 +13,7 @@
 #include <mutex>
 #include <span>
 #include <vector>
+#include <condition_variable>
 
 #include "audio_core/common/common.h"
 #include "audio_core/host.h"
@@ -237,7 +238,7 @@ private:
     /// Ring buffer of the samples waiting to be played or consumed
     Common::RingBuffer<s16, 0x10000> samples_buffer;
     /// Audio buffers queued and waiting to play
-    Common::SPSCQueue<SinkBuffer, 0x10000> queue;
+    Common::BoundedSPSCQueue<SinkBuffer, 0x10000> queue;
     /// The currently-playing audio buffer
     SinkBuffer playing_buffer{};
     /// The last played (or received) frame of audio, used when the callback underruns

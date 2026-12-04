@@ -53,8 +53,8 @@ public:
 
 private:
     AppMailboxId id{0};
-    Common::SPSCQueue<u32> host_queue;
-    Common::SPSCQueue<u32> adsp_queue;
+    Common::BoundedSPSCQueue<u32> host_queue;
+    Common::BoundedSPSCQueue<u32> adsp_queue;
 };
 
 } // namespace AudioCore::ADSP

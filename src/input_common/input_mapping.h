@@ -4,7 +4,8 @@
 #pragma once
 
 #include "common/param_package.h"
-#include "common/threadsafe_queue.h"
+
+import common;
 
 namespace InputCommon::Polling {
 enum class InputType;

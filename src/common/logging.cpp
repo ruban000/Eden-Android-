@@ -37,7 +37,6 @@
 #include "common/logging.h"
 #include "common/settings.h"
 #include "common/string_util.h"
-#include "common/bounded_threadsafe_queue.h"
 
 namespace Common::Log {
 

@@ -18,8 +18,9 @@
 #include <SDL3/SDL.h>
 
 #include "common/common_types.h"
-#include "common/threadsafe_queue.h"
 #include "input_common/input_engine.h"
+
+import common;
 
 union SDL_Event;
 

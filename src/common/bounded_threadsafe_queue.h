@@ -20,7 +20,7 @@ constexpr size_t DefaultCapacity = 0x1000;
 } // namespace detail
 
 template <typename T, size_t Capacity = detail::DefaultCapacity>
-class SPSCQueue {
+class BoundedSPSCQueue {
     static_assert((Capacity & (Capacity - 1)) == 0, "Capacity must be a power of two.");
 
 public:
@@ -153,7 +153,7 @@ private:
 };
 
 template <typename T, size_t Capacity = detail::DefaultCapacity>
-class MPSCQueue {
+class BoundedMPSCQueue {
 public:
     template <typename... Args>
     bool TryEmplace(Args&&... args) {
@@ -188,7 +188,7 @@ public:
     }
 
 private:
-    SPSCQueue<T, Capacity> spsc_queue;
+    BoundedSPSCQueue<T, Capacity> spsc_queue;
     std::mutex write_mutex;
 };
 
@@ -233,7 +233,7 @@ public:
     }
 
 private:
-    SPSCQueue<T, Capacity> spsc_queue;
+    BoundedSPSCQueue<T, Capacity> spsc_queue;
     alignas(64) std::mutex write_mutex;
     alignas(64) std::mutex read_mutex;
 };
