@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // Troublesome headers when mixing modules and includes on GCC
 // This seems to be a quirk of GCC leaking module fragment definitions? idk
 
