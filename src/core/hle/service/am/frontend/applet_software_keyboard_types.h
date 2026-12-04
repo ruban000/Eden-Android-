@@ -12,7 +12,8 @@
 #include "common/common_funcs.h"
 #include "common/common_types.h"
 #include "common/swap.h"
-#include "common/uuid.h"
+
+import common;
 
 namespace Service::AM::Frontend {
 

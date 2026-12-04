@@ -4,16 +4,20 @@
 // SPDX-FileCopyrightText: Copyright 2022 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+module;
+
 #include <bit>
 #include <optional>
-#include <random>
 
 #include <format>
 
 #include "common/assert.h"
 #include "common/tiny_mt.h"
-#include "common/uuid.h"
 #include "common/random.h"
+
+module common;
+
+import :uuid;
 
 namespace Common {
 

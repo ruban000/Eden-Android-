@@ -9,8 +9,9 @@
 #include <array>
 
 #include "common/common_types.h"
-#include "common/uuid.h"
 #include "core/hle/service/set/settings_types.h"
+
+import common;
 
 namespace Service::Set {
 

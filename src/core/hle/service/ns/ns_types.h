@@ -7,8 +7,9 @@
 #pragma once
 
 #include "common/common_funcs.h"
-#include "common/uuid.h"
 #include "core/file_sys/romfs_factory.h"
+
+import common;
 
 namespace Service::NS {
 

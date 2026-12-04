@@ -14,7 +14,8 @@
 #include <vector>
 #include "common/logging.h"
 #include "common/param_package.h"
-#include "common/uuid.h"
+
+import common;
 
 namespace Common::Input {
 

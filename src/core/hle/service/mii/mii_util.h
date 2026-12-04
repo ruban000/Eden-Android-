@@ -12,8 +12,9 @@
 #include "common/common_types.h"
 #include "common/random.h"
 #include "common/swap.h"
-#include "common/uuid.h"
 #include "core/hle/service/mii/mii_types.h"
+
+import common;
 
 namespace Service::Mii {
 class MiiUtil {

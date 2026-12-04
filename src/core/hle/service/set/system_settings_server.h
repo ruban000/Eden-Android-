@@ -13,7 +13,6 @@
 #include <utility>
 
 #include "common/polyfill_thread.h"
-#include "common/uuid.h"
 #include "common/result.h"
 #include "core/hle/service/cmif_types.h"
 #include "core/hle/service/psc/time/common.h"
@@ -23,6 +22,8 @@
 #include "core/hle/service/set/setting_formats/private_settings.h"
 #include "core/hle/service/set/setting_formats/system_settings.h"
 #include "core/hle/service/set/settings_types.h"
+
+import common;
 
 namespace Core {
 class System;

@@ -148,7 +148,6 @@ add_library(
     pseudo_handle.h
     result.h
     uuid.cpp
-    uuid.h
     vector_math.cpp
     zstd_compression.cpp
     fs/ryujinx_compat.h fs/ryujinx_compat.cpp
@@ -165,6 +164,7 @@ target_sources(common PUBLIC FILE_SET common_modules
 
     memory_detect.ixx
 
+    uuid.ixx
     vector_math.ixx
     web_result.ixx
     zstd_compression.ixx)

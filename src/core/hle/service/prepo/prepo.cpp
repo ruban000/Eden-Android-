@@ -6,7 +6,6 @@
 
 #include "common/hex_util.h"
 #include "common/logging.h"
-#include "common/uuid.h"
 #include <cstring>
 
 #include "core/core.h"
@@ -16,6 +15,8 @@
 #include "core/hle/service/server_manager.h"
 #include "core/hle/service/service.h"
 #include "core/reporter.h"
+
+import common;
 
 namespace Service::PlayReport {
 

@@ -8,10 +8,11 @@
 
 #include "common/container/unordered_map.h"
 
-#include "common/uuid.h"
 #include "core/hle/service/cmif_types.h"
 #include "core/hle/service/olsc/stopper_object.h"
 #include "core/hle/service/service.h"
+
+import common;
 
 namespace Service::OLSC {
 

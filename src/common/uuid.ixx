@@ -4,17 +4,18 @@
 // SPDX-FileCopyrightText: Copyright 2022 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <array>
-#include <functional>
 #include <span>
 #include <string>
 #include <type_traits>
 
 #include "common/common_types.h"
 
-namespace Common {
+export module common:uuid;
+
+export namespace Common {
 
 struct UUID {
     std::array<u8, 0x10> uuid;
@@ -106,7 +107,9 @@ struct UUID {
 
     [[nodiscard]] static UUID MakeRFC4122V5(std::span<u8, 16> sha1);
 
-    friend constexpr bool operator==(const UUID& lhs, const UUID& rhs) = default;
+    friend constexpr bool operator==(const UUID& lhs, const UUID& rhs) noexcept {
+        return lhs.uuid == rhs.uuid;
+    }
 };
 static_assert(sizeof(UUID) == 0x10, "UUID has incorrect size.");
 static_assert(std::is_trivially_default_constructible_v<UUID> && std::is_trivially_copyable_v<UUID>);

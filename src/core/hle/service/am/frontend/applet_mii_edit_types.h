@@ -10,8 +10,9 @@
 
 #include "common/common_funcs.h"
 #include "common/common_types.h"
-#include "common/uuid.h"
 #include "core/hle/service/mii/types/char_info.h"
+
+import common;
 
 namespace Service::AM::Frontend {
 

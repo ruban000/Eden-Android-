@@ -9,9 +9,10 @@
 #include <array>
 #include <vector>
 
-#include "common/uuid.h"
 #include "core/hle/service/cmif_types.h"
 #include "core/hle/service/service.h"
+
+import common;
 
 namespace Core {
 class System;

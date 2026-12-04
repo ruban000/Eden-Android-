@@ -12,8 +12,9 @@
 #include "common/bit_field.h"
 #include "common/common_funcs.h"
 #include "common/common_types.h"
-#include "common/uuid.h"
 #include "core/hle/service/psc/time/common.h"
+
+import common;
 
 namespace Service::Set {
 using SettingItemName = std::array<u8, 0x48>;

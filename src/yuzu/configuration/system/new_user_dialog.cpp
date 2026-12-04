@@ -4,7 +4,6 @@
 #include <algorithm>
 #include "common/common_types.h"
 #include "common/fs/path_util.h"
-#include "common/uuid.h"
 #include "configuration/system/profile_avatar_dialog.h"
 #include "core/constants.h"
 #include "core/file_sys/content_archive.h"
@@ -19,9 +18,10 @@
 #include <QMessageBox>
 #include <QStyle>
 #include <format>
-#include <qnamespace.h>
-#include <qregularexpression.h>
-#include <qvalidator.h>
+#include <QRegularExpression>
+#include <QValidator>
+
+import common;
 
 QPixmap NewUserDialog::DefaultAvatar() {
     QPixmap icon;
