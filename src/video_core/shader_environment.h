@@ -19,9 +19,10 @@
 
 #include "common/common_types.h"
 #include "common/polyfill_thread.h"
-#include "common/unique_function.h"
 #include "shader_recompiler/environment.h"
 #include "video_core/engines/maxwell_3d.h"
+
+import common;
 
 namespace Tegra {
 class Memorymanager;

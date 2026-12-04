@@ -5,3 +5,5 @@
 #include <functional>
 #include <cmath>
 #include <cstdlib>
+#include <atomic>
+#include <memory>

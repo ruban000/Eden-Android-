@@ -1,12 +1,14 @@
 // SPDX-FileCopyrightText: Copyright 2021 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <memory>
 #include <utility>
 
-namespace Common {
+export module common:unique;
+
+export namespace Common {
 
 /// General purpose function wrapper similar to std::function.
 /// Unlike std::function, the captured values don't have to be copyable.

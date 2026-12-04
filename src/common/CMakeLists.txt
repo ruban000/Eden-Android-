@@ -135,7 +135,6 @@ add_library(
     tree.h
     typed_address.h
     uint128.h
-    unique_function.h
     random.cpp
     random.h
     nvnflinger/buffer_transform_flags.h
@@ -164,6 +163,7 @@ target_sources(common PUBLIC FILE_SET common_modules
 
     memory_detect.ixx
 
+    unique_function.ixx
     uuid.ixx
     vector_math.ixx
     web_result.ixx
