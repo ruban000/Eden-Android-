@@ -2,6 +2,7 @@ export module common;
 
 export import :memory_detect;
 
+export import :tree;
 export import :typed_address;
 export import :uint128;
 export import :unique;

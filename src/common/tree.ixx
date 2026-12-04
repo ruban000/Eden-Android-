@@ -7,8 +7,6 @@
 /* $OpenBSD: tree.h,v 1.7 2002/10/17 21:51:54 art Exp $ */
 /* $FreeBSD$ */
 
-#pragma once
-
 /*
  * This file defines data structures for red-black trees.
  *
@@ -23,9 +21,14 @@
  * The maximum height of a red-black tree is 2lg (n+1).
  */
 
-#include <cstdint>
+module;
 
-namespace Common::freebsd {
+#include <cstdint>
+#include <concepts>
+
+export module common:tree;
+
+export namespace Common::freebsd {
 
 enum class RBColor : std::uint8_t {
     RB_BLACK = 0,
