@@ -16,8 +16,9 @@
 #include "common/settings.h"
 #include "common/settings_enums.h"
 #include "common/settings_setting.h"
-#include "common/time_zone.h"
 #include "qt_common/config/uisettings.h"
+
+import common;
 
 namespace ConfigurationShared {
 

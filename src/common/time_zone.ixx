@@ -1,13 +1,15 @@
 // SPDX-FileCopyrightText: Copyright 2020 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <array>
 #include <chrono>
 #include <string>
 
-namespace Common::TimeZone {
+export module common:time_zone;
+
+export namespace Common::TimeZone {
 
 [[nodiscard]] const std::array<const char*, 46>& GetTimeZoneStrings();
 

@@ -10,7 +10,6 @@
 #include "core/core_timing.h"
 
 #include "common/settings.h"
-#include "common/time_zone.h"
 #include "core/file_sys/vfs/vfs.h"
 #include "core/hle/kernel/svc.h"
 #include "core/hle/service/glue/time/manager.h"
@@ -20,6 +19,8 @@
 #include "core/hle/service/psc/time/time_zone_service.h"
 #include "core/hle/service/set/system_settings_server.h"
 #include "core/hle/service/sm/sm.h"
+
+import common;
 
 namespace Service::Glue::Time {
 

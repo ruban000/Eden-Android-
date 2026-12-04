@@ -4,6 +4,8 @@
 // SPDX-FileCopyrightText: Copyright 2020 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+module;
+
 #include <chrono>
 #include <exception>
 #include <iomanip>
@@ -13,7 +15,10 @@
 #include <format>
 
 #include "common/logging.h"
-#include "common/time_zone.h"
+
+module common;
+
+import :time_zone;
 
 namespace Common::TimeZone {
 

@@ -130,7 +130,6 @@ add_library(
     thread_worker.h
     threadsafe_queue.h
     time_zone.cpp
-    time_zone.h
     random.cpp
     random.h
     nvnflinger/buffer_transform_flags.h
@@ -159,6 +158,7 @@ target_sources(common PUBLIC FILE_SET common_modules
 
     memory_detect.ixx
 
+    time_zone.ixx
     tiny_mt.ixx
     tree.ixx
     typed_address.ixx
@@ -182,6 +182,7 @@ target_link_libraries(common INTERFACE zbic_compression)
 
 # GCC module support is incomplete, GMF includes can leak when mixed with traditional includes
 # this is a TEMPORARY workaround
+# tbh the solution to these problems is to just use import std lmao
 if (CXX_GCC)
     target_precompile_headers(common PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/pch.h)
     ModulePCH(common)

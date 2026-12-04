@@ -2,6 +2,7 @@ export module common;
 
 export import :memory_detect;
 
+export import :time_zone;
 export import :tiny_mt;
 export import :tree;
 export import :typed_address;
