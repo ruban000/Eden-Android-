@@ -13,8 +13,10 @@
 #include "common/common_types.h"
 #include "common/settings.h"
 #include "core/hle/kernel/code_set.h"
-#include "core/hle/kernel/k_typed_address.h"
 #include <utility>
+
+import common;
+
 using ModuleID = std::array<u8, 32>;  // NSO build ID
 struct PatchCacheKey {
     ModuleID module_id;

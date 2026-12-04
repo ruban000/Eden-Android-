@@ -15,7 +15,9 @@ module;
 
 export module common:uuid;
 
-export namespace Common {
+export {
+
+namespace Common {
 
 struct UUID {
     std::array<u8, 0x10> uuid;
@@ -129,3 +131,5 @@ struct hash<Common::UUID> {
 };
 
 } // namespace std
+
+}

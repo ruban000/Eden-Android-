@@ -10,10 +10,11 @@
 #include <span>
 
 #include "common/common_funcs.h"
-#include "common/typed_address.h"
 #include "hid_core/hid_result.h"
 #include "hid_core/hid_types.h"
 #include "core/hle/service/hid/resources/controller_base.h"
+
+import common;
 
 namespace Kernel {
 class KEvent;

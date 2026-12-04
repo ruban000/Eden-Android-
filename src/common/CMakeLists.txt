@@ -133,7 +133,6 @@ add_library(
     time_zone.h
     tiny_mt.h
     tree.h
-    typed_address.h
     random.cpp
     random.h
     nvnflinger/buffer_transform_flags.h
@@ -162,6 +161,7 @@ target_sources(common PUBLIC FILE_SET common_modules
 
     memory_detect.ixx
 
+    typed_address.ixx
     uint128.ixx
     unique_function.ixx
     uuid.ixx

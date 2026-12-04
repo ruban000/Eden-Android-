@@ -10,7 +10,8 @@
 
 #include "common/common_types.h"
 #include "common/sparse_large_vector.h"
-#include "common/typed_address.h"
+
+import common;
 
 namespace Common {
 

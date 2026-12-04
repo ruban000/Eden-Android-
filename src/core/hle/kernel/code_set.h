@@ -11,6 +11,8 @@
 
 #include "core/hle/kernel/k_typed_address.h"
 
+#include "common/common_types.h"
+
 namespace Kernel {
 
 /**

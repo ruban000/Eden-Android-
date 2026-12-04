@@ -7,7 +7,8 @@
 #pragma once
 
 #include "common/host_memory.h"
-#include "common/typed_address.h"
+
+import common;
 
 namespace Core {
 

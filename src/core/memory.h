@@ -15,9 +15,10 @@
 
 #include "common/guest_memory_access.h"
 #include "common/scratch_buffer.h"
-#include "common/typed_address.h"
 #include "common/guest_memory.h"
 #include "common/result.h"
+
+import common;
 
 namespace Common {
 enum class MemoryPermission : u32;

@@ -7,7 +7,8 @@
 
 #include "common/common_types.h"
 #include "common/guest_memory.h"
-#include "common/typed_address.h"
+
+import common;
 
 namespace Core::Memory {
 

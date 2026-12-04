@@ -4,12 +4,16 @@
 // SPDX-FileCopyrightText: Copyright 2023 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <type_traits>
 #include <format>
 
 #include "common/common_types.h"
+
+export module common:typed_address;
+
+export {
 
 namespace Common {
 
@@ -315,3 +319,5 @@ struct hash<Common::VirtualAddress> {
 };
 
 } // namespace std
+
+}

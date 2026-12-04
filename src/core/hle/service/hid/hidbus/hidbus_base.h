@@ -8,8 +8,10 @@
 
 #include <array>
 #include <span>
-#include "common/typed_address.h"
+
 #include "common/result.h"
+
+import common;
 
 namespace Core {
 class System;
