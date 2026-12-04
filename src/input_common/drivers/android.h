@@ -7,6 +7,9 @@
 #pragma once
 
 #include <set>
+#include <stop_token>
+#include <thread>
+
 #include <jni.h>
 #include "input_common/input_engine.h"
 
