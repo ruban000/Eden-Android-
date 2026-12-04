@@ -14,10 +14,9 @@ module;
 #include "common/assert.h"
 #include "common/random.h"
 
-module common;
+module common.uuid;
 
-import :uuid;
-import :tiny_mt;
+import common;
 
 namespace Common {
 

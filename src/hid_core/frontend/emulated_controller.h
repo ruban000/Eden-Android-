@@ -25,6 +25,7 @@
 #include "hid_core/irsensor/irs_types.h"
 
 import common;
+import common.uuid;
 
 namespace Core::HID {
 const std::size_t max_emulated_controllers = 2;

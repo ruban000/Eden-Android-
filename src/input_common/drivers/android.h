@@ -14,6 +14,7 @@
 #include "input_common/input_engine.h"
 
 import common;
+import common.uuid;
 
 namespace InputCommon {
 

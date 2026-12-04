@@ -12,7 +12,6 @@ export import :tree;
 export import :typed_address;
 export import :uint128;
 export import :unique;
-export import :uuid;
 export import :vector;
 export import :web_result;
 export import :zstd;

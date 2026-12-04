@@ -11,6 +11,7 @@
 #include "core/hle/service/service.h"
 
 import common;
+import common.uuid;
 
 namespace FileSys {
 enum class SaveDataType : u8;

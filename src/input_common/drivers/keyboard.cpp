@@ -5,6 +5,8 @@
 #include "common/settings_input.h"
 #include "input_common/drivers/keyboard.h"
 
+import common.uuid;
+
 namespace InputCommon {
 
 constexpr PadIdentifier key_identifier = {

@@ -16,6 +16,7 @@
 #include "core/hle/service/hid/resources/touch_screen/touch_types.h"
 
 import common;
+import common.uuid;
 
 namespace Service::Set {
 

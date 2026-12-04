@@ -13,7 +13,7 @@ module;
 
 #include "common/common_types.h"
 
-export module common:uuid;
+export module common.uuid;
 
 export {
 

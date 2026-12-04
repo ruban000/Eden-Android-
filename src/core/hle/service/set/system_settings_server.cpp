@@ -26,6 +26,8 @@
 #include "core/hle/service/set/settings_server.h"
 #include "core/hle/service/set/system_settings_server.h"
 
+import common.uuid;
+
 namespace Service::Set {
 
 namespace {

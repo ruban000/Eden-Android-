@@ -14,6 +14,7 @@
 #include "common/swap.h"
 
 import common;
+import common.uuid;
 
 namespace Service::AM::Frontend {
 

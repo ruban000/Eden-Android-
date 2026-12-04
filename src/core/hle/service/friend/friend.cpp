@@ -17,6 +17,7 @@
 #include "core/hle/service/server_manager.h"
 
 import common;
+import common.uuid;
 
 namespace Service::Friend {
 

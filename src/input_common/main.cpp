@@ -34,6 +34,8 @@
 #include "input_common/drivers/android.h"
 #endif
 
+import common.uuid;
+
 namespace InputCommon {
 
 /// Dummy engine to get periodic updates

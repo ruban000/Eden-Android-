@@ -13,6 +13,8 @@
 #include "common/steady_clock.h"
 #include "input_common/drivers/mouse.h"
 
+import common.uuid;
+
 namespace InputCommon {
 constexpr float default_panning_sensitivity = 0.0010f;
 constexpr float default_stick_sensitivity = 0.0006f;

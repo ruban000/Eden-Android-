@@ -13,6 +13,7 @@
 #include "core/hle/service/service.h"
 
 import common;
+import common.uuid;
 
 namespace Core {
 class System;

@@ -7,6 +7,8 @@
 #include "common/settings.h"
 #include "core/hle/service/set/setting_formats/system_settings.h"
 
+import common.uuid;
+
 namespace Service::Set {
 
 SystemSettings DefaultSystemSettings() {

@@ -50,6 +50,8 @@
 #include "common/net/net.h"
 #endif
 
+import common.uuid;
+
 class QtConfig;
 class EmuThread;
 class GameList;

@@ -9,6 +9,8 @@
 #include "input_common/input_engine.h"
 #include "input_common/input_poller.h"
 
+import common.uuid;
+
 namespace InputCommon {
 
 class DummyInput final : public Common::Input::InputDevice {

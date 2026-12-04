@@ -13,6 +13,7 @@
 #include "input_common/drivers/gc_adapter.h"
 
 import common.thread;
+import common.uuid;
 
 namespace InputCommon {
 

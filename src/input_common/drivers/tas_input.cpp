@@ -15,6 +15,8 @@
 #include "common/settings.h"
 #include "input_common/drivers/tas_input.h"
 
+import common.uuid;
+
 namespace InputCommon::TasInput {
 
 enum class Tas::TasAxis : u8 {

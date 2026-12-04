@@ -15,6 +15,7 @@
 #include "hid_core/hid_util.h"
 
 import common.thread;
+import common.uuid;
 
 namespace Core::HID {
 constexpr s32 HID_JOYSTICK_MAX = 0x7fff;

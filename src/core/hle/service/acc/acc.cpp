@@ -29,6 +29,8 @@
 #include "core/hle/service/server_manager.h"
 #include "core/loader/loader.h"
 
+import common.uuid;
+
 namespace Service::Account {
 
 // Thumbnails are hard coded to be at least this size

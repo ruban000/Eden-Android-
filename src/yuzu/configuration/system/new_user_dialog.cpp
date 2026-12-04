@@ -22,6 +22,7 @@
 #include <QValidator>
 
 import common;
+import common.uuid;
 
 QPixmap NewUserDialog::DefaultAvatar() {
     QPixmap icon;

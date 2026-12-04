@@ -5,6 +5,8 @@
 #include "core/frontend/applets/profile_select.h"
 #include "core/hle/service/acc/profile_manager.h"
 
+import common.uuid;
+
 namespace Core::Frontend {
 
 ProfileSelectApplet::~ProfileSelectApplet() = default;

@@ -10,6 +10,7 @@
 #include "core/file_sys/romfs_factory.h"
 
 import common;
+import common.uuid;
 
 namespace Service::NS {
 

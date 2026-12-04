@@ -13,6 +13,8 @@
 #include "core/hle/service/glue/time/standard_steady_clock_resource.h"
 #include "core/hle/service/psc/time/errors.h"
 
+import common.uuid;
+
 namespace Service::Glue::Time {
 namespace {
 [[maybe_unused]] constexpr u32 Max77620PmicSession = 0x3A000001;

@@ -19,6 +19,7 @@
 #include "core/hle/service/psc/time/errors.h"
 
 import common;
+import common.uuid;
 
 namespace Core {
 class System;

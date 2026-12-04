@@ -17,6 +17,7 @@
 #include "input_common/helpers/udp_protocol.h"
 
 import common.thread;
+import common.uuid;
 
 using boost::asio::ip::udp;
 

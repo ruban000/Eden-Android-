@@ -14,6 +14,7 @@
 #include "input_common/helpers/joycon_protocol/joycon_types.h"
 
 import common.thread;
+import common.uuid;
 
 namespace InputCommon {
 

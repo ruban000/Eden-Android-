@@ -14,6 +14,7 @@
 #include <memory>
 
 import common;
+import common.uuid;
 
 namespace PlayTime {
 class PlayTimeManager;

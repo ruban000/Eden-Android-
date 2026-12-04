@@ -17,6 +17,7 @@
 #include "core/reporter.h"
 
 import common;
+import common.uuid;
 
 namespace Service::PlayReport {
 

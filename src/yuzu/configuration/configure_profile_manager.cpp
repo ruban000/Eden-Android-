@@ -34,6 +34,8 @@
 #include "yuzu/configuration/configure_profile_manager.h"
 #include "yuzu/util/limitable_input_dialog.h"
 
+import common.uuid;
+
 namespace {
 
 QString GetImagePath(const Common::UUID& uuid) {

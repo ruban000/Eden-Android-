@@ -22,6 +22,8 @@
 #include "core/file_sys/savedata_factory.h"
 #include "core/hle/service/acc/profile_manager.h"
 
+import common.uuid;
+
 namespace Service::Account {
 
 namespace FS = Common::FS;

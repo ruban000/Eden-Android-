@@ -13,6 +13,7 @@
 #include "core/hle/service/am/frontend/applets.h"
 
 import common;
+import common.uuid;
 
 namespace Core {
 class System;

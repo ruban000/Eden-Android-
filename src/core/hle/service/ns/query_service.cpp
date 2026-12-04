@@ -12,6 +12,7 @@
 #include "core/play_time_manager.h"
 
 import common;
+import common.uuid;
 
 namespace Service::NS {
 

@@ -16,6 +16,7 @@
 #include "common/param_package.h"
 
 import common;
+import common.uuid;
 
 namespace Common::Input {
 

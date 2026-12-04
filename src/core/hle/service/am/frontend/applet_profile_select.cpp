@@ -15,6 +15,8 @@
 #include "core/hle/service/am/frontend/applet_profile_select.h"
 #include "core/hle/service/am/service/storage.h"
 
+import common.uuid;
+
 namespace Service::AM::Frontend {
 
 ProfileSelect::ProfileSelect(Core::System& system_, std::shared_ptr<Applet> applet_,

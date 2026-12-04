@@ -13,6 +13,7 @@
 #include "input_common/input_engine.h"
 
 import common.thread;
+import common.uuid;
 
 namespace InputCommon::CemuhookUDP {
 

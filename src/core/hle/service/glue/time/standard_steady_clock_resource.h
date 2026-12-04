@@ -12,6 +12,8 @@
 #include "common/result.h"
 #include "core/hle/service/psc/time/common.h"
 
+import common.uuid;
+
 namespace Core {
 class System;
 }

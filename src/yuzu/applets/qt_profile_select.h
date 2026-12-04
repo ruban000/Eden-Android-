@@ -11,6 +11,8 @@
 #include <QList>
 #include "core/frontend/applets/profile_select.h"
 
+import common.uuid;
+
 class ControllerNavigation;
 class MainWindow;
 class QDialogButtonBox;

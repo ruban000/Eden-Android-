@@ -17,6 +17,8 @@
 #include "common/fs/file.h"
 #endif
 
+import common.uuid;
+
 QFont GetMonospaceFont() {
     QFont font(QStringLiteral("monospace"));
     // Automatic fallback to a monospace font on on platforms without a font called "monospace"

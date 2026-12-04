@@ -16,6 +16,7 @@
 #include "input_common/main.h"
 
 import common;
+import common.uuid;
 
 // Pad Identifier of data source
 struct PadIdentifier {

@@ -13,6 +13,7 @@
 #include "core/hle/service/am/frontend/applet_profile_select.h"
 
 import common;
+import common.uuid;
 
 namespace Core::Frontend {
 

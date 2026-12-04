@@ -23,6 +23,8 @@
 #include "yuzu/main_window.h"
 #include "yuzu/util/controller_navigation.h"
 
+import common.uuid;
+
 namespace {
 QString FormatUserEntryText(const QString& username, Common::UUID uuid) {
     return QtProfileSelectionDialog::tr(

@@ -21,6 +21,7 @@
 #include "input_common/input_engine.h"
 
 import common;
+import common.uuid;
 
 union SDL_Event;
 

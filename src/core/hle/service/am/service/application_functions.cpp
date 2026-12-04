@@ -30,6 +30,7 @@
 #include "core/hle/service/sm/sm.h"
 
 import common;
+import common.uuid;
 
 namespace Service::AM {
 

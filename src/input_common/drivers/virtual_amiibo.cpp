@@ -14,6 +14,8 @@
 #include "common/settings.h"
 #include "input_common/drivers/virtual_amiibo.h"
 
+import common.uuid;
+
 namespace InputCommon {
 constexpr PadIdentifier identifier = {
     .guid = Common::UUID{},

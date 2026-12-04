@@ -109,6 +109,7 @@ import web_service;
 #endif
 
 import common.thread;
+import common.uuid;
 
 #define jconst [[maybe_unused]] const auto
 #define jauto [[maybe_unused]] auto

@@ -17,6 +17,8 @@
 #include "core/hle/service/mii/types/char_info.h"
 #include "core/hle/service/mii/types/store_data.h"
 
+import common.uuid;
+
 namespace Service::Mii {
 const char* DbFileName = "MiiDatabase.dat";
 

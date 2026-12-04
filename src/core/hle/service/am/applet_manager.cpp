@@ -20,6 +20,7 @@
 #include "core/hle/service/am/process_creation.h"
 
 import common;
+import common.uuid;
 
 namespace Service::AM {
 

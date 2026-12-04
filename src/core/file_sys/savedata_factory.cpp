@@ -12,6 +12,7 @@
 #include "core/file_sys/vfs/vfs.h"
 
 import common;
+import common.uuid;
 
 namespace FileSys {
 

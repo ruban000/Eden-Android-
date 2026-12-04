@@ -3,6 +3,8 @@
 
 #include "input_common/drivers/virtual_gamepad.h"
 
+import common.uuid;
+
 namespace InputCommon {
 constexpr std::size_t PlayerIndexCount = 10;
 

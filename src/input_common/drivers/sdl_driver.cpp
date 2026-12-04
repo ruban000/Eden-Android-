@@ -24,6 +24,7 @@
 
 import common;
 import common.thread;
+import common.uuid;
 
 namespace InputCommon {
 

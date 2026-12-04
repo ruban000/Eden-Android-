@@ -10,6 +10,7 @@
 #include <QString>
 
 import common;
+import common.uuid;
 
 /// Returns a QFont object appropriate to use as a monospace font for debugging widgets, etc.
 [[nodiscard]] QFont GetMonospaceFont();

@@ -21,6 +21,8 @@
 #include "core/hle/service/ns/service_getter_interface.h"
 #include "core/hle/service/sm/sm.h"
 
+import common.uuid;
+
 namespace Service::AM {
 
 namespace {

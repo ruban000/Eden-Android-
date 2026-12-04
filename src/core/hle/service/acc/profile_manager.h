@@ -15,6 +15,7 @@
 #include "common/result.h"
 
 import common;
+import common.uuid;
 
 namespace Service::Account {
 

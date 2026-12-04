@@ -13,6 +13,7 @@
 #include "core/hle/service/mii/types/char_info.h"
 
 import common;
+import common.uuid;
 
 namespace Service::AM::Frontend {
 

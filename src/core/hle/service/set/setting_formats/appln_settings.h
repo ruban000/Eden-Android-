@@ -13,6 +13,7 @@
 #include "core/hle/service/set/settings_types.h"
 
 import common;
+import common.uuid;
 
 namespace Service::Set {
 struct ApplnSettings {

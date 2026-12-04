@@ -15,6 +15,7 @@
 #include "core/hle/service/psc/time/common.h"
 
 import common;
+import common.uuid;
 
 namespace Service::Set {
 using SettingItemName = std::array<u8, 0x48>;
