@@ -14,4 +14,3 @@ export import :uint128;
 export import :unique;
 export import :vector;
 export import :web_result;
-export import :zstd;

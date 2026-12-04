@@ -1,14 +1,16 @@
 // SPDX-FileCopyrightText: Copyright 2019 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <span>
 #include <vector>
 
 #include "common/common_types.h"
 
-namespace Common::Compression {
+export module common.compression:lz4;
+
+export namespace Common::Compression {
 
 /**
  * Compresses a source memory region with LZ4 and returns the compressed data in a vector.

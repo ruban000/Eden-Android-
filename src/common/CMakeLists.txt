@@ -79,7 +79,6 @@ add_library(
     logging.cpp
     logging.h
     lz4_compression.cpp
-    lz4_compression.h
     math_util.h
     memory_detect.cpp
     multi_level_page_table.cpp
@@ -153,6 +152,11 @@ target_sources(common PUBLIC FILE_SET common_modules
 
     memory_detect.ixx
 
+    # common.compression
+    zstd_compression.ixx
+    lz4_compression.ixx
+    compression_module.ixx
+
     # common.thread
     fiber.ixx
     thread_queue_list.ixx
@@ -169,8 +173,7 @@ target_sources(common PUBLIC FILE_SET common_modules
     unique_function.ixx
     uuid.ixx
     vector_math.ixx
-    web_result.ixx
-    zstd_compression.ixx)
+    web_result.ixx)
 
 # separate to not leak its zstd impl into common
 add_library(zbic_compression STATIC zbic_compression.cpp)

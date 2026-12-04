@@ -13,7 +13,6 @@
 #include "common/common_funcs.h"
 #include "common/hex_util.h"
 #include "common/logging.h"
-#include "common/lz4_compression.h"
 #include "common/settings.h"
 #include "common/swap.h"
 #include "core/core.h"
@@ -30,6 +29,7 @@
 #endif
 
 import common.zbic;
+import common.compression;
 
 namespace Loader {
 namespace {

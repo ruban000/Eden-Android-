@@ -1,8 +1,9 @@
 // SPDX-FileCopyrightText: Copyright 2023 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include "common/lz4_compression.h"
 #include "core/file_sys/fssystem/fssystem_compression_configuration.h"
+
+import common.compression;
 
 namespace FileSys {
 

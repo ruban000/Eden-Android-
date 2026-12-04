@@ -1,11 +1,16 @@
 // SPDX-FileCopyrightText: Copyright 2019 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+module;
+
 #include <algorithm>
 #include <lz4hc.h>
 
 #include "common/assert.h"
-#include "common/lz4_compression.h"
+
+module common.compression;
+
+import :lz4;
 
 namespace Common::Compression {
 

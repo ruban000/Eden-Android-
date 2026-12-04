@@ -11,7 +11,7 @@ module;
 
 #include "common/common_types.h"
 
-export module common:zstd;
+export module common.compression:zstd;
 
 export namespace Common::Compression {
 

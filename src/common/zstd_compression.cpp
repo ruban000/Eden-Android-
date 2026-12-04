@@ -14,7 +14,7 @@ module;
 
 #include "common/common_types.h"
 
-module common;
+module common.compression;
 
 import :zstd;
 

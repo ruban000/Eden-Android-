@@ -18,6 +18,7 @@
 #endif
 
 import common;
+import common.compression;
 
 namespace Network {
 
