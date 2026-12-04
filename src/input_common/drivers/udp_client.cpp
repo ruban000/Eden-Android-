@@ -13,10 +13,9 @@
 #include "common/param_package.h"
 #include "common/random.h"
 #include "common/settings.h"
+#include "common/thread.h"
 #include "input_common/drivers/udp_client.h"
 #include "input_common/helpers/udp_protocol.h"
-
-import common;
 
 using boost::asio::ip::udp;
 

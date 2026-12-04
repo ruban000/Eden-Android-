@@ -17,6 +17,7 @@
 #include <queue>
 
 #include "common/polyfill_thread.h"
+#include "common/thread.h"
 
 import common;
 

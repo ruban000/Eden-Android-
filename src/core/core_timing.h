@@ -18,8 +18,7 @@
 #include <boost/heap/fibonacci_heap.hpp>
 
 #include "common/common_types.h"
-
-import common;
+#include "common/thread.h"
 
 namespace Core::Timing {
 

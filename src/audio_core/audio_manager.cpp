@@ -5,9 +5,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "audio_core/audio_manager.h"
+#include "common/thread.h"
 #include "audio_core/errors.h"
-
-import common;
 
 namespace AudioCore {
 

@@ -21,9 +21,8 @@
 #include "audio_core/renderer/splitter/splitter_context.h"
 #include "audio_core/renderer/upsampler/upsampler_manager.h"
 #include "audio_core/renderer/voice/voice_context.h"
+#include "common/thread.h"
 #include "audio_core/errors.h"
-
-import common;
 
 namespace Kernel {
 class KEvent;

@@ -21,6 +21,7 @@
 
 #include "common/logging.h"
 #include "common/polyfill_thread.h"
+#include "common/thread.h"
 #include "core/core.h"
 #include "core/debugger/debugger.h"
 #include "core/debugger/debugger_interface.h"
@@ -28,8 +29,6 @@
 #include "core/hle/kernel/global_scheduler_context.h"
 #include "core/hle/kernel/k_process.h"
 #include "core/hle/kernel/k_scheduler.h"
-
-import common;
 
 template <typename Readable, typename Buffer, typename Callback>
 static void AsyncReceiveInto(Readable& r, Buffer& buffer, Callback&& c) {

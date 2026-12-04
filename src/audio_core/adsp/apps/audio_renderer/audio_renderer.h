@@ -16,8 +16,7 @@
 #include "audio_core/host.h"
 #include "common/common_types.h"
 #include "common/polyfill_thread.h"
-
-import common;
+#include "common/thread.h"
 
 namespace Kernel {
 class KProcess;

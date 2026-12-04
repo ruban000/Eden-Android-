@@ -11,9 +11,8 @@
 #include "common/param_package.h"
 #include "common/polyfill_thread.h"
 #include "common/settings_input.h"
+#include "common/thread.h"
 #include "input_common/drivers/gc_adapter.h"
-
-import common;
 
 namespace InputCommon {
 

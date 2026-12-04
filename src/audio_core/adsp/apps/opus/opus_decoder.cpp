@@ -14,8 +14,7 @@
 #include "audio_core/common/common.h"
 #include "audio_core/host.h"
 #include "common/logging.h"
-
-import common;
+#include "common/thread.h"
 
 namespace AudioCore::ADSP::OpusDecoder {
 

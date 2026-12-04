@@ -21,8 +21,7 @@
 #include "common/common_types.h"
 #include "common/polyfill_thread.h"
 #include "common/ring_buffer.h"
-
-import common;
+#include "common/thread.h"
 
 namespace AudioCore::Sink {
 
