@@ -4,8 +4,9 @@
 #include <thread>
 
 #include "common/steady_clock.h"
-#include "common/uint128.h"
 #include "common/x64/rdtsc.h"
+
+import common;
 
 namespace Common::X64 {
 

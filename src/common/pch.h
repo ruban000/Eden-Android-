@@ -7,3 +7,4 @@
 #include <cstdlib>
 #include <atomic>
 #include <memory>
+#include <cstring>

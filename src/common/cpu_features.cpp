@@ -24,7 +24,6 @@
 #endif
 
 #include "common/steady_clock.h"
-#include "common/uint128.h"
 #include "common/bit_util.h"
 #include "common/common_types.h"
 #include "common/cpu_features.h"
@@ -57,6 +56,8 @@ static inline u64 xgetbv(u32 index) {
 }
 #endif // _MSC_VER
 #endif
+
+import common;
 
 namespace Common {
 #ifdef ARCHITECTURE_x86_64
