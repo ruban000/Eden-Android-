@@ -180,6 +180,13 @@ target_compile_options(zbic_compression PRIVATE
 
 target_link_libraries(common INTERFACE zbic_compression)
 
+# GCC module support is incomplete, GMF includes can leak when mixed with traditional includes
+# this is a TEMPORARY workaround
+if (CXX_GCC)
+    target_precompile_headers(common PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/pch.h)
+    ModulePCH(common)
+endif()
+
 if(WIN32)
     target_sources(common PRIVATE windows/timer_resolution.cpp
         windows/timer_resolution.h)

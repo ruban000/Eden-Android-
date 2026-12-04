@@ -1,0 +1,7 @@
+// Troublesome headers when mixing modules and includes on GCC
+// This seems to be a quirk of GCC leaking module fragment definitions? idk
+
+#include <vector>
+#include <functional>
+#include <cmath>
+#include <cstdlib>
