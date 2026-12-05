@@ -8,9 +8,8 @@
 
 #include <span>
 
-#include "common/bounded_threadsafe_queue.h"
-
 import common.types;
+import common.thread;
 
 namespace AudioCore::ADSP {
 

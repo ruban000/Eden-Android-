@@ -15,8 +15,7 @@ module;
 #include <mutex>
 #include <utility>
 
-
-export module common:threadsafe_queue;
+export module common.thread:queue;
 
 export namespace Common {
 template <typename T, bool with_stop_token = false>

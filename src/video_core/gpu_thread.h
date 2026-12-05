@@ -13,10 +13,11 @@
 #include <thread>
 #include <variant>
 
-#include "common/bounded_threadsafe_queue.h"
 #include "video_core/dma_pusher.h"
 #include "video_core/framebuffer_config.h"
 #include "video_core/host.h"
+
+import common.thread;
 
 namespace Tegra {
 struct FramebufferConfig;

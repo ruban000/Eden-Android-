@@ -11,7 +11,7 @@ module;
 #include <deque>
 #include <algorithm>
 
-export module common.thread:queue;
+export module common.thread:queue_list;
 
 export namespace Common {
 

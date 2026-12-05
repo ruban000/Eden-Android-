@@ -6,7 +6,6 @@ export module common;
 export import :concepts;
 export import :memory_detect;
 
-export import :threadsafe_queue;
 export import :time_zone;
 export import :tiny_mt;
 export import :tree;

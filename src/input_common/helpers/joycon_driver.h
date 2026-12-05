@@ -15,6 +15,7 @@
 #include "input_common/helpers/joycon_protocol/joycon_types.h"
 
 import common;
+import common.thread;
 
 namespace Common::Input {
 enum class DriverResult;

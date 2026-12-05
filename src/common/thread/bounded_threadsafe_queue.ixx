@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright 2023 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <atomic>
 #include <condition_variable>
@@ -11,14 +11,12 @@
 #include <mutex>
 #include <new>
 
+export module common.thread:bounded_queue;
 
-namespace Common {
-
-namespace detail {
 constexpr size_t DefaultCapacity = 0x1000;
-} // namespace detail
 
-template <typename T, size_t Capacity = detail::DefaultCapacity>
+export namespace Common {
+template <typename T, size_t Capacity = DefaultCapacity>
 class BoundedSPSCQueue {
     static_assert((Capacity & (Capacity - 1)) == 0, "Capacity must be a power of two.");
 
@@ -151,7 +149,7 @@ private:
     } consumer;
 };
 
-template <typename T, size_t Capacity = detail::DefaultCapacity>
+template <typename T, size_t Capacity = DefaultCapacity>
 class BoundedMPSCQueue {
 public:
     template <typename... Args>
@@ -191,7 +189,7 @@ private:
     std::mutex write_mutex;
 };
 
-template <typename T, size_t Capacity = detail::DefaultCapacity>
+template <typename T, size_t Capacity = DefaultCapacity>
 class MPMCQueue {
 public:
     template <typename... Args>

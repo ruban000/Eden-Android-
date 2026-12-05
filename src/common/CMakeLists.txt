@@ -31,7 +31,6 @@ add_library(
     atomic_ops.h
     bit_field.h
     bit_util.h
-    bounded_threadsafe_queue.h
     cityhash.cpp
     cityhash.h
     common_funcs.h
@@ -46,7 +45,6 @@ add_library(
     elf.h
     error.cpp
     error.h
-    fiber.cpp
     fixed_point.h
     free_region_manager.h
 
@@ -75,7 +73,6 @@ add_library(
     literals.h
     logging.cpp
     logging.h
-    lz4_compression.cpp
     math_util.h
     memory_detect.cpp
     multi_level_page_table.cpp
@@ -117,7 +114,6 @@ add_library(
     string_util.cpp
     string_util.h
     swap.h
-    thread.cpp
     adpf.cpp
     adpf.h
     time_zone.cpp
@@ -132,13 +128,20 @@ add_library(
     guest_memory_access.h
     pseudo_handle.h
     result.h
-    uuid.cpp
     vector_math.cpp
-    zstd_compression.cpp
     cpu_features.cpp
     cpu_features.h
     net/net.h net/net.cpp
-    container/unordered_map.h container/unordered_set.h)
+
+    container/unordered_map.h container/unordered_set.h
+
+    thread/fiber.cpp
+    thread/thread.cpp
+
+    uuid/uuid.cpp
+
+    compression/lz4_compression.cpp
+    compression/zstd_compression.cpp)
 
 # module sources
 target_sources(common PUBLIC FILE_SET common_modules
@@ -160,42 +163,45 @@ target_sources(common PUBLIC FILE_SET common_modules
     fs/symlink.ixx
 
     # common.compression
-    zstd_compression.ixx
-    lz4_compression.ixx
-    compression_module.ixx
+    compression/zstd_compression.ixx
+    compression/lz4_compression.ixx
+    compression/compression_module.ixx
 
     # common.thread
-    fiber.ixx
-    thread_queue_list.ixx
-    thread_worker.ixx
-    thread.ixx
-    thread_module.ixx
+    thread/bounded_threadsafe_queue.ixx
+    thread/fiber.ixx
+    thread/threadsafe_queue.ixx
+    thread/thread_queue_list.ixx
+    thread/thread_worker.ixx
+    thread/thread.ixx
+    thread/thread_module.ixx
 
-    threadsafe_queue.ixx
+    # common.uuid
+    uuid/uuid.ixx
+
     time_zone.ixx
     tiny_mt.ixx
     tree.ixx
     unique_function.ixx
-    uuid.ixx
     vector_math.ixx
     web_result.ixx)
 
 # used by zbic and common
 add_library(common_types STATIC)
 target_sources(common_types PUBLIC FILE_SET CXX_MODULES FILES
-    common_types.ixx
-    typed_address.ixx
-    uint128.ixx
-    types_module.ixx)
+    types/common_types.ixx
+    types/typed_address.ixx
+    types/uint128.ixx
+    types/types_module.ixx)
 
 target_link_libraries(common_types PUBLIC Threads::Threads)
 
 target_link_libraries(common PUBLIC common_types)
 
 # separate zbic to not leak its zstd impl into common
-add_library(zbic_compression STATIC zbic_compression.cpp)
+add_library(zbic_compression STATIC compression/zbic_compression.cpp)
 target_sources(zbic_compression PUBLIC FILE_SET zbic_compression_modules
-    TYPE CXX_MODULES FILES zbic_compression.ixx)
+    TYPE CXX_MODULES FILES compression/zbic_compression.ixx)
 
 target_link_libraries(zbic_compression PUBLIC common_types PRIVATE zbic::zbic)
 target_compile_options(zbic_compression PRIVATE
