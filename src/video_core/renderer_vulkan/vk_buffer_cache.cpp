@@ -518,8 +518,10 @@ bool BufferCacheRuntime::DiffReady() const {
     return buffer_diff_pass && Settings::GetDebugKnobAt(DIFF_KNOB_BIT);
 }
 
-bool BufferCacheRuntime::DiffFits(const Buffer& buffer) const {
-    return buffer.SizeBytes() <= device.GetMaxStorageBufferRange();
+bool BufferCacheRuntime::DiffFits(u64 size) const {
+    // the pass binds a window of the buffer per dispatch; only the output (the range and its flags) is bound whole
+    return size + Common::DivCeil<u64>(size, BufferDiffPass::CHUNK_BYTES) * sizeof(u32) <=
+           device.GetMaxStorageBufferRange();
 }
 
 u64 BufferCacheRuntime::DiffAlignment() const {

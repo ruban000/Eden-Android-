@@ -158,7 +158,7 @@ public:
     /// that changed
     static constexpr u8 DIFF_KNOB_BIT = 11; // 2048; bits 0-10 are the test switches (test_switch.h)
     [[nodiscard]] bool DiffReady() const;
-    [[nodiscard]] bool DiffFits(const Buffer& buffer) const;
+    [[nodiscard]] bool DiffFits(u64 size) const;
     [[nodiscard]] u64 DiffAlignment() const;
     [[nodiscard]] bool DiffValid(Buffer& buffer, u64 offset, u64 size) const;
     void DiffSeed(Buffer& buffer, u64 offset, u64 size);

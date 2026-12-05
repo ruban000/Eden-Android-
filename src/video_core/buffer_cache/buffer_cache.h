@@ -776,7 +776,7 @@ void BufferCache<P>::CommitAsyncFlushesHigh() {
                 auto& [copy, buffer_id] = downloads[i];
                 Buffer& buffer = slot_buffers[buffer_id];
                 const bool eligible = copy.size >= DIFF_MIN_BYTES && copy.src_offset % 4 == 0 &&
-                                      copy.size % 4 == 0 && runtime.DiffFits(buffer);
+                                      copy.size % 4 == 0 && runtime.DiffFits(copy.size);
                 if (eligible) {
                     diff_kinds[i] = runtime.DiffValid(buffer, copy.src_offset, copy.size)
                                         ? DiffKind::Diff

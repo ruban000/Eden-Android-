@@ -515,13 +515,23 @@ void BufferDiffPass::Run(VkBuffer source, VkBuffer shadow, u64 bound_size, u64 o
     static constexpr u32 MAX_GROUPS = 65535;
     for (u32 chunk_base = 0; chunk_base < chunks; chunk_base += MAX_GROUPS) {
         const u32 groups = (std::min)(MAX_GROUPS, chunks - chunk_base);
+        // Bind only this dispatch's window of the source and the shadow (at most 65535 chunks, ~16 MiB): a
+        // whole host buffer can exceed maxStorageBufferRange (128 MiB on Adreno, where MiO binds 650 MiB)
+        const u64 align = device.GetStorageBufferAlignment();
+        const u64 first = offset + u64{chunk_base} * CHUNK_BYTES;
+        const u64 window_start = first / align * align;
+        const u64 window_end =
+            (std::min)(Common::AlignUp(offset + (std::min)(u64{chunk_base + groups} * CHUNK_BYTES, size), 4),
+                       bound_size);
         compute_pass_descriptor_queue.Acquire(scheduler, 3);
-        compute_pass_descriptor_queue.AddBuffer(source, 0, bound_size);
-        compute_pass_descriptor_queue.AddBuffer(shadow, 0, bound_size);
+        compute_pass_descriptor_queue.AddBuffer(source, window_start, window_end - window_start);
+        compute_pass_descriptor_queue.AddBuffer(shadow, window_start, window_end - window_start);
         compute_pass_descriptor_queue.AddBuffer(output, out_offset, out_size);
         const void* const descriptor_data{compute_pass_descriptor_queue.UpdateData()};
+        // the shader reads word (source_word + chunk * 64 + lane); in the window, chunk_base's first word is at
+        // (first - window_start) / 4, so source_word = that - chunk_base * 64 (u32 wrap-around is defined in GLSL)
         const BufferDiffPushConstants uniforms{
-            .source_word = static_cast<u32>(offset / 4),
+            .source_word = static_cast<u32>((first - window_start) / 4 - u64{chunk_base} * 64),
             .size_words = static_cast<u32>(size / 4),
             .chunk_base = chunk_base,
             .flags_word = static_cast<u32>(flags_offset / 4),
