@@ -6,6 +6,7 @@
 
 #include <string_view>
 #include <vector>
+#include <cstring>
 #include <glad/glad.h>
 
 #include "common/logging.h"

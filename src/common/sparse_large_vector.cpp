@@ -5,12 +5,14 @@
 // SPDX-FileCopyrightText: Copyright 2020 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#ifdef _WIN32
 #include <algorithm>
+
+#ifdef _WIN32
 #include <windows.h>
 #include <mutex>
 #else
 #include <sys/mman.h>
+#include <cerrno>
 #endif
 
 #include "common/alignment.h"

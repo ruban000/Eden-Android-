@@ -7,7 +7,9 @@
 #pragma once
 
 #include <numeric>
+#include <cstdint>
 #include <span>
+#include <limits>
 
 #include "common/assert.h"
 #include "common/common_funcs.h"

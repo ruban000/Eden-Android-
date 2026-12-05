@@ -6,6 +6,7 @@
 
 #include <array>
 #include <vector>
+#include <algorithm>
 
 #include "audio_core/renderer/command/data_source/decode.h"
 #include "audio_core/renderer/command/resample/resample.h"

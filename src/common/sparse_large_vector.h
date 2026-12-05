@@ -9,12 +9,13 @@
 
 #include <atomic>
 #include <bit>
-#include <utility>
+#include <cstring>
 #include <vector>
 
 #ifndef _WIN32
 #include <unistd.h>
 #include <sys/mman.h>
+#include <cerrno>
 #endif
 
 #include "common/alignment.h"

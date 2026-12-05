@@ -3,7 +3,9 @@
 
 #include <cstring>
 #include <span>
+#include <algorithm>
 #include <string_view>
+
 #include "common/alignment.h"
 #include "common/assert.h"
 #include "core/file_sys/fsmitm_romfsbuild.h"

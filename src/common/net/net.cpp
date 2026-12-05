@@ -3,6 +3,7 @@
 
 #include <optional>
 #include <utility>
+#include <chrono>
 
 #include <boost/algorithm/string/classification.hpp>
 #include <boost/algorithm/string/replace.hpp>

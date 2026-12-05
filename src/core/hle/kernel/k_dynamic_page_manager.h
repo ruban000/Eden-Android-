@@ -7,6 +7,7 @@
 #pragma once
 
 #include <vector>
+#include <cstring>
 
 #include "common/alignment.h"
 #include "core/hle/kernel/k_page_bitmap.h"

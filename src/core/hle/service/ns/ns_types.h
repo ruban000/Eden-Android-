@@ -6,6 +6,8 @@
 
 #pragma once
 
+#include <cstring>
+
 #include "common/common_funcs.h"
 #include "core/file_sys/romfs_factory.h"
 

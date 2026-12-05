@@ -9,6 +9,7 @@
 #include <optional>
 #include <utility>
 #include <vector>
+#include <cstring>
 
 #include "common/logging.h"
 #include "video_core/vulkan_common/vk_enum_string_helper.h"

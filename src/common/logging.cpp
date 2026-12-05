@@ -14,6 +14,7 @@ module;
 #include <format>
 #include <regex>
 #include <thread>
+#include <span>
 #include <filesystem>
 
 #if defined(__ANDROID__)

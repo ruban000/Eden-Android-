@@ -5,6 +5,8 @@
 
 #include <chrono>
 #include <thread>
+#include <cstring>
+#include <algorithm>
 
 #include "common/assert.h"
 #include "common/logging.h"

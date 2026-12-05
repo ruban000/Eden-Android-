@@ -11,6 +11,7 @@ module;
 #include <cctype>
 #include <codecvt>
 #include <locale>
+#include <vector>
 #include <sstream>
 #include <string_view>
 

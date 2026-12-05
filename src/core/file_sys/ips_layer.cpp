@@ -8,6 +8,7 @@
 #include <utility>
 #include <span>
 #include <cctype>
+#include <format>
 #include "common/container/unordered_map.h"
 
 #include "common/logging.h"

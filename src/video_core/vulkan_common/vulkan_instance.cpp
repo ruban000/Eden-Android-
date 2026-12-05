@@ -9,6 +9,7 @@
 #include <optional>
 #include <span>
 #include <vector>
+#include <cstring>
 
 #include "common/dynamic_library.h"
 #include "common/logging.h"

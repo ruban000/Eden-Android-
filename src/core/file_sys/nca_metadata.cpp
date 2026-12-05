@@ -5,6 +5,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <cstring>
+#include <algorithm>
+
 #include "common/logging.h"
 #include "core/file_sys/nca_metadata.h"
 #include "core/file_sys/vfs/vfs.h"
@@ -85,7 +87,7 @@ bool CNMT::UnionRecords(const CNMT& other) {
 
     bool change = false;
     for (const auto& rec : other.content_records) {
-        const auto iter = std::find_if(content_records.begin(), content_records.end(),
+        const auto iter = std::ranges::find_if(content_records,
                                        [&rec](const ContentRecord& r) {
                                            return r.nca_id == rec.nca_id && r.type == rec.type;
                                        });

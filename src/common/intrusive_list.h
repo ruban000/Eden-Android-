@@ -6,6 +6,8 @@
 
 #pragma once
 
+#include <cstdint>
+
 #include "common/common_funcs.h"
 #include "common/parent_of_member.h"
 

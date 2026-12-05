@@ -53,6 +53,7 @@
 
 #include <mutex>
 #include <random>
+#include <cstring>
 
 #include "common/alignment.h"
 #include "common/assert.h"

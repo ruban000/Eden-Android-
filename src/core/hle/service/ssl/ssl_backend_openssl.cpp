@@ -7,6 +7,7 @@
 #include <mutex>
 #include <filesystem>
 #include <functional>
+#include <cstring>
 
 #include <openssl/bio.h>
 #include <openssl/err.h>

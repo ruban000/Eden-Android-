@@ -8,6 +8,7 @@
 
 #include <mutex>
 #include <type_traits>
+#include <cstring>
 
 #include "common/alignment.h"
 #include "common/common_funcs.h"
