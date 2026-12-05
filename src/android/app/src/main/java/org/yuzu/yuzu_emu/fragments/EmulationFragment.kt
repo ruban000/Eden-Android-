@@ -1019,6 +1019,7 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
 
             if (it == emulationViewModel.totalShaders.value) {
                 binding.loadingText.setText(R.string.loading)
+                binding.loadingTextProgress.visibility = View.GONE
                 binding.loadingProgressIndicator.isIndeterminate = true
             }
         }
@@ -1028,6 +1029,14 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
         emulationViewModel.shaderMessage.collect(viewLifecycleOwner) {
             if (it.isNotEmpty()) {
                 binding.loadingText.text = it
+            }
+        }
+        emulationViewModel.shadersOnGoing.collect(viewLifecycleOwner) {
+            if (it.isNotEmpty()) {
+                binding.loadingTextProgress.text = it
+                binding.loadingTextProgress.visibility = View.VISIBLE
+            } else {
+                binding.loadingTextProgress.visibility = View.GONE
             }
         }
 

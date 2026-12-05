@@ -113,9 +113,23 @@
                             android:ellipsize="marquee"
                             android:marqueeRepeatLimit="marquee_forever"
                             android:requiresFadingEdge="horizontal"
-                            android:singleLine="false"
-                            android:text="@string/loading"
+                            android:singleLine="true"
+                            android:text="@string/building_shaders"
                             android:textAlignment="viewStart" />
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:id="@+id/loading_text_progress"
+                            style="@style/TextAppearance.Material3.LabelSmall"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:ellipsize="marquee"
+                            android:marqueeRepeatLimit="marquee_forever"
+                            android:requiresFadingEdge="horizontal"
+                            android:singleLine="true"
+                            android:text="0 / 0"
+                            android:textAlignment="viewStart"
+                            android:visibility="gone" />
 
                         <com.google.android.material.progressindicator.LinearProgressIndicator
                             android:id="@+id/loading_progress_indicator"

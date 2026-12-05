@@ -33,6 +33,10 @@ class EmulationViewModel : ViewModel() {
     val shaderMessage: StateFlow<String> get() = _shaderMessage
     private val _shaderMessage = MutableStateFlow("")
 
+    val shadersOnGoing: StateFlow<String> get() = _shadersOnGoing
+
+    private val _shadersOnGoing = MutableStateFlow("")
+
     val areShadersBuilt: StateFlow<Boolean> get() = _areShadersBuilt
     private val _areShadersBuilt = MutableStateFlow(false)
 
@@ -66,18 +70,26 @@ class EmulationViewModel : ViewModel() {
         _totalShaders.value = max
     }
 
-    fun setShaderMessage(msg: String, progress: Int, max: Int) {
-        _shaderMessage.value = "$msg\n$progress / $max"
+    fun setShaderMessage(msg: String) {
+        _shaderMessage.value = msg
+    }
+
+    fun setShadersOnGoing(progress: Int, max: Int) {
+        _shadersOnGoing.value = "$progress / $max"
     }
 
     fun updateProgress(msg: String, progress: Int, max: Int) {
-        setShaderMessage(msg, progress, max)
+        setShaderMessage(msg)
+        setShadersOnGoing(progress, max)
         setShaderProgress(progress)
         setTotalShaders(max)
     }
 
     fun setAreShadersBuilt(built: Boolean) {
         _areShadersBuilt.value = built
+        if (built) {
+            _shadersOnGoing.value = ""
+        }
     }
 
     fun setDrawerOpen(value: Boolean) {
