@@ -7,8 +7,11 @@
 #pragma once
 
 #include <limits>
+#include <memory>
 
 #include <boost/container/small_vector.hpp>
+
+#include "common/range_sets.h"
 
 #include "shader_recompiler/backend/spirv/emit_spirv.h"
 #include "video_core/buffer_cache/buffer_cache_base.h"
@@ -73,6 +76,12 @@ public:
     operator VkBuffer() const noexcept {
         return *buffer;
     }
+
+    /// GPU-side readback diff (Debug Knob): a shadow of this buffer holding what guest memory
+    /// holds, and the byte ranges (offsets in this buffer) where that is known to be true
+    /// (a pointer: SlotVector needs a nothrow move, RangeSet's move is not noexcept)
+    vk::Buffer diff_shadow;
+    std::unique_ptr<Common::RangeSet<u64>> diff_valid;
 
 private:
     struct BufferView {
@@ -144,6 +153,21 @@ public:
                     bool can_reorder_upload = false);
 
     void PostCopyBarrier();
+
+    /// GPU-side readback diff (Debug Knob bit DIFF_KNOB_BIT): download only the 256-byte chunks
+    /// that changed
+    static constexpr u8 DIFF_KNOB_BIT = 0;
+    [[nodiscard]] bool DiffReady() const;
+    [[nodiscard]] bool DiffFits(const Buffer& buffer) const;
+    [[nodiscard]] u64 DiffAlignment() const;
+    [[nodiscard]] bool DiffValid(Buffer& buffer, u64 offset, u64 size) const;
+    void DiffSeed(Buffer& buffer, u64 offset, u64 size);
+    void DiffDownload(Buffer& buffer, u64 offset, u64 size, VkBuffer output, u64 out_offset,
+                      u64 out_size, u64 flags_offset);
+    void DiffDrop(Buffer& buffer);
+    [[nodiscard]] bool DiffAny() const noexcept {
+        return diff_any;
+    }
 
     void ClearBuffer(VkBuffer dest_buffer, u32 offset, size_t size, u32 value);
 
@@ -276,6 +300,8 @@ private:
     vk::Buffer null_buffer;
 
     std::unique_ptr<Uint8Pass> uint8_pass;
+    std::unique_ptr<BufferDiffPass> buffer_diff_pass;
+    bool diff_any = false;
     QuadIndexedPass quad_index_pass;
 
     MultiRangeBufferCache multi_range_buffers;

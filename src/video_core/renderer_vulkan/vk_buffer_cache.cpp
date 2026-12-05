@@ -11,6 +11,9 @@
 #include <stdexcept>
 #include <vector>
 
+#include "common/logging.h"
+#include "common/range_sets.inc"
+#include "common/settings.h"
 #include "video_core/buffer_cache/buffer_cache_base.h"
 #include "video_core/renderer_vulkan/vk_buffer_cache.h"
 
@@ -369,6 +372,12 @@ BufferCacheRuntime::BufferCacheRuntime(const Device& device_, MemoryAllocator& m
         uint8_pass = std::make_unique<Uint8Pass>(device, scheduler, descriptor_pool, staging_pool,
                                                  compute_pass_descriptor_queue);
     }
+    buffer_diff_pass = std::make_unique<BufferDiffPass>(device, scheduler, descriptor_pool,
+                                                        compute_pass_descriptor_queue);
+    LOG_INFO(
+        Render_Vulkan,
+        "Debug knob bit {}: GPU-side readback diff (download only changed 256-byte chunks): {}",
+        DIFF_KNOB_BIT, Settings::GetDebugKnobAt(DIFF_KNOB_BIT) ? "ON" : "off");
     quad_array_index_buffer = std::make_shared<QuadArrayIndexBuffer>(device_, memory_allocator_,
                                                                      scheduler_, staging_pool_);
     quad_strip_index_buffer = std::make_shared<QuadStripIndexBuffer>(device_, memory_allocator_,
@@ -503,6 +512,52 @@ void BufferCacheRuntime::PreCopyBarrier() {
         cmdbuf.PipelineBarrier(vk::PIPELINE_STAGE_GRAPHICS_COMPUTE_TRANSFER, VK_PIPELINE_STAGE_TRANSFER_BIT,
                                0, READ_BARRIER);
     });
+}
+
+bool BufferCacheRuntime::DiffReady() const {
+    return buffer_diff_pass && Settings::GetDebugKnobAt(DIFF_KNOB_BIT);
+}
+
+bool BufferCacheRuntime::DiffFits(const Buffer& buffer) const {
+    return buffer.SizeBytes() <= device.GetMaxStorageBufferRange();
+}
+
+u64 BufferCacheRuntime::DiffAlignment() const {
+    return (std::max<u64>)(device.GetStorageBufferAlignment(), BufferDiffPass::CHUNK_BYTES);
+}
+
+bool BufferCacheRuntime::DiffValid(Buffer& buffer, u64 offset, u64 size) const {
+    if (!buffer.diff_shadow || !buffer.diff_valid) {
+        return false;
+    }
+    u64 covered = 0;
+    buffer.diff_valid->ForEachInRange(offset, size,
+                                     [&](u64 start, u64 end) { covered += end - start; });
+    return covered == size;
+}
+
+void BufferCacheRuntime::DiffSeed(Buffer& buffer, u64 offset, u64 size) {
+    if (!buffer.diff_shadow) {
+        buffer.diff_shadow = CreateBuffer(device, memory_allocator, buffer.SizeBytes(), 1);
+        buffer.diff_valid = std::make_unique<Common::RangeSet<u64>>();
+        diff_any = true;
+    }
+    const std::array copies{
+        VideoCommon::BufferCopy{.src_offset = offset, .dst_offset = offset, .size = size}};
+    CopyBuffer(*buffer.diff_shadow, buffer.Handle(), copies, true);
+    buffer.diff_valid->Add(offset, size);
+}
+
+void BufferCacheRuntime::DiffDownload(Buffer& buffer, u64 offset, u64 size, VkBuffer output,
+                                      u64 out_offset, u64 out_size, u64 flags_offset) {
+    buffer_diff_pass->Run(buffer.Handle(), *buffer.diff_shadow, buffer.SizeBytes(), offset, size,
+                          output, out_offset, out_size, flags_offset);
+}
+
+void BufferCacheRuntime::DiffDrop(Buffer& buffer) {
+    if (buffer.diff_valid) {
+        buffer.diff_valid->Clear();
+    }
 }
 
 void BufferCacheRuntime::PostCopyBarrier() {

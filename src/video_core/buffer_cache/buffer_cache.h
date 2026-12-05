@@ -127,6 +127,7 @@ void BufferCache<P>::UnmapGPUMemory(size_t as_id, GPUVAddr gpu_addr, size_t size
 
 template <class P>
 void BufferCache<P>::WriteMemory(DAddr device_addr, u64 size) {
+    DiffDropRange(device_addr, size);
     if (IsRegionGpuModified(device_addr, size)) {
         ClearDownload(device_addr, size);
         gpu_modified_ranges.Subtract(device_addr, size);
@@ -144,6 +145,7 @@ void BufferCache<P>::CachedWriteMemory(DAddr device_addr, u64 size) {
     if (!is_dirty) {
         return;
     }
+    DiffDropRange(device_addr, size);
     DAddr aligned_start = Common::AlignDown(device_addr, DEVICE_PAGESIZE);
     DAddr aligned_end = Common::AlignUp(device_addr + size, DEVICE_PAGESIZE);
     if (!IsRegionGpuModified(aligned_start, aligned_end - aligned_start)) {
@@ -757,11 +759,55 @@ void BufferCache<P>::CommitAsyncFlushesHigh() {
         async_buffers.emplace_back(std::optional<Async_Buffer>{});
         return;
     }
-    auto download_staging = runtime.DownloadStagingBuffer(total_size_bytes, true);
+    // GPU-side readback diff (Debug Knob): large ranges whose shadow matches guest memory are
+    // compared on the GPU and only changed 256-byte chunks reach the staging; a large range without
+    // a valid shadow is copied whole and seeds it
+    enum class DiffKind : u8 { Full, Seed, Diff };
+    boost::container::small_vector<DiffKind, 16> diff_kinds(downloads.size(), DiffKind::Full);
+    boost::container::small_vector<u64, 16> diff_regions(downloads.size(), 0);
+    u64 diff_shift_room = 0;
+    if constexpr (requires { runtime.DiffReady(); }) {
+        if (runtime.DiffReady()) {
+            static constexpr u64 DIFF_MIN_BYTES = 64_KiB;
+            static constexpr u64 CHUNK = 256;
+            const u64 align = runtime.DiffAlignment();
+            total_size_bytes = 0;
+            for (size_t i = 0; i < downloads.size(); ++i) {
+                auto& [copy, buffer_id] = downloads[i];
+                Buffer& buffer = slot_buffers[buffer_id];
+                const bool eligible = copy.size >= DIFF_MIN_BYTES && copy.src_offset % 4 == 0 &&
+                                      copy.size % 4 == 0 && runtime.DiffFits(buffer);
+                if (eligible) {
+                    diff_kinds[i] = runtime.DiffValid(buffer, copy.src_offset, copy.size)
+                                        ? DiffKind::Diff
+                                        : DiffKind::Seed;
+                }
+                total_size_bytes =
+                    Common::AlignUp(total_size_bytes, diff_kinds[i] == DiffKind::Diff ? align : 64);
+                copy.dst_offset = total_size_bytes;
+                if (diff_kinds[i] == DiffKind::Diff) {
+                    diff_regions[i] = copy.size + Common::DivCeil(copy.size, CHUNK) * sizeof(u32);
+                    total_size_bytes += diff_regions[i];
+                } else {
+                    total_size_bytes += copy.size;
+                }
+            }
+            diff_shift_room = align;
+        }
+    }
+    auto download_staging = runtime.DownloadStagingBuffer(total_size_bytes + diff_shift_room, true);
+    // the pool's staging offset may not meet the storage-buffer alignment the diff output needs
+    const u64 diff_shift =
+        diff_shift_room
+            ? Common::AlignUp(download_staging.offset, diff_shift_room) - download_staging.offset
+            : 0;
     boost::container::small_vector<BufferCopy, 4> normalized_copies;
+    boost::container::small_vector<u64, 4> diff_flags;
     runtime.PreCopyBarrier();
+    size_t download_index = 0;
     for (auto& [copy, buffer_id] : downloads) {
-        copy.dst_offset += download_staging.offset;
+        const size_t index = download_index++;
+        copy.dst_offset += download_staging.offset + diff_shift;
         const std::array copies{copy};
         BufferCopy second_copy{copy};
         Buffer& buffer = slot_buffers[buffer_id];
@@ -769,10 +815,26 @@ void BufferCache<P>::CommitAsyncFlushesHigh() {
         const DAddr orig_device_addr = static_cast<DAddr>(second_copy.src_offset);
         async_downloads.Add(orig_device_addr, copy.size);
         buffer.MarkUsage(copy.src_offset, copy.size);
-        runtime.CopyBuffer(download_staging.buffer, buffer, copies, false);
+        u64 flags_at = 0;
+        if constexpr (requires { runtime.DiffReady(); }) {
+            if (diff_kinds[index] == DiffKind::Diff) {
+                flags_at = copy.size;
+                runtime.DiffDownload(buffer, copy.src_offset, copy.size, download_staging.buffer,
+                                     copy.dst_offset, diff_regions[index], flags_at);
+            } else {
+                runtime.CopyBuffer(download_staging.buffer, buffer, copies, false);
+                if (diff_kinds[index] == DiffKind::Seed) {
+                    runtime.DiffSeed(buffer, copy.src_offset, copy.size);
+                }
+            }
+        } else {
+            runtime.CopyBuffer(download_staging.buffer, buffer, copies, false);
+        }
         normalized_copies.push_back(second_copy);
+        diff_flags.push_back(flags_at);
     }
     runtime.PostCopyBarrier();
+    pending_diff_flags.emplace_back(std::move(diff_flags));
     pending_downloads.emplace_back(std::move(normalized_copies));
     async_buffers.emplace_back(download_staging);
 }
@@ -797,23 +859,45 @@ void BufferCache<P>::PopAsyncBuffers() {
         return;
     }
     auto& downloads = pending_downloads.front();
+    auto& diff_flags = pending_diff_flags.front();
     auto& async_buffer = async_buffers.front();
     u8* base = async_buffer->mapped_span.data();
     const size_t base_offset = async_buffer->offset;
-    for (const auto& copy : downloads) {
+    for (size_t index = 0; index < downloads.size(); ++index) {
+        const auto& copy = downloads[index];
         const DAddr device_addr = static_cast<DAddr>(copy.src_offset);
         const u64 dst_offset = copy.dst_offset - base_offset;
         const u8* read_mapped_memory = base + dst_offset;
-        async_downloads.ForEachInRange(device_addr, copy.size, [&](DAddr start, DAddr end, s32) {
-            if (UploadStats::Enabled()) {  // [test] MiO
-                std::vector<u8> old(end - start);
-                device_memory.ReadBlockUnsafe(start, old.data(), old.size());
-                UploadStats::Stats::Get().RecordReadback(
-                    old, std::span<const u8>(&read_mapped_memory[start - device_addr], end - start));
-            }
-            device_memory.WriteBlockUnsafe(start, &read_mapped_memory[start - device_addr],
-                                           end - start);
-        });
+        if (diff_flags[index] != 0) { // GPU-side diff: only the chunks it flagged as changed
+            static constexpr u64 CHUNK = 256;
+            u32 flags_word;
+            const u8* const flags = read_mapped_memory + diff_flags[index];
+            async_downloads.ForEachInRange(
+                device_addr, copy.size, [&](DAddr start, DAddr end, s32) {
+                    DAddr at = start;
+                    while (at < end) {
+                        const u64 chunk = (at - device_addr) / CHUNK;
+                        const DAddr chunk_end = (std::min)(device_addr + (chunk + 1) * CHUNK, end);
+                        std::memcpy(&flags_word, flags + chunk * sizeof(u32), sizeof(u32));
+                        if (flags_word != 0) {
+                            device_memory.WriteBlockUnsafe(
+                                at, &read_mapped_memory[at - device_addr], chunk_end - at);
+                        }
+                        at = chunk_end;
+                    }
+                });
+        } else {
+            async_downloads.ForEachInRange(device_addr, copy.size, [&](DAddr start, DAddr end, s32) {
+                if (UploadStats::Enabled()) {  // [test] MiO
+                    std::vector<u8> old(end - start);
+                    device_memory.ReadBlockUnsafe(start, old.data(), old.size());
+                    UploadStats::Stats::Get().RecordReadback(
+                        old, std::span<const u8>(&read_mapped_memory[start - device_addr], end - start));
+                }
+                device_memory.WriteBlockUnsafe(start, &read_mapped_memory[start - device_addr],
+                                               end - start);
+            });
+        }
         async_downloads.Subtract(device_addr, copy.size, [&](DAddr start, DAddr end) {
             gpu_modified_ranges.Subtract(start, end - start);
             // Newer writes without a queued download are not represented by async_downloads.
@@ -831,6 +915,7 @@ void BufferCache<P>::PopAsyncBuffers() {
     async_buffers_death_ring.emplace_back(*async_buffer);
     async_buffers.pop_front();
     pending_downloads.pop_front();
+    pending_diff_flags.pop_front();
 }
 
 template <class P>
@@ -2149,12 +2234,26 @@ void BufferCache<P>::InlineMemoryImplementation(DAddr dest_address, size_t copy_
 }
 
 template <class P>
+void BufferCache<P>::DiffDropRange(DAddr device_addr, u64 size) {
+    if constexpr (requires(Buffer& buffer) { runtime.DiffDrop(buffer); }) {
+        if (!runtime.DiffAny()) {
+            return;
+        }
+        ForEachBufferInRange(device_addr, size,
+                             [&](BufferId, Buffer& buffer) { runtime.DiffDrop(buffer); });
+    }
+}
+
+template <class P>
 void BufferCache<P>::DownloadBufferMemory(Buffer& buffer) {
     DownloadBufferMemory(buffer, buffer.CpuAddr(), buffer.SizeBytes());
 }
 
 template <class P>
 void BufferCache<P>::DownloadBufferMemory(Buffer& buffer, DAddr device_addr, u64 size) {
+    if constexpr (requires { runtime.DiffDrop(buffer); }) {
+        runtime.DiffDrop(buffer); // guest memory gets the buffer's bytes here, not through the diff
+    }
     const bool lazy = LazyReadbackOn() && !lazy_pages.empty();
     const auto lazy_start = lazy ? std::chrono::steady_clock::now() : std::chrono::steady_clock::time_point{};
     SCOPE_EXIT {

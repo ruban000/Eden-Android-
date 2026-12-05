@@ -1,0 +1,56 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+#version 460 core
+
+// GPU-side readback diff (Debug Knob): compares a GPU-written buffer range with its shadow copy (the bytes guest
+// memory already holds) in 256-byte chunks. A changed chunk is written to the download staging at its offset in the
+// range and into the shadow; every chunk writes a flag word after the data, so the CPU copies only changed chunks.
+
+layout(local_size_x = 64) in;
+
+layout(std430, set = 0, binding = 0) readonly buffer Source {
+    uint source[];
+};
+
+layout(std430, set = 0, binding = 1) buffer Shadow {
+    uint shadow[];
+};
+
+layout(std430, set = 0, binding = 2) writeonly buffer Output {
+    uint outputs[];
+};
+
+layout(push_constant) uniform PushConstants {
+    uint source_word;  // range start in the source and shadow, in words
+    uint size_words;   // range size in words
+    uint chunk_base;   // first chunk of this dispatch
+    uint flags_word;   // where the flags start in the output, in words
+};
+
+shared uint changed;
+
+void main() {
+    const uint chunk = chunk_base + gl_WorkGroupID.x;
+    const uint word = chunk * 64u + gl_LocalInvocationID.x;
+    if (gl_LocalInvocationID.x == 0u) {
+        changed = 0u;
+    }
+    barrier();
+    const bool inside = word < size_words;
+    uint value = 0u;
+    if (inside) {
+        value = source[source_word + word];
+        if (value != shadow[source_word + word]) {
+            atomicOr(changed, 1u);
+        }
+    }
+    barrier();
+    if (changed != 0u && inside) {
+        outputs[word] = value;
+        shadow[source_word + word] = value;
+    }
+    if (gl_LocalInvocationID.x == 0u) {
+        outputs[flags_word + chunk] = changed;
+    }
+}

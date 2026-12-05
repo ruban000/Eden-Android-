@@ -23,6 +23,7 @@
 #include "video_core/host_shaders/resolve_conditional_render_comp_spv.h"
 #include "video_core/host_shaders/resolve_draw_indirect_count_comp_spv.h"
 #include "video_core/host_shaders/vulkan_block_linear_unswizzle_2d_buffer_comp_spv.h"
+#include "video_core/host_shaders/vulkan_buffer_diff_comp_spv.h"
 #include "video_core/host_shaders/vulkan_quad_indexed_comp_spv.h"
 #include "video_core/host_shaders/vulkan_uint8_comp_spv.h"
 #include "video_core/renderer_vulkan/vk_compute_pass.h"
@@ -30,6 +31,7 @@
 #include "video_core/renderer_vulkan/vk_scheduler.h"
 #include "video_core/renderer_vulkan/vk_staging_buffer_pool.h"
 #include "video_core/renderer_vulkan/vk_update_descriptor.h"
+#include "video_core/surface.h"
 #include "video_core/texture_cache/accelerated_swizzle.h"
 #include "video_core/texture_cache/types.h"
 #include "video_core/texture_cache/util.h"
@@ -486,6 +488,77 @@ void DrawIndirectCountPass::Run(VkBuffer count, u32 count_offset, VkBuffer recor
                                VK_PIPELINE_STAGE_DRAW_INDIRECT_BIT | VK_PIPELINE_STAGE_TRANSFER_BIT,
                                0, after);
     });
+}
+
+struct BufferDiffPushConstants {
+    u32 source_word;
+    u32 size_words;
+    u32 chunk_base;
+    u32 flags_word;
+};
+
+BufferDiffPass::BufferDiffPass(const Device& device_, Scheduler& scheduler_,
+                               DescriptorPool& descriptor_pool_,
+                               ComputePassDescriptorQueue& compute_pass_descriptor_queue_)
+    : ComputePass(device_, scheduler_, descriptor_pool_, QUERIES_SCAN_DESCRIPTOR_SET_BINDINGS,
+                  QUERIES_SCAN_DESCRIPTOR_UPDATE_TEMPLATE, QUERIES_SCAN_BANK_INFO,
+                  COMPUTE_PUSH_CONSTANT_RANGE<sizeof(BufferDiffPushConstants)>,
+                  VULKAN_BUFFER_DIFF_COMP_SPV),
+      scheduler{scheduler_}, compute_pass_descriptor_queue{compute_pass_descriptor_queue_} {}
+
+BufferDiffPass::~BufferDiffPass() = default;
+
+void BufferDiffPass::Run(VkBuffer source, VkBuffer shadow, u64 bound_size, u64 offset, u64 size,
+                         VkBuffer output, u64 out_offset, u64 out_size, u64 flags_offset) {
+    const u32 chunks = static_cast<u32>(Common::DivCeil<u64>(size, CHUNK_BYTES));
+    // maxComputeWorkGroupCount[0] is at least 65535: larger ranges take several dispatches
+    static constexpr u32 MAX_GROUPS = 65535;
+    for (u32 chunk_base = 0; chunk_base < chunks; chunk_base += MAX_GROUPS) {
+        const u32 groups = (std::min)(MAX_GROUPS, chunks - chunk_base);
+        compute_pass_descriptor_queue.Acquire(scheduler, 3);
+        compute_pass_descriptor_queue.AddBuffer(source, 0, bound_size);
+        compute_pass_descriptor_queue.AddBuffer(shadow, 0, bound_size);
+        compute_pass_descriptor_queue.AddBuffer(output, out_offset, out_size);
+        const void* const descriptor_data{compute_pass_descriptor_queue.UpdateData()};
+        const BufferDiffPushConstants uniforms{
+            .source_word = static_cast<u32>(offset / 4),
+            .size_words = static_cast<u32>(size / 4),
+            .chunk_base = chunk_base,
+            .flags_word = static_cast<u32>(flags_offset / 4),
+        };
+        scheduler.RequestOutsideRenderPassOperationContext();
+        scheduler.Record([this, descriptor_data, uniforms, groups](vk::CommandBuffer cmdbuf) {
+            // earlier draws, dispatches and copies (the shadow seed too) finish before the compare
+            static constexpr VkMemoryBarrier READ_BARRIER{
+                .sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER,
+                .pNext = nullptr,
+                .srcAccessMask = VK_ACCESS_SHADER_WRITE_BIT | VK_ACCESS_TRANSFER_WRITE_BIT |
+                                 VK_ACCESS_MEMORY_WRITE_BIT,
+                .dstAccessMask = VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_SHADER_WRITE_BIT,
+            };
+            // the staging is read by the host after the fence; the shadow by the next compare or a
+            // copy
+            static constexpr VkMemoryBarrier WRITE_BARRIER{
+                .sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER,
+                .pNext = nullptr,
+                .srcAccessMask = VK_ACCESS_SHADER_WRITE_BIT,
+                .dstAccessMask = VK_ACCESS_HOST_READ_BIT | VK_ACCESS_TRANSFER_READ_BIT |
+                                 VK_ACCESS_SHADER_READ_BIT | VK_ACCESS_SHADER_WRITE_BIT,
+            };
+            const VkDescriptorSet set = descriptor_allocator.Commit();
+            device.GetLogical().UpdateDescriptorSet(set, *descriptor_template, descriptor_data);
+            cmdbuf.PipelineBarrier(VK_PIPELINE_STAGE_ALL_COMMANDS_BIT,
+                                   VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT, 0, READ_BARRIER);
+            cmdbuf.BindPipeline(VK_PIPELINE_BIND_POINT_COMPUTE, *pipeline);
+            cmdbuf.BindDescriptorSets(VK_PIPELINE_BIND_POINT_COMPUTE, *layout, 0, set, {});
+            cmdbuf.PushConstants(*layout, VK_SHADER_STAGE_COMPUTE_BIT, uniforms);
+            cmdbuf.Dispatch(groups, 1, 1);
+            cmdbuf.PipelineBarrier(VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+                                   VK_PIPELINE_STAGE_HOST_BIT | VK_PIPELINE_STAGE_TRANSFER_BIT |
+                                       VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+                                   0, WRITE_BARRIER);
+        });
+    }
 }
 
 QueriesPrefixScanPass::QueriesPrefixScanPass(

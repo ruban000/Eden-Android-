@@ -75,6 +75,29 @@ private:
     ComputePassDescriptorQueue& compute_pass_descriptor_queue;
 };
 
+/// GPU-side readback diff (Debug Knob): compares a GPU-written range with its shadow copy in
+/// 256-byte chunks and writes only the changed chunks (plus one flag word per chunk) to the
+/// download staging, updating the shadow.
+class BufferDiffPass final : public ComputePass {
+public:
+    static constexpr u32 CHUNK_BYTES = 256;
+
+    explicit BufferDiffPass(const Device& device_, Scheduler& scheduler_,
+                            DescriptorPool& descriptor_pool_,
+                            ComputePassDescriptorQueue& compute_pass_descriptor_queue_);
+    ~BufferDiffPass();
+
+    /// source and shadow are bound whole (bound_size bytes); the range is [offset, offset + size),
+    /// both 4-aligned. The output is bound at out_offset (storage-aligned): data at the same
+    /// offsets as in the range, then the flags at flags_offset (bytes from out_offset).
+    void Run(VkBuffer source, VkBuffer shadow, u64 bound_size, u64 offset, u64 size,
+             VkBuffer output, u64 out_offset, u64 out_size, u64 flags_offset);
+
+private:
+    Scheduler& scheduler;
+    ComputePassDescriptorQueue& compute_pass_descriptor_queue;
+};
+
 class QuadIndexedPass final : public ComputePass {
 public:
     explicit QuadIndexedPass(const Device& device_, Scheduler& scheduler_,

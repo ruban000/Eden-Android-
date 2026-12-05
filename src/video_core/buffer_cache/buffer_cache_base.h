@@ -549,6 +549,10 @@ private:
 
     void DownloadBufferMemory(Buffer& buffer_id, DAddr device_addr, u64 size);
 
+    /// GPU-side readback diff: guest memory changed outside the diff, so the shadows of these
+    /// buffers are stale
+    void DiffDropRange(DAddr device_addr, u64 size);
+
     void DeleteBuffer(BufferId buffer_id, bool do_not_mark = false);
 
     [[nodiscard]] Binding StorageBufferBinding(GPUVAddr ssbo_addr, u32 cbuf_index,
@@ -631,6 +635,9 @@ private:
     Common::OverlapRangeSet<DAddr> async_downloads;
     std::deque<std::optional<Async_Buffer>> async_buffers;
     std::deque<boost::container::small_vector<BufferCopy, 4>> pending_downloads;
+    /// GPU-side readback diff: per pending download, where its chunk flags start in the copy (0: a
+    /// full copy)
+    std::deque<boost::container::small_vector<u64, 4>> pending_diff_flags;
     std::optional<Async_Buffer> current_buffer;
 
     std::deque<Async_Buffer> async_buffers_death_ring;
