@@ -132,12 +132,6 @@ void HLE_DrawIndexedIndirect::Execute(VideoCore::Host& system, Engines::Maxwell3
     }
 
     const u32 estimate = u32(maxwell3d.EstimateIndexBufferSize());
-    if (estimate == 0) {
-        // Without enabled vertex streams there is no vertex count to estimate the index buffer
-        // size from (vertex pulling, e.g. the water in Civilization VII). Read the real arguments.
-        Fallback(system, maxwell3d, parameters);
-        return;
-    }
     const u32 element_base = parameters[4];
     const u32 base_instance = parameters[5];
     maxwell3d.regs.vertex_id_base = element_base;
@@ -218,11 +212,6 @@ void HLE_MultiDrawIndexedIndirectCount::Execute(VideoCore::Host& system, Engines
         const u32 stride = indirect_words * sizeof(u32);
         const std::size_t draw_count = end_indirect - start_indirect;
         const u32 estimate = u32(maxwell3d.EstimateIndexBufferSize());
-        if (estimate == 0) {
-            // See HLE_DrawIndexedIndirect::Execute
-            Fallback(system, maxwell3d, parameters);
-            return;
-        }
         maxwell3d.dirty.flags[VideoCommon::Dirty::IndexBuffer] = true;
         auto& params = maxwell3d.draw_manager.indirect_state;
         params.is_byte_count = false;
