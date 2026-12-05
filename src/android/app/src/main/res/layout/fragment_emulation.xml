@@ -114,7 +114,7 @@
                             android:marqueeRepeatLimit="marquee_forever"
                             android:requiresFadingEdge="horizontal"
                             android:singleLine="true"
-                            android:text="@string/building_shaders"
+                            android:text="@string/loading"
                             android:textAlignment="viewStart" />
 
                         <com.google.android.material.textview.MaterialTextView
