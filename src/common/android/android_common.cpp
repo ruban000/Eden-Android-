@@ -12,7 +12,8 @@
 #include <jni.h>
 
 #include "common/android/id_cache.h"
-#include "common/string_util.h"
+
+import common;
 
 namespace Common::Android {
 

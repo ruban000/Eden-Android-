@@ -19,8 +19,7 @@ endif()
 
 include(GenerateSCMRev)
 
-add_library(
-    common STATIC
+add_library(common STATIC
     address_space.cpp
     address_space.h
     algorithm.h
@@ -65,7 +64,6 @@ add_library(
     heap_tracker.cpp
     heap_tracker.h
     hex_util.cpp
-    hex_util.h
     host_memory.cpp
     host_memory.h
     input.h
@@ -110,10 +108,7 @@ add_library(
     steady_clock.cpp
     steady_clock.h
     stream.cpp
-    stream.h
     string_util.cpp
-    string_util.h
-    swap.h
     adpf.cpp
     adpf.h
     time_zone.cpp
@@ -179,6 +174,13 @@ target_sources(common PUBLIC FILE_SET common_modules
     # common.uuid
     uuid/uuid.ixx
 
+    # common.logging
+    logging.ixx
+
+    hex_util.ixx
+    stream.ixx
+    string_util.ixx
+    swap.ixx
     time_zone.ixx
     tiny_mt.ixx
     tree.ixx

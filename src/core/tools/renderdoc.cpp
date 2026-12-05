@@ -16,6 +16,8 @@
 #include <dlfcn.h>
 #endif
 
+import common.types;
+
 namespace Tools {
 
 RenderdocAPI::RenderdocAPI() {

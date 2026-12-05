@@ -8,7 +8,6 @@
 
 #include <openssl/evp.h>
 
-#include "common/hex_util.h"
 #include "common/settings.h"
 #include "core/file_sys/common_funcs.h"
 #include "core/file_sys/control_metadata.h"

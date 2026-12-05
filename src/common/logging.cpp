@@ -4,6 +4,8 @@
 // SPDX-FileCopyrightText: 2014 Citra Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+module;
+
 #include <atomic>
 #include <chrono>
 #include <climits>
@@ -28,11 +30,15 @@
 
 #include "common/literals.h"
 
-#include "common/logging.h"
 #include "common/settings.h"
-#include "common/string_util.h"
+
+#define LOGGING_IMPL
+#include "common/logging.h"
+
+module common.logging;
 
 import common.fs;
+import common;
 
 namespace Common::Log {
 

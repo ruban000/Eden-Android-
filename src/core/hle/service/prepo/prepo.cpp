@@ -4,8 +4,8 @@
 // SPDX-FileCopyrightText: Copyright 2018 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include "common/hex_util.h"
 #include "common/logging.h"
+
 #include <cstring>
 
 #include "core/core.h"

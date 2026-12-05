@@ -14,8 +14,8 @@
 #include <QStandardItemModel>
 #include <QTreeView>
 #include <QVBoxLayout>
-#include "common/string_util.h"
 #include "core/constants.h"
+
 #include "core/core.h"
 #include "core/hle/service/acc/profile_manager.h"
 #include "yuzu/applets/qt_profile_select.h"
@@ -24,6 +24,7 @@
 
 import common.uuid;
 import common.fs;
+import common;
 
 namespace {
 QString FormatUserEntryText(const QString& username, Common::UUID uuid) {

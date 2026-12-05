@@ -6,6 +6,10 @@ export module common;
 export import :concepts;
 export import :memory_detect;
 
+export import :hex;
+export import :stream;
+export import :string;
+export import :swap;
 export import :time_zone;
 export import :tiny_mt;
 export import :tree;

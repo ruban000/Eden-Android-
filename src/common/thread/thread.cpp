@@ -12,6 +12,7 @@ module;
 #include <string>
 #include <thread>
 #include <mutex>
+#include <cstring>
 
 #include "common/adpf.h"
 #include "common/error.h"
@@ -24,7 +25,6 @@ module;
 #include <kernel/OS.h>
 #elif defined(_WIN32)
 #include <windows.h>
-#include "common/string_util.h"
 #include "common/windows/timer_resolution.h"
 #else
 #if defined(__FreeBSD__)
@@ -71,6 +71,8 @@ module;
 #endif
 
 module common.thread;
+
+import common;
 
 import :thread;
 

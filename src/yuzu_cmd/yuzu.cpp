@@ -22,7 +22,6 @@
 #include "common/logging.h"
 #include "common/scm_rev.h"
 #include "common/settings.h"
-#include "common/string_util.h"
 #include "core/core.h"
 #include "core/core_timing.h"
 #include "core/cpu_manager.h"
@@ -52,6 +51,8 @@
 #include <shellapi.h>
 #include "common/windows/timer_resolution.h"
 #endif
+
+import common;
 
 #ifdef _WIN32
 extern "C" {

@@ -33,6 +33,8 @@
 
 #include <xbyak/xbyak.h>
 
+import common.types;
+
 namespace Common::X64 {
 
 constexpr size_t RegToIndex(const Xbyak::Reg& reg) {

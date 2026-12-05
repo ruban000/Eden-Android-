@@ -17,7 +17,6 @@
 #include "common/logging.h"
 #include "common/settings.h"
 #include "common/random.h"
-#include "common/swap.h"
 #include "core/core.h"
 #include "core/file_sys/control_metadata.h"
 #include "core/file_sys/romfs_factory.h"
@@ -35,6 +34,7 @@
 #endif
 
 import common.types;
+import common;
 
 namespace Loader {
 

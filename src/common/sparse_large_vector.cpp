@@ -17,6 +17,8 @@
 #include "common/assert.h"
 #include "common/sparse_large_vector.h"
 
+import common.types;
+
 namespace Common {
 
 #ifdef _WIN32

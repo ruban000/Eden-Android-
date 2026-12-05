@@ -17,7 +17,6 @@
 #include <utility>
 
 #include "common/cityhash.h"
-#include "common/swap.h"
 
 // #include "config.h"
 #ifdef __GNUC__
@@ -26,6 +25,8 @@
 #ifdef COMMON_BIG_ENDIAN
 #define WORDS_BIGENDIAN 1
 #endif
+
+import common;
 
 using namespace std;
 

@@ -154,10 +154,11 @@ static FileSys::VirtualFile VfsDirectoryCreateFileWrapper(const FileSys::Virtual
 
 // Common //
 import common.fs;
+import common;
+
 #include "common/logging.h"
 #include "common/scm_rev.h"
 #include "common/scope_exit.h"
-#include "common/string_util.h"
 
 #ifdef ARCHITECTURE_x86_64
 #include "common/cpu_features.h"
@@ -223,7 +224,6 @@ import common.fs;
 #include <QImage>
 #include <QPainter>
 #include <QSettings>
-#include "common/hex_util.h"
 #include "common/overlay_panels.h"
 #include "common/param_package.h"
 #include "qt_common/gamemode.h"

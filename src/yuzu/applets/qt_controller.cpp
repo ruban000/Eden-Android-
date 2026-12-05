@@ -10,7 +10,7 @@
 #include "common/assert.h"
 #include "common/settings.h"
 #include "common/settings_enums.h"
-#include "common/string_util.h"
+
 #include "core/core.h"
 #include "core/hle/service/sm/sm.h"
 #include "hid_core/frontend/emulated_controller.h"
@@ -27,6 +27,8 @@
 #include "yuzu/configuration/input_profiles.h"
 #include "yuzu/main_window.h"
 #include "yuzu/util/controller_navigation.h"
+
+import common;
 
 namespace {
 

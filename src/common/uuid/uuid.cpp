@@ -10,9 +10,10 @@ module;
 #include <optional>
 #include <span>
 #include <format>
+#include <cstring>
 
-#include "common/assert.h"
 #include "common/random.h"
+#include "common/assert.h"
 
 module common.uuid;
 

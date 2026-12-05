@@ -13,7 +13,7 @@
 #include <climits>
 #include <format>
 
-#include "common/swap.h"
+import common;
 
 /*
  * Abstract bitfield class

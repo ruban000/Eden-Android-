@@ -5,7 +5,7 @@
 // SPDX-FileCopyrightText: 2014 Citra Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <array>
 #include <cstddef>
@@ -13,11 +13,14 @@
 #include <string>
 #include <vector>
 #include <format>
+
 #include "common/assert.h"
+
+export module common:hex;
 
 import common.types;
 
-namespace Common {
+export namespace Common {
 
 [[nodiscard]] constexpr u8 ToHexNibble(char c) {
     if (c >= 65 && c <= 70) {

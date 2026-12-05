@@ -6,11 +6,11 @@
 
 #include <cstring>
 #include "common/logging.h"
-#include "common/swap.h"
 #include "core/file_sys/nca_metadata.h"
 #include "core/file_sys/vfs/vfs.h"
 
 import common.types;
+import common;
 
 namespace FileSys {
 

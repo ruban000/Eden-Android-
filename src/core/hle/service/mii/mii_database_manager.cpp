@@ -6,7 +6,6 @@
 
 #include "common/assert.h"
 #include "common/logging.h"
-#include "common/string_util.h"
 
 #include "core/hle/service/mii/mii_database_manager.h"
 #include "core/hle/service/mii/mii_result.h"
@@ -16,6 +15,7 @@
 
 import common.uuid;
 import common.fs;
+import common;
 
 namespace Service::Mii {
 const char* DbFileName = "MiiDatabase.dat";

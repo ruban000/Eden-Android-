@@ -7,8 +7,6 @@
 #include <memory>
 
 #include "common/assert.h"
-#include "common/string_util.h"
-#include "common/swap.h"
 #include "core/file_sys/fsmitm_romfsbuild.h"
 #include "core/file_sys/romfs.h"
 #include "core/file_sys/vfs/vfs.h"
@@ -18,6 +16,7 @@
 #include "core/file_sys/vfs/vfs_vector.h"
 
 import common.types;
+import common;
 
 namespace FileSys {
 namespace {

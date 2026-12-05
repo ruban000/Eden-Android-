@@ -21,12 +21,12 @@
 #include <shlobj.h>
 #include <windows.h>
 #include "common/scope_exit.h"
-#include "common/string_util.h"
 #else
 #include <fstream>
 #endif
 
 import common.fs;
+import common;
 
 namespace QtCommon::Game {
 

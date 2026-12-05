@@ -18,7 +18,8 @@
 #pragma warning(pop)
 #endif
 
-#include "common/swap.h"
+import common;
+import common.types;
 
 namespace InputCommon::CemuhookUDP {
 

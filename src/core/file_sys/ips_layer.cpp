@@ -10,11 +10,11 @@
 #include <cctype>
 #include "common/container/unordered_map.h"
 
-#include "common/hex_util.h"
 #include "common/logging.h"
-#include "common/swap.h"
 #include "core/file_sys/ips_layer.h"
 #include "core/file_sys/vfs/vfs_vector.h"
+
+import common;
 
 namespace FileSys {
 

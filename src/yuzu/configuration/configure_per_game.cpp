@@ -48,12 +48,13 @@
 #include "yuzu/util/util.h"
 
 #include <cstddef>
-#include "common/hex_util.h"
+
 #include "core/file_sys/content_archive.h"
 #include "core/file_sys/registered_cache.h"
 #include "core/loader/nso.h"
 
 import common.fs;
+import common;
 
 namespace {
 /// The build id of the game's main module as it runs (the update applied), "" when it has

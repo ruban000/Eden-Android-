@@ -13,12 +13,12 @@
 #include <format>
 
 #include "common/settings.h"
-#include "common/string_util.h"
 #include "core/file_sys/savedata_factory.h"
 #include "core/hle/service/acc/profile_manager.h"
 
 import common.uuid;
 import common.fs;
+import common;
 
 namespace Service::Account {
 

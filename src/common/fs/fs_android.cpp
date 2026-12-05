@@ -10,9 +10,10 @@ module;
 #include "common/android/id_cache.h"
 
 #include "common/assert.h"
-#include "common/string_util.h"
 
 module common.fs;
+
+import common;
 
 import :android;
 

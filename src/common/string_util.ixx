@@ -5,7 +5,7 @@
 // SPDX-FileCopyrightText: 2014 Citra Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <algorithm>
 #include <cstddef>
@@ -13,9 +13,11 @@
 #include <string>
 #include <vector>
 
+export module common:string;
+
 import common.types;
 
-namespace Common {
+export namespace Common {
 
 /// Make a string lowercase
 [[nodiscard]] std::string ToLower(const std::string_view sv);

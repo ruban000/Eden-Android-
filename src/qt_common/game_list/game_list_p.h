@@ -20,12 +20,13 @@
 #include <QString>
 
 #include "common/logging.h"
-#include "common/string_util.h"
+
 #include "core/play_time_manager.h"
 #include "qt_common/config/uisettings.h"
 #include "qt_common/qt_common.h"
 
 import common.types;
+import common;
 
 enum class GameListItemType {
     Game = QStandardItem::UserType + 1,

@@ -15,6 +15,8 @@
 #include "common/assert.h"
 #include "common/scratch_buffer.h"
 
+import common.types;
+
 namespace Core::Memory {
 
 enum GuestMemoryFlags : u32 {

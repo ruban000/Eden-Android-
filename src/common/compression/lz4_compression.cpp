@@ -8,6 +8,7 @@ module;
 
 #include <algorithm>
 #include <span>
+#include <vector>
 
 #include <lz4hc.h>
 

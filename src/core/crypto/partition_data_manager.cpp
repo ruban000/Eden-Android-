@@ -6,10 +6,9 @@
 
 #include <array>
 #include <cstring>
+
 #include "common/common_funcs.h"
-#include "common/hex_util.h"
-#include "common/string_util.h"
-#include "common/swap.h"
+
 #include "core/crypto/key_manager.h"
 #include "core/crypto/partition_data_manager.h"
 #include "core/crypto/xts_encryption_layer.h"
@@ -19,6 +18,7 @@
 #include "core/loader/loader.h"
 
 import common.types;
+import common;
 
 using Common::AsArray;
 

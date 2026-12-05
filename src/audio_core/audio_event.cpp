@@ -6,7 +6,9 @@
 
 #include "audio_core/audio_event.h"
 #include "common/assert.h"
+
 #include <ranges>
+#include <algorithm>
 
 namespace AudioCore {
 

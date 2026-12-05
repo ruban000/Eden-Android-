@@ -4,7 +4,6 @@
 // SPDX-FileCopyrightText: Copyright 2022 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include "common/string_util.h"
 #include "core/hle/service/nfc/common/device.h"
 #include "input_common/drivers/virtual_amiibo.h"
 #include "input_common/main.h"

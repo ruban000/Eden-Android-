@@ -5,9 +5,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <ranges>
+#include <algorithm>
 
 #include "audio_core/renderer/voice/voice_context.h"
-#include <ranges>
 
 namespace AudioCore::Renderer {
 

@@ -11,9 +11,8 @@ module;
 #include <iostream>
 #include <sstream>
 #include <filesystem>
+#include <cstring>
 
-#include "common/assert.h"
-#include "common/logging.h"
 #include "common/container/unordered_map.h"
 
 #ifdef _WIN32
@@ -52,6 +51,9 @@ module;
 #define MAX_PATH 1024
 #endif
 #endif
+
+#include "common/assert.h"
+#include "common/logging.h"
 
 module common.fs;
 

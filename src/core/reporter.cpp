@@ -13,7 +13,6 @@
 #include <vector>
 #include <filesystem>
 
-#include "common/hex_util.h"
 #include "common/scm_rev.h"
 #include "common/settings.h"
 #include "core/core.h"
@@ -25,6 +24,7 @@
 
 import jacinth;
 import common.fs;
+import common;
 
 struct YuzuVersionData {
     std::string scm_rev;

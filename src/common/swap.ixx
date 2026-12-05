@@ -8,14 +8,18 @@
 // Official git repository and contact information can be found at
 // https://github.com/hrydgard/ppsspp and http://www.ppsspp.org/.
 
-#pragma once
+module;
 
-#include <cstdlib>
 #include <cstring>
 #include <type_traits>
 #include <bit>
+#include <format>
+
+export module common:swap;
 
 import common.types;
+
+export {
 
 namespace Common {
 
@@ -663,3 +667,16 @@ using enum_be = std::enable_if_t<std::is_enum_v<T>, typename AddEndian<T, BETag>
 
 using float_be = AddEndian<float, BETag>::type;
 using double_be = AddEndian<double, BETag>::type;
+
+template <typename T, typename U>
+struct std::formatter<SwapStructT<T, U>> {
+    constexpr auto parse(format_parse_context& ctx) {
+        return ctx.begin();
+    }
+    template <typename FormatContext>
+    auto format(const SwapStructT<T, U>& reg, FormatContext& ctx) const {
+        return std::format_to(ctx.out(), "{}", T(reg));
+    }
+};
+
+}

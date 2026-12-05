@@ -8,11 +8,11 @@
 
 #include <array>
 #include <vector>
-#include "common/swap.h"
 #include "core/crypto/key_manager.h"
 #include "core/file_sys/vfs/vfs.h"
 
 import common.types;
+import common;
 
 namespace Loader {
 enum class ResultStatus : u16;

@@ -10,7 +10,6 @@
 #include <span>
 
 #include "common/random.h"
-#include "common/swap.h"
 #include "core/hle/service/mii/mii_types.h"
 
 import common;

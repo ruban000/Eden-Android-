@@ -20,6 +20,8 @@
 #include "common/alignment.h"
 #include "common/assert.h"
 
+import common.types;
+
 namespace Common {
 
 #ifdef _WIN32

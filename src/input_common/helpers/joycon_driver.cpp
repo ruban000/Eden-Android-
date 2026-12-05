@@ -7,7 +7,7 @@
 #include "common/input.h"
 #include "common/logging.h"
 #include "common/scope_exit.h"
-#include "common/swap.h"
+
 #include "input_common/helpers/joycon_driver.h"
 #include "input_common/helpers/joycon_protocol/calibration.h"
 #include "input_common/helpers/joycon_protocol/generic_functions.h"
@@ -18,6 +18,7 @@
 #include "input_common/helpers/joycon_protocol/rumble.h"
 
 import common.thread;
+import common;
 
 namespace InputCommon::Joycon {
 JoyconDriver::JoyconDriver(std::size_t port_) : port{port_} {

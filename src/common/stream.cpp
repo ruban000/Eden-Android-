@@ -4,8 +4,13 @@
 // SPDX-FileCopyrightText: Copyright 2020 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+module;
+
 #include <stdexcept>
-#include "common/stream.h"
+
+module common;
+
+import :stream;
 
 import common.types;
 

@@ -9,6 +9,7 @@ module;
 #include <thread>
 #include <mutex>
 #include <functional>
+#include <memory>
 
 #include "common/assert.h"
 

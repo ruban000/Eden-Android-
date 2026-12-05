@@ -13,6 +13,8 @@
 #include <catch2/catch_test_macros.hpp>
 #include "common/bit_field.h"
 
+import common.types;
+
 TEST_CASE("BitField", "[common]") {
     enum class TestEnum : u32 {
         A = 0b10111101,

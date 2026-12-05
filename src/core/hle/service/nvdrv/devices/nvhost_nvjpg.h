@@ -7,10 +7,10 @@
 #pragma once
 
 #include <vector>
-#include "common/swap.h"
 #include "core/hle/service/nvdrv/devices/nvdevice.h"
 
 import common.types;
+import common;
 
 namespace Service::Nvidia::Devices {
 

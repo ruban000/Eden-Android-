@@ -11,7 +11,8 @@
 
 #include "common/logging.h"
 #include "common/param_package.h"
-#include "common/string_util.h"
+
+import common;
 
 namespace Common {
 

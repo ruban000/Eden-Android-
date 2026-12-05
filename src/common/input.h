@@ -17,6 +17,7 @@
 
 import common;
 import common.uuid;
+import common.types;
 
 namespace Common::Input {
 

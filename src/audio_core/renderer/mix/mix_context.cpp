@@ -8,7 +8,11 @@
 
 #include "audio_core/renderer/mix/mix_context.h"
 #include "audio_core/renderer/splitter/splitter_context.h"
+
 #include <ranges>
+#include <algorithm>
+
+import common.types;
 
 namespace AudioCore::Renderer {
 

@@ -12,7 +12,7 @@
 #include <algorithm>
 
 #include "common/logging.h"
-#include "common/string_util.h"
+
 #include "core/core.h"
 #include "core/file_sys/card_image.h"
 #include "core/file_sys/common_funcs.h"

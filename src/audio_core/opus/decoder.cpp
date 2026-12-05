@@ -10,7 +10,8 @@
 #include "audio_core/opus/parameters.h"
 #include "common/alignment.h"
 #include "common/scope_exit.h"
-#include "common/swap.h"
+
+import common;
 
 namespace AudioCore::OpusDecoder {
 using namespace Service::Audio;

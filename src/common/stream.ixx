@@ -4,13 +4,15 @@
 // SPDX-FileCopyrightText: Copyright 2020 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <vector>
 
+export module common:stream;
+
 import common.types;
 
-namespace Common {
+export namespace Common {
 
 enum class SeekOrigin {
     SetOrigin,
