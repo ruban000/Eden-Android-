@@ -5,6 +5,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <string>
+#include <cstdlib>
 
 #include "common/dynamic_library.h"
 #include "common/logging.h"

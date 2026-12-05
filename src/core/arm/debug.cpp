@@ -4,6 +4,8 @@
 // SPDX-FileCopyrightText: Copyright 2023 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <format>
+
 #include "common/demangle.h"
 #include "core/arm/debug.h"
 #include "core/arm/symbols.h"

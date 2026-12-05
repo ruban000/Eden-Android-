@@ -202,6 +202,15 @@ target_sources(common_types PUBLIC FILE_SET CXX_MODULES FILES
 
 target_link_libraries(common_types PUBLIC Threads::Threads)
 
+# broken libc++ header abi tags
+include(CheckCXXSymbolExists)
+
+check_cxx_symbol_exists(_LIBCPP_VERSION "version" HAS_LIBCXX)
+
+if(HAS_LIBCXX)
+    target_compile_definitions(common_types PUBLIC _LIBCPP_NO_ABI_TAG)
+endif()
+
 target_link_libraries(common PUBLIC common_types)
 
 # separate zbic to not leak its zstd impl into common
@@ -221,6 +230,7 @@ target_link_libraries(common INTERFACE zbic_compression)
 if (CXX_GCC)
     target_precompile_headers(common PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/pch.h)
     ModulePCH(common)
+
     # GCC LTO drops the vtable for BasicSetting when emitted from this partition.
     set_property(SOURCE settings/settings_common.ixx APPEND PROPERTY COMPILE_OPTIONS -fno-lto)
 endif()
@@ -291,7 +301,8 @@ endif()
 if(CXX_CLANG AND NOT MSVC)
     target_compile_options(common PUBLIC
         $<$<COMPILE_LANGUAGE:C,CXX>:-fsized-deallocation>
-        $<$<COMPILE_LANGUAGE:C,CXX>:-Wunreachable-code-aggressive>)
+        $<$<COMPILE_LANGUAGE:C,CXX>:-Wunreachable-code-aggressive>
+        $<$<COMPILE_LANGUAGE:C,CXX>:-Wno-c2y-extensions>)
 
     target_compile_options(zbic_compression PUBLIC
         $<$<COMPILE_LANGUAGE:C,CXX>:-fsized-deallocation>)

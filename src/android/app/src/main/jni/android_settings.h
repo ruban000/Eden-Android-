@@ -6,12 +6,14 @@
 
 #pragma once
 
+#include <string>
+#include <vector>
+#include <utility>
 
 import common.types;
 import common.settings;
 
 namespace AndroidSettings {
-
     struct GameDir {
         std::string path;
         bool deep_scan = false;

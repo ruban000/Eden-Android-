@@ -6,6 +6,8 @@
 
 #pragma once
 
+#include <algorithm>
+
 #include "common/common_funcs.h"
 #include "common/parent_of_member.h"
 

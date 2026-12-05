@@ -5,6 +5,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <array>
+#include <algorithm>
+#include <charconv>
 
 #include "common/alignment.h"
 #include "core/hle/kernel/k_memory_layout.h"
