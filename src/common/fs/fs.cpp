@@ -12,6 +12,8 @@ module;
 
 module common.fs;
 
+import common.types;
+
 import :file;
 import :fs;
 import :path_util;

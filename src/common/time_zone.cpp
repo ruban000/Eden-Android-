@@ -18,6 +18,7 @@ module;
 
 module common;
 
+import common.types;
 import :time_zone;
 
 namespace Common::TimeZone {

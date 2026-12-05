@@ -4,6 +4,9 @@
 // SPDX-FileCopyrightText: Copyright 2021 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <format>
+#include <cstdint>
+
 #include "common/div_ceil.h"
 
 #include "video_core/fsr.h"

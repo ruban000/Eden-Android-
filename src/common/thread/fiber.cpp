@@ -17,6 +17,8 @@ module;
 
 module common.thread;
 
+import common.types;
+
 import :fiber;
 
 namespace Common {

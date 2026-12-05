@@ -30,6 +30,7 @@ module;
 
 import common;
 import common.fs;
+import common.types;
 
 module common.settings;
 

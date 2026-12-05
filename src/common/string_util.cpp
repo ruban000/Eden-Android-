@@ -25,6 +25,8 @@ module common;
 import common.fs;
 #endif
 
+import common.types;
+
 import :string;
 
 namespace Common {

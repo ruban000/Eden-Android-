@@ -18,6 +18,8 @@ module common.compression;
 
 import :lz4;
 
+import common.types;
+
 namespace Common::Compression {
 
 std::vector<u8> CompressDataLZ4(const u8* source, std::size_t source_size) {
