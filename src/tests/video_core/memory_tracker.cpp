@@ -3,7 +3,6 @@
 
 #include <memory>
 #include <stdexcept>
-#include "common/container/unordered_map.h"
 #include <tuple>
 #include <vector>
 #include <optional>
@@ -16,6 +15,7 @@
 #include "video_core/host1x/gpu_device_memory_manager.h"
 
 import common.types;
+import common.container;
 
 namespace {
 using Range = std::pair<u64, u64>;

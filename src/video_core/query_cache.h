@@ -15,7 +15,6 @@
 #include <memory>
 #include <mutex>
 #include <optional>
-#include "common/container/unordered_map.h"
 #include <vector>
 
 #include "common/assert.h"
@@ -25,6 +24,8 @@
 #include "video_core/host1x/gpu_device_memory_manager.h"
 #include "video_core/memory_manager.h"
 #include "video_core/rasterizer_interface.h"
+
+import common.container;
 
 namespace VideoCore {
 enum class QueryType {

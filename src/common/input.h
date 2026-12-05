@@ -9,7 +9,6 @@
 #include <functional>
 #include <memory>
 #include <string>
-#include "common/container/unordered_map.h"
 #include <utility>
 #include <vector>
 #include "common/logging.h"
@@ -18,6 +17,7 @@
 import common;
 import common.uuid;
 import common.types;
+import common.container;
 
 namespace Common::Input {
 

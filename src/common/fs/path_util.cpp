@@ -13,7 +13,6 @@ module;
 #include <filesystem>
 #include <cstring>
 
-#include "common/container/unordered_map.h"
 
 #ifdef _WIN32
 #include <shlobj.h> // Used in GetExeDirectory()
@@ -56,6 +55,8 @@ module;
 #include "common/logging.h"
 
 module common.fs;
+
+import common.container;
 
 import :fs;
 import :paths;

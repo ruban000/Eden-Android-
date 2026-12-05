@@ -12,7 +12,6 @@
 #include <memory>
 #include <mutex>
 #include <optional>
-#include "common/container/unordered_map.h"
 #include <assert.h>
 
 #include "common/bit_field.h"
@@ -20,6 +19,7 @@
 #include "common/nvnflinger/nvdata.h"
 
 import common.types;
+import common.container;
 
 namespace Tegra {
 

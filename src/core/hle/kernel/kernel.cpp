@@ -12,8 +12,6 @@
 #include <functional>
 #include <memory>
 #include <thread>
-#include "common/container/unordered_map.h"
-#include "common/container/unordered_set.h"
 #include <utility>
 
 #include "common/assert.h"
@@ -50,6 +48,7 @@
 #include "core/memory.h"
 
 import common.thread;
+import common.container;
 
 namespace Kernel {
 

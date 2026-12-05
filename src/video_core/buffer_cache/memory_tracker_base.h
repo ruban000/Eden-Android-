@@ -11,13 +11,13 @@
 #include <deque>
 #include <limits>
 #include <type_traits>
-#include "common/container/unordered_set.h"
 #include <utility>
 
 #include "common/alignment.h"
 #include "video_core/buffer_cache/word_manager.h"
 
 import common.types;
+import common.container;
 
 namespace VideoCommon {
 

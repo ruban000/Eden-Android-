@@ -7,7 +7,6 @@
 #pragma once
 
 #include <memory>
-#include "common/container/unordered_map.h"
 #include <vector>
 
 #include "common/common_funcs.h"
@@ -16,6 +15,7 @@
 
 import common.types;
 import common;
+import common.container;
 
 namespace Service::Nvidia::NvCore {
 class Container;

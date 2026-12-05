@@ -10,7 +10,6 @@
 #include <limits>
 #include <optional>
 #include <bit>
-#include "common/container/unordered_map.h"
 #include <boost/container/small_vector.hpp>
 
 #include "common/alignment.h"
@@ -27,6 +26,7 @@
 #include "video_core/textures/decoders.h"
 
 import common.settings;
+import common.container;
 
 namespace VideoCommon {
 

@@ -18,7 +18,6 @@
 
 #include "common/assert.h"
 #include "common/scope_exit.h"
-#include "common/container_hash.h"
 #include "video_core/engines/maxwell_3d.h"
 #include "video_core/engines/maxwell_3d.h"
 #include "video_core/dirty_flags.h"
@@ -33,6 +32,7 @@
 
 import common.fs;
 import common.settings;
+import common.container;
 
 namespace Tegra {
 

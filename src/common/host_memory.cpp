@@ -7,7 +7,7 @@
 #ifdef _WIN32
 
 #include <iterator>
-#include "common/container/unordered_map.h"
+import common.container;
 #include <boost/icl/separate_interval_set.hpp>
 #include <windows.h>
 #include "common/dynamic_library.h"

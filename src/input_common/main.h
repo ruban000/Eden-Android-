@@ -12,10 +12,10 @@
 #include <string>
 #include <utility>
 #include <vector>
-#include "common/container/unordered_map.h"
 
 import common.settings;
 import common.types;
+import common.container;
 
 namespace Common {
 class ParamPackage;

@@ -11,10 +11,9 @@
 #include <fstream>
 #include <optional>
 #include <thread>
-#include "common/container/unordered_map.h"
-#include "common/container/unordered_set.h"
 #include <utility>
 #include <vector>
+#include <cstring>
 
 #include <format>
 
@@ -34,6 +33,7 @@
 
 import common.fs;
 import common.settings;
+import common.container;
 
 namespace Vulkan {
 using namespace Common::Literals;

@@ -16,7 +16,6 @@
 #include <span>
 #include <vector>
 
-#include "common/container/unordered_map.h"
 #include <boost/container/static_vector.hpp>
 #include <boost/container/small_vector.hpp>
 
@@ -39,6 +38,7 @@
 #include "video_core/texture_cache/types.h"
 
 import common.types;
+import common.container;
 
 namespace VideoCommon {
 

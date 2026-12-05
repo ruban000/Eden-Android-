@@ -13,7 +13,6 @@
 #include <memory>
 #include <mutex>
 #include <optional>
-#include "common/container/unordered_set.h"
 #include <vector>
 
 #include "common/address_space.h"
@@ -24,6 +23,7 @@
 
 import common.types;
 import common;
+import common.container;
 
 namespace Tegra {
 class MemoryManager;

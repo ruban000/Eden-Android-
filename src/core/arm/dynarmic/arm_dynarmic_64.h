@@ -8,7 +8,6 @@
 
 #include <atomic>
 #include <memory>
-#include "common/container/unordered_map.h"
 
 #include <dynarmic/interface/A64/a64.h>
 #include <dynarmic/interface/code_page.h>
@@ -18,6 +17,7 @@
 #include "dynarmic/interface/A64/config.h"
 
 import common.types;
+import common.container;
 
 namespace Core::Memory {
 class Memory;

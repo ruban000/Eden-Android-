@@ -9,7 +9,6 @@
 #include <vector>
 
 #include "dynarmic/backend/loongarch64/lagoon_cpp.h"
-#include "common/container/unordered_map.h"
 
 #include "common/assert.h"
 #include "dynarmic/mcl/is_instance_of_template.hpp"
@@ -20,6 +19,7 @@
 #include "dynarmic/ir/value.h"
 
 import common.types;
+import common.container;
 
 namespace Dynarmic::Backend::LoongArch64 {
 

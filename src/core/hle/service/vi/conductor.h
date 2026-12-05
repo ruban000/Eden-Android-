@@ -7,13 +7,13 @@
 #pragma once
 
 #include <memory>
-#include "common/container/unordered_map.h"
 
 
 #include "core/hle/service/vi/vsync_manager.h"
 
 import common.thread;
 import common.types;
+import common.container;
 
 namespace Core {
 class System;

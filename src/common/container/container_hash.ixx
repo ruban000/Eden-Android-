@@ -5,7 +5,7 @@
 // SPDX-FileCopyrightText: 2016 Austin Appleby
 // SPDX-License-Identifier: BSL-1.0
 
-#pragma once
+module;
 
 #include <array>
 #include <climits>
@@ -16,6 +16,8 @@
 #include <type_traits>
 #include <utility>
 #include <vector>
+
+export module common.container:hash;
 
 namespace Common {
 
@@ -71,6 +73,8 @@ struct HashCombineImpl<64> {
 
 } // namespace detail
 
+export {
+
 template <typename T>
     requires std::is_unsigned_v<T>
 inline void HashCombine(std::size_t& seed, const T& v) {
@@ -104,9 +108,11 @@ std::size_t HashValue(const std::vector<T, Allocator>& v) {
     return HashRange(v.cbegin(), v.cend());
 }
 
+}
+
 } // namespace Common
 
-namespace std {
+export namespace std {
 
 template <typename... Args>
 struct hash<std::tuple<Args...>> {

@@ -1,6 +1,8 @@
 // SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+module;
+
 #include <optional>
 #include <utility>
 #include <chrono>
@@ -10,8 +12,6 @@
 #include <boost/algorithm/string/split.hpp>
 
 #include "common/scm_rev.h"
-#include "net.h"
-
 #include "common/logging.h"
 
 #ifdef YUZU_BUNDLED_OPENSSL
@@ -25,6 +25,8 @@ import common.fs;
 
 import jacinth;
 import hydrocarbon;
+
+module common.net;
 
 namespace Common::Net {
 

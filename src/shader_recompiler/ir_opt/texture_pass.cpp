@@ -7,7 +7,6 @@
 #include <algorithm>
 #include <bit>
 #include <optional>
-#include "common/container/unordered_map.h"
 #include <tuple>
 #include <limits>
 #include <boost/container/small_vector.hpp>
@@ -21,6 +20,7 @@
 #include "shader_recompiler/shader_info.h"
 
 import common.settings;
+import common.container;
 
 namespace Shader::Optimization {
 namespace {

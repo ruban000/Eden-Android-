@@ -12,7 +12,6 @@
 
 #include <discord_rpc.h>
 
-#include "common/net/net.h"
 #include "core/core.h"
 #include "core/loader/loader.h"
 
@@ -23,6 +22,7 @@
 #endif
 
 import common.types;
+import common.net;
 import common;
 
 namespace DiscordRPC {

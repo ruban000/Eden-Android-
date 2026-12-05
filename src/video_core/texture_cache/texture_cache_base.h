@@ -24,8 +24,6 @@
 #include "common/literals.h"
 #include "common/lru_cache.h"
 
-#include "common/container/unordered_map.h"
-#include "common/container/unordered_set.h"
 
 #include "common/scratch_buffer.h"
 #include "common/slot_vector.h"
@@ -45,6 +43,7 @@
 
 import common.thread;
 import common.types;
+import common.container;
 
 namespace Tegra {
 namespace Control {

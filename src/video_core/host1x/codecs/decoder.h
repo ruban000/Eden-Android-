@@ -11,13 +11,13 @@
 #include <optional>
 #include <string_view>
 #include <tuple>
-#include "common/container/unordered_map.h"
 #include <queue>
 
 #include "video_core/host1x/ffmpeg.h"
 #include "video_core/host1x/nvdec_common.h"
 
 import common.types;
+import common.container;
 
 namespace Tegra {
 

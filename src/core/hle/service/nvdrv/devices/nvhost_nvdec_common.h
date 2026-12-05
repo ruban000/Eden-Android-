@@ -7,7 +7,6 @@
 #pragma once
 
 #include <deque>
-#include "common/container/unordered_map.h"
 #include <vector>
 
 #include "core/hle/service/nvdrv/core/syncpoint_manager.h"
@@ -15,6 +14,7 @@
 
 import common.types;
 import common;
+import common.container;
 
 namespace Service::Nvidia {
 

@@ -8,7 +8,8 @@
 
 #include <initializer_list>
 #include <string>
-#include "common/container/unordered_map.h"
+
+import common.container;
 
 namespace Common {
 

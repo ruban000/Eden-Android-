@@ -14,7 +14,6 @@
 #include <optional>
 #include <span>
 #include <type_traits>
-#include "common/container/unordered_map.h"
 #include <vector>
 
 #include "shader_recompiler/environment.h"
@@ -22,6 +21,7 @@
 
 import common;
 import common.types;
+import common.container;
 
 namespace Tegra {
 class Memorymanager;

@@ -18,7 +18,6 @@
 #include <random>
 #include <span>
 #include <thread>
-#include "common/container/unordered_map.h"
 
 #include "common/logging.h"
 #include "common/socket_types.h"
@@ -26,6 +25,8 @@
 #include "core/hle/service/ldn/ldn_results.h"
 #include "core/hle/service/ldn/ldn_types.h"
 #include "network/network.h"
+
+import common.container;
 
 namespace Service::LDN {
 

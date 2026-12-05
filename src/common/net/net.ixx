@@ -1,13 +1,15 @@
 // SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#pragma once
+module;
 
 #include <optional>
 #include <string>
 #include <vector>
 
-namespace Common::Net {
+export module common.net;
+
+export namespace Common::Net {
 
 struct Asset {
     std::string name;

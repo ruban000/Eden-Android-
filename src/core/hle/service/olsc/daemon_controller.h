@@ -6,7 +6,6 @@
 
 #pragma once
 
-#include "common/container/unordered_map.h"
 
 #include "core/hle/service/cmif_types.h"
 #include "core/hle/service/olsc/stopper_object.h"
@@ -14,6 +13,7 @@
 
 import common;
 import common.uuid;
+import common.container;
 
 namespace Service::OLSC {
 

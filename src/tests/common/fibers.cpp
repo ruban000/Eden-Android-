@@ -15,10 +15,10 @@
 
 #include <catch2/catch_test_macros.hpp>
 
-#include "common/container/unordered_map.h"
 
 import common.thread;
 import common.types;
+import common.container;
 
 namespace Common {
 

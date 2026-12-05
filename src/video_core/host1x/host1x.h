@@ -6,7 +6,6 @@
 
 #pragma once
 
-#include "common/container/unordered_map.h"
 #include <unordered_map>
 #include <variant>
 
@@ -23,6 +22,7 @@
 #include "video_core/memory_manager.h"
 
 import common.types;
+import common.container;
 
 namespace FFmpeg {
 class Frame;

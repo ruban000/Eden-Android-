@@ -10,13 +10,13 @@
 
 #include <cstddef>
 #include <tuple>
-#include "common/container/unordered_set.h"
 
 #include "dynarmic/mcl/bit.hpp"
 #include "dynarmic/backend/exception_handler.h"
 #include "dynarmic/ir/location_descriptor.h"
 
 import common.types;
+import common.container;
 
 namespace Dynarmic::Backend::Arm64 {
 

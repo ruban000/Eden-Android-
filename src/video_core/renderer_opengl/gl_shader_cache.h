@@ -7,7 +7,6 @@
 #pragma once
 
 #include <filesystem>
-#include "common/container/unordered_map.h"
 
 #include "shader_recompiler/host_translate_info.h"
 #include "shader_recompiler/profile.h"
@@ -18,6 +17,7 @@
 
 import common.thread;
 import common.types;
+import common.container;
 
 namespace Tegra {
 class MemoryManager;

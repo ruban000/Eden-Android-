@@ -15,6 +15,9 @@
 #include <set>
 #include <sstream>
 #include <string>
+#include <cstring>
+#include <cmath>
+
 #include "common/controller_console_state.h"
 #include "common/logging.h"
 #include "common/math_util.h"

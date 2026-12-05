@@ -33,7 +33,6 @@ add_library(common STATIC
     cityhash.cpp
     cityhash.h
     common_funcs.h
-    container_hash.h
     demangle.cpp
     demangle.h
     device_power_state.cpp
@@ -118,9 +117,8 @@ add_library(common STATIC
     vector_math.cpp
     cpu_features.cpp
     cpu_features.h
-    net/net.h net/net.cpp
 
-    container/unordered_map.h container/unordered_set.h
+    net/net.cpp
 
     thread/fiber.cpp
     thread/thread.cpp
@@ -180,6 +178,15 @@ target_sources(common PUBLIC FILE_SET common_modules
     settings/settings_input.ixx
     settings/settings_setting.ixx
     settings/settings_module.ixx
+
+    # common.net
+    net/net.ixx
+
+    # common.container
+    container/container_module.ixx
+    container/container_hash.ixx
+    container/unordered_map.ixx
+    container/unordered_set.ixx
 
     hex_util.ixx
     stream.ixx

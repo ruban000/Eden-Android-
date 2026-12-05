@@ -6,6 +6,7 @@
 
 #include <format>
 #include <libusb.h>
+#include <cmath>
 
 #include "common/logging.h"
 #include "common/param_package.h"

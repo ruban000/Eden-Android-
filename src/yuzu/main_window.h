@@ -44,7 +44,7 @@
 #ifdef ENABLE_UPDATE_CHECKER
 #include <QFuture>
 #include <QFutureWatcher>
-#include "common/net/net.h"
+import common.net;
 #endif
 
 import common.uuid;

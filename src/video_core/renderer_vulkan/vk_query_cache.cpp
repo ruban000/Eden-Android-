@@ -10,7 +10,6 @@
 #include <memory>
 #include <span>
 #include <type_traits>
-#include "common/container/unordered_map.h"
 #include <utility>
 #include <vector>
 #include "video_core/renderer_vulkan/vk_texture_cache.h"
@@ -31,6 +30,7 @@
 #include "video_core/vulkan_common/vulkan_wrapper.h"
 
 import common.types;
+import common.container;
 
 namespace Vulkan {
 

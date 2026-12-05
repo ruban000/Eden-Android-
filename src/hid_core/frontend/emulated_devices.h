@@ -10,7 +10,6 @@
 #include <functional>
 #include <memory>
 #include <mutex>
-#include "common/container/unordered_map.h"
 #include <vector>
 
 #include "common/input.h"
@@ -19,6 +18,7 @@
 
 import common.types;
 import common.settings;
+import common.container;
 
 namespace Core::HID {
 using KeyboardDevices = std::array<std::unique_ptr<Common::Input::InputDevice>,

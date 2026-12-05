@@ -7,7 +7,6 @@
 #include <array>
 #include <cmath>
 #include <span>
-#include "common/container/unordered_map.h"
 #include <bit>
 #include <numeric>
 #include "common/assert.h"
@@ -20,6 +19,8 @@
 #else
 #define FORCE_INLINE inline __attribute__((always_inline))
 #endif
+
+import common.container;
 
 namespace Tegra::Engines::Blitter {
 

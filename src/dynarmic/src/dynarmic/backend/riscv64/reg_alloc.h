@@ -18,7 +18,6 @@
 #include <biscuit/registers.hpp>
 #include "common/assert.h"
 #include "dynarmic/mcl/is_instance_of_template.hpp"
-#include "common/container/unordered_map.h"
 
 #include "dynarmic/backend/riscv64/stack_layout.h"
 #include "dynarmic/ir/cond.h"
@@ -26,6 +25,7 @@
 #include "dynarmic/ir/value.h"
 
 import common.types;
+import common.container;
 
 namespace Dynarmic::Backend::RV64 {
 

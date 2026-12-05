@@ -10,7 +10,6 @@
 #include <memory>
 #include <mutex>
 #include <span>
-#include "common/container/unordered_map.h"
 #include <utility>
 #include <vector>
 
@@ -21,6 +20,7 @@
 #include "video_core/shader_environment.h"
 
 import common.types;
+import common.container;
 
 namespace Tegra {
 class MemoryManager;

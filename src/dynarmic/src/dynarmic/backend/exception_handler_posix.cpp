@@ -17,7 +17,6 @@
 #include <optional>
 #include <shared_mutex>
 
-#include "common/container/unordered_map.h"
 #include <format>
 #include <print>
 #include <sys/mman.h>
@@ -40,6 +39,7 @@
 #endif
 
 import common.types;
+import common.container;
 
 namespace Dynarmic::Backend {
 

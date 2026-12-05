@@ -14,6 +14,7 @@
 #include <memory>
 #include <span>
 #include <vector>
+#include <cstring>
 
 #include "input_common/helpers/joycon_protocol/joycon_types.h"
 

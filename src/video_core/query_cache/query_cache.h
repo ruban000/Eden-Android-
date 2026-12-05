@@ -10,7 +10,6 @@
 #include <deque>
 #include <memory>
 #include <mutex>
-#include "common/container/unordered_map.h"
 #include <utility>
 
 #include "common/assert.h"
@@ -28,6 +27,7 @@
 
 import common.types;
 import common.settings;
+import common.container;
 
 namespace VideoCommon {
 

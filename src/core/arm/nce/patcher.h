@@ -4,7 +4,6 @@
 #pragma once
 
 #include <span>
-#include "common/container/unordered_map.h"
 #include <vector>
 #include <oaknut/code_block.hpp>
 #include <oaknut/oaknut.hpp>
@@ -16,6 +15,7 @@
 import common;
 import common.types;
 import common.settings;
+import common.container;
 
 using ModuleID = std::array<u8, 32>;  // NSO build ID
 struct PatchCacheKey {

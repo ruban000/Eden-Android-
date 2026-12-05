@@ -12,7 +12,6 @@
 #include <memory>
 #include <span>
 #include <string>
-#include "common/container/unordered_map.h"
 
 #include "core/hle/service/kernel_helpers.h"
 #include "core/hle/service/nvdrv/core/container.h"
@@ -20,6 +19,7 @@
 #include "core/hle/service/service.h"
 
 import common.types;
+import common.container;
 
 namespace Core {
 class System;

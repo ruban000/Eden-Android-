@@ -6,9 +6,9 @@
 
 #include <catch2/catch_test_macros.hpp>
 
-#include "common/container_hash.h"
 
 import common.types;
+import common.container;
 
 TEST_CASE("ContainerHash", "[common]") {
     constexpr std::array<u8, 32> U8Values{

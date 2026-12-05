@@ -15,7 +15,6 @@
 #include <type_traits>
 #include <vector>
 
-#include "common/container/unordered_map.h"
 
 #include "shader_recompiler/frontend/ir/basic_block.h"
 #include "shader_recompiler/frontend/ir/value.h"
@@ -35,6 +34,7 @@
 
 import common.thread;
 import common.types;
+import common.container;
 
 namespace Shader::IR {
 struct Program;
