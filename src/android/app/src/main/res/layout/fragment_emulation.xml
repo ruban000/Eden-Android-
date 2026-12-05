@@ -113,7 +113,7 @@
                             android:ellipsize="marquee"
                             android:marqueeRepeatLimit="marquee_forever"
                             android:requiresFadingEdge="horizontal"
-                            android:singleLine="true"
+                            android:singleLine="false"
                             android:text="@string/loading"
                             android:textAlignment="viewStart" />
 

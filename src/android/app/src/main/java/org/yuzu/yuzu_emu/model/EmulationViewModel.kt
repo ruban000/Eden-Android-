@@ -67,7 +67,7 @@ class EmulationViewModel : ViewModel() {
     }
 
     fun setShaderMessage(msg: String, progress: Int, max: Int) {
-        _shaderMessage.value = "$msg ($progress/$max)"
+        _shaderMessage.value = "$msg\n$progress / $max"
     }
 
     fun updateProgress(msg: String, progress: Int, max: Int) {
