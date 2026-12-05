@@ -35,7 +35,6 @@ add_library(
     cityhash.cpp
     cityhash.h
     common_funcs.h
-    concepts.h
     container_hash.h
     demangle.cpp
     demangle.h
@@ -50,21 +49,20 @@ add_library(
     fiber.cpp
     fixed_point.h
     free_region_manager.h
+
     frontend/emu_window.cpp
     frontend/emu_window.h
     frontend/framebuffer_layout.cpp
     frontend/framebuffer_layout.h
     frontend/graphics_context.h
+
     fs/file.cpp
-    fs/file.h
     fs/fs.cpp
-    fs/fs.h
-    fs/fs_paths.h
-    fs/fs_types.h
     fs/fs_util.cpp
-    fs/fs_util.h
     fs/path_util.cpp
-    fs/path_util.h
+    fs/ryujinx_compat.cpp
+    fs/symlink.cpp
+
     hash.h
     heap_tracker.cpp
     heap_tracker.h
@@ -137,8 +135,6 @@ add_library(
     uuid.cpp
     vector_math.cpp
     zstd_compression.cpp
-    fs/ryujinx_compat.h fs/ryujinx_compat.cpp
-    fs/symlink.h fs/symlink.cpp
     cpu_features.cpp
     cpu_features.h
     net/net.h net/net.cpp
@@ -149,7 +145,19 @@ target_sources(common PUBLIC FILE_SET common_modules
     TYPE CXX_MODULES FILES
     module.ixx
 
+    concepts.ixx
     memory_detect.ixx
+
+    # common.fs
+    fs/file.ixx
+    fs/fs.ixx
+    fs/fs_module.ixx
+    fs/fs_paths.ixx
+    fs/fs_types.ixx
+    fs/fs_util.ixx
+    fs/path_util.ixx
+    fs/ryujinx_compat.ixx
+    fs/symlink.ixx
 
     # common.compression
     zstd_compression.ixx
@@ -214,14 +222,15 @@ if(NOT WIN32)
 endif()
 
 if(ANDROID)
-    target_sources(
-        common
-        PUBLIC fs/fs_android.cpp
-        fs/fs_android.h
+    target_sources(common PUBLIC
+        fs/fs_android.cpp
         android/android_common.cpp
         android/android_common.h
         android/id_cache.cpp
         android/id_cache.h)
+
+    target_sources(common PUBLIC FILE_SET common_modules
+        TYPE CXX_MODULES FILES fs/fs_android.ixx)
 endif()
 
 if(ARCHITECTURE_x86_64)

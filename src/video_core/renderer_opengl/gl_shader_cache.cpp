@@ -13,8 +13,6 @@
 
 #include "common/alignment.h"
 #include "common/assert.h"
-#include "common/fs/fs.h"
-#include "common/fs/path_util.h"
 #include "common/logging.h"
 #include "common/settings.h"
 #include "shader_recompiler/backend/glasm/emit_glasm.h"
@@ -37,6 +35,7 @@
 #include "video_core/shader_notify.h"
 
 import common.thread;
+import common.fs;
 
 namespace OpenGL {
 namespace {

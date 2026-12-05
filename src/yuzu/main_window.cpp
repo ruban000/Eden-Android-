@@ -12,7 +12,6 @@
 
 #include <boost/algorithm/string/split.hpp>
 #include "common/controller_console_state.h"
-#include "common/fs/path_util.h"
 #include "common/settings.h"
 #include "common/settings_enums.h"
 #include "frontend_common/settings_generator.h"
@@ -23,7 +22,6 @@
 #endif
 #include "updater/update_dialog.h"
 
-#include "common/fs/ryujinx_compat.h"
 #include "main_window.h"
 #include "network/network.h"
 #include "qt_common/discord/discord.h"
@@ -155,7 +153,7 @@ static FileSys::VirtualFile VfsDirectoryCreateFileWrapper(const FileSys::Virtual
 #endif
 
 // Common //
-#include "common/fs/fs.h"
+import common.fs;
 #include "common/logging.h"
 #include "common/scm_rev.h"
 #include "common/scope_exit.h"

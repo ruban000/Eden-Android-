@@ -1,15 +1,22 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: Copyright 2021 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <filesystem>
 #include <memory>
 
-#include "common/fs/fs_types.h"
-#include "common/fs/fs_util.h"
+export module common.fs:fs;
 
-namespace Common::FS {
+import :types;
+import :util;
+
+import common.types;
+
+export namespace Common::FS {
 
 class IOFile;
 

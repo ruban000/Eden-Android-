@@ -3,10 +3,7 @@
 
 #include "firmware_manager.h"
 #include <filesystem>
-#include <common/fs/fs_paths.h>
 
-#include "common/fs/fs.h"
-#include "common/fs/path_util.h"
 
 #include "common/logging.h"
 
@@ -18,6 +15,8 @@
 #include <common/android/id_cache.h>
 #include <common/android/android_common.h>
 #endif
+
+import common.fs;
 
 FirmwareManager::KeyInstallResult
 FirmwareManager::InstallKeys(std::string location, std::string extension) {

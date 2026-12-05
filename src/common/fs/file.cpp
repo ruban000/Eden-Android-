@@ -4,16 +4,15 @@
 // SPDX-FileCopyrightText: Copyright 2021 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+module;
+
 #include <vector>
+#include <filesystem>
+#include <span>
 
 #include "common/assert.h"
 #include "common/bit_util.h"
-#include "common/fs/file.h"
-#include "common/fs/fs.h"
-#include "common/fs/fs_types.h"
-#ifdef __ANDROID__
-#include "common/fs/fs_android.h"
-#endif
+
 #include "common/logging.h"
 #include "common/literals.h"
 
@@ -32,6 +31,16 @@
 #define fileno _fileno
 #define fseeko _fseeki64
 #define ftello _ftelli64
+#endif
+
+module common.fs;
+
+import :types;
+import :util;
+import :file;
+
+#ifdef __ANDROID__
+import :android;
 #endif
 
 namespace Common::FS {

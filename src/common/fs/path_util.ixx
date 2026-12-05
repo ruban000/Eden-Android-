@@ -4,14 +4,16 @@
 // SPDX-FileCopyrightText: Copyright 2021 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <filesystem>
 #include <vector>
 
-#include "common/fs/fs_util.h"
+export module common.fs:path_util;
 
-namespace Common::FS {
+import :util;
+
+export namespace Common::FS {
 
 enum class EdenPath {
     EdenDir,        // Where yuzu stores its data.

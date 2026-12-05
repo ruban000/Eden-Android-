@@ -6,11 +6,10 @@
 
 #include <algorithm>
 #include <array>
-
-#include "common/fs/file.h"
-#include "common/fs/path_util.h"
-#include "common/logging.h"
+#include <filesystem>
 #include <ranges>
+
+#include "common/logging.h"
 #include "common/stb.h"
 #include "common/string_util.h"
 #include "common/swap.h"
@@ -30,6 +29,7 @@
 
 import common.uuid;
 import common.types;
+import common.fs;
 
 namespace Service::Account {
 

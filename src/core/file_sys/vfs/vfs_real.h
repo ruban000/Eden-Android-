@@ -14,9 +14,7 @@
 #include "core/file_sys/fs_filesystem.h"
 #include "core/file_sys/vfs/vfs.h"
 
-namespace Common::FS {
-class IOFile;
-}
+import common.fs;
 
 namespace FileSys {
 

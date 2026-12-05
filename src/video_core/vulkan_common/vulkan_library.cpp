@@ -7,9 +7,10 @@
 #include <string>
 
 #include "common/dynamic_library.h"
-#include "common/fs/path_util.h"
 #include "common/logging.h"
 #include "video_core/vulkan_common/vulkan_library.h"
+
+import common.fs;
 
 namespace Vulkan {
 

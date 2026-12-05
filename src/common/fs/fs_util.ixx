@@ -4,7 +4,7 @@
 // SPDX-FileCopyrightText: Copyright 2021 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <concepts>
 #include <filesystem>
@@ -13,7 +13,9 @@
 
 import common.types;
 
-namespace Common::FS {
+export module common.fs:util;
+
+export namespace Common::FS {
 
 template <typename T>
 concept IsChar = std::same_as<T, char>;

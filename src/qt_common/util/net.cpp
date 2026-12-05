@@ -1,7 +1,6 @@
 // SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "common/fs/path_util.h"
 #include "common/scm_rev.h"
 
 #include "qt_common/abstract/frontend.h"
@@ -28,6 +27,7 @@
 #undef GetSaveFileName
 
 import hydrocarbon;
+import common.fs;
 
 namespace QtCommon::Net {
 

@@ -4,14 +4,16 @@
 // SPDX-FileCopyrightText: Copyright 2021 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+export module common.fs:paths;
 
-// yuzu data directories
+export {
+
+// Eden data directories
 
 inline constexpr const char *EDEN_DIR = "eden";
 inline constexpr const char *PORTABLE_DIR = "user";
 
-// Sub-directories contained within a yuzu data directory
+// Sub-directories contained within an Eden data directory
 inline constexpr const char *AMIIBO_DIR = "amiibo";
 inline constexpr const char *CACHE_DIR = "cache";
 inline constexpr const char *CONFIG_DIR = "config";
@@ -38,7 +40,9 @@ inline constexpr const char *YUZU_DIR = "yuzu";
 inline constexpr const char *SUYU_DIR = "suyu";
 inline constexpr const char *RYUJINX_DIR = "Ryujinx";
 
-// yuzu-specific files
+// Eden-specific files
 inline constexpr const char *LOG_FILE = "eden_log.txt";
 inline constexpr const char *LOSSLESS_DLL_FILE = "Lossless.dll";
 inline constexpr const char *LOSSLESS_CACHE_FILE = "lsfg_spirv.cache";
+
+}

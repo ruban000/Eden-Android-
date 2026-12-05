@@ -23,9 +23,6 @@
 #endif
 
 #include <openssl/evp.h>
-#include "common/fs/file.h"
-#include "common/fs/fs.h"
-#include "common/fs/path_util.h"
 #include "common/logging.h"
 #include "common/scm_rev.h"
 #include "common/settings.h"
@@ -48,6 +45,7 @@ import web_service;
 #include "yuzu_room.h"
 
 import common.types;
+import common.fs;
 
 static void PrintHelp(const char* argv0) {
     LOG_INFO(Network,

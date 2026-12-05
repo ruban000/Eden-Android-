@@ -4,13 +4,20 @@
 // SPDX-FileCopyrightText: Copyright 2021 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include "common/fs/file.h"
-#include "common/fs/fs.h"
-#ifdef __ANDROID__
-#include "common/fs/fs_android.h"
-#endif
-#include "common/fs/path_util.h"
+module;
+
 #include "common/logging.h"
+#include <filesystem>
+
+module common.fs;
+
+import :file;
+import :fs;
+import :path_util;
+
+#ifdef __ANDROID__
+import :android;
+#endif
 
 namespace Common::FS {
 

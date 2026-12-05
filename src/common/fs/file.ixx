@@ -4,7 +4,7 @@
 // SPDX-FileCopyrightText: Copyright 2021 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <cstdio>
 #include <cstring>
@@ -12,11 +12,15 @@
 #include <span>
 #include <type_traits>
 
-#include "common/concepts.h"
-#include "common/fs/fs_types.h"
-#include "common/fs/fs_util.h"
+export module common.fs:file;
 
-namespace Common::FS {
+import :types;
+import :util;
+
+import common.types;
+import common;
+
+export namespace Common::FS {
 
 enum class SeekOrigin {
     SetOrigin,       // Seeks from the start of the file.

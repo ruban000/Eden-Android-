@@ -12,6 +12,7 @@
 #include <format>
 #include <regex>
 #include <thread>
+#include <filesystem>
 
 #if defined(__ANDROID__)
 #include <android/log.h>
@@ -25,15 +26,13 @@
 
 #include <boost/algorithm/string/replace.hpp>
 
-#include "common/fs/file.h"
-#include "common/fs/fs.h"
-#include "common/fs/fs_paths.h"
-#include "common/fs/path_util.h"
 #include "common/literals.h"
 
 #include "common/logging.h"
 #include "common/settings.h"
 #include "common/string_util.h"
+
+import common.fs;
 
 namespace Common::Log {
 

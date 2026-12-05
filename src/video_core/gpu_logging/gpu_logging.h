@@ -14,11 +14,7 @@
 #include <vector>
 
 import common.types;
-
-// Forward declarations
-namespace Common::FS {
-class IOFile;
-}
+import common.fs;
 
 namespace Vulkan {
 class Device;

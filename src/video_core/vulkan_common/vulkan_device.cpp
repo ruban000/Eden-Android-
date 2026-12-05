@@ -19,8 +19,6 @@
 #include <format>
 
 #include "common/assert.h"
-#include "common/fs/fs.h"
-#include "common/fs/path_util.h"
 #include "common/literals.h"
 #include <ranges>
 #include "common/settings.h"
@@ -35,6 +33,8 @@
 #include <adrenotools/bcenabler.h>
 #include <android/api-level.h>
 #endif
+
+import common.fs;
 
 namespace Vulkan {
 using namespace Common::Literals;

@@ -11,7 +11,6 @@
 #include <utility>
 #include <openssl/evp.h>
 #include "common/assert.h"
-#include "common/fs/path_util.h"
 #include "common/hex_util.h"
 #include "common/logging.h"
 #include "common/random.h"
@@ -28,6 +27,8 @@
 #include "core/file_sys/submission_package.h"
 #include "core/file_sys/vfs/vfs_concat.h"
 #include "core/loader/loader.h"
+
+import common.fs;
 
 namespace FileSys {
 

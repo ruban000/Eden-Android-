@@ -18,7 +18,6 @@
 #include <QToolButton>
 #include <QVariant>
 
-#include "common/fs/path_util.h"
 #include "common/settings.h"
 #include "common/settings_enums.h"
 #include "core/core.h"
@@ -29,6 +28,7 @@
 #include "qt_common/qt_compat.h"
 
 import common.types;
+import common.fs;
 
 namespace {
 

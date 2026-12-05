@@ -16,9 +16,6 @@
 
 #include <openssl/evp.h>
 
-#include "common/fs/file.h"
-#include "common/fs/fs.h"
-#include "common/fs/path_util.h"
 #include "common/hex_util.h"
 #include "common/logging.h"
 #include "common/settings.h"
@@ -29,6 +26,8 @@
 #include "core/file_sys/content_archive.h"
 #include "core/file_sys/registered_cache.h"
 #include "core/loader/loader.h"
+
+import common.fs;
 
 namespace Core::Crypto {
 namespace {

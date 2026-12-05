@@ -19,7 +19,7 @@
 #endif
 
 #ifdef __ANDROID__
-#include <common/fs/fs_android.h>
+import common.fs;
 #endif
 
 namespace Common {

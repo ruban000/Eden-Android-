@@ -19,10 +19,7 @@
 #include "core/crypto/partition_data_manager.h"
 
 import common.types;
-
-namespace Common::FS {
-class IOFile;
-}
+import common.fs;
 
 namespace FileSys {
 class ContentProvider;

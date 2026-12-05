@@ -14,7 +14,7 @@
 
 #ifdef _WIN32
 #include <windows.h>
-#include "common/fs/file.h"
+import common.fs;
 #endif
 
 import common.uuid;

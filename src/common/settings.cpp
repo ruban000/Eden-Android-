@@ -21,8 +21,6 @@
 
 #include "common/settings_enums.h"
 #include "common/assert.h"
-#include "common/fs/fs_util.h"
-#include "common/fs/path_util.h"
 #include "common/logging.h"
 #include "common/settings.h"
 
@@ -31,6 +29,7 @@
 #endif
 
 import common;
+import common.fs;
 
 namespace Settings {
 

@@ -5,9 +5,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "common/assert.h"
-#include "common/fs/file.h"
-#include "common/fs/fs.h"
-#include "common/fs/path_util.h"
 #include "common/logging.h"
 #include "common/string_util.h"
 
@@ -18,6 +15,7 @@
 #include "core/hle/service/mii/types/store_data.h"
 
 import common.uuid;
+import common.fs;
 
 namespace Service::Mii {
 const char* DbFileName = "MiiDatabase.dat";

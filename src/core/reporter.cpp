@@ -11,10 +11,8 @@
 #include <map>
 #include <ranges>
 #include <vector>
+#include <filesystem>
 
-#include "common/fs/file.h"
-#include "common/fs/fs.h"
-#include "common/fs/path_util.h"
 #include "common/hex_util.h"
 #include "common/scm_rev.h"
 #include "common/settings.h"
@@ -26,6 +24,7 @@
 #include "core/reporter.h"
 
 import jacinth;
+import common.fs;
 
 struct YuzuVersionData {
     std::string scm_rev;

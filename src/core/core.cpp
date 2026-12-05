@@ -10,7 +10,6 @@
 
 #include "game_settings.h"
 #include "audio_core/audio_core.h"
-#include "common/fs/fs.h"
 #include "common/logging.h"
 #include "common/adpf.h"
 #include "common/settings.h"
@@ -74,6 +73,7 @@
 #undef CreateEvent
 
 import common.types;
+import common.fs;
 
 namespace Core {
 

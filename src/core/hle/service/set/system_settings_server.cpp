@@ -7,9 +7,6 @@
 #include <fstream>
 
 #include "common/assert.h"
-#include "common/fs/file.h"
-#include "common/fs/fs.h"
-#include "common/fs/path_util.h"
 #include "common/logging.h"
 #include "common/settings.h"
 #include "common/string_util.h"
@@ -27,6 +24,7 @@
 #include "core/hle/service/set/system_settings_server.h"
 
 import common.uuid;
+import common.fs;
 
 namespace Service::Set {
 

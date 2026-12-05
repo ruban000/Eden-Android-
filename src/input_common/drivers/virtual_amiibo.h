@@ -15,10 +15,6 @@
 
 import common.types;
 
-namespace Common::FS {
-class IOFile;
-}
-
 namespace InputCommon {
 
 class VirtualAmiibo final : public InputEngine {

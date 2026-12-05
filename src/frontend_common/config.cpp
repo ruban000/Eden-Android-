@@ -6,8 +6,8 @@
 
 #include <algorithm>
 #include <array>
-#include "common/fs/fs.h"
-#include "common/fs/path_util.h"
+#include <filesystem>
+
 #include "common/logging.h"
 #include "common/settings.h"
 #include "common/settings_common.h"
@@ -21,6 +21,8 @@
 #include <boost/algorithm/string/replace.hpp>
 
 #include "common/assert.h"
+
+import common.fs;
 
 namespace FS = Common::FS;
 

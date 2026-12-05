@@ -19,7 +19,7 @@
 
 #ifdef _WIN32
 #include <filesystem>
-#include "common/fs/path_util.h"
+import common.fs;
 #endif
 
 import jacinth;

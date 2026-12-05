@@ -19,9 +19,6 @@
 
 #include <format>
 
-#include "common/fs/file.h"
-#include "common/fs/fs.h"
-#include "common/fs/path_util.h"
 #include "common/input.h"
 #include "common/logging.h"
 #include "common/string_util.h"
@@ -40,6 +37,7 @@
 #include "hid_core/hid_types.h"
 
 import common;
+import common.fs;
 
 namespace Service::NFC {
 NfcDevice::NfcDevice(Core::HID::NpadIdType npad_id_, Core::System& system_,

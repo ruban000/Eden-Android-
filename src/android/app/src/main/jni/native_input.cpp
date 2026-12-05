@@ -7,8 +7,6 @@
 #include <format>
 #include <thread>
 
-#include <common/fs/fs.h>
-#include <common/fs/path_util.h>
 #include <common/settings.h>
 #include <hid_core/hid_types.h>
 #include <jni.h>
@@ -23,6 +21,8 @@
 #include "input_common/drivers/virtual_amiibo.h"
 #include "input_common/drivers/virtual_gamepad.h"
 #include "native.h"
+
+import common.fs;
 
 ::Common::unordered_map<std::string, std::unique_ptr<AndroidConfig>> map_profiles;
 

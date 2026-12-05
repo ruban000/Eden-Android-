@@ -1,17 +1,19 @@
-// SPDX-FileCopyrightText: Copyright 2025 Eden Emulator Project
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 // SPDX-FileCopyrightText: Copyright 2021 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <filesystem>
 #include <functional>
 
 #include "common/common_funcs.h"
 
-namespace Common::FS {
+export module common.fs:types;
+
+export namespace Common::FS {
 
 enum class FileAccessMode {
     /**

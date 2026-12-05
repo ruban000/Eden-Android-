@@ -3,6 +3,7 @@
 
 export module common;
 
+export import :concepts;
 export import :memory_detect;
 
 export import :threadsafe_queue;

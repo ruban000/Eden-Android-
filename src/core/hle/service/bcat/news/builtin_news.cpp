@@ -6,8 +6,6 @@
 #include "core/hle/service/bcat/news/msgpack.h"
 #include "core/hle/service/bcat/news/news_storage.h"
 
-#include "common/fs/file.h"
-#include "common/fs/path_util.h"
 #include "common/logging.h"
 
 #include <boost/algorithm/string/replace.hpp>
@@ -21,6 +19,8 @@
 #include <mutex>
 #include <optional>
 #include <thread>
+
+import common.fs;
 
 namespace Service::News {
 namespace {

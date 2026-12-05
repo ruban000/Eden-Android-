@@ -5,7 +5,8 @@
 
 #include "common/android/id_cache.h"
 #include "common/assert.h"
-#include "common/fs/fs_android.h"
+
+import common.fs;
 
 static JavaVM *s_java_vm;
 static jclass s_native_library_class;

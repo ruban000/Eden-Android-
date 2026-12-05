@@ -14,8 +14,6 @@
 #include "common/assert.h"
 #include "common/cityhash.h"
 #include "common/div_ceil.h"
-#include "common/fs/fs.h"
-#include "common/fs/path_util.h"
 #include "common/logging.h"
 #include "common/settings.h"
 #include <ranges>
@@ -27,6 +25,7 @@
 #include "video_core/textures/texture.h"
 
 import common.types;
+import common.fs;
 
 namespace VideoCommon {
 

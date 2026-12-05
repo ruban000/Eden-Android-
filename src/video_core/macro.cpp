@@ -18,8 +18,6 @@
 
 #include "common/assert.h"
 #include "common/scope_exit.h"
-#include "common/fs/fs.h"
-#include "common/fs/path_util.h"
 #include "common/settings.h"
 #include "common/container_hash.h"
 #include "video_core/engines/maxwell_3d.h"
@@ -33,6 +31,8 @@
 #include "common/bit_field.h"
 #include "common/logging.h"
 #include "video_core/engines/maxwell_3d.h"
+
+import common.fs;
 
 namespace Tegra {
 

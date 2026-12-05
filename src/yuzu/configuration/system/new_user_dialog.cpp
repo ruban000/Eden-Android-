@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <algorithm>
-#include "common/fs/path_util.h"
 #include "configuration/system/profile_avatar_dialog.h"
 #include "core/constants.h"
 #include "core/file_sys/content_archive.h"
@@ -23,6 +22,7 @@
 import common;
 import common.uuid;
 import common.types;
+import common.fs;
 
 QPixmap NewUserDialog::DefaultAvatar() {
     QPixmap icon;

@@ -1,12 +1,18 @@
 // SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "ryujinx_compat.h"
-#include "common/fs/path_util.h"
+module;
+
 #include <cstddef>
 #include <cstring>
 #include <format>
 #include <fstream>
+#include <filesystem>
+
+module common.fs;
+
+import :ryujinx;
+import :path_util;
 
 namespace Common::FS {
 

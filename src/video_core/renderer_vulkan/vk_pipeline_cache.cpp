@@ -16,8 +16,6 @@
 #include <numeric>
 
 #include "common/cityhash.h"
-#include "common/fs/fs.h"
-#include "common/fs/path_util.h"
 
 #include "shader_recompiler/backend/spirv/emit_spirv.h"
 #include "shader_recompiler/environment.h"
@@ -52,6 +50,7 @@
 #endif
 
 import common.thread;
+import common.fs;
 
 namespace Vulkan {
 

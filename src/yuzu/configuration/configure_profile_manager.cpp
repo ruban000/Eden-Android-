@@ -22,7 +22,6 @@
 #include <qtreeview.h>
 
 #include "common/assert.h"
-#include "common/fs/path_util.h"
 #include "common/settings.h"
 #include "common/string_util.h"
 #include "configuration/system/new_user_dialog.h"
@@ -35,6 +34,7 @@
 #include "yuzu/util/limitable_input_dialog.h"
 
 import common.uuid;
+import common.fs;
 
 namespace {
 
