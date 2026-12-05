@@ -20,6 +20,7 @@ namespace VideoCommon {
 //   bit 1 =    2 PRESENT_DISPATCH     bit 5 =   32 NO_4787         bit  9 =  512 GC_AGE50
 //   bit 2 =    4 NO_GPU_INDIRECT      bit 6 =   64 MASTER_GC       bit 10 = 1024 GC_FULL_SWEEP
 //   bit 3 =    8 NO_LARGE_SSBO        bit 7 =  128 NO_BIG_STAGING
+//   bit 11 = 2048 GPU-side readback diff (MiO; vk_buffer_cache.h DIFF_KNOB_BIT, not a test switch)
 inline int TestKnobBit(std::string_view name) {
     static constexpr std::array<std::string_view, 11> bits{
         "EDEN_TEST_LAZY_READBACK", "EDEN_TEST_PRESENT_DISPATCH", "EDEN_TEST_NO_GPU_INDIRECT",

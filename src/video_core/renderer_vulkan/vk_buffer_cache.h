@@ -156,7 +156,7 @@ public:
 
     /// GPU-side readback diff (Debug Knob bit DIFF_KNOB_BIT): download only the 256-byte chunks
     /// that changed
-    static constexpr u8 DIFF_KNOB_BIT = 0;
+    static constexpr u8 DIFF_KNOB_BIT = 11; // 2048; bits 0-10 are the test switches (test_switch.h)
     [[nodiscard]] bool DiffReady() const;
     [[nodiscard]] bool DiffFits(const Buffer& buffer) const;
     [[nodiscard]] u64 DiffAlignment() const;
