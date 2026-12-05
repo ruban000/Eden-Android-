@@ -7,6 +7,7 @@ export import :concepts;
 export import :memory_detect;
 
 export import :hex;
+export import :steady_clock;
 export import :stream;
 export import :string;
 export import :swap;

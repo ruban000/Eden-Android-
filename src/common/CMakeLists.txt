@@ -97,7 +97,6 @@ add_library(common STATIC
     stb.cpp
     stb.h
     steady_clock.cpp
-    steady_clock.h
     stream.cpp
     string_util.cpp
     adpf.cpp
@@ -189,6 +188,7 @@ target_sources(common PUBLIC FILE_SET common_modules
     container/unordered_set.ixx
 
     hex_util.ixx
+    steady_clock.ixx
     stream.ixx
     string_util.ixx
     swap.ixx

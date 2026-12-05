@@ -6,7 +6,6 @@
 
 #include <thread>
 
-#include "common/steady_clock.h"
 #include "common/x64/rdtsc.h"
 
 import common;

@@ -4,13 +4,19 @@
 // SPDX-FileCopyrightText: Copyright 2023 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+module;
+
 #if defined(_WIN32)
 #include <windows.h>
 #else
-#include <time.h>
+#include <ctime>
 #endif
 
-#include "common/steady_clock.h"
+#include <chrono>
+
+module common;
+
+import :steady_clock;
 
 namespace Common {
 

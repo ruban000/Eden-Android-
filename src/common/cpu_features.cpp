@@ -23,7 +23,6 @@
 #include <sys/system_properties.h>
 #endif
 
-#include "common/steady_clock.h"
 #include "common/bit_util.h"
 #include "common/cpu_features.h"
 #include "common/logging.h"
