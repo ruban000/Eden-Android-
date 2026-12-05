@@ -1,6 +1,11 @@
 // SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+// https://github.com/llvm/llvm-project/issues/228800
+#if defined(__unix__) || defined(__APPLE__)
+#include <unistd.h>
+#endif
+
 // Static Qt on macOS doesn't use Vulkan
 // Other platforms do, and thus have conflicting VulkanMemoryAllocator symbols
 #include <cmath>
@@ -8,6 +13,14 @@
 #include "core/launch_params.h"
 #if defined(QT_STATICPLUGIN) && !defined(__APPLE__)
 #undef VMA_IMPLEMENTATION
+#endif
+
+#ifdef __unix__
+
+#include <csignal>
+#include <QSocketNotifier>
+#include <sys/socket.h>
+
 #endif
 
 #include <boost/algorithm/string/split.hpp>
@@ -18,7 +31,6 @@
 #include "configuration/configure_post_processing.h"
 #include "video_core/post_processing/fx_preset.h"
 #endif
-#include "updater/update_dialog.h"
 
 #include "main_window.h"
 #include "network/network.h"
@@ -88,6 +100,7 @@
 #include <QPushButton>
 #include <QUrl>
 #include <QVBoxLayout>
+
 #ifdef __linux__
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -100,8 +113,8 @@
 #include <sys/ioctl.h>
 #include <sys/stat.h>
 #include <time.h>
-#include <unistd.h>
 #endif
+
 #include <QGuiApplication>
 #include <QInputDialog>
 #include <QMimeData>
@@ -125,11 +138,13 @@
 
 #include "qt_common/util/content.h"
 #include "qt_common/util/fs.h"
-#include "qt_common/util/meta.h"
-#include "qt_common/util/mod.h"
 #include "qt_common/util/path.h"
 
 #include "qt_common/render/emu_thread.h"
+
+#ifdef ENABLE_UPDATE_CHECKER
+#include "updater/update_dialog.h"
+#endif
 
 import common.settings;
 
@@ -159,10 +174,6 @@ import common;
 #include "common/logging.h"
 #include "common/scm_rev.h"
 #include "common/scope_exit.h"
-
-#ifdef ARCHITECTURE_x86_64
-#include "common/cpu_features.h"
-#endif
 
 // Core //
 #include "core/core.h"
@@ -198,27 +209,15 @@ import common;
 #include "video_core/shader_notify.h"
 
 #include <SDL3/SDL.h>
+
 #ifdef __linux__
 #include <fcntl.h>
-#include <unistd.h>
 #endif
 
 #include <boost/container/flat_set.hpp>
 
 // Platform stuff //
 #include <boost/container/flat_set.hpp>
-
-#ifdef __APPLE__
-#include <unistd.h> // for chdir
-#endif
-
-#ifdef __unix__
-
-#include <csignal>
-#include <QSocketNotifier>
-#include <sys/socket.h>
-
-#endif
 
 #include <QFontMetrics>
 #include <QImage>

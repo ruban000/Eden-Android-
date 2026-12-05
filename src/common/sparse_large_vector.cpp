@@ -5,11 +5,15 @@
 // SPDX-FileCopyrightText: Copyright 2020 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include <algorithm>
+module;
+
+#include <cstdint>
+#include <cstring>
 
 #ifdef _WIN32
 #include <windows.h>
 #include <mutex>
+#include <vector>
 #else
 #include <sys/mman.h>
 #include <cerrno>
@@ -17,8 +21,10 @@
 
 #include "common/alignment.h"
 #include "common/assert.h"
-#include "common/sparse_large_vector.h"
 
+module common;
+
+import :sparse_large_vector;
 import common.types;
 
 namespace Common {

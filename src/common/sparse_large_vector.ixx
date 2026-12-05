@@ -5,8 +5,10 @@
 // SPDX-FileCopyrightText: Copyright 2020 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
+#include <algorithm>
+#include <array>
 #include <atomic>
 #include <bit>
 #include <cstring>
@@ -18,12 +20,13 @@
 #include <cerrno>
 #endif
 
-#include "common/alignment.h"
 #include "common/assert.h"
+
+export module common:sparse_large_vector;
 
 import common.types;
 
-namespace Common {
+export namespace Common {
 
 #ifdef _WIN32
 constexpr u64 HostPageSize = 0x1000;
@@ -114,7 +117,7 @@ public:
         u64 base = reinterpret_cast<u64>(&base_ptr[start]);
         const u64 end = reinterpret_cast<u64>(&base_ptr[end_]);
 
-        const u64 end_page = AlignUp(base, HostPageSize);
+        const u64 end_page = (base + HostPageSize - 1) & HostPageMask;
         const u64 first_size = (std::min)(end_page, end) - base;
 
         if (IsCommittedPage(start)) {
@@ -144,7 +147,7 @@ public:
         const u64 base = static_cast<u64>(index) * sizeof(T);
         const u64 end = static_cast<u64>(end_) * sizeof(T);
 
-        for (u64 page = AlignDown(base, HostPageSize); page < end; page += HostPageSize) {
+        for (u64 page = base & HostPageMask; page < end; page += HostPageSize) {
             if (!IsCommittedPage(page / sizeof(T))) {
                 CommitPage(page / sizeof(T));
             }

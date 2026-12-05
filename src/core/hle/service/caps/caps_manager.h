@@ -7,7 +7,7 @@
 #pragma once
 
 #include <filesystem>
-
+#include <span>
 
 #include "common/result.h"
 #include "core/hle/service/caps/caps_types.h"

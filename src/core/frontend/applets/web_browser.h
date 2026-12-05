@@ -4,6 +4,7 @@
 #pragma once
 
 #include <functional>
+#include <string>
 
 #include "core/frontend/applets/applet.h"
 #include "core/hle/service/am/frontend/applet_web_browser_types.h"

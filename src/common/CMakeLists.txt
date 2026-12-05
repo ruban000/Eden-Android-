@@ -93,7 +93,6 @@ add_library(common STATIC
     slot_vector.h
     socket_types.h
     sparse_large_vector.cpp
-    sparse_large_vector.h
     stb.cpp
     stb.h
     steady_clock.cpp
@@ -188,6 +187,7 @@ target_sources(common PUBLIC FILE_SET common_modules
     container/unordered_set.ixx
 
     hex_util.ixx
+    sparse_large_vector.ixx
     steady_clock.ixx
     stream.ixx
     string_util.ixx

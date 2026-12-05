@@ -7,8 +7,8 @@
 #pragma once
 
 #include <atomic>
-
-#include "common/sparse_large_vector.h"
+#include <utility>
+#include <bit>
 
 import common;
 import common.types;
