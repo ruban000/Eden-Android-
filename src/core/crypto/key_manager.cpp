@@ -17,7 +17,6 @@
 #include <openssl/evp.h>
 
 #include "common/logging.h"
-#include "common/settings.h"
 #include "common/assert.h"
 #include "core/crypto/aes_util.h"
 #include "core/crypto/key_manager.h"
@@ -28,6 +27,7 @@
 
 import common.fs;
 import common;
+import common.settings;
 
 namespace Core::Crypto {
 namespace {

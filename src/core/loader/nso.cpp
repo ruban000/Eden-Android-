@@ -12,7 +12,6 @@
 
 #include "common/common_funcs.h"
 #include "common/logging.h"
-#include "common/settings.h"
 #include "core/core.h"
 #include "core/file_sys/patch_manager.h"
 #include "core/hle/kernel/code_set.h"
@@ -29,6 +28,7 @@
 import common.zbic;
 import common.compression;
 import common;
+import common.settings;
 
 namespace Loader {
 namespace {

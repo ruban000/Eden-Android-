@@ -18,8 +18,6 @@
 #include <QToolButton>
 #include <QVariant>
 
-#include "common/settings.h"
-#include "common/settings_enums.h"
 #include "core/core.h"
 #include "common/frontend/framebuffer_layout.h"
 #include "ui_configure_ui.h"
@@ -29,6 +27,7 @@
 
 import common.types;
 import common.fs;
+import common.settings;
 
 namespace {
 

@@ -22,7 +22,6 @@
 #include <qtreeview.h>
 
 #include "common/assert.h"
-#include "common/settings.h"
 #include "configuration/system/new_user_dialog.h"
 #include "core/constants.h"
 #include "core/core.h"
@@ -35,6 +34,7 @@
 import common.uuid;
 import common.fs;
 import common;
+import common.settings;
 
 namespace {
 

@@ -19,7 +19,6 @@
 #include "common/logging.h"
 #include "common/page_table.h"
 #include "common/scope_exit.h"
-#include "common/settings.h"
 #include "core/core.h"
 #include "core/device_memory.h"
 #include "core/gpu_dirty_memory_manager.h"
@@ -34,6 +33,7 @@
 
 import common.types;
 import common;
+import common.settings;
 
 namespace Core::Memory {
 

@@ -6,7 +6,6 @@
 
 #include "common/assert.h"
 #include "common/scope_exit.h"
-#include "common/settings.h"
 #include "common/frontend/graphics_context.h"
 #include "video_core/control/scheduler.h"
 #include "video_core/dma_pusher.h"
@@ -17,6 +16,7 @@
 #include "video_core/renderer_base.h"
 
 import common.thread;
+import common.settings;
 
 namespace VideoCommon::GPUThread {
 

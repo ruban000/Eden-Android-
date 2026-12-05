@@ -7,7 +7,6 @@
 #include "applet_web_browser_types.h"
 #include "common/assert.h"
 #include "common/logging.h"
-#include "common/settings.h"
 #include "core/core.h"
 #include "core/file_sys/content_archive.h"
 #include "core/file_sys/fs_filesystem.h"
@@ -28,6 +27,7 @@
 
 import common.fs;
 import common;
+import common.settings;
 
 namespace Service::AM::Frontend {
 

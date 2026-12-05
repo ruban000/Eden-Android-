@@ -14,11 +14,12 @@ module;
 #include "common/announce_multiplayer_room.h"
 
 #include "common/logging.h"
-#include "common/settings.h"
 
 import jacinth;
 
 module web_service;
+
+import common.settings;
 
 import :announce;
 import :backend;

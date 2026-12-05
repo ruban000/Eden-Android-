@@ -8,8 +8,9 @@
 #include <cmath>
 
 #include "common/cityhash.h"
-#include "common/settings.h"
 #include "video_core/textures/texture.h"
+
+import common.settings;
 
 using Tegra::Texture::TICEntry;
 using Tegra::Texture::TSCEntry;

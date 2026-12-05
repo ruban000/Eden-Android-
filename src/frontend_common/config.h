@@ -8,7 +8,6 @@
 
 #include <memory>
 #include <string>
-#include "common/settings.h"
 
 // May be defined on command line by system provided packages (FreeBSD devel/simpleini)
 // but if building from source, it will not be defined, so just do it conditionally.
@@ -18,6 +17,9 @@
 #endif
 #include <SimpleIni.h>
 #include <boost/algorithm/string/replace.hpp>
+
+import common.settings;
+import common.types;
 
 // Workaround for conflicting definition in libloaderapi.h caused by SimpleIni
 #undef LoadString

@@ -6,7 +6,6 @@
 
 #include <format>
 #include <set>
-#include <common/settings_input.h>
 #include <jni.h>
 #include "common/android/android_common.h"
 #include "common/android/id_cache.h"
@@ -14,6 +13,7 @@
 
 import common.thread;
 import common.uuid;
+import common.settings;
 
 namespace InputCommon {
 

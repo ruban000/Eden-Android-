@@ -4,14 +4,16 @@
 // SPDX-FileCopyrightText: Copyright 2020 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <array>
 #include <string>
 
+export module common.settings:input;
+
 import common.types;
 
-namespace Settings {
+export namespace Settings {
 namespace NativeButton {
 enum Values : int {
     A,

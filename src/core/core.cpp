@@ -12,8 +12,6 @@
 #include "audio_core/audio_core.h"
 #include "common/logging.h"
 #include "common/adpf.h"
-#include "common/settings.h"
-#include "common/settings_enums.h"
 #include "core/arm/exclusive_monitor.h"
 #include "core/core.h"
 
@@ -74,6 +72,7 @@
 import common.types;
 import common.fs;
 import common;
+import common.settings;
 
 namespace Core {
 

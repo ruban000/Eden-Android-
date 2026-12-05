@@ -8,10 +8,11 @@
 #include <bit>
 
 #include "common/scratch_buffer.h"
-#include "common/settings.h"
 #include "video_core/host1x/codecs/h264.h"
 #include "video_core/host1x/host1x.h"
 #include "video_core/memory_manager.h"
+
+import common.settings;
 
 namespace Tegra::Decoders {
 

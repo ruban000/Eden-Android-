@@ -9,7 +9,6 @@
 #include "video_core/renderer_vulkan/vk_texture_cache.h"
 
 #include "common/div_ceil.h"
-#include "common/settings.h"
 #include "video_core/host_shaders/blit_color_float_frag_spv.h"
 #include "video_core/host_shaders/blit_color_msaa_frag_spv.h"
 #include "video_core/host_shaders/blit_depth_frag_spv.h"
@@ -48,6 +47,8 @@
 #include "video_core/texture_cache/samples_helper.h"
 #include "video_core/vulkan_common/vulkan_device.h"
 #include "video_core/vulkan_common/vulkan_wrapper.h"
+
+import common.settings;
 
 namespace Vulkan {
 

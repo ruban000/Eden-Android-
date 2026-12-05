@@ -31,12 +31,13 @@ module;
 
 #include "common/literals.h"
 
-#include "common/settings.h"
 
 #define LOGGING_IMPL
 #include "common/logging.h"
 
 module common.logging;
+
+import common.settings;
 
 import common.fs;
 import common;

@@ -13,7 +13,6 @@
 #endif
 
 #include <QtCore/qglobal.h>
-#include "common/settings_enums.h"
 
 #include "qt_common/config/uisettings.h"
 #include "qt_common/abstract/frontend.h"
@@ -49,8 +48,6 @@
 #endif
 
 #include "common/scm_rev.h"
-#include "common/settings.h"
-#include "common/settings_input.h"
 #include "core/core.h"
 #include "core/cpu_manager.h"
 #include "common/frontend/framebuffer_layout.h"
@@ -68,6 +65,8 @@
 
 #include "qt_common/render/context.h"
 #include "qt_common/render/emu_thread.h"
+
+import common.settings;
 
 class QObject;
 class QPaintEngine;

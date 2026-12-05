@@ -34,9 +34,7 @@ namespace Service::android {
 enum class PixelFormat : u32;
 }
 
-namespace Settings {
-enum class AntiAliasing : u32;
-}
+import common.settings;
 
 namespace Vulkan {
 

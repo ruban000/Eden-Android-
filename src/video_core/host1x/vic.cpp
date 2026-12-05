@@ -27,7 +27,6 @@ extern "C" {
 #include "common/assert.h"
 #include "common/bit_field.h"
 #include "common/logging.h"
-#include "common/settings.h"
 
 #include "video_core/engines/maxwell_3d.h"
 #include "video_core/guest_memory.h"
@@ -40,6 +39,8 @@ extern "C" {
 #if defined(ARCHITECTURE_x86_64)
 #include "common/cpu_features.h"
 #endif
+
+import common.settings;
 
 #if defined(ARCHITECTURE_x86_64) \
     && (defined(_MSC_VER) \

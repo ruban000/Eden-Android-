@@ -14,6 +14,7 @@
 #include <vector>
 #include "common/container/unordered_map.h"
 
+import common.settings;
 import common.types;
 
 namespace Common {
@@ -22,18 +23,6 @@ class ParamPackage;
 
 namespace Common::Input {
 enum class ButtonNames;
-}
-
-namespace Settings::NativeAnalog {
-enum Values : int;
-}
-
-namespace Settings::NativeButton {
-enum Values : int;
-}
-
-namespace Settings::NativeMotion {
-enum Values : int;
 }
 
 namespace InputCommon {

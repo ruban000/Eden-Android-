@@ -9,7 +9,6 @@
 #include "core/core.h"
 #include "core/core_timing.h"
 
-#include "common/settings.h"
 #include "core/file_sys/vfs/vfs.h"
 #include "core/hle/kernel/svc.h"
 #include "core/hle/service/glue/time/manager.h"
@@ -22,6 +21,7 @@
 
 import common;
 import common.uuid;
+import common.settings;
 
 namespace Service::Glue::Time {
 

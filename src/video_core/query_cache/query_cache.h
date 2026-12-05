@@ -16,7 +16,6 @@
 #include "common/assert.h"
 #include "common/logging.h"
 #include "common/scope_exit.h"
-#include "common/settings.h"
 #include "video_core/engines/maxwell_3d.h"
 #include "video_core/gpu.h"
 #include "video_core/host1x/gpu_device_memory_manager.h"
@@ -28,6 +27,7 @@
 #include "video_core/query_cache/types.h"
 
 import common.types;
+import common.settings;
 
 namespace VideoCommon {
 

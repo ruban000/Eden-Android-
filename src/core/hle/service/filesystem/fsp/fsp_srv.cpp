@@ -13,7 +13,6 @@
 
 #include "common/assert.h"
 #include "common/logging.h"
-#include "common/settings.h"
 #include "core/core.h"
 #include "core/file_sys/content_archive.h"
 #include "core/file_sys/errors.h"
@@ -44,6 +43,7 @@
 
 import common.types;
 import common;
+import common.settings;
 
 namespace Service::FileSystem {
 

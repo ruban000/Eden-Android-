@@ -6,12 +6,12 @@
 
 #include <QFileDialog>
 #include <QMessageBox>
-#include "common/settings.h"
 #include "qt_common/config/uisettings.h"
 #include "ui_configure_tas.h"
 #include "yuzu/configuration/configure_tas.h"
 
 import common.fs;
+import common.settings;
 
 ConfigureTasDialog::ConfigureTasDialog(QWidget* parent)
     : QDialog(parent), ui(std::make_unique<Ui::ConfigureTas>()) {

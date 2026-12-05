@@ -4,16 +4,18 @@
 // SPDX-FileCopyrightText: Copyright 2023 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <functional>
 #include <map>
 #include <string>
 #include <typeindex>
 
+export module common.settings:common;
+
 import common.types;
 
-namespace Settings {
+export namespace Settings {
 
 enum class Category : u32 {
     Android,

@@ -9,10 +9,10 @@
 #include <string>
 #include <string_view>
 #include <vector>
-#include "common/settings_enums.h"
 #include "vulkan/vulkan_core.h"
 
 import common.types;
+import common.settings;
 
 static const std::vector<VkPresentModeKHR> default_present_modes{VK_PRESENT_MODE_IMMEDIATE_KHR,
                                                                  VK_PRESENT_MODE_FIFO_KHR};
@@ -50,9 +50,7 @@ static inline constexpr Settings::VSyncMode PresentModeToSetting(VkPresentModeKH
 
 class QWindow;
 
-namespace Settings {
-enum class VSyncMode : u32;
-}
+import common.settings;
 
 namespace VkDeviceInfo {
 // Short class to record Vulkan driver information for configuration purposes

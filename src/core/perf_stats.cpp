@@ -13,10 +13,10 @@
 #include <iomanip>
 #include <thread>
 #include <format>
-#include "common/settings.h"
 #include "core/perf_stats.h"
 
 import common.fs;
+import common.settings;
 
 using namespace std::chrono_literals;
 using DoubleSecs = std::chrono::duration<double, std::chrono::seconds::period>;

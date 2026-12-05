@@ -47,7 +47,6 @@ extern "C" {
 #include "common/logging.h"
 #include "common/scm_rev.h"
 #include "common/scope_exit.h"
-#include "common/settings.h"
 #include "core/play_time_manager.h"
 #include "core/constants.h"
 #include "core/core.h"
@@ -108,6 +107,7 @@ import common.thread;
 import common.uuid;
 import common.fs;
 import common;
+import common.settings;
 
 #define jconst [[maybe_unused]] const auto
 #define jauto [[maybe_unused]] auto

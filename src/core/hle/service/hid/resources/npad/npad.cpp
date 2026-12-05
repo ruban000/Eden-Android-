@@ -11,7 +11,6 @@
 #include "common/assert.h"
 #include "common/bit_field.h"
 #include "common/logging.h"
-#include "common/settings.h"
 #include "core/core_timing.h"
 #include "core/hle/kernel/k_event.h"
 #include "core/hle/kernel/k_readable_event.h"
@@ -26,6 +25,7 @@
 #include "core/hle/service/hid/resources/shared_memory_format.h"
 
 import common.types;
+import common.settings;
 
 namespace Service::HID {
 

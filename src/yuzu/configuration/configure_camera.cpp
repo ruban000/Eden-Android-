@@ -15,11 +15,12 @@
 #include <QStandardItemModel>
 #include <QTimer>
 
-#include "common/settings.h"
 #include "input_common/drivers/camera.h"
 #include "input_common/main.h"
 #include "ui_configure_camera.h"
 #include "yuzu/configuration/configure_camera.h"
+
+import common.settings;
 
 ConfigureCamera::ConfigureCamera(QWidget* parent, InputCommon::InputSubsystem* input_subsystem_)
     : QDialog(parent), input_subsystem{input_subsystem_},

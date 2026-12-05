@@ -12,13 +12,13 @@
 #include <boost/algorithm/string/find.hpp>
 #include <format>
 
-#include "common/settings.h"
 #include "core/file_sys/savedata_factory.h"
 #include "core/hle/service/acc/profile_manager.h"
 
 import common.uuid;
 import common.fs;
 import common;
+import common.settings;
 
 namespace Service::Account {
 

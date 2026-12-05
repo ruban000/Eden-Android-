@@ -21,8 +21,6 @@
 #include "common/assert.h"
 #include "common/literals.h"
 #include <ranges>
-#include "common/settings.h"
-#include "common/settings_enums.h"
 #include "video_core/vulkan_common/nsight_aftermath_tracker.h"
 #include "video_core/vulkan_common/vma.h"
 #include "video_core/vulkan_common/vulkan_device.h"
@@ -35,6 +33,7 @@
 #endif
 
 import common.fs;
+import common.settings;
 
 namespace Vulkan {
 using namespace Common::Literals;

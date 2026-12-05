@@ -10,9 +10,7 @@
 
 import common.types;
 
-namespace Settings {
-enum class AspectRatio : u32;
-}
+import common.settings;
 
 namespace Layout {
 

@@ -5,7 +5,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "common/div_ceil.h"
-#include "common/settings.h"
 
 #include "video_core/fsr.h"
 #include "video_core/host_shaders/vulkan_fidelityfx_fsr_easu_fp16_frag_spv.h"
@@ -20,6 +19,7 @@
 #include "video_core/vulkan_common/vulkan_device.h"
 
 import common.types;
+import common.settings;
 
 namespace Vulkan {
 using namespace FSR;

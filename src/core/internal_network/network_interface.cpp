@@ -44,10 +44,11 @@
 #endif
 
 #include "common/logging.h"
-#include "common/settings.h"
 
 #include "core/internal_network/emu_net_state.h"
 #include "core/internal_network/network_interface.h"
+
+import common.settings;
 
 import common.types;
 import common;

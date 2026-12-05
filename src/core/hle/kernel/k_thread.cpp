@@ -17,7 +17,6 @@
 #include "common/bit_util.h"
 #include "common/common_funcs.h"
 #include "common/logging.h"
-#include "common/settings.h"
 #include "common/random.h"
 #include "core/core.h"
 #include "core/cpu_manager.h"
@@ -42,6 +41,7 @@
 
 import common.thread;
 import common.types;
+import common.settings;
 
 namespace {
 

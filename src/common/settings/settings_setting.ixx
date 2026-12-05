@@ -4,7 +4,7 @@
 // SPDX-FileCopyrightText: Copyright 2023 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <algorithm>
 #include <limits>
@@ -13,12 +13,15 @@
 #include <string>
 #include <type_traits>
 #include <format>
-#include "common/settings_common.h"
-#include "common/settings_enums.h"
+
+export module common.settings:setting;
 
 import common.types;
 
-namespace Settings {
+import :common;
+import :enums;
+
+export namespace Settings {
 
 /** The Setting class is a simple resource manager. It defines a label and default value
  * alongside the actual value of the setting for simpler and less-error prone use with frontend
@@ -289,7 +292,7 @@ protected:
  * By default, the global setting is used.
  */
 template <typename Type, bool ranged = false>
-class SwitchableSetting : virtual public Setting<Type, ranged> {
+class SwitchableSetting : public Setting<Type, ranged> {
 public:
     /**
      * Sets a default value, label, and setting value.

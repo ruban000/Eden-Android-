@@ -14,7 +14,6 @@
 #include <filesystem>
 
 #include "common/scm_rev.h"
-#include "common/settings.h"
 #include "core/core.h"
 #include "core/hle/ipc.h"
 #include "common/result.h"
@@ -25,6 +24,7 @@
 import jacinth;
 import common.fs;
 import common;
+import common.settings;
 
 struct YuzuVersionData {
     std::string scm_rev;

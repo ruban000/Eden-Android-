@@ -10,8 +10,9 @@
 #include "audio_core/host.h"
 #include "audio_core/renderer/command/command_list_header.h"
 #include "audio_core/renderer/command/commands.h"
-#include "common/settings.h"
 #include "common/guest_memory_access.h"
+
+import common.settings;
 
 namespace AudioCore::ADSP::AudioRenderer {
 

@@ -15,7 +15,6 @@
 #include "common/cityhash.h"
 #include "common/div_ceil.h"
 #include "common/logging.h"
-#include "common/settings.h"
 #include <ranges>
 #include "shader_recompiler/environment.h"
 #include "video_core/engines/kepler_compute.h"
@@ -26,6 +25,7 @@
 
 import common.types;
 import common.fs;
+import common.settings;
 
 namespace VideoCommon {
 

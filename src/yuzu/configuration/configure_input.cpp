@@ -32,8 +32,6 @@
 #include <QTimer>
 #include <QToolButton>
 #include "common/controller_console_state.h"
-#include "common/settings.h"
-#include "common/settings_enums.h"
 #include "core/core.h"
 #include "core/hle/service/am/am.h"
 #include "core/hle/service/am/applet_manager.h"
@@ -56,6 +54,8 @@
 #include "yuzu/configuration/configure_touchscreen_advanced.h"
 #include "yuzu/configuration/configure_vibration.h"
 #include "yuzu/configuration/input_profiles.h"
+
+import common.settings;
 
 namespace {
 template <typename Dialog, typename... Args>

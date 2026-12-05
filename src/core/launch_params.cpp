@@ -6,7 +6,6 @@
 
 #include "common/assert.h"
 #include "common/logging.h"
-#include "common/settings.h"
 #include "common/scm_rev.h"
 #include "core/core.h"
 #include "core/hle/service/acc/profile_manager.h"
@@ -19,6 +18,7 @@
 #endif
 
 import common;
+import common.settings;
 
 namespace Core {
 LaunchParams ParseLaunchParams(Core::System& system, int argc, char *argv[], wchar_t *argv_w[]) noexcept {

@@ -9,7 +9,6 @@
 
 #include "common/assert.h"
 #include "common/logging.h"
-#include "common/settings.h"
 
 #include "core/core.h"
 #include "core/file_sys/content_archive.h"
@@ -27,6 +26,7 @@
 import common.uuid;
 import common.fs;
 import common;
+import common.settings;
 
 namespace Service::Set {
 

@@ -8,7 +8,6 @@
 
 #include "common/assert.h"
 #include "common/logging.h"
-#include "common/settings.h"
 #include "core/core.h"
 #include "core/file_sys/bis_factory.h"
 #include "core/file_sys/card_image.h"
@@ -31,6 +30,7 @@
 #include "core/loader/loader.h"
 
 import common.fs;
+import common.settings;
 
 namespace Service::FileSystem {
 

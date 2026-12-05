@@ -6,7 +6,6 @@
 #include <vector>
 #include <filesystem>
 
-#include "common/settings.h"
 #include "video_core/renderer_vulkan/present/frame_gen.h"
 #include "video_core/renderer_vulkan/present/util.h"
 #include "video_core/renderer_vulkan/vk_present_manager.h"
@@ -14,6 +13,7 @@
 #include "video_core/vulkan_common/vulkan_device.h"
 
 import common.fs;
+import common.settings;
 
 namespace Vulkan {
 

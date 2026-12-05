@@ -12,8 +12,9 @@
 #include "core/hle/service/ipc_helpers.h"
 #include "core/hle/service/set/system_settings_server.h"
 #include "core/hle/service/sm/sm.h"
-#include "common/settings.h"
 #include <algorithm>
+
+import common.settings;
 
 namespace Service::Audio {
 

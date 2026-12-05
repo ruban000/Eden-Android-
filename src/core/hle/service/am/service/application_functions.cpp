@@ -8,7 +8,6 @@
 
 #include <openssl/evp.h>
 
-#include "common/settings.h"
 #include "core/file_sys/common_funcs.h"
 #include "core/file_sys/control_metadata.h"
 #include "core/file_sys/patch_manager.h"
@@ -30,6 +29,7 @@
 
 import common;
 import common.uuid;
+import common.settings;
 
 namespace Service::AM {
 

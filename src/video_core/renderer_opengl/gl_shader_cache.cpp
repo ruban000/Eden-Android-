@@ -14,7 +14,6 @@
 #include "common/alignment.h"
 #include "common/assert.h"
 #include "common/logging.h"
-#include "common/settings.h"
 #include "shader_recompiler/backend/glasm/emit_glasm.h"
 #include "shader_recompiler/backend/glsl/emit_glsl.h"
 #include "shader_recompiler/backend/spirv/emit_spirv.h"
@@ -36,6 +35,7 @@
 
 import common.thread;
 import common.fs;
+import common.settings;
 
 namespace OpenGL {
 namespace {

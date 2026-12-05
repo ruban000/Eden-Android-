@@ -9,7 +9,6 @@
 #include <mutex>
 #include <regex>
 #include <string>
-#include "common/settings_enums.h"
 #include "core/launch_params.h"
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
@@ -21,7 +20,6 @@
 
 #include "common/logging.h"
 #include "common/scm_rev.h"
-#include "common/settings.h"
 #include "core/core.h"
 #include "core/core_timing.h"
 #include "core/cpu_manager.h"
@@ -53,6 +51,7 @@
 #endif
 
 import common;
+import common.settings;
 
 #ifdef _WIN32
 extern "C" {

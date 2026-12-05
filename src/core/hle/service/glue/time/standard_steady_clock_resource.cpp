@@ -6,7 +6,6 @@
 
 #include <chrono>
 
-#include "common/settings.h"
 #include "core/core.h"
 #include "core/core_timing.h"
 #include "core/hle/kernel/svc.h"
@@ -14,6 +13,7 @@
 #include "core/hle/service/psc/time/errors.h"
 
 import common.uuid;
+import common.settings;
 
 namespace Service::Glue::Time {
 namespace {

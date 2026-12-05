@@ -10,7 +10,6 @@
 #include <tuple>
 
 #include "common/div_ceil.h"
-#include "common/settings.h"
 #include "shader_recompiler/backend/bindings.h"
 #include "shader_recompiler/backend/glasm/emit_glasm.h"
 #include "shader_recompiler/backend/glasm/emit_glasm_instructions.h"
@@ -19,6 +18,8 @@
 #include "shader_recompiler/frontend/ir/program.h"
 #include "shader_recompiler/profile.h"
 #include "shader_recompiler/runtime_info.h"
+
+import common.settings;
 
 namespace Shader::Backend::GLASM {
 namespace {

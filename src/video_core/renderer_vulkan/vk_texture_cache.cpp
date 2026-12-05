@@ -16,7 +16,6 @@
 #include <bit>
 #include <numeric>
 #include "common/bit_util.h"
-#include "common/settings.h"
 
 #include "video_core/renderer_vulkan/vk_texture_cache.h"
 #include "video_core/gpu_logging/gpu_logging.h"
@@ -36,6 +35,8 @@
 #include "video_core/vulkan_common/vulkan_memory_allocator.h"
 #include "video_core/vulkan_common/vulkan_wrapper.h"
 #include "video_core/textures/decoders.h"
+
+import common.settings;
 
 namespace Vulkan {
 

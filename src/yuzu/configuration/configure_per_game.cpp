@@ -19,8 +19,6 @@
 #include <QString>
 #include <QTimer>
 
-#include "common/settings_enums.h"
-#include "common/settings_input.h"
 #include "configuration/shared_widget.h"
 #include "core/core.h"
 #include "core/file_sys/control_metadata.h"
@@ -55,6 +53,7 @@
 
 import common.fs;
 import common;
+import common.settings;
 
 namespace {
 /// The build id of the game's main module as it runs (the update applied), "" when it has

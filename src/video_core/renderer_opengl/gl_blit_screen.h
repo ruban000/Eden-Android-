@@ -24,9 +24,7 @@ namespace Tegra {
 struct FramebufferConfig;
 }
 
-namespace Settings {
-enum class ScalingFilter : u32;
-}
+import common.settings;
 
 namespace OpenGL {
 

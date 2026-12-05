@@ -14,7 +14,6 @@
 #include <boost/container/small_vector.hpp>
 
 #include "common/alignment.h"
-#include "common/settings.h"
 #include "common/slot_vector.h"
 #include "video_core/control/channel_state.h"
 #include "video_core/dirty_flags.h"
@@ -26,6 +25,8 @@
 #include "video_core/texture_cache/texture_cache_base.h"
 #include "video_core/texture_cache/util.h"
 #include "video_core/textures/decoders.h"
+
+import common.settings;
 
 namespace VideoCommon {
 

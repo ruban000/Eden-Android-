@@ -1,10 +1,16 @@
 // SPDX-FileCopyrightText: Copyright 2023 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+module;
+
 #include <functional>
 #include <string>
 #include <vector>
-#include "common/settings_common.h"
+
+module common.settings;
+
+import :common;
+import common.types;
 
 namespace Settings {
 

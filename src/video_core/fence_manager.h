@@ -15,7 +15,6 @@
 #include <thread>
 #include <queue>
 
-#include "common/settings.h"
 #include "video_core/delayed_destruction_ring.h"
 #include "video_core/gpu.h"
 #include "video_core/host1x/host1x.h"
@@ -24,6 +23,7 @@
 
 import common.thread;
 import common.types;
+import common.settings;
 
 namespace VideoCommon {
 

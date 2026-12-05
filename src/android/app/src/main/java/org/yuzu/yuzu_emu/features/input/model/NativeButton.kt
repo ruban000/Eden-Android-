@@ -3,7 +3,7 @@
 
 package org.yuzu.yuzu_emu.features.input.model
 
-// Must match enum in src/common/settings_input.h
+// Must match enum in src/common/settings/settings_input.ixx
 enum class NativeButton(val int: Int) {
     A(0),
     B(1),

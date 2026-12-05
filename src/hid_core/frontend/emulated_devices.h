@@ -15,10 +15,10 @@
 
 #include "common/input.h"
 #include "common/param_package.h"
-#include "common/settings.h"
 #include "hid_core/hid_types.h"
 
 import common.types;
+import common.settings;
 
 namespace Core::HID {
 using KeyboardDevices = std::array<std::unique_ptr<Common::Input::InputDevice>,

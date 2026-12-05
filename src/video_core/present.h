@@ -3,7 +3,8 @@
 
 #pragma once
 
-#include "common/settings.h"
+import common.settings;
+
 
 static inline Settings::ScalingFilter GetScalingFilter() {
     return Settings::values.scaling_filter.GetValue();

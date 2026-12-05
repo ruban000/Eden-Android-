@@ -15,9 +15,9 @@
 #include <vector>
 #include <QObject>
 #include <QString>
-#include "common/settings_enums.h"
 
 import common.types;
+import common.settings;
 
 namespace ConfigurationShared {
 using TranslationMap = std::map<u32, std::pair<QString, QString>>;

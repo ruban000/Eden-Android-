@@ -9,11 +9,11 @@
 #include <math.h>
 
 #include "common/param_package.h"
-#include "common/settings.h"
 #include "common/steady_clock.h"
 #include "input_common/drivers/mouse.h"
 
 import common.uuid;
+import common.settings;
 
 namespace InputCommon {
 constexpr float default_panning_sensitivity = 0.0010f;

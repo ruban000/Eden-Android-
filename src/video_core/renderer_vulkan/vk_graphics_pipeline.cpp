@@ -28,7 +28,6 @@
 #include "video_core/texture_cache/texture_cache.h"
 #include "video_core/vulkan_common/vulkan_device.h"
 #include "video_core/gpu_logging/gpu_logging.h"
-#include "common/settings.h"
 
 #ifdef NDEBUG
 #define LAMBDA_FORCEINLINE
@@ -37,6 +36,8 @@
 #elif defined(__GNUC__) || defined(__clang__)
 #define LAMBDA_FORCEINLINE [[gnu::always_inline]]
 #endif
+
+import common.settings;
 
 namespace Vulkan {
 namespace {

@@ -15,9 +15,10 @@
 #include "common/windows/timer_resolution.h"
 #endif
 
-#include "common/settings.h"
 #include "core/core_timing.h"
 #include "core/hardware_properties.h"
+
+import common.settings;
 
 namespace Core::Timing {
 

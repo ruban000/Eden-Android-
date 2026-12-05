@@ -4,9 +4,10 @@
 #include <QCloseEvent>
 #include <QMessageBox>
 
-#include "common/settings.h"
 #include "ui_configure_mouse_panning.h"
 #include "yuzu/configuration/configure_mouse_panning.h"
+
+import common.settings;
 
 ConfigureMousePanning::ConfigureMousePanning(QWidget* parent,
                                              InputCommon::InputSubsystem* input_subsystem_,

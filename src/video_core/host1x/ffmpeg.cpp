@@ -11,7 +11,6 @@
 #include "common/assert.h"
 #include "common/logging.h"
 #include "common/scope_exit.h"
-#include "common/settings.h"
 #include "video_core/host1x/ffmpeg.h"
 #include "video_core/memory_manager.h"
 
@@ -23,6 +22,8 @@ extern "C" {
 
 #include <libavutil/hwcontext.h>
 }
+
+import common.settings;
 
 namespace FFmpeg {
 

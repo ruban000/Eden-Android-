@@ -7,7 +7,6 @@
 #include <cstdio>
 
 #include "common/logging.h"
-#include "common/settings.h"
 #include "core/hle/service/acc/profile_manager.h"
 #include "core/play_time_manager.h"
 
@@ -19,6 +18,7 @@
 
 import common.thread;
 import common.fs;
+import common.settings;
 
 namespace PlayTime {
 

@@ -7,24 +7,16 @@
 // SPDX-FileCopyrightText: Copyright 2023 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
 
+export module common.settings:enums;
+
 import common.types;
-
-namespace Settings {
-
-template <typename T>
-struct EnumMetadata {
-    static std::vector<std::pair<std::string_view, T>> Canonicalizations();
-    static u32 Index();
-    static T GetFirst();
-    static T GetLast();
-};
 
 #define PAIR_45(N, X, ...) {#X, N::X} __VA_OPT__(, PAIR_46(N, __VA_ARGS__))
 #define PAIR_44(N, X, ...) {#X, N::X} __VA_OPT__(, PAIR_45(N, __VA_ARGS__))
@@ -89,6 +81,16 @@ struct EnumMetadata {
     template<> inline NAME EnumMetadata<NAME>::GetLast() { \
         return (std::vector<std::pair<std::string_view, NAME>>{PAIR(NAME, __VA_ARGS__)}).back().second; \
     }
+
+export namespace Settings {
+
+template <typename T>
+struct EnumMetadata {
+    static std::vector<std::pair<std::string_view, T>> Canonicalizations();
+    static u32 Index();
+    static T GetFirst();
+    static T GetLast();
+};
 
 // AudioEngine must be specified discretely due to having existing but slightly different
 // canonicalizations

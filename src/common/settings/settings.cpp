@@ -4,6 +4,8 @@
 // SPDX-FileCopyrightText: Copyright 2021 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+module;
+
 #include <version>
 #if __cpp_lib_chrono >= 201907L
 #include <chrono>
@@ -19,10 +21,8 @@
 #include <deque>
 #include <format>
 
-#include "common/settings_enums.h"
 #include "common/assert.h"
 #include "common/logging.h"
-#include "common/settings.h"
 
 #if defined(__linux__ ) && defined(ARCHITECTURE_arm64)
 #include <unistd.h>
@@ -30,6 +30,11 @@
 
 import common;
 import common.fs;
+
+module common.settings;
+
+import :settings;
+import :enums;
 
 namespace Settings {
 

@@ -16,7 +16,6 @@
 
 #include "common/logging.h"
 #include "common/scope_exit.h"
-#include "common/settings.h"
 
 #include "core/arm/arm_interface.h"
 #include "core/arm/debug.h"
@@ -30,6 +29,7 @@
 #include "core/memory.h"
 
 import common;
+import common.settings;
 
 namespace Core {
 

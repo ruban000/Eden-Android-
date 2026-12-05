@@ -8,10 +8,11 @@
 #include <bit>
 #include <numeric>
 #include "common/cityhash.h"
-#include "common/settings.h"
 #include "video_core/renderer_opengl/gl_compute_pipeline.h"
 #include "video_core/renderer_opengl/gl_shader_manager.h"
 #include "video_core/renderer_opengl/gl_shader_util.h"
+
+import common.settings;
 
 namespace OpenGL {
 

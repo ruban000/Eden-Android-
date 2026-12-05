@@ -9,9 +9,9 @@
 
 #include "common/literals.h"
 #include "common/logging.h"
-#include "common/settings.h"
 
 import common.fs;
+import common.settings;
 
 namespace GPU::Logging {
 

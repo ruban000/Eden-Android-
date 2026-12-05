@@ -12,8 +12,6 @@
 
 #include <boost/algorithm/string/split.hpp>
 #include "common/controller_console_state.h"
-#include "common/settings.h"
-#include "common/settings_enums.h"
 #include "frontend_common/settings_generator.h"
 #include "render/performance_overlay.h"
 #ifdef HAS_RESHADE
@@ -132,6 +130,8 @@
 #include "qt_common/util/path.h"
 
 #include "qt_common/render/emu_thread.h"
+
+import common.settings;
 
 // These are wrappers to avoid the calls to CreateDirectory and CreateFile because of the Windows
 // defines.

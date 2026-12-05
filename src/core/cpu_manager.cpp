@@ -5,7 +5,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "common/scope_exit.h"
-#include "common/settings.h"
 #include "core/core.h"
 #include "core/core_timing.h"
 #include "core/cpu_manager.h"
@@ -17,6 +16,7 @@
 #include "video_core/gpu.h"
 
 import common.thread;
+import common.settings;
 
 namespace Core {
 

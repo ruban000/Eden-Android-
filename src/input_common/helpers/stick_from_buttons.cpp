@@ -8,8 +8,9 @@
 #include <cmath>
 #include <numbers>
 #include "common/math_util.h"
-#include "common/settings.h"
 #include "input_common/helpers/stick_from_buttons.h"
+
+import common.settings;
 
 namespace InputCommon {
 

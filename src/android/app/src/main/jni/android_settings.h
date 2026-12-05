@@ -6,11 +6,9 @@
 
 #pragma once
 
-#include <common/settings_common.h>
-#include "common/settings_setting.h"
-#include "common/settings_enums.h"
 
 import common.types;
+import common.settings;
 
 namespace AndroidSettings {
 

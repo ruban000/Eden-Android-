@@ -5,7 +5,8 @@
 
 #include <memory>
 #include <QWidget>
-#include "common/settings_enums.h"
+
+import common.settings;
 
 namespace Core {
 class System;

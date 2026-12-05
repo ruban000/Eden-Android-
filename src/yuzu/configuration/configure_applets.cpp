@@ -16,12 +16,13 @@
 #include <QVBoxLayout>
 
 #include "common/controller_console_state.h"
-#include "common/settings.h"
 #include "core/core.h"
 #include "ui_configure_applets.h"
 #include "yuzu/configuration/configuration_shared.h"
 #include "yuzu/configuration/configure_applets.h"
 #include "yuzu/configuration/shared_widget.h"
+
+import common.settings;
 
 ConfigureApplets::ConfigureApplets(Core::System& system_,
                                    std::shared_ptr<std::vector<ConfigurationShared::Tab*>> group_,

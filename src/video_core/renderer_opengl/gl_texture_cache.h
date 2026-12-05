@@ -19,9 +19,7 @@
 #include "video_core/texture_cache/image_view_base.h"
 #include "video_core/texture_cache/texture_cache_base.h"
 
-namespace Settings {
-struct ResolutionScalingInfo;
-}
+import common.settings;
 
 namespace OpenGL {
 

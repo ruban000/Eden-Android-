@@ -6,10 +6,11 @@
 
 #include <algorithm>
 
-#include "common/settings.h"
 #include "common/frontend/emu_window.h"
 #include "hid_core/hid_core.h"
 #include "core/hle/service/hid/resources/touch_screen/touch_screen_driver.h"
+
+import common.settings;
 
 namespace Service::HID {
 

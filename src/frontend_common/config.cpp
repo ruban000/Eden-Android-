@@ -9,9 +9,6 @@
 #include <filesystem>
 
 #include "common/logging.h"
-#include "common/settings.h"
-#include "common/settings_common.h"
-#include "common/settings_enums.h"
 #include "config.h"
 
 #include <boost/algorithm/string/replace.hpp>
@@ -20,6 +17,7 @@
 
 import common.fs;
 import common;
+import common.settings;
 
 namespace FS = Common::FS;
 

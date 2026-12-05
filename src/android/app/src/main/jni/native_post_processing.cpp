@@ -13,7 +13,7 @@
 #ifdef HAS_RESHADE
 #include "android_config.h"
 #include "video_core/post_processing/fx_chain.h"
-#include "common/settings.h"
+import common.settings;
 #include "video_core/post_processing/fx_effect.h"
 #include "video_core/post_processing/fx_preset.h"
 

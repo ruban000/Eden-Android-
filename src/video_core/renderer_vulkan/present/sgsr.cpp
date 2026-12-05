@@ -4,7 +4,6 @@
 #include <algorithm>
 
 #include "common/div_ceil.h"
-#include "common/settings.h"
 
 //#include "video_core/sgsr.h"
 #include "video_core/host_shaders/sgsr1_shader_mobile_frag_spv.h"
@@ -17,6 +16,7 @@
 #include "video_core/vulkan_common/vulkan_device.h"
 
 import common.types;
+import common.settings;
 
 namespace Vulkan {
 

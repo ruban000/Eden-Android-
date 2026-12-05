@@ -6,10 +6,10 @@
 
 #include <cmath>
 
-#include "common/settings.h"
-#include "common/settings_enums.h"
 #include "common/frontend/framebuffer_layout.h"
 #include "common/assert.h"
+
+import common.settings;
 
 namespace Layout {
 

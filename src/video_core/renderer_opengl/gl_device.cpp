@@ -18,10 +18,11 @@
 #include "common/literals.h"
 #include "common/logging.h"
 #include <ranges>
-#include "common/settings.h"
 #include "shader_recompiler/stage.h"
 #include "video_core/renderer_opengl/gl_device.h"
 #include "video_core/renderer_opengl/gl_resource_manager.h"
+
+import common.settings;
 
 using namespace Common::Literals;
 

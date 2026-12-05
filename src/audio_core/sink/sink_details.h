@@ -7,7 +7,8 @@
 #include <string>
 #include <string_view>
 #include <vector>
-#include "common/settings_enums.h"
+
+import common.settings;
 
 namespace AudioCore {
 class AudioManager;

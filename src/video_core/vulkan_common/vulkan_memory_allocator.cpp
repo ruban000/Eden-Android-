@@ -22,9 +22,9 @@
 #include "video_core/vulkan_common/vulkan_memory_allocator.h"
 #include "video_core/vulkan_common/vulkan_wrapper.h"
 #include "video_core/gpu_logging/gpu_logging.h"
-#include "common/settings.h"
 
 import common.types;
+import common.settings;
 
 namespace Vulkan {
 namespace {

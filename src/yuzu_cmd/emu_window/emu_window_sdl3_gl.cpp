@@ -15,13 +15,13 @@
 #include <glad/glad.h>
 #include "common/logging.h"
 #include "common/scm_rev.h"
-#include "common/settings.h"
 #include "core/core.h"
 #include "input_common/main.h"
 #include "video_core/renderer_base.h"
 #include "yuzu_cmd/emu_window/emu_window_sdl3_gl.h"
 
 import common;
+import common.settings;
 
 namespace {
 void* SDLGLGetProcAddress(const char* proc_name) {

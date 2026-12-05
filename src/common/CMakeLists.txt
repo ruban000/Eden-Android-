@@ -91,14 +91,6 @@ add_library(common STATIC
     scm_rev.h
     scope_exit.h
     scratch_buffer.h
-    settings.cpp
-    settings.h
-    settings_common.cpp
-    settings_common.h
-    settings_enums.h
-    settings_input.cpp
-    settings_input.h
-    settings_setting.h
     slot_vector.h
     socket_types.h
     sparse_large_vector.cpp
@@ -134,6 +126,10 @@ add_library(common STATIC
     thread/thread.cpp
 
     uuid/uuid.cpp
+
+    settings/settings.cpp
+    settings/settings_common.cpp
+    settings/settings_input.cpp
 
     compression/lz4_compression.cpp
     compression/zstd_compression.cpp)
@@ -177,6 +173,14 @@ target_sources(common PUBLIC FILE_SET common_modules
     # common.logging
     logging.ixx
 
+    # common.settings
+    settings/settings.ixx
+    settings/settings_common.ixx
+    settings/settings_enums.ixx
+    settings/settings_input.ixx
+    settings/settings_setting.ixx
+    settings/settings_module.ixx
+
     hex_util.ixx
     stream.ixx
     string_util.ixx
@@ -217,6 +221,8 @@ target_link_libraries(common INTERFACE zbic_compression)
 if (CXX_GCC)
     target_precompile_headers(common PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/pch.h)
     ModulePCH(common)
+    # GCC LTO drops the vtable for BasicSetting when emitted from this partition.
+    set_property(SOURCE settings/settings_common.ixx APPEND PROPERTY COMPILE_OPTIONS -fno-lto)
 endif()
 
 if(WIN32)

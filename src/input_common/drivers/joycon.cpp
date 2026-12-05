@@ -8,13 +8,13 @@
 
 #include "common/param_package.h"
 #include <ranges>
-#include "common/settings.h"
 #include "input_common/drivers/joycon.h"
 #include "input_common/helpers/joycon_driver.h"
 #include "input_common/helpers/joycon_protocol/joycon_types.h"
 
 import common.thread;
 import common.uuid;
+import common.settings;
 
 namespace InputCommon {
 

@@ -9,11 +9,11 @@
 #include <format>
 
 #include "common/logging.h"
-#include "common/settings.h"
 #include "input_common/drivers/tas_input.h"
 
 import common.uuid;
 import common.fs;
+import common.settings;
 
 namespace InputCommon::TasInput {
 

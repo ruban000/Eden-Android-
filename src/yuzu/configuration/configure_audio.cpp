@@ -12,8 +12,6 @@
 
 #include "audio_core/sink/sink.h"
 #include "audio_core/sink/sink_details.h"
-#include "common/settings.h"
-#include "common/settings_common.h"
 #include "core/core.h"
 #include "qt_common/config/shared_translation.h"
 #include "qt_common/config/uisettings.h"
@@ -23,6 +21,7 @@
 #include "yuzu/configuration/shared_widget.h"
 
 import common.types;
+import common.settings;
 
 ConfigureAudio::ConfigureAudio(const Core::System& system_,
                                std::shared_ptr<std::vector<ConfigurationShared::Tab*>> group_,

@@ -15,7 +15,6 @@
 #include "common/alignment.h"
 #include "common/common_funcs.h"
 #include "common/logging.h"
-#include "common/settings.h"
 #include "common/random.h"
 #include "core/core.h"
 #include "core/file_sys/control_metadata.h"
@@ -35,6 +34,7 @@
 
 import common.types;
 import common;
+import common.settings;
 
 namespace Loader {
 

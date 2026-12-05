@@ -23,9 +23,7 @@ namespace InputCommon {
 class InputSubsystem;
 }
 
-namespace Settings {
-struct TouchFromButtonMap;
-}
+import common.settings;
 
 namespace Ui {
 class ConfigureTouchFromButton;

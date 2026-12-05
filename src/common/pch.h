@@ -22,3 +22,7 @@
 #include <deque>
 #include <queue>
 #include <filesystem>
+#include <algorithm>
+#include <map>
+#include <set>
+#include <typeindex>

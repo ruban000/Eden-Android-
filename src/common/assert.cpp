@@ -8,7 +8,8 @@
 #include "common/assert.h"
 #include "common/common_funcs.h"
 #include "common/logging.h"
-#include "common/settings.h"
+
+import common.settings;
 
 #ifdef _MSC_VER
 extern "C" {

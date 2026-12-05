@@ -25,7 +25,6 @@
 #include <openssl/evp.h>
 #include "common/logging.h"
 #include "common/scm_rev.h"
-#include "common/settings.h"
 #include "core/core.h"
 #include "network/announce_multiplayer_session.h"
 #include "network/network.h"
@@ -46,6 +45,7 @@ import web_service;
 import common.types;
 import common.fs;
 import common;
+import common.settings;
 
 static void PrintHelp(const char* argv0) {
     LOG_INFO(Network,

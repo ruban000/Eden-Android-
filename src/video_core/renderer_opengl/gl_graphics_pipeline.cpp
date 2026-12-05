@@ -10,7 +10,6 @@
 #include <vector>
 #include <bit>
 #include <numeric>
-#include "common/settings.h"
 #include "shader_recompiler/shader_info.h"
 #include "video_core/renderer_opengl/gl_graphics_pipeline.h"
 #include "video_core/renderer_opengl/gl_shader_manager.h"
@@ -28,6 +27,7 @@
 #endif
 
 import common.thread;
+import common.settings;
 
 namespace OpenGL {
 namespace {

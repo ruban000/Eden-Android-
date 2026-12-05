@@ -4,7 +4,7 @@
 // SPDX-FileCopyrightText: Copyright 2021 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <algorithm>
 #include <array>
@@ -15,14 +15,16 @@
 #include <utility>
 #include <vector>
 
-#include "common/settings_common.h"
-#include "common/settings_enums.h"
-#include "common/settings_input.h"
-#include "common/settings_setting.h"
+export module common.settings:settings;
 
 import common.types;
 
-namespace Settings {
+import :common;
+import :input;
+import :enums;
+import :setting;
+
+export namespace Settings {
 
 const char* TranslateCategory(Settings::Category category);
 

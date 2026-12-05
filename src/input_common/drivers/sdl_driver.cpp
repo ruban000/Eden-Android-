@@ -19,12 +19,12 @@
 #include "common/logging.h"
 #include "common/math_util.h"
 #include "common/param_package.h"
-#include "common/settings.h"
 #include "input_common/drivers/sdl_driver.h"
 
 import common;
 import common.thread;
 import common.uuid;
+import common.settings;
 
 namespace InputCommon {
 

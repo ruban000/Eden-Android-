@@ -13,7 +13,8 @@
 #include <utility>
 #include <vector>
 
-#include "common/settings.h"
+import common.settings;
+
 
 namespace Common {
 

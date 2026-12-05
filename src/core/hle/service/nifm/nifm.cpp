@@ -25,7 +25,6 @@
 #include <optional>
 #include <thread>
 #include "common/container/unordered_map.h"
-#include <common/settings.h>
 
 #ifdef _WIN32
 #include <windows.h>
@@ -38,6 +37,8 @@
 #pragma comment(lib, "wlanapi.lib")
 #endif
 #endif
+
+import common.settings;
 
 namespace {
 

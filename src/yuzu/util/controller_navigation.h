@@ -10,7 +10,8 @@
 #include <QObject>
 
 #include "common/input.h"
-#include "common/settings_input.h"
+
+import common.settings;
 
 namespace Core::HID {
 using ButtonValues = std::array<Common::Input::ButtonStatus, Settings::NativeButton::NumButtons>;

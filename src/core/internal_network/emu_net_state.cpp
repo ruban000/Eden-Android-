@@ -14,9 +14,10 @@
 #pragma comment(lib, "wlanapi.lib")
 #endif
 #endif
-#include <common/settings.h>
 
 #include <mutex>
+
+import common.settings;
 
 namespace Network {
 

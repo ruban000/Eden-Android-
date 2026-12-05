@@ -8,8 +8,6 @@
 #include <thread>
 
 #include "common/assert.h"
-#include "common/settings.h"
-#include "common/settings_enums.h"
 
 #include "core/core.h"
 #include "core/hle/service/sm/sm.h"
@@ -29,6 +27,7 @@
 #include "yuzu/util/controller_navigation.h"
 
 import common;
+import common.settings;
 
 namespace {
 

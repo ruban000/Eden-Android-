@@ -9,11 +9,11 @@
 
 #include "common/logging.h"
 #include "common/param_package.h"
-#include "common/settings_input.h"
 #include "input_common/drivers/gc_adapter.h"
 
 import common.thread;
 import common.uuid;
+import common.settings;
 
 namespace InputCommon {
 

@@ -11,11 +11,11 @@
 #include <QPointer>
 
 #include "common/input.h"
-#include "common/settings_input.h"
 #include "hid_core/frontend/emulated_controller.h"
 #include "hid_core/hid_types.h"
 
 import common;
+import common.settings;
 
 class QLabel;
 

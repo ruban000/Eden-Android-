@@ -10,8 +10,9 @@
 #include <glad/glad.h>
 
 #include "common/logging.h"
-#include "common/settings.h"
 #include "video_core/renderer_opengl/gl_shader_util.h"
+
+import common.settings;
 
 namespace OpenGL {
 

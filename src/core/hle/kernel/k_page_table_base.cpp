@@ -5,7 +5,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "common/scope_exit.h"
-#include "common/settings.h"
 #include "core/core.h"
 #include "core/hle/kernel/k_address_space_info.h"
 #include "core/hle/kernel/k_page_table_base.h"
@@ -13,6 +12,7 @@
 #include "core/hle/kernel/k_system_resource.h"
 
 import common.types;
+import common.settings;
 
 namespace Kernel {
 
