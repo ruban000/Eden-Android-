@@ -21,6 +21,7 @@
 #include "video_core/engines/kepler_compute.h"
 #include "video_core/guest_memory.h"
 #include "video_core/host1x/gpu_device_memory_manager.h"
+#include "video_core/texture_cache/accelerated_swizzle.h"
 #include "video_core/texture_cache/image_view_base.h"
 #include "video_core/texture_cache/samples_helper.h"
 #include "video_core/texture_cache/texture_cache_base.h"
@@ -586,15 +587,76 @@ FramebufferId TextureCache<P>::GetFramebufferId(const RenderTargets& key) {
 
 template <class P>
 void TextureCache<P>::WriteMemory(DAddr cpu_addr, size_t size) {
-    ForEachImageInRegion(cpu_addr, size, [this](ImageId image_id, Image& image) {
-        if (True(image.flags & ImageFlagBits::CpuModified)) {
+    // Walk the page views rather than the images: a view knows which part of its image the
+    // written CPU bytes back, so an image that records its written ranges refreshes only that.
+    boost::container::small_vector<ImageMapId, 32> maps;
+    ForEachCPUPage(cpu_addr, size, [this, &maps, cpu_addr, size](u64 page) {
+        const auto it = page_table.find(page);
+        if (it == page_table.end()) {
             return;
+        }
+        for (const ImageMapId map_id : it->second) {
+            ImageMapView& map = slot_map_views[map_id];
+            if (map.picked || !map.Overlaps(cpu_addr, size)) {
+                continue;
+            }
+            map.picked = true;
+            maps.push_back(map_id);
+        }
+    });
+    for (const ImageMapId map_id : maps) {
+        ImageMapView& map = slot_map_views[map_id];
+        map.picked = false;
+        const ImageId image_id = map.image_id;
+        Image& image = slot_images[image_id];
+        if (RecordsWrittenRanges(image) &&
+            (False(image.flags & ImageFlagBits::CpuModified) || image.partial_refresh)) {
+            const DAddr written_begin = (std::max<DAddr>)(cpu_addr, map.cpu_addr);
+            const DAddr written_end = (std::min<DAddr>)(cpu_addr + size, map.cpu_addr + map.size);
+            const u64 begin = map.gpu_addr + (written_begin - map.cpu_addr) - image.gpu_addr;
+            if (False(image.flags & ImageFlagBits::CpuModified)) {
+                // Stays tracked, so later writes before the refresh are recorded too.
+                image.flags |= ImageFlagBits::CpuModified;
+                image.partial_refresh = true;
+                image.partial_ranges.clear();
+            }
+            AddPartialRange(image, image_id, begin, begin + (written_end - written_begin));
+            continue;
+        }
+        image.partial_refresh = false;
+        image.partial_ranges.clear();
+        if (True(image.flags & ImageFlagBits::CpuModified)) {
+            continue;
         }
         image.flags |= ImageFlagBits::CpuModified;
         if (True(image.flags & ImageFlagBits::Tracked)) {
             UntrackImage(image, image_id);
         }
-    });
+    }
+}
+
+template <class P>
+void TextureCache<P>::AddPartialRange(Image& image, ImageId image_id, u64 begin, u64 end) {
+    if (begin >= end) {
+        return;
+    }
+    auto& ranges = image.partial_ranges;
+    if (!ranges.empty() && begin <= ranges.back().second && end >= ranges.back().first) {
+        // A write that touches or overlaps the last range extends it. Streamed writes mostly
+        // come in order, so checking only the last range keeps the list short.
+        ranges.back().first = (std::min)(ranges.back().first, begin);
+        ranges.back().second = (std::max)(ranges.back().second, end);
+    } else {
+        ranges.emplace_back(begin, end);
+    }
+    if (ranges.size() > MAX_PARTIAL_RANGES) {
+        // Too scattered to be worth it: refresh the whole image.
+        image.partial_refresh = false;
+        image.partial_ranges.clear();
+        if (True(image.flags & ImageFlagBits::Tracked)) {
+            UntrackImage(image, image_id);
+        }
+    }
 }
 
 template <class P>
@@ -716,6 +778,14 @@ void TextureCache<P>::UnmapGPUMemory(size_t as_id, GPUVAddr gpu_addr, size_t siz
                             [&](ImageId id, Image&) { deleted_images.push_back(id); });
     for (const ImageId id : deleted_images) {
         Image& image = slot_images[id];
+        if (image.partial_refresh) {
+            // The written ranges no longer describe what changed: refresh the whole image.
+            image.partial_refresh = false;
+            image.partial_ranges.clear();
+            if (True(image.flags & ImageFlagBits::Tracked)) {
+                UntrackImage(image, id);
+            }
+        }
         if (False(image.flags & ImageFlagBits::CpuModified)) {
             image.flags |= ImageFlagBits::CpuModified;
             if (True(image.flags & ImageFlagBits::Tracked)) {
@@ -1144,6 +1214,106 @@ void TextureCache<P>::DownloadImageIntoBuffer(typename TextureCache<P>::Image* i
 }
 
 template <class P>
+bool TextureCache<P>::RecordsWrittenRanges(const Image& image) const {
+    return True(image.flags & ImageFlagBits::Registered) && IsPartialAstcRefreshable(image);
+}
+
+template <class P>
+bool TextureCache<P>::IsPartialAstcRefreshable(const Image& image) const {
+    if constexpr (!HAS_PARTIAL_ASTC_DECODE) {
+        return false;
+    } else {
+        return True(image.flags & ImageFlagBits::AcceleratedUpload) &&
+               False(image.flags & ImageFlagBits::Rescaled) &&
+               IsPixelFormatASTC(image.info.format) && image.info.type == ImageType::e2D &&
+               image.info.num_samples == 1;
+    }
+}
+
+template <class P>
+bool TextureCache<P>::TryPartialAstcRefresh(Image& image,
+                                            std::span<const std::pair<u64, u64>> ranges) {
+    if constexpr (HAS_PARTIAL_ASTC_DECODE) {
+        // The guest streams data into textures it is already sampling, often a few KiB at a
+        // time. Decode only the block rows each level had written, instead of the whole image.
+        const ImageInfo& info = image.info;
+        const auto swizzles = FullUploadSwizzles(info);
+        const u32 num_layers = static_cast<u32>(info.resources.layers);
+        const u64 layer_size = CalculateLayerSize(info);
+        const u64 layer_stride = num_layers > 1 ? info.layer_stride : layer_size;
+        boost::container::small_vector<SwizzleParameters, 16> parts;
+        boost::container::small_vector<std::pair<u32, u32>, 16> rows;
+        // Guest bytes the decoded rows read: only these are copied to the staging buffer.
+        boost::container::small_vector<std::pair<u64, u64>, 32> spans;
+        u64 total_rows = 0;
+        u64 decoded_rows = 0;
+        for (size_t i = 0; i < swizzles.size(); ++i) {
+            const SwizzleParameters& swizzle = swizzles[i];
+            const u64 level_begin = swizzle.buffer_offset;
+            const u64 level_end = i + 1 < swizzles.size() ? swizzles[i + 1].buffer_offset : layer_size;
+            const auto params = Accelerated::MakeBlockLinearSwizzle2DParams(swizzle, info);
+            const u64 row_bytes = params.block_size;
+            const u32 rows_per_row = 8U << swizzle.block.height;
+            const u32 height = swizzle.num_tiles.height;
+            total_rows += height;
+            if (row_bytes == 0) {
+                return false;
+            }
+            u32 first = (std::numeric_limits<u32>::max)();
+            u32 last = 0;
+            for (const auto& [begin, end] : ranges) {
+                for (u32 layer = 0; layer < num_layers; ++layer) {
+                    const u64 base = layer * layer_stride + level_begin;
+                    const u64 local_begin = (std::max)(begin, base);
+                    const u64 local_end = (std::min)(end, base + (level_end - level_begin));
+                    if (local_begin >= local_end) {
+                        continue;
+                    }
+                    const u64 row_begin = (local_begin - base) / row_bytes;
+                    const u64 row_end = Common::DivCeil(local_end - base, row_bytes);
+                    first = (std::min)(first, static_cast<u32>(row_begin * rows_per_row));
+                    last = (std::max)(last, static_cast<u32>(row_end * rows_per_row));
+                }
+            }
+            last = (std::min)(last, height);
+            if (first < last) {
+                parts.push_back(swizzle);
+                rows.emplace_back(first, last);
+                decoded_rows += last - first;
+                const u64 span_begin = (first / rows_per_row) * row_bytes;
+                const u64 span_end = (std::min)(Common::DivCeil<u64>(last, rows_per_row) * row_bytes,
+                                                level_end - level_begin);
+                for (u32 layer = 0; layer < num_layers; ++layer) {
+                    const u64 base = layer * layer_stride + level_begin;
+                    spans.emplace_back(base + span_begin, base + span_end);
+                }
+            }
+        }
+        if (parts.empty()) {
+            return true; // Only padding between levels or layers was written.
+        }
+        if (decoded_rows * 4 >= total_rows * 3) {
+            return false; // Most of it changed: a whole upload is as cheap.
+        }
+        auto staging = runtime.UploadStagingBuffer(MapSizeBytes(image));
+        const u64 staging_size = staging.mapped_span.size_bytes();
+        for (const auto& [span_begin, span_end] : spans) {
+            const u64 end = (std::min)(span_end, staging_size);
+            if (span_begin < end) {
+                gpu_memory->ReadBlock(image.gpu_addr + span_begin,
+                                      staging.mapped_span.data() + span_begin, end - span_begin,
+                                      VideoCommon::CacheType::NoTextureCache);
+            }
+        }
+        runtime.AccelerateAstcRows(image, staging, parts, rows);
+        runtime.InsertUploadMemoryBarrier();
+        return true;
+    } else {
+        return false;
+    }
+}
+
+template <class P>
 void TextureCache<P>::RefreshContents(Image& image, ImageId image_id) {
     if (False(image.flags & ImageFlagBits::CpuModified)) {
         // Only upload modified images
@@ -1152,12 +1322,22 @@ void TextureCache<P>::RefreshContents(Image& image, ImageId image_id) {
 
     image.flags &= ~ImageFlagBits::CpuModified;
 
-    TrackImage(image, image_id);
+    if (False(image.flags & ImageFlagBits::Tracked)) {
+        TrackImage(image, image_id);
+    }
 
     if (image.info.num_samples > 1 && !runtime.CanUploadMSAA()) {
         LOG_WARNING(HW_GPU, "MSAA image uploads are not implemented");
         runtime.TransitionImageLayout(image);
         return;
+    }
+    if (image.partial_refresh) {
+        auto ranges = std::move(image.partial_ranges);
+        image.partial_ranges.clear();
+        image.partial_refresh = false;
+        if (IsPartialAstcRefreshable(image) && TryPartialAstcRefresh(image, ranges)) {
+            return;
+        }
     }
     if (True(image.flags & ImageFlagBits::AsynchronousDecode)) {
         QueueAsyncDecode(image, image_id);
@@ -2556,6 +2736,8 @@ void TextureCache<P>::PrepareImage(ImageId image_id, bool is_modification, bool 
     Image& image = slot_images[image_id];
     if (invalidate) {
         image.flags &= ~(ImageFlagBits::CpuModified | ImageFlagBits::GpuModified);
+        image.partial_refresh = false;
+        image.partial_ranges.clear();
         if (False(image.flags & ImageFlagBits::Tracked)) {
             TrackImage(image, image_id);
         }

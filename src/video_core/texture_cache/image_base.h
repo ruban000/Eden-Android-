@@ -8,6 +8,7 @@
 
 #include <array>
 #include <optional>
+#include <utility>
 #include <vector>
 #include <boost/container/small_vector.hpp>
 
@@ -95,6 +96,10 @@ struct ImageBase {
     u32 scale_rating = 0;
     u64 scale_tick = 0;
     bool has_scaled = false;
+    /// The image is CPU-modified only because these byte ranges (from gpu_addr, half-open) were
+    /// written, so a refresh can upload just them.
+    bool partial_refresh = false;
+    std::vector<std::pair<u64, u64>> partial_ranges;
 
     size_t channel = 0;
 

@@ -101,6 +101,13 @@ public:
                                std::span<const VideoCommon::SwizzleParameters>,
                                u32 z_start, u32 z_count);
 
+    /// Decodes only the given block rows of each level of an ASTC image.
+    void AccelerateAstcRows(Image& image, const StagingBufferRef& map,
+                            std::span<const VideoCommon::SwizzleParameters> swizzles,
+                            std::span<const std::pair<u32, u32>> rows) {
+        astc_decoder_pass->Assemble(image, map, swizzles, rows);
+    }
+
     void InsertUploadMemoryBarrier() {}
 
     void TransitionImageLayout(Image& image);
@@ -620,6 +627,7 @@ struct TextureCacheParams {
     static constexpr bool HAS_DEVICE_MEMORY_INFO = true;
     static constexpr bool IMPLEMENTS_ASYNC_DOWNLOADS = true;
     static constexpr bool HAS_MSAA_DOWNLOADS = true;
+    static constexpr bool HAS_PARTIAL_ASTC_DECODE = true;
 
     using Runtime = Vulkan::TextureCacheRuntime;
     using Image = Vulkan::Image;

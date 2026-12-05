@@ -109,6 +109,8 @@ class TextureCache : public VideoCommon::ChannelSetupCaches<TextureCacheChannelI
     static constexpr bool HAS_DEVICE_MEMORY_INFO = P::HAS_DEVICE_MEMORY_INFO;
     /// True when the API can do asynchronous texture downloads.
     static constexpr bool IMPLEMENTS_ASYNC_DOWNLOADS = P::IMPLEMENTS_ASYNC_DOWNLOADS;
+    /// True when the runtime can GPU-decode only some block rows of an ASTC image.
+    static constexpr bool HAS_PARTIAL_ASTC_DECODE = P::HAS_PARTIAL_ASTC_DECODE;
 
     static constexpr size_t UNSET_CHANNEL{(std::numeric_limits<size_t>::max)()};
 
@@ -120,6 +122,8 @@ class TextureCache : public VideoCommon::ChannelSetupCaches<TextureCacheChannelI
 
     static constexpr s64 DEFAULT_EXPECTED_MEMORY = 1_GiB + 125_MiB;
     static constexpr s64 DEFAULT_CRITICAL_MEMORY = 1_GiB + 625_MiB;
+    /// More pending ranges than this and a partial refresh becomes a whole one.
+    static constexpr size_t MAX_PARTIAL_RANGES = 65536;
     static constexpr size_t GC_EMERGENCY_COUNTS = 2;
 
     using Runtime = typename P::Runtime;
@@ -313,6 +317,21 @@ private:
     [[nodiscard]] bool IsDownloadable(const ImageBase& image) const noexcept;
 
     void RefreshContents(Image& image, ImageId image_id);
+
+    /// Whether CPU writes to the image are recorded as byte ranges, so its refresh can upload
+    /// only them.
+    [[nodiscard]] bool RecordsWrittenRanges(const Image& image) const;
+
+    /// Records a range of a partially refreshed image, falling back to a whole refresh when
+    /// there are too many.
+    void AddPartialRange(Image& image, ImageId image_id, u64 begin, u64 end);
+
+    /// A GPU-decoded ASTC image whose refreshes can decode only the block rows written.
+    [[nodiscard]] bool IsPartialAstcRefreshable(const Image& image) const;
+
+    /// Decodes only the block rows of each level that `ranges` (bytes from gpu_addr) touch;
+    /// false when a whole upload is needed.
+    bool TryPartialAstcRefresh(Image& image, std::span<const std::pair<u64, u64>> ranges);
 
     /// Upload data from guest to an image
     template <typename StagingBuffer>
