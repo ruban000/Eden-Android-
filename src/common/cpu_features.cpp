@@ -256,31 +256,31 @@ WallClock::WallClock(bool invariant_, u64 rdtsc_frequency_) noexcept
 std::chrono::nanoseconds WallClock::GetTimeNS() const {
     if (!invariant)
         return std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch());
-    return std::chrono::nanoseconds{MultiplyHigh(GetUptime(), ns_rdtsc_factor)};
+    return std::chrono::nanoseconds{MultiplyHigh64(GetUptime(), ns_rdtsc_factor)};
 }
 
 std::chrono::microseconds WallClock::GetTimeUS() const {
     if (!invariant)
         return std::chrono::duration_cast<std::chrono::microseconds>(std::chrono::steady_clock::now().time_since_epoch());
-    return std::chrono::microseconds{MultiplyHigh(GetUptime(), us_rdtsc_factor)};
+    return std::chrono::microseconds{MultiplyHigh64(GetUptime(), us_rdtsc_factor)};
 }
 
 std::chrono::milliseconds WallClock::GetTimeMS() const {
     if (!invariant)
         return std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch());
-    return std::chrono::milliseconds{MultiplyHigh(GetUptime(), ms_rdtsc_factor)};
+    return std::chrono::milliseconds{MultiplyHigh64(GetUptime(), ms_rdtsc_factor)};
 }
 
 s64 WallClock::GetCNTPCT() const {
     if (!invariant)
         return GetUptime() * NsToCNTPCTRatio::num / NsToCNTPCTRatio::den;
-    return MultiplyHigh(GetUptime(), cntpct_rdtsc_factor);
+    return MultiplyHigh64(GetUptime(), cntpct_rdtsc_factor);
 }
 
 s64 WallClock::GetGPUTick() const {
     if (!invariant)
         return GetUptime() * NsToGPUTickRatio::num / NsToGPUTickRatio::den;
-    return MultiplyHigh(GetUptime(), gputick_rdtsc_factor);
+    return MultiplyHigh64(GetUptime(), gputick_rdtsc_factor);
 }
 
 s64 WallClock::GetUptime() const {
@@ -294,7 +294,7 @@ bool WallClock::IsNative() const {
 }
 
 u64 WallClock::NsToTicks(std::chrono::nanoseconds ns) const {
-    return ns.count() * rdtsc_ns_integer + MultiplyHigh(ns.count(), rdtsc_ns_factor);
+    return ns.count() * rdtsc_ns_integer + MultiplyHigh64(ns.count(), rdtsc_ns_factor);
 }
 #elif defined(HAS_NCE)
 namespace {

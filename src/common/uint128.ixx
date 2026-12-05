@@ -74,7 +74,7 @@ export namespace Common {
 #endif
 }
 
-[[nodiscard]] inline u64 MultiplyHigh(u64 a, u64 b) {
+[[nodiscard]] inline u64 MultiplyHigh64(u64 a, u64 b) {
 #ifdef __SIZEOF_INT128__
     return (static_cast<unsigned __int128>(a) * static_cast<unsigned __int128>(b)) >> 64;
 #elif defined(_M_X64) || defined(_M_ARM64)
