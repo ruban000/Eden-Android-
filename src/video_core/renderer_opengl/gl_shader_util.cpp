@@ -5,6 +5,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <string_view>
+#include <string>
 #include <vector>
 #include <cstring>
 #include <glad/glad.h>

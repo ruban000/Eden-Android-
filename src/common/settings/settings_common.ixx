@@ -6,6 +6,7 @@
 
 module;
 
+#include <vector>
 #include <functional>
 #include <map>
 #include <string>
