@@ -60,7 +60,7 @@ import :paths;
 import :path_util;
 
 #ifdef __ANDROID__
-import android;
+import :android;
 #endif
 
 namespace Common::FS {

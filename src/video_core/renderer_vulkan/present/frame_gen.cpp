@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <string>
 #include <vector>
+#include <filesystem>
 
 #include "common/settings.h"
 #include "video_core/renderer_vulkan/present/frame_gen.h"

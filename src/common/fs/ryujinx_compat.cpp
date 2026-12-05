@@ -14,6 +14,8 @@ module common.fs;
 import :ryujinx;
 import :path_util;
 
+import common.types;
+
 namespace Common::FS {
 
 namespace fs = std::filesystem;

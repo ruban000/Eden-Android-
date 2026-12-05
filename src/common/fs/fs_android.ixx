@@ -15,15 +15,15 @@ export module common.fs:android;
 
 export namespace Common::FS::Android {
 
-static JavaVM* g_jvm = nullptr;
-static jclass native_library = nullptr;
+inline JavaVM* g_jvm = nullptr;
+inline jclass native_library = nullptr;
 
-static jmethodID s_get_parent_directory;
-static jmethodID s_get_filename;
-static jmethodID s_get_size;
-static jmethodID s_is_directory;
-static jmethodID s_file_exists;
-static jmethodID s_open_content_uri;
+inline jmethodID s_get_parent_directory;
+inline jmethodID s_get_filename;
+inline jmethodID s_get_size;
+inline jmethodID s_is_directory;
+inline jmethodID s_file_exists;
+inline jmethodID s_open_content_uri;
 
 enum class OpenMode {
     Read,

@@ -13,6 +13,7 @@ module;
 module common.fs;
 
 import :util;
+import common.types;
 
 namespace Common::FS {
 
