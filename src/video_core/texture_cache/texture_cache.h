@@ -613,14 +613,24 @@ void TextureCache<P>::WriteMemory(DAddr cpu_addr, size_t size) {
             (False(image.flags & ImageFlagBits::CpuModified) || image.partial_refresh)) {
             const DAddr written_begin = (std::max<DAddr>)(cpu_addr, map.cpu_addr);
             const DAddr written_end = (std::min<DAddr>)(cpu_addr + size, map.cpu_addr + map.size);
-            const u64 begin = map.gpu_addr + (written_begin - map.cpu_addr) - image.gpu_addr;
             if (False(image.flags & ImageFlagBits::CpuModified)) {
                 // Stays tracked, so later writes before the refresh are recorded too.
                 image.flags |= ImageFlagBits::CpuModified;
                 image.partial_refresh = true;
                 image.partial_ranges.clear();
             }
-            AddPartialRange(image, image_id, begin, begin + (written_end - written_begin));
+            // The whole written pages are recorded and stop being tracked for this image: the
+            // guest streams textures with many small writes, and each tracked write takes the
+            // slow path. One per page is enough to know what to refresh.
+            const DAddr page_begin = (std::max<DAddr>)(
+                Common::AlignDown(written_begin, Core::DEVICE_PAGESIZE), map.cpu_addr);
+            const DAddr page_end = (std::min<DAddr>)(
+                Common::AlignUp(written_end, Core::DEVICE_PAGESIZE), map.cpu_addr + map.size);
+            const u64 page_offset = map.gpu_addr + (page_begin - map.cpu_addr) - image.gpu_addr;
+            AddPartialRange(image, image_id, page_offset, page_offset + (page_end - page_begin));
+            if (True(image.flags & ImageFlagBits::Tracked)) {
+                ReleaseWrittenPages(image, written_begin, written_end);
+            }
             continue;
         }
         image.partial_refresh = false;
@@ -679,10 +689,7 @@ void TextureCache<P>::UpdateImagesFromBuffer(DAddr cpu_addr, size_t size, Buffer
                 return;
             }
             if (True(image.flags & ImageFlagBits::CpuModified)) {
-                image.flags &= ~ImageFlagBits::CpuModified;
-                if (False(image.flags & ImageFlagBits::Tracked)) {
-                    TrackImage(image, image_id);
-                }
+                MarkCpuClean(image, image_id);
             }
             MarkModification(image);
         });
@@ -1320,11 +1327,7 @@ void TextureCache<P>::RefreshContents(Image& image, ImageId image_id) {
         return;
     }
 
-    image.flags &= ~ImageFlagBits::CpuModified;
-
-    if (False(image.flags & ImageFlagBits::Tracked)) {
-        TrackImage(image, image_id);
-    }
+    MarkCpuClean(image, image_id);
 
     if (image.info.num_samples > 1 && !runtime.CanUploadMSAA()) {
         LOG_WARNING(HW_GPU, "MSAA image uploads are not implemented");
@@ -2523,8 +2526,64 @@ void TextureCache<P>::TrackImage(ImageBase& image, ImageId image_id) {
 }
 
 template <class P>
+void TextureCache<P>::ReleaseWrittenPages(ImageBase& image, DAddr begin, DAddr end) {
+    auto& pages = image.released_pages;
+    DAddr run_begin = 0;
+    size_t run_size = 0;
+    const auto flush = [&] {
+        if (run_size != 0) {
+            device_memory.UpdatePagesCachedCount(run_begin, run_size, -1);
+            run_size = 0;
+        }
+    };
+    for (DAddr page = Common::AlignDown(begin, Core::DEVICE_PAGESIZE); page < end;
+         page += Core::DEVICE_PAGESIZE) {
+        const auto it = std::ranges::lower_bound(pages, page);
+        if (it != pages.end() && *it == page) {
+            flush();
+            continue;
+        }
+        pages.insert(it, page);
+        if (run_size == 0) {
+            run_begin = page;
+        } else if (run_begin + run_size != page) {
+            flush();
+            run_begin = page;
+        }
+        run_size += Core::DEVICE_PAGESIZE;
+    }
+    flush();
+}
+
+template <class P>
+void TextureCache<P>::RestoreReleasedPages(ImageBase& image) {
+    auto& pages = image.released_pages;
+    for (size_t i = 0; i < pages.size();) {
+        size_t j = i + 1;
+        while (j < pages.size() && pages[j] == pages[j - 1] + Core::DEVICE_PAGESIZE) {
+            ++j;
+        }
+        device_memory.UpdatePagesCachedCount(pages[i], (j - i) * Core::DEVICE_PAGESIZE, 1);
+        i = j;
+    }
+    pages.clear();
+}
+
+template <class P>
+void TextureCache<P>::MarkCpuClean(ImageBase& image, ImageId image_id) {
+    image.flags &= ~ImageFlagBits::CpuModified;
+    // Writes from now on must be seen again, including to the pages whose trapping was turned off
+    // after the first write (ReleaseWrittenPages).
+    RestoreReleasedPages(image);
+    if (False(image.flags & ImageFlagBits::Tracked)) {
+        TrackImage(image, image_id);
+    }
+}
+
+template <class P>
 void TextureCache<P>::UntrackImage(ImageBase& image, ImageId image_id) {
     ASSERT(True(image.flags & ImageFlagBits::Tracked));
+    RestoreReleasedPages(image);
     image.flags &= ~ImageFlagBits::Tracked;
     if (False(image.flags & ImageFlagBits::Sparse)) {
         if (image.cpu_addr < ~(1ULL << 40)) {
@@ -2735,12 +2794,10 @@ template <class P>
 void TextureCache<P>::PrepareImage(ImageId image_id, bool is_modification, bool invalidate) {
     Image& image = slot_images[image_id];
     if (invalidate) {
-        image.flags &= ~(ImageFlagBits::CpuModified | ImageFlagBits::GpuModified);
+        image.flags &= ~ImageFlagBits::GpuModified;
         image.partial_refresh = false;
         image.partial_ranges.clear();
-        if (False(image.flags & ImageFlagBits::Tracked)) {
-            TrackImage(image, image_id);
-        }
+        MarkCpuClean(image, image_id);
     } else {
         RefreshContents(image, image_id);
         if (!image.aliased_images.empty()) {

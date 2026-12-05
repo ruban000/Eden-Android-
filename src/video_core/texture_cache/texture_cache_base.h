@@ -404,6 +404,15 @@ private:
     /// Stop tracking CPU reads and writes for image
     void UntrackImage(ImageBase& image, ImageId image_id);
 
+    /// Stops tracking the pages of [begin, end) for an image that records its written ranges.
+    void ReleaseWrittenPages(ImageBase& image, DAddr begin, DAddr end);
+
+    /// Tracks an image's released pages again.
+    void RestoreReleasedPages(ImageBase& image);
+
+    /// The image matches its guest memory again: clears CpuModified and traps CPU writes again.
+    void MarkCpuClean(ImageBase& image, ImageId image_id);
+
     /// Delete image from the cache
     void DeleteImage(ImageId image, bool immediate_delete = false);
 

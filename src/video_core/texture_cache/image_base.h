@@ -100,6 +100,9 @@ struct ImageBase {
     /// written, so a refresh can upload just them.
     bool partial_refresh = false;
     std::vector<std::pair<u64, u64>> partial_ranges;
+    /// Pages (sorted) this image stopped tracking after their first write, so the guest's
+    /// following writes to them run at full speed; tracked again on refresh or untrack.
+    std::vector<DAddr> released_pages;
 
     size_t channel = 0;
 
