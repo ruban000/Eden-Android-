@@ -44,6 +44,21 @@ LaunchParams ParseLaunchParams(Core::System& system, int argc, char *argv[], wch
     };
 
     while (optind < argc) {
+        // Shortcuts made by the Qt frontend use these single-dash words. getopt_long would read them
+        // as clustered short options ("-qlaunch" becomes -q -l -a -u "nch"), so check them first.
+        if (strcmp(argv[optind], "-hlaunch") == 0) {
+            p.launch_hlaunch = true;
+            ++optind;
+            continue;
+        } else if (strcmp(argv[optind], "-qlaunch") == 0) {
+            p.launch_qlaunch = true;
+            ++optind;
+            continue;
+        } else if (strcmp(argv[optind], "-setup") == 0) {
+            p.launch_setup = true;
+            ++optind;
+            continue;
+        }
         if (int arg = getopt_long(argc, argv, "dc:fhg:m:p:u:vinsx", long_options, &option_index); arg != -1) {
             switch (char(arg)) {
             case 'd':
@@ -128,23 +143,14 @@ LaunchParams ParseLaunchParams(Core::System& system, int argc, char *argv[], wch
                 break;
             }
         } else {
-            // only kept due to shortcuts made by Qt frontend which use "-qlaunch"
-            if (strcmp(argv[optind], "-hlaunch") == 0) {
-                p.launch_hlaunch = true;
-            } else if (strcmp(argv[optind], "-qlaunch") == 0) {
-                p.launch_qlaunch = true;
-            } else if (strcmp(argv[optind], "-setup") == 0) {
-                p.launch_setup = true;
-            } else {
-                // qt feeds utf8 data, sdl frontend feeds raw utf16 data
+            // qt feeds utf8 data, sdl frontend feeds raw utf16 data
 #ifdef _WIN32
-                p.filepath = argv_w != nullptr
-                    ? Common::UTF16ToUTF8(argv_w[optind])
-                    : argv[optind];
+            p.filepath = argv_w != nullptr
+                ? Common::UTF16ToUTF8(argv_w[optind])
+                : argv[optind];
 #else
-                p.filepath = argv[optind];
+            p.filepath = argv[optind];
 #endif
-            }
             optind++;
         }
     }
