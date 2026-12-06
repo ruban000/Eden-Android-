@@ -566,7 +566,8 @@ class GamesFragment : Fragment() {
             binding.noticeText.updatePadding(bottom = spacingNavigation)
 
             binding.gridGames.updatePadding(
-                top = resources.getDimensionPixelSize(R.dimen.spacing_med)
+                top = resources.getDimensionPixelSize(R.dimen.spacing_med),
+                bottom = barInsets.bottom
             )
 
             val mlpFab = binding.addDirectory.layoutParams as ViewGroup.MarginLayoutParams
