@@ -256,6 +256,14 @@ void AppletManager::Reset() {
     m_pending_process.reset();
 }
 
+bool AppletManager::RequestFocusLossBeforeExit() {
+    std::scoped_lock lk{m_lock};
+    if (m_window_system) {
+        return m_window_system->OnFocusLossBeforeExitRequested();
+    }
+    return false;
+}
+
 void AppletManager::OperationModeChanged() {
     std::scoped_lock lk{m_lock};
     if (m_window_system) {

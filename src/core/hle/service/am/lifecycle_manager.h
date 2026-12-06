@@ -82,6 +82,8 @@ public:
         this->SignalSystemEventIfNeeded(kernel);
     }
 
+    bool RequestFocusLossBeforeExit(Kernel::KernelCore& kernel);
+
     void RequestResumeNotification() {
         // NOTE: this appears to be a bug in am.
         // If an applet makes a concurrent request to receive resume notifications
@@ -185,6 +187,7 @@ private:
     bool m_has_acknowledged_request_to_prepare_sleep{};
     bool m_has_requested_exit{};
     bool m_has_acknowledged_exit{};
+    bool m_focus_lost_before_exit{};
     bool m_applet_message_available{};
 
     bool m_forced_suspend{};

@@ -178,9 +178,28 @@ void LifecycleManager::ResetForRelaunch() {
     m_requested_focus_state = FocusState{};
     m_acknowledged_focus_state = FocusState{};
     m_has_focus_state_changed = true;
+    m_focus_lost_before_exit = false;
 
     m_suspend_mode = SuspendMode::NoOverride;
     m_forced_suspend = false;
+}
+
+bool LifecycleManager::RequestFocusLossBeforeExit(Kernel::KernelCore& kernel) {
+    // On the console the HOME menu takes the foreground before an application is closed, so the
+    // application learns that it lost focus before it gets the exit request. Some titles only save
+    // then (Little Rocket Lab writes its save index on that change). Only applications that are
+    // told about focus loss in the background (NoSuspend) get this, the others keep running in
+    // focus until the exit request as before.
+    if (!m_is_application || !m_focus_state_changed_notification_enabled || m_has_requested_exit ||
+        m_focus_lost_before_exit || m_requested_focus_state != FocusState::InFocus ||
+        this->GetFocusStateWhileBackground(false) == FocusState::InFocus) {
+        return false;
+    }
+
+    m_focus_lost_before_exit = true;
+    this->UpdateRequestedFocusState();
+    this->SignalSystemEventIfNeeded(kernel);
+    return true;
 }
 
 bool LifecycleManager::PopMessage(Kernel::KernelCore& kernel, AppletMessage* out_message) {
@@ -380,6 +399,11 @@ bool LifecycleManager::UpdateRequestedFocusState() {
         }
     } else {
         // With forced suspend or resume, the applet is guaranteed to be background.
+        new_state = this->GetFocusStateWhileBackground(false);
+    }
+
+    if (m_focus_lost_before_exit) {
+        // The application was moved out of focus for its exit, keep it there.
         new_state = this->GetFocusStateWhileBackground(false);
     }
 

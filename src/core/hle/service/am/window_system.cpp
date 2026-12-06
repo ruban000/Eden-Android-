@@ -208,6 +208,17 @@ void WindowSystem::OnExitRequested() {
     }
 }
 
+bool WindowSystem::OnFocusLossBeforeExitRequested() {
+    std::scoped_lock lk{m_lock};
+
+    if (m_application == nullptr) {
+        return false;
+    }
+
+    std::scoped_lock lk2{m_application->lock};
+    return m_application->lifecycle_manager.RequestFocusLossBeforeExit(m_system.Kernel());
+}
+
 void WindowSystem::SendButtonAppletMessageLocked(AppletMessage message) {
     const auto is_blocked = [message](const Applet& applet) {
         if (message == AppletMessage::DetectShortPressingHomeButton &&

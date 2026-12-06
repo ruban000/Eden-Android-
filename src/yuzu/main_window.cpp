@@ -8091,7 +8091,7 @@ bool MainWindow::OnShutdownBegin() {
     Settings::values.use_speed_limit.SetValue(true);
     Settings::values.current_speed_mode = Settings::SpeedMode::Standard;
 
-    if (QtCommon::system->IsShuttingDown()) {
+    if (QtCommon::system->IsShuttingDown() || QtCommon::system->GetExitRequested()) {
         return false;
     }
 
@@ -8101,10 +8101,22 @@ bool MainWindow::OnShutdownBegin() {
         perf_overlay = nullptr;
     }
 
-    QtCommon::system->SetShuttingDown(true);
     discord_rpc->Pause();
 
-    RequestGameExit();
+    // The emulation keeps running (vsync, audio) while the game handles the exit; SetShuttingDown
+    // follows when it has not exited in time. A game that saves when it loses focus first gets
+    // that focus change, the exit request follows a moment later, as on the console where the
+    // HOME menu is shown before an application is closed.
+    QtCommon::system->SetExitRequested(true);
+    int exit_request_delay = 0;
+    if (!QtCommon::system->DebuggerEnabled() &&
+        QtCommon::system->GetAppletManager().RequestFocusLossBeforeExit()) {
+        exit_request_delay = 500;
+    }
+    exit_request_timer.setSingleShot(true);
+    connect(&exit_request_timer, &QTimer::timeout, this, &MainWindow::RequestGameExit,
+            Qt::UniqueConnection);
+    exit_request_timer.start(exit_request_delay);
     QtCommon::emu_thread->disconnect();
     QtCommon::emu_thread->SetRunning(true);
 
@@ -8120,7 +8132,7 @@ bool MainWindow::OnShutdownBegin() {
     }
 
     shutdown_timer.setSingleShot(true);
-    shutdown_timer.start(shutdown_time);
+    shutdown_timer.start(shutdown_time + exit_request_delay);
     connect(&shutdown_timer, &QTimer::timeout, this, &MainWindow::OnEmulationStopTimeExpired);
 
     // Disable everything to prevent anything from being triggered here
@@ -8139,6 +8151,8 @@ void MainWindow::OnShutdownBeginDialog() {
 }
 
 void MainWindow::OnEmulationStopTimeExpired() {
+    exit_request_timer.stop();
+    QtCommon::system->SetShuttingDown(true);
     if (QtCommon::emu_thread) {
         QtCommon::emu_thread->ForceStop();
     }
@@ -8146,6 +8160,7 @@ void MainWindow::OnEmulationStopTimeExpired() {
 
 void MainWindow::OnEmulationStopped() {
     shutdown_timer.stop();
+    exit_request_timer.stop();
     if (QtCommon::emu_thread) {
         QtCommon::emu_thread->disconnect();
         QtCommon::emu_thread->wait();
