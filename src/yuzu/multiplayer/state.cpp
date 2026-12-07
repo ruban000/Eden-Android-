@@ -8,8 +8,10 @@
 #include <QIcon>
 #include <QMessageBox>
 #include <QStandardItemModel>
+#include <QtConcurrentRun>
 #include "common/logging.h"
 #include "core/core.h"
+#include "core/internal_network/network_interface.h"
 #include "qt_common/config/uisettings.h"
 #include "yuzu/game/game_list.h"
 #include "yuzu/multiplayer/client_room.h"
@@ -325,6 +327,22 @@ void MultiplayerState::OnDirectConnectToRoom() {
                 &MultiplayerState::OnSaveConfig);
     }
     BringWidgetToFront(direct_connect);
+}
+
+void MultiplayerState::JoinRoom(const std::string& nickname, const std::string& address, u16 port,
+                                const std::string& password) {
+    // Same check as Direct Connect
+    if (!Network::GetSelectedNetworkInterface()) {
+        NetworkMessage::ErrorManager::ShowError(NetworkMessage::ErrorManager::NO_INTERFACE_SELECTED);
+        return;
+    }
+    if (auto member = Network::GetRoomMember().lock()) {
+        LOG_INFO(Frontend, "Joining room {}:{} as {}", address, port, nickname);
+        // Join() blocks until the room answers or times out
+        (void)QtConcurrent::run([member, nickname, address, port, password] {
+            member->Join(nickname, address.c_str(), port, 0, Network::NoPreferredIP, password);
+        });
+    }
 }
 
 bool MultiplayerState::IsHostingPublicRoom() const {

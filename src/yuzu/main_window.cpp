@@ -957,6 +957,15 @@ MainWindow::MainWindow(bool has_broken_vulkan, const QString &message, const QSt
             ui->action_Fullscreen->setChecked(lp.fullscreen);
         }
 
+        // Join the room given with -m/--multiplayer
+        if (lp.use_multiplayer) {
+            if (lp.address.empty()) {
+                LOG_ERROR(Frontend, "Multiplayer argument must be nickname:password@address:port");
+            } else {
+                multiplayer_state->JoinRoom(lp.nickname, lp.address, lp.port, lp.password);
+            }
+        }
+
         if (!lp.filepath.empty()) {
             BootGame(QString::fromStdString(lp.filepath), ApplicationAppletParameters());
         } else if (lp.launch_setup) {

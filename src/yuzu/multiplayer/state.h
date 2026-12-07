@@ -61,6 +61,10 @@ public:
      */
     bool IsHostingPublicRoom() const;
 
+    /// Joins a room without the Direct Connect window, used by -m/--multiplayer
+    void JoinRoom(const std::string& nickname, const std::string& address, u16 port,
+                  const std::string& password);
+
     void UpdateCredentials();
 
     /**
