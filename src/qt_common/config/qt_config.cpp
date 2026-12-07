@@ -4,6 +4,8 @@
 // SPDX-FileCopyrightText: 2023 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <algorithm>
+
 #include "common/logging.h"
 #include "input_common/main.h"
 #include "qt_config.h"
@@ -469,11 +471,17 @@ void QtConfig::SavePathValues() {
 void QtConfig::SaveShortcutValues() {
     BeginGroup(Settings::TranslateCategory(Settings::Category::Shortcuts));
 
-    // Lengths of UISettings::values.shortcuts & default_hotkeys are same.
-    // However, their ordering must also be the same.
-    for (std::size_t i = 0; i < UISettings::default_hotkeys.size(); i++) {
-        const auto& [name, group, shortcut] = UISettings::values.shortcuts[i];
-        const auto& default_hotkey = UISettings::default_hotkeys[i].shortcut;
+    // UISettings::values.shortcuts is filled by HotkeyRegistry::SaveHotkeys in name order, while
+    // default_hotkeys is not sorted, so look up each default by name instead of by index.
+    for (const auto& [name, group, shortcut] : UISettings::values.shortcuts) {
+        const auto default_it =
+            std::ranges::find_if(UISettings::default_hotkeys, [&](const UISettings::Shortcut& s) {
+                return s.name == name && s.group == group;
+            });
+        if (default_it == UISettings::default_hotkeys.end()) {
+            continue;
+        }
+        const auto& default_hotkey = default_it->shortcut;
 
         BeginGroup(group);
         BeginGroup(name);
