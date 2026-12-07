@@ -436,14 +436,18 @@ namespace Kernel {
             }
         }
 
-        // Acquire the scheduler lock.
-        KScopedSchedulerLock sl{kernel};
+        {
+            // Acquire the scheduler lock.
+            KScopedSchedulerLock sl{kernel};
 
-        // Signal.
-        m_signaled = true;
-        KSynchronizationObject::NotifyAvailable(kernel);
+            // Signal.
+            m_signaled = true;
+            KSynchronizationObject::NotifyAvailable(kernel);
+        }
 
-        // Close the thread.
+        // Close the thread after releasing the scheduler lock. If this is the last reference,
+        // Finalize takes the owner process's list lock, and a KLightLock cannot make the
+        // calling thread wait while the scheduler lock is still held.
         this->Close(kernel);
     }
 
