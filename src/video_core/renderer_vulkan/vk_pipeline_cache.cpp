@@ -534,8 +534,8 @@ PipelineCache::PipelineCache(Tegra::MaxwellDeviceMemoryManager& device_memory_,
         .single_lane_geometry_subgroups = !profile.SupportsSubgroupStage(Shader::Stage::Geometry),
         .support_attribute_texture_handle = true,
     };
-    // SE test switch, read once: off = SPIR-V and layouts identical to today
-    profile.mask_storage_writes = std::getenv("EDEN_TEST_MASK_WRITES") != nullptr;
+    // Test switch (env or Debug Knobs bit 12 = 4096), read once: off = SPIR-V and layouts as before
+    profile.mask_storage_writes = VideoCommon::TestSwitch("EDEN_TEST_MASK_WRITES", false);
     host_info.ApplyDescriptorLimitPolicy();
     if (!device_address_capable) {
         // The varying passes read the host viewport from the per-draw table, through its device

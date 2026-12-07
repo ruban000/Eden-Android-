@@ -21,12 +21,14 @@ namespace VideoCommon {
 //   bit 2 =    4 NO_GPU_INDIRECT      bit 6 =   64 MASTER_GC       bit 10 = 1024 GC_FULL_SWEEP
 //   bit 3 =    8 NO_LARGE_SSBO        bit 7 =  128 NO_BIG_STAGING
 //   bit 11 = 2048 GPU-side readback diff (MiO; vk_buffer_cache.h DIFF_KNOB_BIT, not a test switch)
+//   bit 12 = 4096 MASK_WRITES (MiO: compute shaders flag the 256-byte chunks they write)
 inline int TestKnobBit(std::string_view name) {
-    static constexpr std::array<std::string_view, 11> bits{
+    static constexpr std::array<std::string_view, 13> bits{
         "EDEN_TEST_LAZY_READBACK", "EDEN_TEST_PRESENT_DISPATCH", "EDEN_TEST_NO_GPU_INDIRECT",
         "EDEN_TEST_NO_LARGE_SSBO",  "EDEN_TEST_NO_VARYINGS",      "EDEN_TEST_NO_4787",
         "EDEN_TEST_MASTER_GC",      "EDEN_TEST_NO_BIG_STAGING",   "EDEN_TEST_NO_POINTER_WINDOWS",
-        "EDEN_TEST_GC_AGE50",       "EDEN_TEST_GC_FULL_SWEEP"};
+        "EDEN_TEST_GC_AGE50",       "EDEN_TEST_GC_FULL_SWEEP", "" /* bit 11: diff knob */,
+        "EDEN_TEST_MASK_WRITES"};
     for (size_t i = 0; i < bits.size(); ++i) {
         if (bits[i] == name) {
             return static_cast<int>(i);
