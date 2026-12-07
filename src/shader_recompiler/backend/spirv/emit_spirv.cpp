@@ -5,6 +5,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <algorithm>
+#include <bit>
 #include <span>
 #include <tuple>
 #include <type_traits>
@@ -137,6 +138,25 @@ Id TypeId(const EmitContext& ctx, IR::Type type) {
     }
 }
 
+bool IsStorageWrite(IR::Opcode opcode) {
+    return (opcode >= IR::Opcode::WriteStorageU8 && opcode <= IR::Opcode::WriteStorage128) ||
+           (opcode >= IR::Opcode::StorageAtomicIAdd32 && opcode <= IR::Opcode::StorageAtomicMaxF32x2);
+}
+
+// SE test (EDEN_TEST_MASK_WRITES): flag the 256-byte chunk a storage write touched. A plain
+// store of 1 on the mask's own descriptor SSBO (never the physical path), races are harmless.
+void MarkStorageWrite(EmitContext& ctx, u32 binding, const IR::Value& offset) {
+    const Id mask{ctx.ssbo_masks[binding]};
+    if (mask.value == 0) {
+        return;
+    }
+    const Id chunk{ctx.OpShiftRightLogical(ctx.U32[1], ctx.Def(offset),
+                                           ctx.Const(static_cast<u32>(std::countr_zero(STORAGE_MASK_CHUNK_SIZE))))};
+    const Id pointer{
+        ctx.OpAccessChain(ctx.storage_types.U32.element, mask, ctx.u32_zero_value, chunk)};
+    ctx.OpStore(pointer, ctx.Const(1U));
+}
+
 void Traverse(EmitContext& ctx, IR::Program& program) {
     IR::Block* current_block{};
     for (const IR::AbstractSyntaxNode& node : program.syntax_list) {
@@ -168,6 +188,10 @@ void Traverse(EmitContext& ctx, IR::Program& program) {
                     }
                 } else {
                     EmitInst(ctx, &inst);
+                }
+                if (program.info.mask_storage_writes && IsStorageWrite(opcode) &&
+                    inst.Arg(0).IsImmediate()) {
+                    MarkStorageWrite(ctx, inst.Arg(0).U32(), inst.Arg(1));
                 }
             }
             break;
