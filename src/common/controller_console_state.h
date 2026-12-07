@@ -8,6 +8,7 @@
 #include <chrono>
 #include <cstdlib>
 #include <mutex>
+#include <optional>
 #include <set>
 #include <string>
 #include <utility>
@@ -91,6 +92,11 @@ struct ControllerConsoleState {
     /// Use Any Controller as Joy-Cons: each player playing as a single Joy-Con (0 no, 1 held
     /// sideways, 2 upright). Its mapping is the engine's then: the player tab can't edit it.
     std::array<int, 10> joycon_held{};
+    /// True when the game's controller applet (not the user) last changed this player's type
+    /// (PR #4808): the auto loop keeps the pre-game base so the type is restored on stop.
+    std::array<bool, 10> game_set_type{};
+    /// ... and the player's type before the game's first change this session (restored on stop)
+    std::array<std::optional<Settings::ControllerType>, 10> game_type_before{};
     /// ... and the player's own mapping the Joy-Con's is made from (their profile or session
     /// remap, before Swap A/B): the locked tab shows this one, not the arranged one
     std::array<Settings::ButtonsRaw, 10> joycon_own_buttons{};
