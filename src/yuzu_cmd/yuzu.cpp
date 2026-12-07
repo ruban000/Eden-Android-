@@ -178,6 +178,9 @@ extern "C" SDL_AppResult SDL_AppInit(void **appstate, int argc, char **argv) {
     Common::Log::SetColorConsoleBackendEnabled(true);
     Common::Log::Start();
 
+    // Creates the room member that -m/--multiplayer joins with
+    Network::Init();
+
     int option_index = 0;
 #ifdef _WIN32
     int argc_w;
@@ -344,6 +347,7 @@ extern "C" void SDL_AppQuit(void *appstate, SDL_AppResult result) {
         state->system.Pause();
         state->system.ShutdownMainProcess();
     }
+    Network::Shutdown();
     delete state;
 }
 
