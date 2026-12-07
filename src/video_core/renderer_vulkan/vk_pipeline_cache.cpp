@@ -39,7 +39,6 @@
 #include "video_core/renderer_vulkan/vk_compute_pipeline.h"
 #include "video_core/renderer_vulkan/vk_descriptor_pool.h"
 #include "video_core/renderer_vulkan/vk_pipeline_cache.h"
-#include "video_core/test_switch.h"
 #include "video_core/renderer_vulkan/vk_scheduler.h"
 #include "video_core/renderer_vulkan/vk_shader_util.h"
 #include "video_core/renderer_vulkan/vk_state_tracker.h"
@@ -49,6 +48,7 @@
 #include "video_core/shader_environment.h"
 #include "video_core/shader_notify.h"
 #include "video_core/surface.h"
+#include "video_core/test_switch.h"
 #include "video_core/vulkan_common/vulkan_device.h"
 #include "video_core/vulkan_common/vulkan_wrapper.h"
 
@@ -1230,17 +1230,18 @@ std::unique_ptr<ComputePipeline> PipelineCache::CreateComputePipeline(
     if (profile.mask_storage_writes) {
         // SE test: masks only where every write goes through a plain descriptor SSBO
         Shader::Info& info{program.info};
-        const bool has_written{std::ranges::any_of(info.storage_buffers_descriptors,
-                                                   [](const auto& desc) { return desc.is_written; })};
-        const bool plain{std::ranges::all_of(info.storage_buffers_descriptors, [](const auto& desc) {
-            return desc.count == 1 && !desc.is_pointer_window;
-        })};
+        const bool has_written{std::ranges::any_of(
+            info.storage_buffers_descriptors, [](const auto& desc) { return desc.is_written; })};
+        const bool plain{
+            std::ranges::all_of(info.storage_buffers_descriptors, [](const auto& desc) {
+                return desc.count == 1 && !desc.is_pointer_window;
+            })};
         const char* skip{!has_written                ? nullptr
                          : info.uses_global_memory   ? "global memory"
                          : info.uses_pointer_windows ? "pointer windows"
                          : !plain                    ? "array or window SSBO"
                          : info.storage_buffers_descriptors.size() * 2 >
-                                   device.GetMaxDescriptorSetStorageBuffers()
+                                 device.GetMaxDescriptorSetStorageBuffers()
                              ? "descriptor limit"
                              : nullptr};
         info.mask_storage_writes = has_written && skip == nullptr;
@@ -1248,13 +1249,15 @@ std::unique_ptr<ComputePipeline> PipelineCache::CreateComputePipeline(
         if (info.mask_storage_writes) {
             const u32 n{++masked};
             if (n == 1 || std::has_single_bit(n)) {
-                LOG_INFO(Render_Vulkan, "EDEN_TEST_MASK_WRITES: {} compute pipelines masked, {} skipped",
-                         n, skipped.load());
+                LOG_INFO(Render_Vulkan,
+                         "EDEN_TEST_MASK_WRITES: {} compute pipelines masked, {} skipped", n,
+                         skipped.load());
             }
         } else if (has_written) {
             const u32 n{++skipped};
             if (n == 1 || std::has_single_bit(n)) {
-                LOG_INFO(Render_Vulkan, "EDEN_TEST_MASK_WRITES: {:016x} skipped ({}); {} skipped, {} masked",
+                LOG_INFO(Render_Vulkan,
+                         "EDEN_TEST_MASK_WRITES: {:016x} skipped ({}); {} skipped, {} masked",
                          key.unique_hash, skip, n, masked.load());
             }
         }

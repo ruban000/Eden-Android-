@@ -138,8 +138,7 @@ inline void WriteDescriptorBuffer(const Device& device, const DescriptorBufferLa
 [[nodiscard]] inline u32 NumDescriptorEntries(const Shader::Info& info) {
     return Shader::NumDescriptors(info.constant_buffer_descriptors) +
            Shader::NumDescriptors(info.storage_buffers_descriptors) +
-           Shader::NumStorageMasks(info) +
-           Shader::NumDescriptors(info.texture_buffer_descriptors) +
+           Shader::NumStorageMasks(info) + Shader::NumDescriptors(info.texture_buffer_descriptors) +
            Shader::NumDescriptors(info.image_buffer_descriptors) +
            Shader::NumDescriptors(info.texture_descriptors) +
            Shader::NumDescriptors(info.image_descriptors);

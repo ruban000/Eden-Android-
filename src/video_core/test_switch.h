@@ -12,8 +12,8 @@
 
 namespace VideoCommon {
 
-// Diagnostic switches for a tester (Eden-Experimental only, not for upstream). A switch is on when its
-// environment variable is set to anything OR its bit is set in the per-game Debug Knobs setting
+// Diagnostic switches for a tester (Eden-Experimental only, not for upstream). A switch is on when
+// its environment variable is set to anything OR its bit is set in the per-game Debug Knobs setting
 // (debug_knobs, works on Android too: add the bit values). One of #4787's parts is also on with
 // EDEN_TEST_NO_4787 (knob bit 5).
 //   bit 0 =    1 LAZY_READBACK        bit 4 =   16 NO_VARYINGS     bit  8 =  256 NO_POINTER_WINDOWS
@@ -25,9 +25,9 @@ namespace VideoCommon {
 inline int TestKnobBit(std::string_view name) {
     static constexpr std::array<std::string_view, 13> bits{
         "EDEN_TEST_LAZY_READBACK", "EDEN_TEST_PRESENT_DISPATCH", "EDEN_TEST_NO_GPU_INDIRECT",
-        "EDEN_TEST_NO_LARGE_SSBO",  "EDEN_TEST_NO_VARYINGS",      "EDEN_TEST_NO_4787",
-        "EDEN_TEST_MASTER_GC",      "EDEN_TEST_NO_BIG_STAGING",   "EDEN_TEST_NO_POINTER_WINDOWS",
-        "EDEN_TEST_GC_AGE50",       "EDEN_TEST_GC_FULL_SWEEP", "" /* bit 11: diff knob */,
+        "EDEN_TEST_NO_LARGE_SSBO", "EDEN_TEST_NO_VARYINGS",      "EDEN_TEST_NO_4787",
+        "EDEN_TEST_MASTER_GC",     "EDEN_TEST_NO_BIG_STAGING",   "EDEN_TEST_NO_POINTER_WINDOWS",
+        "EDEN_TEST_GC_AGE50",      "EDEN_TEST_GC_FULL_SWEEP",    "" /* bit 11: diff knob */,
         "EDEN_TEST_MASK_WRITES"};
     for (size_t i = 0; i < bits.size(); ++i) {
         if (bits[i] == name) {

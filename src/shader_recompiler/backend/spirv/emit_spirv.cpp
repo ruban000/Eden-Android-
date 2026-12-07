@@ -140,7 +140,8 @@ Id TypeId(const EmitContext& ctx, IR::Type type) {
 
 bool IsStorageWrite(IR::Opcode opcode) {
     return (opcode >= IR::Opcode::WriteStorageU8 && opcode <= IR::Opcode::WriteStorage128) ||
-           (opcode >= IR::Opcode::StorageAtomicIAdd32 && opcode <= IR::Opcode::StorageAtomicMaxF32x2);
+           (opcode >= IR::Opcode::StorageAtomicIAdd32 &&
+            opcode <= IR::Opcode::StorageAtomicMaxF32x2);
 }
 
 // SE test (EDEN_TEST_MASK_WRITES): flag the 256-byte chunk a storage write touched. A plain
@@ -150,8 +151,9 @@ void MarkStorageWrite(EmitContext& ctx, u32 binding, const IR::Value& offset) {
     if (mask.value == 0) {
         return;
     }
-    const Id chunk{ctx.OpShiftRightLogical(ctx.U32[1], ctx.Def(offset),
-                                           ctx.Const(static_cast<u32>(std::countr_zero(STORAGE_MASK_CHUNK_SIZE))))};
+    const Id chunk{ctx.OpShiftRightLogical(
+        ctx.U32[1], ctx.Def(offset),
+        ctx.Const(static_cast<u32>(std::countr_zero(STORAGE_MASK_CHUNK_SIZE))))};
     const Id pointer{
         ctx.OpAccessChain(ctx.storage_types.U32.element, mask, ctx.u32_zero_value, chunk)};
     ctx.OpStore(pointer, ctx.Const(1U));

@@ -644,7 +644,8 @@ void BufferCacheRuntime::BindStorageBuffer(VkBuffer buffer, VkDeviceAddress addr
 
 void BufferCacheRuntime::BindStorageMask(u32 storage_size) {
     // One u32 per 256-byte chunk (Shader::STORAGE_MASK_CHUNK_SIZE); never a null descriptor
-    const VkDeviceSize bytes{(std::max<VkDeviceSize>)(4, (VkDeviceSize{storage_size} + 255) / 256 * 4)};
+    const VkDeviceSize bytes{
+        (std::max<VkDeviceSize>)(4, (VkDeviceSize{storage_size} + 255) / 256 * 4)};
     const StagingBufferRef ref{staging_pool.Request(bytes, MemoryUsage::DeviceLocal)};
     // Pool buffers are reused: start every dispatch from an all-zero mask
     ClearBuffer(ref.buffer, static_cast<u32>(ref.offset), bytes, 0);

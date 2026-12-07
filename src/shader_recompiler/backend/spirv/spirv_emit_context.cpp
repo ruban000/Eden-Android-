@@ -1447,7 +1447,8 @@ void EmitContext::DefineStorageBuffers(const Info& info, u32& binding) {
         u32 index{};
         for (const StorageBufferDescriptor& desc : info.storage_buffers_descriptors) {
             if (desc.is_written) {
-                const Id id{AddGlobalVariable(storage_types.U32.array, spv::StorageClass::StorageBuffer)};
+                const Id id{
+                    AddGlobalVariable(storage_types.U32.array, spv::StorageClass::StorageBuffer)};
                 Decorate(id, spv::Decoration::Binding, binding);
                 Decorate(id, spv::Decoration::DescriptorSet, 0U);
                 Name(id, std::format("ssbo_mask{}", index));
