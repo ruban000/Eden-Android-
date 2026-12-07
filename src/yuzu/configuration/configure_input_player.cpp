@@ -891,6 +891,8 @@ void ConfigureInputPlayer::ApplyConfiguration() {
         emulated_controller_p1->DisableConfiguration();
         emulated_controller_p1->SaveCurrentConfig();
         emulated_controller_p1->EnableConfiguration();
+        Common::GetControllerConsoleState().game_set_type[0] = false; // (a user change: manual, it stays)
+        Common::GetControllerConsoleState().game_type_before[0].reset();
         emulated_controller_handheld->DisableConfiguration();
         emulated_controller_handheld->SaveCurrentConfig();
         emulated_controller_handheld->EnableConfiguration();
@@ -899,6 +901,8 @@ void ConfigureInputPlayer::ApplyConfiguration() {
     emulated_controller->DisableConfiguration();
     emulated_controller->SaveCurrentConfig();
     emulated_controller->EnableConfiguration();
+    Common::GetControllerConsoleState().game_set_type[player_index] = false;
+    Common::GetControllerConsoleState().game_type_before[player_index].reset();
 }
 
 void ConfigureInputPlayer::showEvent(QShowEvent* event) {

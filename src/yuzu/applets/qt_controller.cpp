@@ -603,6 +603,15 @@ void QtControllerSelectorDialog::UpdateControllerState(std::size_t player_index)
         return;
     }
 
+    // The game's controller applet changed this player's type (PR #4808): it lasts this session
+    // only, so the type from before its first change is kept to put back when the game stops
+    auto& console_state = Common::GetControllerConsoleState();
+    if (!console_state.game_type_before[player_index]) {
+        console_state.game_type_before[player_index] =
+            Core::HID::EmulatedController::MapNPadToSettingsType(controller->GetNpadStyleIndex(true));
+    }
+    console_state.game_set_type[player_index] = true;
+
     // Disconnect the controller first.
     UpdateController(controller, controller_type, false);
 

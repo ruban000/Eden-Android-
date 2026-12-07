@@ -6313,8 +6313,13 @@ void MainWindow::ApplyConsoleControllerMode() {
             auto& from = joycon_auto_from[static_cast<std::size_t>(i)];
             auto& set = joycon_auto_set[static_cast<std::size_t>(i)];
             if (set && player.controller_type != *set) {
-                from.reset(); // (changed by hand since)
-                set.reset();
+                if (Common::GetControllerConsoleState().game_set_type[static_cast<std::size_t>(i)]) {
+                    // The game's controller applet changed the type (PR #4808): keep the auto base
+                    set = player.controller_type;
+                } else {
+                    from.reset(); // (changed by hand since)
+                    set.reset();
+                }
             }
             const auto base = from ? *from : player.controller_type;
             const bool handheld_base = i == 0 && base == Settings::ControllerType::Handheld;
@@ -8535,6 +8540,30 @@ void MainWindow::OnEmulationStopped() {
 
     // Enable all controllers
     QtCommon::system->HIDCore().SetSupportedStyleTag({Core::HID::NpadStyleSet::All});
+
+    // Restore controller types the game's applet changed (PR #4808)
+    {
+        auto& console_state = Common::GetControllerConsoleState();
+        auto& players = Settings::values.players.GetValue();
+        for (int i = 0; i < 10; ++i) {
+            if (console_state.game_set_type[static_cast<std::size_t>(i)]) {
+                auto& from = joycon_auto_from[static_cast<std::size_t>(i)];
+                const auto& before = console_state.game_type_before[static_cast<std::size_t>(i)];
+                if (from || before) {
+                    players[static_cast<std::size_t>(i)].controller_type = from ? *from : *before;
+                    auto* emulated = QtCommon::system->HIDCore().GetEmulatedControllerByIndex(static_cast<std::size_t>(i));
+                    if (emulated) {
+                        emulated->SetNpadStyleIndex(Core::HID::EmulatedController::MapSettingsTypeToNPad(
+                            players[static_cast<std::size_t>(i)].controller_type));
+                    }
+                }
+                from.reset();
+                joycon_auto_set[static_cast<std::size_t>(i)].reset();
+                console_state.game_set_type[static_cast<std::size_t>(i)] = false;
+            }
+            console_state.game_type_before[static_cast<std::size_t>(i)].reset();
+        }
+    }
 
     render_window->removeEventFilter(render_window);
     render_window->setAttribute(Qt::WA_Hover, false);
