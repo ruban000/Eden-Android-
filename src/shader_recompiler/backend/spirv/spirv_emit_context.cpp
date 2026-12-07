@@ -1441,6 +1441,25 @@ void EmitContext::DefineStorageBuffers(const Info& info, u32& binding) {
     for (const StorageBufferDescriptor& desc : info.storage_buffers_descriptors) {
         binding += desc.count;
     }
+    if (info.mask_storage_writes) {
+        // SE test: one u32[] mask per written SSBO, right after the storage buffers in descriptor
+        // order (pipeline_helper.h and the buffer cache bind them in the same order)
+        u32 index{};
+        for (const StorageBufferDescriptor& desc : info.storage_buffers_descriptors) {
+            if (desc.is_written) {
+                const Id id{AddGlobalVariable(storage_types.U32.array, spv::StorageClass::StorageBuffer)};
+                Decorate(id, spv::Decoration::Binding, binding);
+                Decorate(id, spv::Decoration::DescriptorSet, 0U);
+                Name(id, std::format("ssbo_mask{}", index));
+                if (profile.supported_spirv >= 0x00010400) {
+                    interfaces.push_back(id);
+                }
+                ssbo_masks[index] = id;
+                ++binding;
+            }
+            index += desc.count;
+        }
+    }
     const bool needs_function{
         info.uses_global_increment || info.uses_global_decrement || info.uses_atomic_f32_add ||
         info.uses_atomic_f16x2_add || info.uses_atomic_f16x2_min || info.uses_atomic_f16x2_max ||

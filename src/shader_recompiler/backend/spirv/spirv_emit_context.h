@@ -269,6 +269,8 @@ public:
 
     std::array<UniformDefinitions, Info::MAX_CBUFS> cbufs{};
     std::array<StorageDefinitions, Info::MAX_SSBOS> ssbos{};
+    /// SE test: write-mask SSBO (u32[]) per written storage buffer index, 0 when not masked
+    std::array<Id, Info::MAX_SSBOS> ssbo_masks{};
     std::map<std::pair<IR::Opcode, u32>, Id> storage_access_functions;
     std::map<u32, Id> physical_storage_cas_functions;
     u32 storage_buffer_index_base{};

@@ -271,6 +271,9 @@ public:
     }
 
 private:
+    /// SE test (EDEN_TEST_MASK_WRITES): binds a device-local u32 per 256 bytes of a storage buffer
+    void BindStorageMask(u32 storage_size);
+
     void BindStorageBuffer(VkBuffer buffer, VkDeviceAddress address, VkDeviceSize offset,
                            VkDeviceSize size);
 

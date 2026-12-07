@@ -24,6 +24,9 @@ struct Profile {
     bool support_storage_buffer_16bit{};
     bool support_int64{};
     bool support_large_storage_buffers{};
+    /// SE test (EDEN_TEST_MASK_WRITES): compute shaders record which 256-byte chunks of each
+    /// written storage buffer they store to, in one u32 mask SSBO per written storage buffer
+    bool mask_storage_writes{};
     bool support_vertex_instance_id{};
     bool support_float_controls{};
     bool support_separate_denorm_behavior{};

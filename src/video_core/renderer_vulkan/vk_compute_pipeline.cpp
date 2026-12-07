@@ -157,12 +157,17 @@ bool ComputePipeline::Configure(Tegra::Engines::KeplerCompute& kepler_compute,
     buffer_cache.SetComputeUniformBufferState(info.constant_buffer_mask, &uniform_buffer_sizes);
     buffer_cache.UnbindComputeStorageBuffers();
     size_t ssbo_index{};
+    u32 storage_masks{};
     for (const auto& desc : info.storage_buffers_descriptors) {
         ASSERT(desc.count == 1);
         buffer_cache.BindComputeStorageBuffer(ssbo_index, desc.cbuf_index, desc.cbuf_offset,
                                               desc.is_written);
+        if (info.mask_storage_writes && desc.is_written) {
+            storage_masks |= 1U << ssbo_index;
+        }
         ++ssbo_index;
     }
+    buffer_cache.SetComputeStorageMasks(storage_masks);
 
     texture_cache.SynchronizeDescriptors(true);
 

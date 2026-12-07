@@ -642,6 +642,13 @@ void BufferCacheRuntime::BindStorageBuffer(VkBuffer buffer, VkDeviceAddress addr
                                             : VK_WHOLE_SIZE);
 }
 
+void BufferCacheRuntime::BindStorageMask(u32 storage_size) {
+    // One u32 per 256-byte chunk (Shader::STORAGE_MASK_CHUNK_SIZE); never a null descriptor
+    const VkDeviceSize bytes{(std::max<VkDeviceSize>)(4, (VkDeviceSize{storage_size} + 255) / 256 * 4)};
+    const StagingBufferRef ref{staging_pool.Request(bytes, MemoryUsage::DeviceLocal)};
+    guest_descriptor_queue.AddBuffer(ref.buffer, ref.device_address, ref.offset, bytes);
+}
+
 VkDeviceAddress BufferCacheRuntime::UploadStorageBufferAddresses(bool has_table,
                                                                  bool& wants_table) {
     if (!has_large_storage_buffer) {

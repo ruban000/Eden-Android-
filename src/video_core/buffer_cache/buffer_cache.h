@@ -1491,6 +1491,13 @@ void BufferCache<P>::BindHostComputeStorageBuffers() {
             runtime.BindStorageBuffer(buffer, offset, size, is_written);
         }
     });
+    // SE test: one write mask per masked storage buffer, in index order, right after them
+    if constexpr (requires { runtime.BindStorageMask(u32{}); }) {
+        ForEachEnabledBit(compute_storage_masks, [&](u32 index) {
+            const bool enabled = ((channel_state->enabled_compute_storage_buffers >> index) & 1) != 0;
+            runtime.BindStorageMask(enabled ? channel_state->compute_storage_buffers[index].size : 0);
+        });
+    }
 }
 
 template <class P>

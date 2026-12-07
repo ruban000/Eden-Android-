@@ -360,6 +360,9 @@ struct Info {
     /// Storage buffers whose contents are pointers dereferenced by global memory instructions
     boost::container::static_vector<PointerTableDescriptor, 4> pointer_table_descriptors;
     bool uses_pointer_windows{};
+    /// Set by the Vulkan pipeline cache for eligible compute shaders (profile.mask_storage_writes):
+    /// one u32[] mask SSBO per written storage buffer, bound right after the storage buffers
+    bool mask_storage_writes{};
 
     bool requires_layer_emulation{};
     IR::Attribute emulated_layer{};
@@ -380,6 +383,21 @@ u32 NumDescriptors(const Descriptors& descriptors) {
     u32 num{};
     for (const auto& desc : descriptors) {
         num += desc.count;
+    }
+    return num;
+}
+
+/// Bytes of storage buffer covered by one u32 of a write mask
+constexpr u32 STORAGE_MASK_CHUNK_SIZE = 256;
+
+/// Number of write-mask SSBOs: one per written storage buffer, in descriptor order
+[[nodiscard]] inline u32 NumStorageMasks(const Info& info) {
+    if (!info.mask_storage_writes) {
+        return 0;
+    }
+    u32 num{};
+    for (const StorageBufferDescriptor& desc : info.storage_buffers_descriptors) {
+        num += desc.is_written ? 1 : 0;
     }
     return num;
 }

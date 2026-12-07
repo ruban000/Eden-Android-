@@ -320,6 +320,12 @@ public:
 
     void UnbindComputeStorageBuffers();
 
+    /// SE test (EDEN_TEST_MASK_WRITES): storage buffer indices that get a write mask bound
+    /// right after the storage buffers in the next compute dispatch (0 = none)
+    void SetComputeStorageMasks(u32 mask_bits) {
+        compute_storage_masks = mask_bits;
+    }
+
     void BindComputeStorageBuffer(size_t ssbo_index, u32 cbuf_index, u32 cbuf_offset,
                                   bool is_written);
 
@@ -403,6 +409,7 @@ public:
     Common::AdaptiveRecursiveMutex mutex;
     Runtime& runtime;
     bool any_buffer_uploaded = false;
+    u32 compute_storage_masks = 0;
 
 private:
     template <typename Func>

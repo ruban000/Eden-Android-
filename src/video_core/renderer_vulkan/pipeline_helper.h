@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <array>
 #include <cstddef>
 #include <optional>
 
@@ -137,6 +138,7 @@ inline void WriteDescriptorBuffer(const Device& device, const DescriptorBufferLa
 [[nodiscard]] inline u32 NumDescriptorEntries(const Shader::Info& info) {
     return Shader::NumDescriptors(info.constant_buffer_descriptors) +
            Shader::NumDescriptors(info.storage_buffers_descriptors) +
+           Shader::NumStorageMasks(info) +
            Shader::NumDescriptors(info.texture_buffer_descriptors) +
            Shader::NumDescriptors(info.image_buffer_descriptors) +
            Shader::NumDescriptors(info.texture_descriptors) +
@@ -265,6 +267,11 @@ public:
 
         Add(VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER, stage, info.constant_buffer_descriptors);
         Add(VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, stage, info.storage_buffers_descriptors);
+        // SE test: write masks right after the storage buffers (same order as the SPIR-V emit)
+        const std::array<Shader::StorageBufferDescriptor, 1> mask{{{.count = 1}}};
+        for (u32 i = 0; i < Shader::NumStorageMasks(info); ++i) {
+            Add(VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, stage, mask);
+        }
         Add(VK_DESCRIPTOR_TYPE_UNIFORM_TEXEL_BUFFER, stage, info.texture_buffer_descriptors);
         Add(VK_DESCRIPTOR_TYPE_STORAGE_TEXEL_BUFFER, stage, info.image_buffer_descriptors);
         Add(VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, stage, info.texture_descriptors);
