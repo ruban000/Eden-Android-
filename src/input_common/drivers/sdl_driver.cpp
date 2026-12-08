@@ -308,6 +308,8 @@ public:
     void SetSDLJoystick(SDL_Joystick* joystick, SDL_Gamepad* controller) {
         sdl_joystick.reset(joystick);
         sdl_controller.reset(controller);
+        last_motion_update = 0;
+        motion_error_count = 0;
     }
 
     bool IsJoyconLeft() const {
