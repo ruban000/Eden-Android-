@@ -15,6 +15,8 @@ module;
 
 module common;
 
+import common.types;
+
 import :heap;
 
 namespace Common {
