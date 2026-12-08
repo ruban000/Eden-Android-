@@ -1,9 +1,13 @@
+// SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
+// SPDX-License-Identifier: GPL-3.0-or-later
+
 // SPDX-FileCopyrightText: 2024 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <limits>
+#include <memory>
 #include <utility>
 
 #include <boost/icl/interval.hpp>
@@ -15,16 +19,16 @@
 #include <boost/pool/pool_alloc.hpp>
 #include <boost/pool/poolfwd.hpp>
 
-#include "common/range_sets.h"
+module common;
+
+import common.types;
 
 namespace Common {
 
-namespace {
 template <class T>
 using RangeSetsAllocator =
     boost::fast_pool_allocator<T, boost::default_user_allocator_new_delete,
-                               boost::details::pool::default_mutex, 1024, 2048>;
-}
+                                boost::details::pool::default_mutex, 1024, 2048>;
 
 template <typename AddressType>
 struct RangeSet<AddressType>::RangeSetImpl {
@@ -201,6 +205,7 @@ RangeSet<AddressType>::RangeSet(RangeSet&& other) {
 template <typename AddressType>
 RangeSet<AddressType>& RangeSet<AddressType>::operator=(RangeSet&& other) {
     m_impl->m_ranges_set = std::move(other.m_impl->m_ranges_set);
+    return *this;
 }
 
 template <typename AddressType>
@@ -224,16 +229,14 @@ bool RangeSet<AddressType>::Empty() const {
 }
 
 template <typename AddressType>
-template <typename Func>
-void RangeSet<AddressType>::ForEach(Func&& func) const {
-    m_impl->ForEach(std::move(func));
+void RangeSet<AddressType>::ForEachImpl(const VisitCallback& func) const {
+    m_impl->ForEach(func);
 }
 
 template <typename AddressType>
-template <typename Func>
-void RangeSet<AddressType>::ForEachInRange(AddressType base_address, size_t size,
-                                           Func&& func) const {
-    m_impl->ForEachInRange(base_address, size, std::move(func));
+void RangeSet<AddressType>::ForEachInRangeImpl(AddressType base_address, size_t size,
+                                              const RangeCallback& func) const {
+    m_impl->ForEachInRange(base_address, size, func);
 }
 
 template <typename AddressType>
@@ -253,6 +256,7 @@ OverlapRangeSet<AddressType>::OverlapRangeSet(OverlapRangeSet&& other) {
 template <typename AddressType>
 OverlapRangeSet<AddressType>& OverlapRangeSet<AddressType>::operator=(OverlapRangeSet&& other) {
     m_impl->m_split_ranges_set = std::move(other.m_impl->m_split_ranges_set);
+    return *this;
 }
 
 template <typename AddressType>
@@ -266,10 +270,9 @@ void OverlapRangeSet<AddressType>::Subtract(AddressType base_address, size_t siz
 }
 
 template <typename AddressType>
-template <typename Func>
-void OverlapRangeSet<AddressType>::Subtract(AddressType base_address, size_t size,
-                                            Func&& on_delete) {
-    m_impl->template Subtract<true, Func>(base_address, size, 1, std::move(on_delete));
+void OverlapRangeSet<AddressType>::SubtractImpl(AddressType base_address, size_t size,
+                                                const DeleteCallback& on_delete) {
+    m_impl->template Subtract<true>(base_address, size, 1, on_delete);
 }
 
 template <typename AddressType>
@@ -289,16 +292,17 @@ bool OverlapRangeSet<AddressType>::Empty() const {
 }
 
 template <typename AddressType>
-template <typename Func>
-void OverlapRangeSet<AddressType>::ForEach(Func&& func) const {
+void OverlapRangeSet<AddressType>::ForEachImpl(const VisitCallback& func) const {
     m_impl->ForEach(func);
 }
 
 template <typename AddressType>
-template <typename Func>
-void OverlapRangeSet<AddressType>::ForEachInRange(AddressType base_address, size_t size,
-                                                  Func&& func) const {
-    m_impl->ForEachInRange(base_address, size, std::move(func));
+void OverlapRangeSet<AddressType>::ForEachInRangeImpl(AddressType base_address, size_t size,
+                                                     const RangeCallback& func) const {
+    m_impl->ForEachInRange(base_address, size, func);
 }
+
+template class RangeSet<u64>;
+template class OverlapRangeSet<u64>;
 
 } // namespace Common

@@ -82,8 +82,7 @@ add_library(common STATIC
     point.h
     range_map.h
     range_mutex.h
-    range_sets.h
-    range_sets.inc
+    range_sets.cpp
     ${CMAKE_CURRENT_BINARY_DIR}/scm_rev.cpp
     scope_exit.h
     sparse_large_vector.cpp
@@ -186,6 +185,7 @@ target_sources(common PUBLIC FILE_SET common_modules
     # common
     hex_util.ixx
 
+    range_sets.ixx
     ring_buffer.ixx
     scratch_buffer.ixx
     slot_vector.ixx

@@ -3,10 +3,10 @@
 
 #include <mutex>
 
-#include "common/range_sets.h"
-#include "common/range_sets.inc"
 #include "core/hle/service/nvdrv/core/heap_mapper.h"
 #include "video_core/host1x/host1x.h"
+
+import common;
 
 namespace Service::Nvidia::NvCore {
 
