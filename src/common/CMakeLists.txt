@@ -88,8 +88,6 @@ add_library(common STATIC
     ${CMAKE_CURRENT_BINARY_DIR}/scm_rev.cpp
     scm_rev.h
     scope_exit.h
-    scratch_buffer.h
-    slot_vector.h
     sparse_large_vector.cpp
     stb.cpp
     stb.h
@@ -185,6 +183,9 @@ target_sources(common PUBLIC FILE_SET common_modules
     container/unordered_set.ixx
 
     hex_util.ixx
+
+    scratch_buffer.ixx
+    slot_vector.ixx
     sparse_large_vector.ixx
     steady_clock.ixx
     stream.ixx
@@ -229,17 +230,6 @@ target_compile_options(zbic_compression PRIVATE
 
 target_link_libraries(common INTERFACE zbic_compression)
 
-# GCC module support is incomplete, GMF includes can leak when mixed with traditional includes
-# this is a TEMPORARY workaround
-# tbh the solution to these problems is to just use import std lmao
-if (CXX_GCC)
-    target_precompile_headers(common PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/pch.h)
-    ModulePCH(common)
-
-    # GCC LTO drops the vtable for BasicSetting when emitted from this partition.
-    set_property(SOURCE settings/settings_common.ixx APPEND PROPERTY COMPILE_OPTIONS -fno-lto)
-endif()
-
 if(WIN32)
     target_sources(common PRIVATE windows/timer_resolution.cpp
         windows/timer_resolution.h)
@@ -247,7 +237,11 @@ if(WIN32)
 endif()
 
 if(NOT WIN32)
-    target_sources(common PRIVATE signal_chain.cpp signal_chain.h)
+    # common.signal
+    target_sources(common PRIVATE signal_chain.cpp)
+
+    target_sources(common PUBLIC FILE_SET common_modules
+        TYPE CXX_MODULES FILES signal_chain.ixx)
 endif()
 
 if(ANDROID)
@@ -339,6 +333,17 @@ endif()
 if(ANDROID)
     # For ASharedMemory_create
     target_link_libraries(common PRIVATE android)
+endif()
+
+# GCC module support is incomplete, GMF includes can leak when mixed with traditional includes
+# this is a <<HIGHLY>> TEMPORARY workaround
+# tbh the solution to these problems is to just use import std lmao
+if (CXX_GCC)
+    target_precompile_headers(common PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/pch.h)
+    ModulePCH(common)
+
+    # GCC LTO drops the vtable for BasicSetting when emitted from this partition.
+    set_property(SOURCE settings/settings_common.ixx APPEND PROPERTY COMPILE_OPTIONS -fno-lto)
 endif()
 
 create_target_directory_groups(common)

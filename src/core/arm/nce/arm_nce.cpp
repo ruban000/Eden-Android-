@@ -7,7 +7,6 @@
 #include <cinttypes>
 #include <memory>
 
-#include "common/signal_chain.h"
 #include "core/arm/nce/arm_nce.h"
 #include "core/arm/nce/interpreter_visitor.h"
 #include "core/arm/nce/patcher.h"
@@ -21,6 +20,7 @@
 #include <unistd.h>
 
 import common.types;
+import common.signal;
 
 namespace Core {
 

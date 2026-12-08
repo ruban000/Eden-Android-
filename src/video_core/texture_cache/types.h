@@ -7,9 +7,9 @@
 #pragma once
 
 #include "common/common_funcs.h"
-#include "common/slot_vector.h"
 
 import common.types;
+import common;
 
 namespace VideoCommon {
 

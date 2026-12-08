@@ -4,12 +4,16 @@
 // SPDX-FileCopyrightText: Copyright 2023 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+module;
+
 #include <dlfcn.h>
+#include <signal.h>
 
 #include "common/dynamic_library.h"
 #include "common/scope_exit.h"
-#include "common/signal_chain.h"
 #include "common/assert.h"
+
+module common.signal;
 
 namespace Common {
 

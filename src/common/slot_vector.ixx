@@ -4,7 +4,7 @@
 // SPDX-FileCopyrightText: Copyright 2020 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <algorithm>
 #include <bit>
@@ -14,11 +14,12 @@
 #include <vector>
 
 #include "common/assert.h"
-#include <ranges>
+
+export module common:slot_vector;
 
 import common.types;
 
-namespace Common {
+export namespace Common {
 
 struct SlotId {
     static constexpr u32 TAGGED_MASK = 0x7fffffff;
@@ -182,6 +183,7 @@ private:
         DEBUG_ASSERT(id);
         DEBUG_ASSERT(id.Value() / 64 < stored_bitset.size());
         DEBUG_ASSERT(((stored_bitset[id.Value() / 64] >> (id.Value() % 64)) & 1) != 0);
+        (void)id;
     }
 
     [[nodiscard]] u32 FreeValueIndex() noexcept {

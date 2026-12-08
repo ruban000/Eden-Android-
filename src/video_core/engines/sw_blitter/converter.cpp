@@ -9,6 +9,8 @@
 #include <span>
 #include <bit>
 #include <numeric>
+#include <cstring>
+
 #include "common/assert.h"
 #include "video_core/engines/sw_blitter/converter.h"
 #include "video_core/surface.h"

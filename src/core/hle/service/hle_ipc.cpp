@@ -13,7 +13,6 @@
 #include "common/assert.h"
 #include "common/common_funcs.h"
 #include "common/logging.h"
-#include "common/scratch_buffer.h"
 #include "common/guest_memory.h"
 #include "core/hle/kernel/k_auto_object.h"
 #include "core/hle/kernel/k_handle_table.h"
@@ -27,6 +26,7 @@
 #include "core/memory.h"
 
 import common.types;
+import common;
 
 namespace Service {
 

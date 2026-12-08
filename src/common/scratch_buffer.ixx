@@ -4,13 +4,15 @@
 // SPDX-FileCopyrightText: Copyright 2022 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <iterator>
 #include <cstring>
 #include <memory>
 
-namespace Common {
+export module common:scratch;
+
+export namespace Common {
 
 /**
  * ScratchBuffer class

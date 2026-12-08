@@ -17,7 +17,6 @@
 
 #include "common/address_space.h"
 #include "common/common_funcs.h"
-#include "common/scratch_buffer.h"
 #include "core/hle/service/nvdrv/core/nvmap.h"
 #include "core/hle/service/nvdrv/devices/nvdevice.h"
 

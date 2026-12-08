@@ -10,7 +10,6 @@
 
 #include "common/assert.h"
 #include "common/logging.h"
-#include "common/scratch_buffer.h"
 #include "core/core.h"
 #include "core/hle/kernel/k_page_group.h"
 #include "core/hle/kernel/k_process.h"
@@ -27,6 +26,7 @@
 #include "video_core/host1x/host1x.h"
 
 import common.types;
+import common;
 
 namespace Service::VI {
 

@@ -8,6 +8,7 @@
 
 #include <span>
 #include <vector>
+#include <cstring>
 
 #include "core/hle/service/nvdrv/devices/nvdevice.h"
 

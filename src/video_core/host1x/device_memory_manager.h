@@ -17,9 +17,9 @@
 
 #include "common/guest_memory_access.h"
 #include "common/range_mutex.h"
-#include "common/scratch_buffer.h"
 
 import common.types;
+import common;
 
 namespace Core {
 

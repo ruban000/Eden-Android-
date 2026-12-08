@@ -13,7 +13,6 @@
 #include <boost/container/small_vector.hpp>
 
 #include "common/alignment.h"
-#include "common/slot_vector.h"
 #include "video_core/control/channel_state.h"
 #include "video_core/dirty_flags.h"
 #include "video_core/engines/kepler_compute.h"
@@ -27,6 +26,7 @@
 
 import common.settings;
 import common.container;
+import common;
 
 namespace VideoCommon {
 

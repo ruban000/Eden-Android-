@@ -9,10 +9,10 @@
 #include <memory>
 #include <type_traits>
 
-#include "common/scratch_buffer.h"
 #include "video_core/cdma_pusher.h"
 #include "video_core/host1x/ffmpeg.h"
 
+import common;
 import common.types;
 
 namespace Tegra::Host1x {

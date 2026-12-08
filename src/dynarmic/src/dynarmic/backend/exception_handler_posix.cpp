@@ -40,6 +40,7 @@
 
 import common.types;
 import common.container;
+import common.signal;
 
 namespace Dynarmic::Backend {
 

@@ -9,9 +9,9 @@
 #include <span>
 
 #include "common/bit_field.h"
-#include "common/scratch_buffer.h"
 
 import common.types;
+import common;
 
 namespace Tegra {
 class MemoryManager;

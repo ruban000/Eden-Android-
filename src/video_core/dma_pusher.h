@@ -14,12 +14,12 @@
 #include <queue>
 
 #include "common/bit_field.h"
-#include "common/scratch_buffer.h"
 #include "video_core/engines/engine_interface.h"
 #include "video_core/engines/puller.h"
 #include "video_core/host.h"
 
 import common.types;
+import common;
 
 namespace Tegra {
 

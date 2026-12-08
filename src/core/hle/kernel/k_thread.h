@@ -18,7 +18,6 @@
 #include "common/intrusive_list.h"
 
 #include "common/intrusive_red_black_tree.h"
-#include "common/scratch_buffer.h"
 #include "core/arm/arm_interface.h"
 #include "core/hle/kernel/k_affinity_mask.h"
 #include "core/hle/kernel/k_light_lock.h"
@@ -33,6 +32,7 @@
 #include "common/result.h"
 
 import common.thread;
+import common;
 
 namespace Core {
 namespace Memory {

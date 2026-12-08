@@ -9,9 +9,9 @@
 #include <cstring>
 #include <span>
 #include <catch2/catch_test_macros.hpp>
-#include "common/scratch_buffer.h"
 
 import common.types;
+import common;
 
 namespace Common {
 

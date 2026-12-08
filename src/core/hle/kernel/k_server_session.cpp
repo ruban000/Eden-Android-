@@ -10,7 +10,6 @@
 #include "common/assert.h"
 #include "common/logging.h"
 #include "common/scope_exit.h"
-#include "common/scratch_buffer.h"
 #include "core/core.h"
 #include "core/core_timing.h"
 #include "core/hle/kernel/k_client_port.h"
@@ -29,6 +28,7 @@
 #include "core/memory.h"
 
 import common.types;
+import common;
 
 namespace Kernel {
 

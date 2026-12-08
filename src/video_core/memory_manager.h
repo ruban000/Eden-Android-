@@ -15,7 +15,6 @@
 
 #include "common/multi_level_page_table.h"
 #include "common/range_map.h"
-#include "common/scratch_buffer.h"
 #include "video_core/host.h"
 #include "video_core/invalidation_accumulator.h"
 #include "video_core/cache_types.h"
@@ -23,6 +22,7 @@
 #include "video_core/pte_kind.h"
 
 import common.types;
+import common;
 
 namespace VideoCore {
 class RasterizerInterface;

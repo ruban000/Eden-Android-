@@ -13,9 +13,9 @@
 #include <vector>
 
 #include "common/assert.h"
-#include "common/scratch_buffer.h"
 
 import common.types;
+import common;
 
 namespace Core::Memory {
 

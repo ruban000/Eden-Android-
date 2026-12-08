@@ -5,6 +5,8 @@
 // This seems to be a quirk of GCC leaking module fragment definitions? idk
 
 #include <vector>
+#include <iterator>
+#include <numeric>
 #include <functional>
 #include <cmath>
 #include <cstdlib>

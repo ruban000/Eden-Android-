@@ -18,7 +18,6 @@
 #include <vector>
 
 #include "common/assert.h"
-#include "common/slot_vector.h"
 #include "video_core/control/channel_state_cache.h"
 #include "video_core/engines/maxwell_3d.h"
 #include "video_core/host1x/gpu_device_memory_manager.h"
@@ -26,6 +25,7 @@
 #include "video_core/rasterizer_interface.h"
 
 import common.container;
+import common;
 
 namespace VideoCore {
 enum class QueryType {
