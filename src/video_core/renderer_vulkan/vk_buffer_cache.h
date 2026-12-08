@@ -270,10 +270,12 @@ public:
         return max_dynamic_storage_buffers;
     }
 
-private:
-    /// SE test (EDEN_TEST_MASK_WRITES): binds a device-local u32 per 256 bytes of a storage buffer
+    /// SE test (EDEN_TEST_MASK_WRITES): binds a device-local u32 per 256 bytes of a storage buffer.
+    /// Public: BufferCache tests for it with `if constexpr (requires {...})`, and a private member
+    /// made that check false (masks were never pushed: the queue ran one entry short, 12-08)
     void BindStorageMask(u32 storage_size);
 
+private:
     void BindStorageBuffer(VkBuffer buffer, VkDeviceAddress address, VkDeviceSize offset,
                            VkDeviceSize size);
 
