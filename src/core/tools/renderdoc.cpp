@@ -7,7 +7,6 @@
 #include <renderdoc_app.h>
 
 #include "common/assert.h"
-#include "common/dynamic_library.h"
 #include "core/tools/renderdoc.h"
 
 #ifdef _WIN32
@@ -17,6 +16,7 @@
 #endif
 
 import common.types;
+import common;
 
 namespace Tools {
 
@@ -56,9 +56,9 @@ void RenderdocAPI::ToggleCapture() {
 
     auto* api = static_cast<RENDERDOC_API_1_6_0*>(rdoc_api);
     if (!is_capturing) {
-        api->StartFrameCapture(NULL, NULL);
+        api->StartFrameCapture(nullptr, nullptr);
     } else {
-        api->EndFrameCapture(NULL, NULL);
+        api->EndFrameCapture(nullptr, nullptr);
     }
     is_capturing = !is_capturing;
 }

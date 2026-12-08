@@ -10,8 +10,6 @@
 #include <utility>
 #include <vector>
 
-#include "common/error.h"
-
 #ifdef _WIN32
 #include <winsock2.h>
 #include <ws2tcpip.h>
@@ -33,6 +31,7 @@
 #include "core/internal_network/sockets.h"
 #include "network/network.h"
 
+import common;
 import common.types;
 import common.settings;
 

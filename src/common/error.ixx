@@ -2,11 +2,13 @@
 // SPDX-FileCopyrightText: 2014 Citra Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <string>
 
-namespace Common {
+export module common:error;
+
+export namespace Common {
 
 // Generic function to get last error message.
 // Call directly after the command or use the error num.

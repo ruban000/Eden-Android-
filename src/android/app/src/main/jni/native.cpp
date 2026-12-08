@@ -43,7 +43,6 @@ extern "C" {
 #include "jni/multiplayer/multiplayer.h"
 #include "common/android/android_common.h"
 #include "common/android/id_cache.h"
-#include "common/dynamic_library.h"
 #include "common/logging.h"
 #include "common/scope_exit.h"
 #include "core/play_time_manager.h"

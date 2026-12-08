@@ -6,11 +6,11 @@
 
 #pragma once
 
-#include "common/dynamic_library.h"
 #include "common/frontend/emu_window.h"
 #include "video_core/vulkan_common/vulkan_wrapper.h"
 
 import common.types;
+import common;
 
 namespace Vulkan {
 

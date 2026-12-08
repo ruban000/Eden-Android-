@@ -17,7 +17,6 @@ module;
 import common.container;
 #include <boost/icl/separate_interval_set.hpp>
 #include <windows.h>
-#include "common/dynamic_library.h"
 
 #else // ^^^ Windows ^^^ vvv POSIX vvv
 
@@ -77,6 +76,7 @@ module common;
 
 import :free;
 import :host_memory;
+import :dynamic_library;
 
 import common.types;
 

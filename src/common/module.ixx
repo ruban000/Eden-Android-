@@ -5,6 +5,9 @@ export module common;
 
 export import :concepts;
 
+export import :dynamic_library;
+export import :elf;
+export import :error;
 export import :fixed_point;
 export import :guest_memory_access;
 export import :guest_memory;

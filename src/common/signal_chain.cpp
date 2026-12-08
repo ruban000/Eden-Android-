@@ -9,11 +9,12 @@ module;
 #include <dlfcn.h>
 #include <signal.h>
 
-#include "common/dynamic_library.h"
 #include "common/scope_exit.h"
 #include "common/assert.h"
 
 module common.signal;
+
+import common;
 
 namespace Common {
 

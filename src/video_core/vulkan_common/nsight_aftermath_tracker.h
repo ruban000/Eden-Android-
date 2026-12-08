@@ -20,7 +20,7 @@
 #include <GFSDK_Aftermath_GpuCrashDump.h>
 #include <GFSDK_Aftermath_GpuCrashDumpDecoding.h>
 
-#include "common/dynamic_library.h"
+import common;
 #endif
 
 import common.types;

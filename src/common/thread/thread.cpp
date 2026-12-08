@@ -15,7 +15,6 @@ module;
 #include <cstring>
 
 #include "common/adpf.h"
-#include "common/error.h"
 #include "common/logging.h"
 #include "common/assert.h"
 

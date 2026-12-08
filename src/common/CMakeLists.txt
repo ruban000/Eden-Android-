@@ -38,10 +38,7 @@ add_library(common STATIC
     device_power_state.h
     div_ceil.h
     dynamic_library.cpp
-    dynamic_library.h
-    elf.h
     error.cpp
-    error.h
 
     frontend/emu_window.cpp
     frontend/emu_window.h
@@ -161,6 +158,9 @@ target_sources(common PUBLIC FILE_SET common_modules
     scm_rev.ixx
 
     # common
+    dynamic_library.ixx
+    elf.ixx
+    error.ixx
     fixed_point.ixx
     guest_memory.ixx
     guest_memory_access.ixx

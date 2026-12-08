@@ -1,11 +1,13 @@
 // SPDX-FileCopyrightText: 2019 Dolphin Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <string>
 
-namespace Common {
+export module common:dynamic_library;
+
+export namespace Common {
 
 /**
  * Provides a platform-independent interface for loading a dynamic library and retrieving symbols.

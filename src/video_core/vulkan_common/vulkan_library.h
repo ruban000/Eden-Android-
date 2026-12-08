@@ -8,8 +8,9 @@
 
 #include <memory>
 
-#include "common/dynamic_library.h"
 #include "common/frontend/graphics_context.h"
+
+import common;
 
 namespace Vulkan {
 

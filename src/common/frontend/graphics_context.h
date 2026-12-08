@@ -8,7 +8,7 @@
 
 #include <memory>
 
-#include "common/dynamic_library.h"
+import common;
 
 namespace Core::Frontend {
 

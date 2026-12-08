@@ -11,15 +11,16 @@
 #include <vector>
 #include <cstring>
 
-#include "common/dynamic_library.h"
 #include "common/logging.h"
-#include <ranges>
-#include <vulkan/vulkan_core.h>
 #include "common/frontend/emu_window.h"
+
+#include <vulkan/vulkan_core.h>
+
 #include "video_core/vulkan_common/vulkan_instance.h"
 #include "video_core/vulkan_common/vulkan_wrapper.h"
 
 import common.types;
+import common;
 
 namespace Vulkan {
 namespace {
