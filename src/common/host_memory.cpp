@@ -6,6 +6,9 @@
 
 module;
 
+// Give MinGW GCC a local <format> declaration before loading the module imports.
+#include <format>
+
 #ifdef _WIN32
 
 // broken GCC workaround(?)
