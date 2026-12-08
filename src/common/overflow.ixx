@@ -8,6 +8,7 @@ module;
 
 #include <type_traits>
 #include <bit>
+#include <algorithm>
 
 export module common:overflow;
 
