@@ -13,7 +13,6 @@
 #include "video_core/renderer_vulkan/present/util.h"
 #include <mutex>
 
-#include "common/overlay_panels.h"
 #include "common/logging.h"
 #include "video_core/renderer_vulkan/present/present_push_constants.h"
 #include "video_core/renderer_vulkan/present/util.h"
@@ -22,6 +21,8 @@
 #include "video_core/renderer_vulkan/vk_shader_util.h"
 #include "video_core/vulkan_common/vulkan_device.h"
 #include "video_core/vulkan_common/vulkan_memory_allocator.h"
+
+import common;
 
 namespace Vulkan {
 
@@ -84,7 +85,7 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
         layer_it++;
     }
 
-    // The overlay panels (see common/overlay_panels.h): one more quad each, straight-alpha,
+    // The overlay panels (see common/overlay_panels.ixx): one more quad each, straight-alpha,
     // drawn last.
     std::array<bool, Common::OverlayPanelCount> overlay_draw{};
     std::array<PresentPushConstants, Common::OverlayPanelCount> overlay_push{};

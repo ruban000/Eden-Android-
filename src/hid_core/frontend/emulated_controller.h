@@ -14,9 +14,7 @@
 #include <vector>
 #include <atomic>
 
-
 #include "common/input.h"
-#include "common/param_package.h"
 #include "hid_core/frontend/motion_input.h"
 #include "hid_core/hid_types.h"
 #include "hid_core/irsensor/irs_types.h"

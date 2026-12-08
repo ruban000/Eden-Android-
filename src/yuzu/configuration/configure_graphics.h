@@ -28,8 +28,6 @@ class QEvent;
 class QObject;
 class QComboBox;
 
-import common.settings;
-
 namespace Core {
 class System;
 }

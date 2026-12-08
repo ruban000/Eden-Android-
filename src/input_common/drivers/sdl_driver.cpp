@@ -20,7 +20,7 @@
 
 #include "common/controller_console_state.h"
 #include "common/logging.h"
-#include "common/param_package.h"
+
 #include "input_common/drivers/sdl_driver.h"
 
 import common;

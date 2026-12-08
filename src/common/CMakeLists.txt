@@ -70,12 +70,8 @@ add_library(common STATIC
     logging.h
     memory_detect.cpp
     multi_level_page_table.cpp
-    multi_level_page_table.h
-    overflow.h
     page_table.cpp
-    page_table.h
     param_package.cpp
-    param_package.h
     range_sets.cpp
     ${CMAKE_CURRENT_BINARY_DIR}/scm_rev.cpp
     scope_exit.h
@@ -121,7 +117,6 @@ target_sources(common PUBLIC FILE_SET common_modules
     module.ixx
 
     concepts.ixx
-    memory_detect.ixx
 
     # common.fs
     fs/file.ixx
@@ -182,6 +177,12 @@ target_sources(common PUBLIC FILE_SET common_modules
     literals.ixx
     lru_cache.ixx
     math_util.ixx
+    memory_detect.ixx
+    multi_level_page_table.ixx
+    overflow.ixx
+    overlay_panels.ixx
+    page_table.ixx
+    param_package.ixx
     parent_of_member.ixx
     point.ixx
     pseudo_handle.ixx

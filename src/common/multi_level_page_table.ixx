@@ -4,15 +4,17 @@
 // SPDX-FileCopyrightText: 2021 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <type_traits>
 #include <utility>
 #include <vector>
 
+export module common:mlpt;
+
 import common.types;
 
-namespace Common {
+export namespace Common {
 
 template <typename BaseAddr>
 class MultiLevelPageTable final {

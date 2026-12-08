@@ -5,9 +5,15 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <format>
+#include <algorithm>
+#include <thread>
+#include <vector>
+#include <memory>
+#include <cstddef>
+#include <tuple>
+#include <array>
+#include <string>
 
-#include "common/param_package.h"
-#include <ranges>
 #include "input_common/drivers/joycon.h"
 #include "input_common/helpers/joycon_driver.h"
 #include "input_common/helpers/joycon_protocol/joycon_types.h"
@@ -15,6 +21,7 @@
 import common.thread;
 import common.uuid;
 import common.settings;
+import common;
 
 namespace InputCommon {
 

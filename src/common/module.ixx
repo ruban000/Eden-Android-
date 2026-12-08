@@ -4,7 +4,6 @@
 export module common;
 
 export import :concepts;
-export import :memory_detect;
 
 export import :hex;
 export import :inherit;
@@ -13,6 +12,12 @@ export import :intrusive_list;
 export import :literals;
 export import :lru;
 export import :math;
+export import :memory_detect;
+export import :mlpt;
+export import :overflow;
+export import :overlay;
+export import :page_table;
+export import :param_package;
 export import :parent_of_member;
 export import :point;
 export import :pseudo_handle;

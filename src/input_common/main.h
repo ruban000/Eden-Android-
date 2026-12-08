@@ -16,10 +16,7 @@
 import common.settings;
 import common.types;
 import common.container;
-
-namespace Common {
-class ParamPackage;
-}
+import common;
 
 namespace Common::Input {
 enum class ButtonNames;

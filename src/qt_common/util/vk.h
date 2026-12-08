@@ -50,8 +50,6 @@ static inline constexpr Settings::VSyncMode PresentModeToSetting(VkPresentModeKH
 
 class QWindow;
 
-import common.settings;
-
 namespace VkDeviceInfo {
 // Short class to record Vulkan driver information for configuration purposes
 class Record {

@@ -17,8 +17,8 @@
 #include "common/atomic_ops.h"
 #include "common/heap_tracker.h"
 #include "common/logging.h"
-#include "common/page_table.h"
 #include "common/scope_exit.h"
+
 #include "core/core.h"
 #include "core/device_memory.h"
 #include "core/gpu_dirty_memory_manager.h"

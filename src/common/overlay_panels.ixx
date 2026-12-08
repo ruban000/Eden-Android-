@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#pragma once
+module;
 
 #include <algorithm>
 #include <array>
@@ -10,9 +10,11 @@
 #include <mutex>
 #include <vector>
 
+export module common:overlay;
+
 import common.types;
 
-namespace Common {
+export namespace Common {
 
 /// The screen corner a panel is placed against
 enum class OverlayAnchor {

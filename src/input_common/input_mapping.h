@@ -6,8 +6,6 @@
 
 #pragma once
 
-#include "common/param_package.h"
-
 import common;
 import common.thread;
 

@@ -8,7 +8,6 @@
 #include <format>
 #include <math.h>
 
-#include "common/param_package.h"
 #include "input_common/drivers/mouse.h"
 
 import common.uuid;

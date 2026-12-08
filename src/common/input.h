@@ -12,7 +12,6 @@
 #include <utility>
 #include <vector>
 #include "common/logging.h"
-#include "common/param_package.h"
 
 import common;
 import common.uuid;

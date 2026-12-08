@@ -3,9 +3,10 @@
 
 #pragma once
 
-#include "common/overflow.h"
 #include "core/file_sys/errors.h"
 #include "core/file_sys/vfs/vfs.h"
+
+import common;
 
 namespace FileSys {
 

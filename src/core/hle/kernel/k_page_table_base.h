@@ -10,7 +10,7 @@
 #include <type_traits>
 
 #include "common/common_funcs.h"
-#include "common/page_table.h"
+
 #include "core/core.h"
 #include "core/hle/kernel/k_dynamic_resource_manager.h"
 #include "core/hle/kernel/k_light_lock.h"

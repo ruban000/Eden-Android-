@@ -223,8 +223,7 @@ import common;
 #include <QImage>
 #include <QPainter>
 #include <QSettings>
-#include "common/overlay_panels.h"
-#include "common/param_package.h"
+
 #include "qt_common/gamemode.h"
 
 #ifdef _WIN32

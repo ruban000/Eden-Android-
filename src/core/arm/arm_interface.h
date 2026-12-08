@@ -20,10 +20,6 @@
 import common;
 import common.types;
 
-namespace Common {
-struct PageTable;
-}
-
 namespace Kernel {
 enum class DebugWatchpointType : u8;
 struct DebugWatchpoint;

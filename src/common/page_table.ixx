@@ -4,16 +4,19 @@
 // SPDX-FileCopyrightText: Copyright 2019 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <atomic>
-#include <utility>
 #include <bit>
+#include <tuple>
 
-import common;
+export module common:page_table;
+
 import common.types;
 
-namespace Common {
+import :sparse_large_vector;
+
+export namespace Common {
 
 enum class PageType : u8 {
     /// Page is unmapped and should cause an access error.

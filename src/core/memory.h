@@ -23,7 +23,6 @@ import common;
 
 namespace Common {
 enum class MemoryPermission : u32;
-struct PageTable;
 } // namespace Common
 
 namespace Core {

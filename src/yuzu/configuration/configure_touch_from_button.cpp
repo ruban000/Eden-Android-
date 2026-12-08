@@ -7,7 +7,6 @@
 #include <QMouseEvent>
 #include <QStandardItemModel>
 #include <QTimer>
-#include "common/param_package.h"
 #include "common/frontend/framebuffer_layout.h"
 #include "input_common/main.h"
 #include "ui_configure_touch_from_button.h"
@@ -15,6 +14,7 @@
 #include "yuzu/configuration/configure_touch_widget.h"
 
 import common.settings;
+import common;
 
 static QString GetKeyName(int key_code) {
     switch (key_code) {

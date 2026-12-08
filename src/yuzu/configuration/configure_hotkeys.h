@@ -7,9 +7,7 @@
 #include <QStandardItemModel>
 #include <QWidget>
 
-namespace Common {
-class ParamPackage;
-}
+import common;
 
 namespace Core::HID {
 class HIDCore;

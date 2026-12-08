@@ -4,8 +4,13 @@
 // SPDX-FileCopyrightText: Copyright 2019 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include "common/page_table.h"
-#include "common/scope_exit.h"
+module;
+
+#include <cstddef>
+
+module common;
+
+import :page_table;
 
 namespace Common {
 

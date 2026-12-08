@@ -18,15 +18,12 @@ class QStandardItemModel;
 class QStandardItem;
 class QTimer;
 
-namespace Common {
-class ParamPackage;
-}
-
 namespace InputCommon {
 class InputSubsystem;
 }
 
 import common.settings;
+import common;
 
 namespace Ui {
 class ConfigureTouchFromButton;

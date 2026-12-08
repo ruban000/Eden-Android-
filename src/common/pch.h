@@ -29,6 +29,7 @@
 #include <map>
 #include <set>
 #include <typeindex>
+#include <initializer_list>
 
 #include <boost/unordered/unordered_flat_map.hpp>
 #include <boost/unordered/unordered_flat_set.hpp>

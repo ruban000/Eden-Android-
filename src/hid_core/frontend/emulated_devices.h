@@ -13,7 +13,6 @@
 #include <vector>
 
 #include "common/input.h"
-#include "common/param_package.h"
 #include "hid_core/hid_types.h"
 
 import common;

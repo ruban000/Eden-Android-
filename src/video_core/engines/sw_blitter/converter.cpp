@@ -10,6 +10,7 @@
 #include <bit>
 #include <numeric>
 #include <cstring>
+#include <algorithm>
 
 #include "common/assert.h"
 #include "video_core/engines/sw_blitter/converter.h"

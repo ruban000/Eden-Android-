@@ -10,7 +10,6 @@
 #include <mutex>
 
 #include "common/input.h"
-#include "common/param_package.h"
 #include "input_common/main.h"
 
 import common;
