@@ -9,7 +9,6 @@
 #include <functional>
 #include <mutex>
 
-#include "common/input.h"
 #include "input_common/main.h"
 
 import common;

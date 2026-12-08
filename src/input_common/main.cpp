@@ -6,8 +6,6 @@
 
 #include <memory>
 
-#include "common/input.h"
-
 #include "input_common/drivers/camera.h"
 #include "input_common/drivers/keyboard.h"
 #include "input_common/drivers/mouse.h"

@@ -9,9 +9,8 @@
 #include <QKeyEvent>
 #include <QObject>
 
-#include "common/input.h"
-
 import common.settings;
+import common;
 
 namespace Core::HID {
 using ButtonValues = std::array<Common::Input::ButtonStatus, Settings::NativeButton::NumButtons>;

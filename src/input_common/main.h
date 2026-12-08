@@ -18,10 +18,6 @@ import common.types;
 import common.container;
 import common;
 
-namespace Common::Input {
-enum class ButtonNames;
-}
-
 namespace InputCommon {
 class Android;
 class Camera;

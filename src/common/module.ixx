@@ -6,9 +6,11 @@ export module common;
 export import :concepts;
 
 export import :hex;
-export import :inherit;
-export import :intrusive_list;
 
+export import :inherit;
+export import :input;
+export import :intrusive_list;
+export import :irbt;
 export import :literals;
 export import :lru;
 export import :math;

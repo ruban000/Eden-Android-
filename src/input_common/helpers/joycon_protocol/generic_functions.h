@@ -8,12 +8,12 @@
 
 #pragma once
 
+#include <memory>
+
 #include "input_common/helpers/joycon_protocol/common_protocol.h"
 #include "input_common/helpers/joycon_protocol/joycon_types.h"
 
-namespace Common::Input {
-enum class DriverResult;
-}
+import common;
 
 namespace InputCommon::Joycon {
 

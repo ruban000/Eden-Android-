@@ -12,7 +12,6 @@
 #include <mutex>
 #include <optional>
 
-#include "common/input.h"
 #include "hid_core/frontend/motion_input.h"
 #include "hid_core/hid_types.h"
 

@@ -3,7 +3,7 @@
 
 package org.yuzu.yuzu_emu.features.input.model
 
-// Loosely matches the enum in common/input.h
+// Loosely matches the enum in common/input.ixx
 enum class ButtonName(val int: Int) {
     Invalid(1),
 

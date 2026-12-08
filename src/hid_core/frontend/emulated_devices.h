@@ -12,7 +12,6 @@
 #include <mutex>
 #include <vector>
 
-#include "common/input.h"
 #include "hid_core/hid_types.h"
 
 import common;

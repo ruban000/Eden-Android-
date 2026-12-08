@@ -4,15 +4,21 @@
 // SPDX-FileCopyrightText: Copyright 2021 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <algorithm>
 
 #include "common/assert.h"
 
-import common;
+export module common:irbt;
 
-namespace Common {
+import :inherit;
+import :tree;
+import :parent_of_member;
+
+// FIXME: Clean up exports. Whoever wrote this file should be skewered.
+
+export namespace Common {
 
 namespace impl {
 

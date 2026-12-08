@@ -12,9 +12,7 @@
 
 #include "input_common/helpers/joycon_protocol/common_protocol.h"
 
-namespace Common::Input {
-enum class DriverResult;
-}
+import common;
 
 namespace InputCommon::Joycon {
 struct JoyStickCalibration;

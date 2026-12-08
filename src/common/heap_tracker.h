@@ -9,7 +9,8 @@
 #include <shared_mutex>
 
 #include "common/host_memory.h"
-#include "common/intrusive_red_black_tree.h"
+
+import common;
 
 namespace Common {
 

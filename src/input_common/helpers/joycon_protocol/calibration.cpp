@@ -6,9 +6,10 @@
 
 #include <cstring>
 
-#include "common/input.h"
 #include "input_common/helpers/joycon_protocol/calibration.h"
 #include "input_common/helpers/joycon_protocol/joycon_types.h"
+
+import common;
 
 namespace InputCommon::Joycon {
 

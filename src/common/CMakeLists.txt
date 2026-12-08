@@ -64,8 +64,6 @@ add_library(common STATIC
     hex_util.cpp
     host_memory.cpp
     host_memory.h
-    input.h
-    intrusive_red_black_tree.h
     logging.cpp
     logging.h
     memory_detect.cpp
@@ -171,9 +169,11 @@ target_sources(common PUBLIC FILE_SET common_modules
 
     # common
     hex_util.ixx
-    inherit.ixx
-    intrusive_list.ixx
 
+    inherit.ixx
+    input.ixx
+    intrusive_list.ixx
+    intrusive_red_black_tree.ixx
     literals.ixx
     lru_cache.ixx
     math_util.ixx

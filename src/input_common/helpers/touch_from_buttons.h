@@ -3,7 +3,9 @@
 
 #pragma once
 
-#include "common/input.h"
+#include <memory>
+
+import common;
 
 namespace InputCommon {
 

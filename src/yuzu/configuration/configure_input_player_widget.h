@@ -10,7 +10,6 @@
 #include <QFrame>
 #include <QPointer>
 
-#include "common/input.h"
 #include "hid_core/frontend/emulated_controller.h"
 #include "hid_core/hid_types.h"
 

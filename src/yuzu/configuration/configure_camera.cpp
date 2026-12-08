@@ -20,6 +20,8 @@
 #include "ui_configure_camera.h"
 #include "yuzu/configuration/configure_camera.h"
 
+#include "common/logging.h"
+
 import common.settings;
 
 ConfigureCamera::ConfigureCamera(QWidget* parent, InputCommon::InputSubsystem* input_subsystem_)

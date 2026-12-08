@@ -5,11 +5,12 @@
 
 #include <algorithm>
 
-#include "common/input.h"
+#include "common/logging.h"
 
 #include "input_common/input_engine.h"
 #include "input_common/input_poller.h"
 
+import common;
 import common.uuid;
 import common.types;
 

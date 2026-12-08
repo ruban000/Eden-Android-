@@ -4,21 +4,25 @@
 // SPDX-FileCopyrightText: 2017 Citra Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <functional>
 #include <memory>
 #include <string>
+#include <unordered_map>
 #include <utility>
 #include <vector>
+
 #include "common/logging.h"
 
-import common;
+export module common:input;
+
+import :param_package;
+
 import common.uuid;
 import common.types;
-import common.container;
 
-namespace Common::Input {
+export namespace Common::Input {
 
 // Type of data that is expected to receive or send
 enum class InputType {
@@ -414,7 +418,7 @@ public:
 namespace Impl {
 
 template <typename InputDeviceType>
-using FactoryListType = ::Common::unordered_map<std::string, std::shared_ptr<Factory<InputDeviceType>>>;
+using FactoryListType = std::unordered_map<std::string, std::shared_ptr<Factory<InputDeviceType>>>;
 
 template <typename InputDeviceType>
 struct FactoryList {

@@ -3,7 +3,7 @@
 
 #pragma once
 
-#include "common/input.h"
+import common;
 
 namespace InputCommon {
 

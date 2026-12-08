@@ -14,6 +14,8 @@
 #include <array>
 #include <string>
 
+#include "common/logging.h"
+
 #include "input_common/drivers/joycon.h"
 #include "input_common/helpers/joycon_driver.h"
 #include "input_common/helpers/joycon_protocol/joycon_types.h"
