@@ -33,3 +33,8 @@
 #include <boost/unordered/unordered_flat_map.hpp>
 #include <boost/unordered/unordered_flat_set.hpp>
 #include <boost/unordered/unordered_map.hpp>
+
+// broken GCC workaround(?)
+#if defined(__MINGW32__) && defined(ARCHITECTURE_x86_64)
+#include <immintrin.h>
+#endif

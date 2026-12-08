@@ -1,8 +1,6 @@
 // SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "common/literals.h"
-
 #include "core/hle/service/filesystem/filesystem.h"
 #include "frontend_common/data_manager.h"
 #include "hid_core/hid_core.h"

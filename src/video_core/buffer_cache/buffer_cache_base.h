@@ -20,7 +20,6 @@
 #include <boost/container/small_vector.hpp>
 
 #include "common/div_ceil.h"
-#include "common/literals.h"
 #include "common/scope_exit.h"
 
 #include "video_core/buffer_cache/buffer_base.h"

@@ -12,7 +12,6 @@
 
 #include "common/alignment.h"
 #include "common/common_funcs.h"
-#include "common/literals.h"
 
 #include "core/file_sys/vfs/vfs.h"
 #include "common/result.h"

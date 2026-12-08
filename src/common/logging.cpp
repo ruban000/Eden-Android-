@@ -29,9 +29,6 @@ module;
 
 #include <boost/algorithm/string/replace.hpp>
 
-#include "common/literals.h"
-
-
 #define LOGGING_IMPL
 #include "common/logging.h"
 

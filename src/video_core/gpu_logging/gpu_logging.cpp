@@ -7,9 +7,9 @@
 #include <mutex>
 #include <thread>
 
-#include "common/literals.h"
 #include "common/logging.h"
 
+import common;
 import common.fs;
 import common.settings;
 

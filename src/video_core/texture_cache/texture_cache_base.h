@@ -21,7 +21,6 @@
 #include <ranges>
 
 #include "common/hash.h"
-#include "common/literals.h"
 
 #include "video_core/compatible_formats.h"
 #include "video_core/control/channel_state_cache.h"

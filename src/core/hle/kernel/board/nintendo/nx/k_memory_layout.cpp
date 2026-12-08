@@ -7,11 +7,12 @@
 #include <algorithm>
 
 #include "common/alignment.h"
-#include "common/literals.h"
 #include "core/hle/kernel/k_memory_layout.h"
 #include "core/hle/kernel/k_memory_manager.h"
 #include "core/hle/kernel/k_system_control.h"
 #include "core/hle/kernel/k_trace.h"
+
+import common;
 
 namespace Kernel {
 

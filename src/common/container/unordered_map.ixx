@@ -3,11 +3,6 @@
 
 module;
 
-// broken GCC workaround(?)
-#ifdef ARCHITECTURE_x86_64
-#include <immintrin.h>
-#endif
-
 #include <boost/unordered/unordered_flat_map.hpp>
 #include <boost/unordered/unordered_map.hpp>
 

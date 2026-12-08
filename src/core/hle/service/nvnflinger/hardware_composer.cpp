@@ -5,6 +5,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include <optional>
+#include <algorithm>
 
 #include <boost/container/small_vector.hpp>
 

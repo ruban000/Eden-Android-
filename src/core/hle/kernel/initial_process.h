@@ -6,11 +6,11 @@
 
 #pragma once
 
-#include "common/literals.h"
 #include "core/hle/kernel/board/nintendo/nx/k_memory_layout.h"
 #include "core/hle/kernel/board/nintendo/nx/k_system_control.h"
 
 import common.types;
+import common;
 
 namespace Kernel {
 

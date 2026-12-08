@@ -18,8 +18,7 @@
 #include <format>
 
 #include "common/assert.h"
-#include "common/literals.h"
-#include <ranges>
+
 #include "video_core/vulkan_common/nsight_aftermath_tracker.h"
 #include "video_core/vulkan_common/vma.h"
 #include "video_core/vulkan_common/vulkan_device.h"
@@ -34,6 +33,7 @@
 import common.fs;
 import common.settings;
 import common.container;
+import common;
 
 namespace Vulkan {
 using namespace Common::Literals;

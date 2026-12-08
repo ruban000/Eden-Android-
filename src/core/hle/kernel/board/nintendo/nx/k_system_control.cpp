@@ -6,8 +6,6 @@
 
 #include <random>
 
-#include "common/literals.h"
-
 #include "core/hle/kernel/board/nintendo/nx/k_system_control.h"
 #include "core/hle/kernel/board/nintendo/nx/secure_monitor.h"
 #include "core/hle/kernel/k_memory_manager.h"

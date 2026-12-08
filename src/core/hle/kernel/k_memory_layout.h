@@ -6,12 +6,13 @@
 #include <utility>
 
 #include "common/alignment.h"
-#include "common/literals.h"
 #include "core/device_memory.h"
 #include "core/hle/kernel/k_memory_region.h"
 #include "core/hle/kernel/k_memory_region_type.h"
 #include "core/hle/kernel/k_typed_address.h"
 #include "core/hle/kernel/memory_types.h"
+
+import common;
 
 namespace Kernel {
 

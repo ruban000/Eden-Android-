@@ -14,7 +14,6 @@ module;
 #include "common/bit_util.h"
 
 #include "common/logging.h"
-#include "common/literals.h"
 
 #ifdef _WIN32
 #include <io.h>
@@ -42,6 +41,8 @@ import :file;
 #ifdef __ANDROID__
 import :android;
 #endif
+
+import common;
 
 namespace Common::FS {
 

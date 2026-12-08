@@ -5,6 +5,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <mutex>
+#include <algorithm>
+
 #include "common/frontend/emu_window.h"
 
 namespace Core::Frontend {

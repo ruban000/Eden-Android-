@@ -14,15 +14,15 @@
 
 #include "common/alignment.h"
 #include "common/assert.h"
-#include "common/literals.h"
 #include "common/logging.h"
-#include <ranges>
+
 #include "video_core/vulkan_common/vma.h"
 #include "video_core/vulkan_common/vulkan_device.h"
 #include "video_core/vulkan_common/vulkan_memory_allocator.h"
 #include "video_core/vulkan_common/vulkan_wrapper.h"
 #include "video_core/gpu_logging/gpu_logging.h"
 
+import common;
 import common.types;
 import common.settings;
 

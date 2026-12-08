@@ -4,11 +4,13 @@
 // SPDX-FileCopyrightText: Copyright 2021 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 import common.types;
 
-namespace Common::Literals {
+export module common:literals;
+
+export namespace Common::Literals {
 
 constexpr u64 operator""_KiB(unsigned long long int x) {
     return 1024ULL * x;

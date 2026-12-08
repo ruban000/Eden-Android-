@@ -9,10 +9,10 @@
 #include <cstddef>
 
 #include "common/assert.h"
-#include "common/literals.h"
 #include "core/hle/kernel/k_address_space_info.h"
 
 import common.types;
+import common;
 
 namespace Kernel {
 

@@ -10,6 +10,7 @@ export import :hex;
 export import :inherit;
 export import :intrusive_list;
 
+export import :literals;
 export import :lru;
 export import :math;
 export import :parent_of_member;
