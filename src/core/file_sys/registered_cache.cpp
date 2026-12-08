@@ -14,7 +14,6 @@
 
 #include "common/assert.h"
 #include "common/logging.h"
-#include "common/random.h"
 
 #include "core/crypto/key_manager.h"
 #include "core/crypto/ncz_decompressor.h"

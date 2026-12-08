@@ -4,6 +4,9 @@
 // SPDX-FileCopyrightText: Copyright 2018 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <cmath>
+#include <algorithm>
+
 #include "audio_core/audio_core.h"
 #include "core/hle/service/audio/audio_controller.h"
 #include "core/hle/service/audio/audio_out_manager.h"
@@ -12,7 +15,6 @@
 #include "core/hle/service/ipc_helpers.h"
 #include "core/hle/service/set/system_settings_server.h"
 #include "core/hle/service/sm/sm.h"
-#include <algorithm>
 
 import common.settings;
 

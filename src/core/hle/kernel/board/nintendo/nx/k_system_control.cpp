@@ -7,7 +7,6 @@
 #include <random>
 
 #include "common/literals.h"
-#include "common/random.h"
 
 #include "core/hle/kernel/board/nintendo/nx/k_system_control.h"
 #include "core/hle/kernel/board/nintendo/nx/secure_monitor.h"
@@ -18,6 +17,7 @@
 #include "core/hle/kernel/svc_results.h"
 
 import common.settings;
+import common;
 
 namespace Kernel::Board::Nintendo::Nx {
 

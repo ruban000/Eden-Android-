@@ -3,10 +3,11 @@
 
 #include <random>
 
-#include "common/random.h"
 #include "settings_generator.h"
 
 import common.settings;
+import common.types;
+import common;
 
 namespace FrontendCommon {
 

@@ -11,6 +11,7 @@ export import :inherit;
 export import :intrusive_list;
 export import :parent_of_member;
 
+export import :random;
 export import :range_map;
 export import :range_mutex;
 export import :range_sets;

@@ -5,7 +5,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include <cstring>
-#include "common/random.h"
+
 #include "core/file_sys/kernel_executable.h"
 #include "core/file_sys/program_metadata.h"
 #include "core/hle/kernel/code_set.h"
@@ -15,6 +15,7 @@
 #include "core/memory.h"
 
 import common.settings;
+import common;
 
 namespace Loader {
 

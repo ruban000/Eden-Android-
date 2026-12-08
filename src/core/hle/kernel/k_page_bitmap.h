@@ -12,7 +12,6 @@
 #include "common/alignment.h"
 #include "common/assert.h"
 #include "common/bit_util.h"
-#include "common/random.h"
 #include "core/hle/kernel/k_system_control.h"
 
 import common;

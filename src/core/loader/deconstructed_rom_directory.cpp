@@ -6,7 +6,6 @@
 
 #include <cstring>
 #include "common/logging.h"
-#include "common/random.h"
 #include "core/core.h"
 #include "core/file_sys/content_archive.h"
 #include "core/file_sys/control_metadata.h"
@@ -23,6 +22,7 @@
 #endif
 
 import common.settings;
+import common;
 
 #ifndef HAS_NCE
 namespace Core::NCE {

@@ -92,7 +92,6 @@ add_library(common STATIC
     adpf.h
     time_zone.cpp
     random.cpp
-    random.h
     nvnflinger/buffer_transform_flags.h
     nvnflinger/fence.h
     nvnflinger/hwc_layer.h
@@ -185,6 +184,7 @@ target_sources(common PUBLIC FILE_SET common_modules
     intrusive_list.ixx
     parent_of_member.ixx
 
+    random.ixx
     range_map.ixx
     range_mutex.ixx
     range_sets.ixx

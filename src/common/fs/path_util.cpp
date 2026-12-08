@@ -13,8 +13,10 @@ module;
 #include <filesystem>
 #include <cstring>
 
-
 #ifdef _WIN32
+#if defined(__MINGW32__) && defined(ARCHITECTURE_x86_64)
+#include <immintrin.h>
+#endif
 #include <shlobj.h> // Used in GetExeDirectory()
 #else
 #include <cstdlib>     // Used in Get(Home/Data)Directory()

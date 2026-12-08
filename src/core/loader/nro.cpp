@@ -15,7 +15,6 @@
 #include "common/alignment.h"
 #include "common/common_funcs.h"
 #include "common/logging.h"
-#include "common/random.h"
 #include "core/core.h"
 #include "core/file_sys/control_metadata.h"
 #include "core/file_sys/romfs_factory.h"

@@ -12,7 +12,6 @@ module;
 #include <format>
 #include <cstring>
 
-#include "common/random.h"
 #include "common/assert.h"
 
 module common.uuid;
