@@ -144,6 +144,9 @@ public:
             return false;
         }
         if (sensor_timestamp < last_motion_update) {
+            // The sensor clock went back (counter wrap, or a reconnected controller that starts
+            // again at zero). Continue from this sample, otherwise every later one is dropped.
+            last_motion_update = sensor_timestamp;
             return false;
         }
 
