@@ -6,6 +6,7 @@
 
 #include <array>
 #include <tuple>
+#include <algorithm>
 #include <stdint.h>
 
 #if defined(ARCHITECTURE_x86_64)

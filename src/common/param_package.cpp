@@ -10,6 +10,7 @@ module;
 #include <stdexcept>
 #include <utility>
 #include <vector>
+#include <string>
 
 #include "common/logging.h"
 

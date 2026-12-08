@@ -16,6 +16,12 @@ module;
 #include "common/logging.h"
 
 #ifdef _WIN32
+
+// broken GCC workaround(?)
+#if defined(__MINGW32__) && defined(ARCHITECTURE_x86_64)
+#include <immintrin.h>
+#endif
+
 #include <io.h>
 #include <share.h>
 #include <windows.h>
