@@ -13,7 +13,6 @@
 #include "audio_core/renderer/command/resample/resample.h"
 #include "common/fixed_point.h"
 #include "common/logging.h"
-#include "common/guest_memory_access.h"
 
 import common;
 

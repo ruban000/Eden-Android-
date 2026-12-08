@@ -4,10 +4,18 @@
 // SPDX-FileCopyrightText: Copyright 2023 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+module;
+
 #include <fstream>
-#include "common/heap_tracker.h"
+#include <mutex>
+#include <shared_mutex>
+
 #include "common/logging.h"
 #include "common/assert.h"
+
+module common;
+
+import :heap;
 
 namespace Common {
 

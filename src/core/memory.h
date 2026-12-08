@@ -13,11 +13,8 @@
 #include <string>
 #include <vector>
 
-#include "common/guest_memory_access.h"
-#include "common/guest_memory.h"
 #include "common/result.h"
 
-import common;
 import common.types;
 import common;
 

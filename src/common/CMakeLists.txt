@@ -58,9 +58,7 @@ add_library(common STATIC
     fs/ryujinx_compat.cpp
     fs/symlink.cpp
 
-    hash.h
     heap_tracker.cpp
-    heap_tracker.h
     hex_util.cpp
     host_memory.cpp
     logging.cpp
@@ -87,8 +85,6 @@ add_library(common STATIC
     nvnflinger/hwc_layer.h
     nvnflinger/nvdata.h
     nvnflinger/pixel_format.h
-    guest_memory.h
-    guest_memory_access.h
     result.h
     vector_math.cpp
     cpu_features.cpp
@@ -167,6 +163,11 @@ target_sources(common PUBLIC FILE_SET common_modules
     scm_rev.ixx
 
     # common
+    guest_memory.ixx
+    guest_memory_access.ixx
+
+    hash.ixx
+    heap_tracker.ixx
     hex_util.ixx
     host_memory.ixx
     inherit.ixx

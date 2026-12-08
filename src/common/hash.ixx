@@ -1,13 +1,16 @@
 // SPDX-FileCopyrightText: 2015 Citra Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <cstddef>
 #include <utility>
+
 #include <boost/functional/hash.hpp>
 
-namespace Common {
+export module common:hash;
+
+export namespace Common {
 
 struct PairHash {
     template <class T1, class T2>

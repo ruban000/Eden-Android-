@@ -77,6 +77,7 @@ import common.container;
 module common;
 
 import :host_memory;
+import common.types;
 
 #if defined(__ANDROID__) && __ANDROID_API__ < 30
 static int memfd_create(const char* name, unsigned int flags) {

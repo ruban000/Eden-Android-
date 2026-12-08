@@ -7,7 +7,8 @@
 #include "audio_core/adsp/apps/audio_renderer/command_list_processor.h"
 #include "audio_core/renderer/command/effect/capture.h"
 #include "audio_core/renderer/effect/aux_.h"
-#include "common/guest_memory_access.h"
+
+import common;
 
 namespace AudioCore::Renderer {
 /**

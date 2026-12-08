@@ -4,7 +4,7 @@
 // SPDX-FileCopyrightText: Copyright 2023 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <iterator>
 #include <memory>
@@ -15,9 +15,12 @@
 #include "common/assert.h"
 
 import common.types;
-import common;
 
-namespace Core::Memory {
+export module common:guest_memory;
+
+import :scratch;
+
+export namespace Core::Memory {
 
 enum GuestMemoryFlags : u32 {
     Read = 1 << 0,

@@ -15,8 +15,6 @@
 #include <vector>
 #include <span>
 
-#include "common/guest_memory_access.h"
-
 import common.types;
 import common;
 

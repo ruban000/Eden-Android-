@@ -1,17 +1,21 @@
 // SPDX-FileCopyrightText: Copyright 2023 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <atomic>
 #include <mutex>
 #include <set>
 #include <shared_mutex>
 
-import common;
+export module common:heap;
+
 import common.types;
 
-namespace Common {
+import :irbt;
+import :host_memory;
+
+export namespace Common {
 
 struct SeparateHeapMap {
     Common::IntrusiveRedBlackTreeNode addr_node{};

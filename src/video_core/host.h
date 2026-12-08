@@ -7,10 +7,7 @@
 #include <functional>
 
 import common.types;
-
-namespace Core::Memory {
-class GuestMemoryAccess;
-}
+import common;
 
 namespace Tegra {
 class GPU;

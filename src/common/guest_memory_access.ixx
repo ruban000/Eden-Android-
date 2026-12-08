@@ -1,16 +1,17 @@
 // SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#pragma once
+module;
 
 #include <cstddef>
 
-#include "common/guest_memory.h"
-
-import common;
 import common.types;
 
-namespace Core::Memory {
+export module common:guest_memory_access;
+
+import :guest_memory;
+
+export namespace Core::Memory {
 
 /**
  * Page size used by the ARM architecture. This is the smallest granularity with which memory can

@@ -12,8 +12,8 @@
 #include "audio_core/common/common.h"
 #include "audio_core/common/wave_buffer.h"
 #include "audio_core/renderer/voice/voice_state.h"
-#include "common/guest_memory_access.h"
 
+import common;
 import common.types;
 
 namespace AudioCore::Renderer {

@@ -13,10 +13,7 @@
 #include "audio_core/renderer/command/command_list_header.h"
 
 import common.types;
-
-namespace Core::Memory {
-class GuestMemoryAccess;
-}
+import common;
 
 namespace Kernel {
 class KProcess;

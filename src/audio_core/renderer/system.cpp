@@ -34,7 +34,8 @@
 #include "audio_core/renderer/voice/voice_info.h"
 #include "audio_core/renderer/voice/voice_state.h"
 #include "common/alignment.h"
-#include "common/guest_memory_access.h"
+
+import common;
 
 namespace AudioCore::Renderer {
 

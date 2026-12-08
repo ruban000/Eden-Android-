@@ -5,6 +5,10 @@ export module common;
 
 export import :concepts;
 
+export import :guest_memory_access;
+export import :guest_memory;
+export import :hash;
+export import :heap;
 export import :hex;
 export import :host_memory;
 export import :inherit;
