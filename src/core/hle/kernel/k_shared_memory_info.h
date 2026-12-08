@@ -3,9 +3,9 @@
 
 #pragma once
 
-#include "common/intrusive_list.h"
-
 #include "core/hle/kernel/slab_helpers.h"
+
+import common;
 
 namespace Kernel {
 

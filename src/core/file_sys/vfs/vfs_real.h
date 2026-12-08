@@ -10,11 +10,11 @@
 #include <mutex>
 #include <optional>
 #include <string_view>
-#include "common/intrusive_list.h"
 #include "core/file_sys/fs_filesystem.h"
 #include "core/file_sys/vfs/vfs.h"
 
 import common.fs;
+import common;
 
 namespace FileSys {
 

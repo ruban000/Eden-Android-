@@ -4,14 +4,16 @@
 // SPDX-FileCopyrightText: Copyright 2022 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#pragma once
+module;
 
 #include <map>
 #include <type_traits>
 
+export module common:range_map;
+
 import common.types;
 
-namespace Common {
+export namespace Common {
 
 template <typename KeyTBase, typename ValueT>
 class RangeMap {

@@ -4,15 +4,19 @@
 // SPDX-FileCopyrightText: Copyright 2021 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
+#include <cstddef>
+#include <memory>
 #include <type_traits>
 
 #include "common/assert.h"
 
+export module common:parent_of_member;
+
 import common.types;
 
-namespace Common {
+export namespace Common {
 namespace detail {
 template <typename T, size_t Size, size_t Align>
 struct TypedStorageImpl {
@@ -24,12 +28,12 @@ template <typename T>
 using TypedStorage = detail::TypedStorageImpl<T, sizeof(T), alignof(T)>;
 
 template <typename T>
-static constexpr T* GetPointer(TypedStorage<T>& ts) {
+constexpr T* GetPointer(TypedStorage<T>& ts) {
     return static_cast<T*>(static_cast<void*>(std::addressof(ts.storage_)));
 }
 
 template <typename T>
-static constexpr const T* GetPointer(const TypedStorage<T>& ts) {
+constexpr const T* GetPointer(const TypedStorage<T>& ts) {
     return static_cast<const T*>(static_cast<const void*>(std::addressof(ts.storage_)));
 }
 

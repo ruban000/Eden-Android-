@@ -23,6 +23,7 @@
 #include "common/result.h"
 #include "core/memory.h"
 
+import common;
 import common.types;
 
 namespace Kernel {

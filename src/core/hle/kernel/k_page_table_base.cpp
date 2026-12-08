@@ -11,6 +11,7 @@
 #include "core/hle/kernel/k_scoped_resource_reservation.h"
 #include "core/hle/kernel/k_system_resource.h"
 
+import common;
 import common.types;
 import common.settings;
 

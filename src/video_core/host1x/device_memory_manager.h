@@ -16,7 +16,6 @@
 #include <span>
 
 #include "common/guest_memory_access.h"
-#include "common/range_mutex.h"
 
 import common.types;
 import common;
@@ -26,8 +25,6 @@ namespace Core {
 constexpr size_t DEVICE_PAGEBITS = 12ULL;
 constexpr size_t DEVICE_PAGESIZE = 1ULL << DEVICE_PAGEBITS;
 constexpr size_t DEVICE_PAGEMASK = DEVICE_PAGESIZE - 1ULL;
-
-
 
 template <typename DTraits>
 struct DeviceMemoryManagerAllocator;

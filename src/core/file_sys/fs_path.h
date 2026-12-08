@@ -7,12 +7,13 @@
 #pragma once
 
 #include "common/alignment.h"
-#include "common/common_funcs.h"
 #include "core/file_sys/errors.h"
 #include "core/file_sys/fs_memory_management.h"
 #include "core/file_sys/fs_path_utility.h"
 #include "core/file_sys/fs_string_util.h"
 #include "common/result.h"
+
+import common;
 
 namespace FileSys {
 class DirectoryPathParser;

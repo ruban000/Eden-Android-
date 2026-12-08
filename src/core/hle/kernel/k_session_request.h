@@ -8,14 +8,14 @@
 
 #include <array>
 
-#include "common/intrusive_list.h"
-
 #include "core/hle/kernel/k_auto_object.h"
 #include "core/hle/kernel/k_event.h"
 #include "core/hle/kernel/k_memory_block.h"
 #include "core/hle/kernel/k_process.h"
 #include "core/hle/kernel/k_thread.h"
 #include "core/hle/kernel/slab_helpers.h"
+
+import common;
 
 namespace Kernel {
 

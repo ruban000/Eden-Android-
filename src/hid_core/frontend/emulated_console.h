@@ -12,7 +12,6 @@
 #include <mutex>
 #include <optional>
 
-#include "common/common_funcs.h"
 #include "common/input.h"
 #include "common/param_package.h"
 #include "common/point.h"

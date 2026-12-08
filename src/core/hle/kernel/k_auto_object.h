@@ -12,9 +12,9 @@
 #include <boost/intrusive/rbtree.hpp>
 
 #include "common/assert.h"
-#include "common/common_funcs.h"
 #include "core/hle/kernel/k_class_token.h"
 
+import common;
 import common.types;
 
 namespace Kernel {

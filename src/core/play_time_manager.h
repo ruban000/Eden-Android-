@@ -11,8 +11,7 @@
 #include <thread>
 #include <string>
 
-#include "common/common_funcs.h"
-
+import common;
 import common.types;
 
 namespace Service::Account {

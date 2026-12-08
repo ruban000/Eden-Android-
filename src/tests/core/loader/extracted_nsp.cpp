@@ -15,6 +15,7 @@
 #include "core/loader/nsp.h"
 #include "tests/core/file_sys/metadata_test_file.h"
 
+import common;
 import common.fs;
 
 namespace {

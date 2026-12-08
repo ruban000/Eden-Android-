@@ -5,7 +5,8 @@
 
 #include <catch2/catch_test_macros.hpp>
 
-#include "common/range_map.h"
+import common;
+import common.types;
 
 enum class MappedEnum : u32 {
     Invalid = 0,

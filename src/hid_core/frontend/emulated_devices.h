@@ -16,6 +16,7 @@
 #include "common/param_package.h"
 #include "hid_core/hid_types.h"
 
+import common;
 import common.types;
 import common.settings;
 import common.container;

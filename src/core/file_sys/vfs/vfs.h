@@ -14,7 +14,6 @@
 #include <type_traits>
 #include <vector>
 
-#include "common/common_funcs.h"
 #include "core/file_sys/fs_filesystem.h"
 #include "core/file_sys/vfs/vfs_types.h"
 
@@ -24,6 +23,7 @@
 #undef DeleteFile
 #undef CreateDirectory
 
+import common;
 import common.types;
 
 namespace FileSys {

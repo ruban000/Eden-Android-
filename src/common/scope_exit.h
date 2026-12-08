@@ -7,7 +7,8 @@
 #pragma once
 
 #include <utility>
-#include "common/common_funcs.h"
+
+import common;
 
 namespace detail {
 template <class F>

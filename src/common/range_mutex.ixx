@@ -1,14 +1,18 @@
 // SPDX-FileCopyrightText: 2024 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <condition_variable>
 #include <mutex>
 
-#include "common/intrusive_list.h"
+export module common:range_mutex;
 
-namespace Common {
+import common.types;
+
+import :intrusive_list;
+
+export namespace Common {
 
 class ScopedRangeLock;
 

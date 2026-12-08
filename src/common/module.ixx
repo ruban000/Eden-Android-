@@ -7,7 +7,12 @@ export import :concepts;
 export import :memory_detect;
 
 export import :hex;
+export import :inherit;
+export import :intrusive_list;
+export import :parent_of_member;
 
+export import :range_map;
+export import :range_mutex;
 export import :range_sets;
 export import :ring_buffer;
 export import :scratch;

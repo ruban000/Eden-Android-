@@ -10,6 +10,8 @@
 
 #include "video_core/renderer_opengl/gl_resource_manager.h"
 
+import common.types;
+
 namespace OpenGL {
 
 OGLProgram CreateProgram(std::string_view code, GLenum stage);

@@ -78,10 +78,7 @@ add_library(common STATIC
     page_table.h
     param_package.cpp
     param_package.h
-    parent_of_member.h
     point.h
-    range_map.h
-    range_mutex.h
     range_sets.cpp
     ${CMAKE_CURRENT_BINARY_DIR}/scm_rev.cpp
     scope_exit.h
@@ -184,7 +181,12 @@ target_sources(common PUBLIC FILE_SET common_modules
 
     # common
     hex_util.ixx
+    inherit.ixx
+    intrusive_list.ixx
+    parent_of_member.ixx
 
+    range_map.ixx
+    range_mutex.ixx
     range_sets.ixx
     ring_buffer.ixx
     scratch_buffer.ixx

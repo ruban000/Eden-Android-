@@ -11,8 +11,8 @@
 
 #include "common/assert.h"
 #include "common/atomic_ops.h"
-#include "common/common_funcs.h"
 
+import common;
 import common.types;
 
 namespace Kernel {

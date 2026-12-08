@@ -15,6 +15,7 @@
 #include "core/hle/kernel/k_spin_lock.h"
 #include "core/hle/kernel/k_thread.h"
 
+import common;
 import common.thread;
 import common.types;
 

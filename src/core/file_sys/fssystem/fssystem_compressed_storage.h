@@ -15,6 +15,8 @@
 #include "core/file_sys/fssystem/fssystem_bucket_tree.h"
 #include "core/file_sys/fssystem/fssystem_compression_common.h"
 
+import common;
+
 namespace FileSys {
 
 using namespace Common::Literals;

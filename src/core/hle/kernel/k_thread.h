@@ -15,9 +15,8 @@
 #include <utility>
 #include <vector>
 
-#include "common/intrusive_list.h"
-
 #include "common/intrusive_red_black_tree.h"
+
 #include "core/arm/arm_interface.h"
 #include "core/hle/kernel/k_affinity_mask.h"
 #include "core/hle/kernel/k_light_lock.h"

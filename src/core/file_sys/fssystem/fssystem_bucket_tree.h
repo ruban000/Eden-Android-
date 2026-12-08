@@ -17,6 +17,7 @@
 #include "core/file_sys/vfs/vfs.h"
 #include "common/result.h"
 
+import common;
 import common.types;
 
 namespace FileSys {

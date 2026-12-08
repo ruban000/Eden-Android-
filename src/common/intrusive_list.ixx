@@ -4,14 +4,21 @@
 // SPDX-FileCopyrightText: Copyright 2023 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
+#include <cstddef>
 #include <cstdint>
+#include <iterator>
+#include <memory>
 
-#include "common/common_funcs.h"
-#include "common/parent_of_member.h"
+#include "common/assert.h"
 
-namespace Common {
+export module common:intrusive_list;
+
+import :inherit;
+import :parent_of_member;
+
+export namespace Common {
 
 // Forward declare implementation class for Node.
 namespace impl {

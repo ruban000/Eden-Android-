@@ -14,6 +14,8 @@
 #include "core/file_sys/fssystem/fssystem_nca_header.h"
 #include "core/file_sys/vfs/vfs.h"
 
+import common;
+
 namespace FileSys {
 
 class CompressedStorage;

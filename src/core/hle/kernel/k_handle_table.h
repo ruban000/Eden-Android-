@@ -18,6 +18,7 @@
 #include "core/hle/kernel/svc_results.h"
 #include "common/result.h"
 
+import common;
 import common.types;
 
 namespace Kernel {
