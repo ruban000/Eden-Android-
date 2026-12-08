@@ -11,7 +11,6 @@
 #endif
 
 #include "common/logging.h"
-#include "common/scm_rev.h"
 #include "core/core.h"
 #include "core/perf_stats.h"
 #include "hid_core/hid_core.h"
@@ -23,6 +22,7 @@
 #include "yuzu_cmd/yuzu_icon.h"
 
 import common.settings;
+import common.scm;
 
 EmuWindow_SDL3::EmuWindow_SDL3(InputCommon::InputSubsystem* input_subsystem_, Core::System& system_)
     : input_subsystem{input_subsystem_}, system{system_} {

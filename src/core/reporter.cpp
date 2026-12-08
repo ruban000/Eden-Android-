@@ -13,7 +13,6 @@
 #include <vector>
 #include <filesystem>
 
-#include "common/scm_rev.h"
 #include "core/core.h"
 #include "core/hle/ipc.h"
 #include "common/result.h"
@@ -22,9 +21,11 @@
 #include "core/reporter.h"
 
 import jacinth;
+
 import common.fs;
 import common;
 import common.settings;
+import common.scm;
 
 struct YuzuVersionData {
     std::string scm_rev;

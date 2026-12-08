@@ -45,7 +45,6 @@ extern "C" {
 #include "common/android/id_cache.h"
 #include "common/dynamic_library.h"
 #include "common/logging.h"
-#include "common/scm_rev.h"
 #include "common/scope_exit.h"
 #include "core/play_time_manager.h"
 #include "core/constants.h"
@@ -108,6 +107,7 @@ import common.uuid;
 import common.fs;
 import common;
 import common.settings;
+import common.scm;
 
 #define jconst [[maybe_unused]] const auto
 #define jauto [[maybe_unused]] auto

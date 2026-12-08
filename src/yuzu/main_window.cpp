@@ -169,10 +169,10 @@ static FileSys::VirtualFile VfsDirectoryCreateFileWrapper(const FileSys::Virtual
 
 // Common //
 import common.fs;
+import common.scm;
 import common;
 
 #include "common/logging.h"
-#include "common/scm_rev.h"
 #include "common/scope_exit.h"
 
 // Core //

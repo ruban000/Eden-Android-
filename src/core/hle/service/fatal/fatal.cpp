@@ -10,7 +10,6 @@
 #include <format>
 
 #include "common/logging.h"
-#include "common/scm_rev.h"
 
 #include "core/core.h"
 #include "core/hle/service/fatal/fatal.h"
@@ -21,6 +20,7 @@
 #include "core/reporter.h"
 
 import common;
+import common.scm;
 
 namespace Service::Fatal {
 

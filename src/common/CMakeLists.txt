@@ -86,7 +86,6 @@ add_library(common STATIC
     range_sets.inc
     ring_buffer.h
     ${CMAKE_CURRENT_BINARY_DIR}/scm_rev.cpp
-    scm_rev.h
     scope_exit.h
     sparse_large_vector.cpp
     stb.cpp
@@ -182,6 +181,10 @@ target_sources(common PUBLIC FILE_SET common_modules
     container/unordered_map.ixx
     container/unordered_set.ixx
 
+    # common.scm
+    scm_rev.ixx
+
+    # common
     hex_util.ixx
 
     scratch_buffer.ixx
@@ -340,7 +343,7 @@ endif()
 # tbh the solution to these problems is to just use import std lmao
 if (CXX_GCC)
     target_precompile_headers(common PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/pch.h)
-    ModulePCH(common)
+    ModulePCH(common ${CMAKE_CURRENT_BINARY_DIR}/scm_rev.cpp)
 
     # GCC LTO drops the vtable for BasicSetting when emitted from this partition.
     set_property(SOURCE settings/settings_common.ixx APPEND PROPERTY COMPILE_OPTIONS -fno-lto)

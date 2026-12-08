@@ -11,7 +11,6 @@ module;
 #include <boost/algorithm/string/replace.hpp>
 #include <boost/algorithm/string/split.hpp>
 
-#include "common/scm_rev.h"
 #include "common/logging.h"
 
 #ifdef YUZU_BUNDLED_OPENSSL
@@ -22,6 +21,8 @@ module;
 #include <filesystem>
 import common.fs;
 #endif
+
+import common.scm;
 
 import jacinth;
 import hydrocarbon;

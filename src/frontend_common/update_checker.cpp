@@ -12,12 +12,12 @@
 #include <boost/algorithm/string/split.hpp>
 #endif
 
-#include "common/scm_rev.h"
 #include "update_checker.h"
 
 #include "common/logging.h"
 
 import common.net;
+import common.scm;
 
 std::optional<Common::Net::Release> UpdateChecker::GetUpdate() {
     const auto latest = Common::Net::GetLatestRelease();

@@ -19,7 +19,6 @@
 #include <format>
 
 #include "common/logging.h"
-#include "common/scm_rev.h"
 #include "core/core.h"
 #include "core/core_timing.h"
 #include "core/cpu_manager.h"
@@ -52,6 +51,7 @@
 
 import common;
 import common.settings;
+import common.scm;
 
 #ifdef _WIN32
 extern "C" {

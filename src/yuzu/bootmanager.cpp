@@ -47,7 +47,6 @@
 #include <QOpenGLContext>
 #endif
 
-#include "common/scm_rev.h"
 #include "core/core.h"
 #include "core/cpu_manager.h"
 #include "common/frontend/framebuffer_layout.h"
@@ -67,6 +66,7 @@
 #include "qt_common/render/emu_thread.h"
 
 import common.settings;
+import common.scm;
 
 class QObject;
 class QPaintEngine;

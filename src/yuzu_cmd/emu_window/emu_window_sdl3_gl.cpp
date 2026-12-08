@@ -14,7 +14,6 @@
 #include <format>
 #include <glad/glad.h>
 #include "common/logging.h"
-#include "common/scm_rev.h"
 #include "core/core.h"
 #include "input_common/main.h"
 #include "video_core/renderer_base.h"
@@ -22,6 +21,7 @@
 
 import common;
 import common.settings;
+import common.scm;
 
 namespace {
 void* SDLGLGetProcAddress(const char* proc_name) {

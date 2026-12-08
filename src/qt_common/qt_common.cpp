@@ -10,7 +10,6 @@
 #include "qt_common.h"
 
 #include "common/logging.h"
-#include "common/scm_rev.h"
 #include "common/cpu_features.h"
 #include "core/memory.h"
 
@@ -42,6 +41,7 @@
 
 import common;
 import common.fs;
+import common.scm;
 
 using namespace Common::Literals;
 

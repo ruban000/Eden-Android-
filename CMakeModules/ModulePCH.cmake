@@ -38,6 +38,6 @@ function(ModulePCH target)
     endforeach()
 
     if(skip)
-        set_source_files_properties(${skip} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+        set_source_files_properties(${skip} ${ARGN} PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
     endif()
 endfunction()
