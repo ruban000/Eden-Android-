@@ -21,10 +21,6 @@ import common;
 import common.types;
 import common;
 
-namespace Common {
-enum class MemoryPermission : u32;
-} // namespace Common
-
 namespace Core {
 class System;
 class GPUDirtyMemoryManager;

@@ -4,15 +4,18 @@
 // SPDX-FileCopyrightText: Copyright 2019 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <memory>
 #include <optional>
+
 #include "common/common_funcs.h"
+
+export module common:host_memory;
 
 import common.types;
 
-namespace Common {
+export namespace Common {
 
 enum class MemoryPermission : u32 {
     Read = 1 << 0,

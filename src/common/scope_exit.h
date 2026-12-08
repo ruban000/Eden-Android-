@@ -8,17 +8,18 @@
 
 #include <utility>
 
-import common;
-
 namespace detail {
 template <class F>
-class ScopeGuard : Common::NonCopyable {
+class ScopeGuard {
 
 private:
     F f;
     bool active;
 
 public:
+    ScopeGuard(const ScopeGuard&) = delete;
+    ScopeGuard& operator=(const ScopeGuard&) = delete;
+
     constexpr ScopeGuard(F f_) : f(std::move(f_)), active(true) {}
     constexpr ~ScopeGuard() {
         if (active) {

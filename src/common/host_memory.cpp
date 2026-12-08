@@ -4,7 +4,14 @@
 // SPDX-FileCopyrightText: Copyright 2021 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+module;
+
 #ifdef _WIN32
+
+// broken GCC workaround(?)
+#if defined(__MINGW32__) && defined(ARCHITECTURE_x86_64)
+#include <immintrin.h>
+#endif
 
 #include <iterator>
 import common.container;
@@ -58,7 +65,6 @@ import common.container;
 #include "common/alignment.h"
 #include "common/assert.h"
 #include "common/free_region_manager.h"
-#include "common/host_memory.h"
 #include "common/logging.h"
 
 #if defined(__ANDROID__) && __ANDROID_API__ < 30
@@ -66,6 +72,13 @@ import common.container;
 #ifndef MFD_CLOEXEC
 #define MFD_CLOEXEC 0x0001U
 #endif
+#endif
+
+module common;
+
+import :host_memory;
+
+#if defined(__ANDROID__) && __ANDROID_API__ < 30
 static int memfd_create(const char* name, unsigned int flags) {
     return syscall(__NR_memfd_create, name, flags);
 }

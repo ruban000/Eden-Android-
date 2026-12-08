@@ -63,7 +63,6 @@ add_library(common STATIC
     heap_tracker.h
     hex_util.cpp
     host_memory.cpp
-    host_memory.h
     logging.cpp
     logging.h
     memory_detect.cpp
@@ -169,7 +168,7 @@ target_sources(common PUBLIC FILE_SET common_modules
 
     # common
     hex_util.ixx
-
+    host_memory.ixx
     inherit.ixx
     input.ixx
     intrusive_list.ixx

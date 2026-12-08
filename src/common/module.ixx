@@ -6,7 +6,7 @@ export module common;
 export import :concepts;
 
 export import :hex;
-
+export import :host_memory;
 export import :inherit;
 export import :input;
 export import :intrusive_list;
