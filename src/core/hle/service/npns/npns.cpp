@@ -179,7 +179,7 @@ public:
     }
 
 private:
-    Result ListenToByName(InBuffer<BufferAttr_HipcMapAlias> name_buffer) {
+    Result ListenToByName(InBuffer<BufferAttr_HipcPointer> name_buffer) {
         const std::string name(reinterpret_cast<const char*>(name_buffer.data()), name_buffer.size());
         LOG_DEBUG(Service_NPNS, "called, name={}", name);
 
