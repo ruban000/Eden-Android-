@@ -7,6 +7,8 @@
 #pragma once
 
 #define STBI_ONLY_JPEG 1
+// Album screenshots are saved as PNG and caps decodes them for the album thumbnails.
+#define STBI_ONLY_PNG 1
 #define STBI_WRITE_NO_STDIO 1
 #include <stb_image.h>
 #include <stb_image_resize.h>
