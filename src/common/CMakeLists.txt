@@ -42,8 +42,6 @@ add_library(common STATIC
     elf.h
     error.cpp
     error.h
-    fixed_point.h
-    free_region_manager.h
 
     frontend/emu_window.cpp
     frontend/emu_window.h
@@ -163,9 +161,9 @@ target_sources(common PUBLIC FILE_SET common_modules
     scm_rev.ixx
 
     # common
+    fixed_point.ixx
     guest_memory.ixx
     guest_memory_access.ixx
-
     hash.ixx
     heap_tracker.ixx
     hex_util.ixx
@@ -204,6 +202,9 @@ target_sources(common PUBLIC FILE_SET common_modules
     unique_function.ixx
     vector_math.ixx
     web_result.ixx)
+
+target_sources(common PRIVATE FILE_SET common_private_modules
+    TYPE CXX_MODULES FILES free_region_manager.ixx)
 
 # used by zbic and common
 add_library(common_types STATIC)

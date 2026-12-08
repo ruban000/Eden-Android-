@@ -64,7 +64,6 @@ import common.container;
 
 #include "common/alignment.h"
 #include "common/assert.h"
-#include "common/free_region_manager.h"
 #include "common/logging.h"
 
 #if defined(__ANDROID__) && __ANDROID_API__ < 30
@@ -76,7 +75,9 @@ import common.container;
 
 module common;
 
+import :free;
 import :host_memory;
+
 import common.types;
 
 #if defined(__ANDROID__) && __ANDROID_API__ < 30

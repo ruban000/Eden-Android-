@@ -5,6 +5,7 @@ export module common;
 
 export import :concepts;
 
+export import :fixed_point;
 export import :guest_memory_access;
 export import :guest_memory;
 export import :hash;

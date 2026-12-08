@@ -11,7 +11,6 @@
 
 #include "audio_core/renderer/command/data_source/decode.h"
 #include "audio_core/renderer/command/resample/resample.h"
-#include "common/fixed_point.h"
 #include "common/logging.h"
 
 import common;

@@ -8,8 +8,7 @@
 
 #include <array>
 
-#include "common/fixed_point.h"
-
+import common;
 import common.types;
 
 namespace AudioCore::Renderer {

@@ -9,8 +9,8 @@
 #include <string>
 
 #include "audio_core/renderer/command/icommand.h"
-#include "common/fixed_point.h"
 
+import common;
 import common.types;
 
 namespace AudioCore::ADSP::AudioRenderer {

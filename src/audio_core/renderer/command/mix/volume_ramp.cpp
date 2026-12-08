@@ -8,7 +8,8 @@
 
 #include "audio_core/adsp/apps/audio_renderer/command_list_processor.h"
 #include "audio_core/renderer/command/mix/volume_ramp.h"
-#include "common/fixed_point.h"
+
+import common;
 
 namespace AudioCore::Renderer {
 /**

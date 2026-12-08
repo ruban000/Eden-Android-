@@ -7,7 +7,7 @@
 // From: https://github.com/eteran/cpp-utilities/blob/master/fixed/include/cpp-utilities/fixed.h
 // See also: http://stackoverflow.com/questions/79677/whats-the-best-way-to-do-fixed-point-math
 
-#pragma once
+module;
 
 #include <cstddef> // for size_t
 #include <cstdint>
@@ -15,9 +15,9 @@
 #include <ostream>
 #include <type_traits>
 
-import common;
+export module common:fixed_point;
 
-namespace Common {
+export namespace Common {
 
 // No equivalent for "std::arithmetic" in the stdlib
 template <typename T>
