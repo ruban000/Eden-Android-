@@ -78,7 +78,6 @@ add_library(common STATIC
     page_table.h
     param_package.cpp
     param_package.h
-    point.h
     range_sets.cpp
     ${CMAKE_CURRENT_BINARY_DIR}/scm_rev.cpp
     scope_exit.h
@@ -99,7 +98,6 @@ add_library(common STATIC
     nvnflinger/pixel_format.h
     guest_memory.h
     guest_memory_access.h
-    pseudo_handle.h
     result.h
     vector_math.cpp
     cpu_features.cpp
@@ -182,8 +180,10 @@ target_sources(common PUBLIC FILE_SET common_modules
     hex_util.ixx
     inherit.ixx
     intrusive_list.ixx
-    parent_of_member.ixx
 
+    parent_of_member.ixx
+    point.ixx
+    pseudo_handle.ixx
     random.ixx
     range_map.ixx
     range_mutex.ixx

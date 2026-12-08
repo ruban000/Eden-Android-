@@ -7,9 +7,9 @@
 #pragma once
 
 #include "common/literals.h"
-#include "common/pseudo_handle.h"
 
 import common.types;
+import common;
 
 namespace Kernel::Svc {
 

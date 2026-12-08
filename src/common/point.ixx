@@ -1,11 +1,13 @@
 // SPDX-FileCopyrightText: Copyright 2021 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <type_traits>
 
-namespace Common {
+export module common:point;
+
+export namespace Common {
 
 // Represents a point within a 2D space.
 template <typename T>

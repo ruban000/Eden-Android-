@@ -14,7 +14,6 @@
 
 #include "common/input.h"
 #include "common/param_package.h"
-#include "common/point.h"
 #include "hid_core/frontend/motion_input.h"
 #include "hid_core/hid_types.h"
 

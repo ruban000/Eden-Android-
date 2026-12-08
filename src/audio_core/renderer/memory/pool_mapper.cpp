@@ -8,7 +8,8 @@
 #include "audio_core/renderer/memory/pool_mapper.h"
 #include "common/alignment.h"
 #include "common/guest_memory_access.h"
-#include "common/pseudo_handle.h"
+
+import common;
 
 namespace AudioCore::Renderer {
 

@@ -10,7 +10,8 @@ export import :hex;
 export import :inherit;
 export import :intrusive_list;
 export import :parent_of_member;
-
+export import :point;
+export import :pseudo_handle;
 export import :random;
 export import :range_map;
 export import :range_mutex;

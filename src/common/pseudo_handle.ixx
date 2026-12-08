@@ -4,19 +4,22 @@
 // SPDX-FileCopyrightText: Copyright 2020 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 import common.types;
 
-namespace Kernel {
-using Handle = u32;
-}
+export module common:pseudo_handle;
 
-namespace Kernel::Svc {
+export namespace Kernel {
+using Handle = u32;
+
+namespace Svc {
 
 enum PseudoHandle : Handle {
     CurrentThread = 0xFFFF8000,
     CurrentProcess = 0xFFFF8001,
 };
 
-} // namespace Kernel::Svc
+} // namespace Svc
+
+} // namespace Kernel
