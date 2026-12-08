@@ -11,7 +11,7 @@ module;
 #include <memory>
 #include <stop_token>
 
-#include "common/announce_multiplayer_room.h"
+#include "network/announce_multiplayer_room.h"
 
 #include "common/logging.h"
 

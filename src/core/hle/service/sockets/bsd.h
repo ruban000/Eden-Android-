@@ -11,7 +11,7 @@
 #include <vector>
 #include <variant>
 
-#include "common/socket_types.h"
+#include "network/socket_types.h"
 #include "core/hle/service/service.h"
 #include "core/hle/service/sockets/sockets.h"
 #include "network/network.h"

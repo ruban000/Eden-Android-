@@ -8,7 +8,7 @@
 
 #include <string>
 #include <vector>
-#include "common/socket_types.h"
+#include "network/socket_types.h"
 
 import common;
 import common.types;

@@ -10,8 +10,8 @@
 #include <memory>
 #include <string>
 #include <vector>
-#include "common/announce_multiplayer_room.h"
-#include "common/socket_types.h"
+#include "network/announce_multiplayer_room.h"
+#include "network/socket_types.h"
 #include "network/room.h"
 
 import common.types;

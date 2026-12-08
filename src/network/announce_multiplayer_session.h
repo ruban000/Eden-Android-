@@ -12,7 +12,7 @@
 #include <set>
 #include <thread>
 
-#include "common/announce_multiplayer_room.h"
+#include "network/announce_multiplayer_room.h"
 
 import common.thread;
 import common.types;

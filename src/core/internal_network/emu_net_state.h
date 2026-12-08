@@ -3,7 +3,7 @@
 
 #pragma once
 #include <atomic>
-#include <common/socket_types.h>
+#include <network/socket_types.h>
 #include <mutex>
 
 namespace Network {

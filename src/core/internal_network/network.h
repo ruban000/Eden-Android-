@@ -12,7 +12,7 @@
 #include <variant>
 
 #include "common/common_funcs.h"
-#include "common/socket_types.h"
+#include "network/socket_types.h"
 
 #ifdef _WIN32
 #include <winsock2.h>

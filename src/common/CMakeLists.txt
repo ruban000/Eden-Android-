@@ -24,7 +24,6 @@ add_library(common STATIC
     address_space.h
     algorithm.h
     alignment.h
-    announce_multiplayer_room.h
     assert.cpp
     assert.h
     atomic_ops.h
@@ -91,7 +90,6 @@ add_library(common STATIC
     scope_exit.h
     scratch_buffer.h
     slot_vector.h
-    socket_types.h
     sparse_large_vector.cpp
     stb.cpp
     stb.h
