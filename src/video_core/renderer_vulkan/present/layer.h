@@ -9,7 +9,6 @@
 #include <optional>
 #include <variant>
 
-#include "common/math_util.h"
 #include "video_core/host1x/gpu_device_memory_manager.h"
 #include "video_core/vulkan_common/vulkan_wrapper.h"
 #include "video_core/renderer_vulkan/present/fsr.h"
@@ -19,6 +18,8 @@
 #include "video_core/renderer_vulkan/present/post_process.h"
 #endif
 #include "video_core/renderer_vulkan/present/smaa.h"
+
+import common;
 
 namespace Layout {
 struct FramebufferLayout;

@@ -8,11 +8,11 @@
 
 #include <string_view>
 
-#include "common/math_util.h"
 #include "video_core/fsr.h"
 #include "video_core/renderer_opengl/gl_resource_manager.h"
 
 import common.types;
+import common;
 
 namespace OpenGL {
 

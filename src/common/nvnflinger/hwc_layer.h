@@ -6,11 +6,12 @@
 
 #pragma once
 
-#include "common/math_util.h"
 #include "common/nvnflinger/nvdata.h"
 #include "common/nvnflinger/buffer_transform_flags.h"
 #include "common/nvnflinger/pixel_format.h"
 #include "common/nvnflinger/fence.h"
+
+import common;
 
 namespace Service::Nvnflinger {
 

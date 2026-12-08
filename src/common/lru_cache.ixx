@@ -4,15 +4,17 @@
 // SPDX-FileCopyrightText: Copyright 2021 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <deque>
 #include <memory>
 #include <type_traits>
 
+export module common:lru;
+
 import common.types;
 
-namespace Common {
+export namespace Common {
 
 template <class Traits>
 class LeastRecentlyUsedCache {

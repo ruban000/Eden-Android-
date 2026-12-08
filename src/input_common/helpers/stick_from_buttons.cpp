@@ -7,10 +7,11 @@
 #include <chrono>
 #include <cmath>
 #include <numbers>
-#include "common/math_util.h"
+
 #include "input_common/helpers/stick_from_buttons.h"
 
 import common.settings;
+import common;
 
 namespace InputCommon {
 

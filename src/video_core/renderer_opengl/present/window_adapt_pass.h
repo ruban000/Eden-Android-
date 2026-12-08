@@ -6,8 +6,9 @@
 #include <list>
 #include <span>
 
-#include "common/math_util.h"
 #include "video_core/renderer_opengl/gl_resource_manager.h"
+
+import common;
 
 namespace Layout {
 struct FramebufferLayout;

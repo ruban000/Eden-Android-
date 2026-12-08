@@ -6,10 +6,8 @@
 
 #pragma once
 
-#include "common/math_util.h"
-
 import common.types;
-
+import common;
 import common.settings;
 
 namespace Layout {

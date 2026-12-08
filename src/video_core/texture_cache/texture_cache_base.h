@@ -22,7 +22,6 @@
 
 #include "common/hash.h"
 #include "common/literals.h"
-#include "common/lru_cache.h"
 
 #include "video_core/compatible_formats.h"
 #include "video_core/control/channel_state_cache.h"

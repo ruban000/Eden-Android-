@@ -5,13 +5,15 @@
 // SPDX-FileCopyrightText: 2014 Citra Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <algorithm>
 #include <cstdlib>
 #include <type_traits>
 
-namespace Common {
+export module common:math;
+
+export namespace Common {
 
 template <class T>
 struct Rectangle {

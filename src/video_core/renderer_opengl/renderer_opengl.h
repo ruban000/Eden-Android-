@@ -8,7 +8,6 @@
 
 #include <vector>
 #include <glad/glad.h>
-#include "common/math_util.h"
 
 #include "video_core/renderer_base.h"
 #include "video_core/renderer_opengl/gl_device.h"
@@ -18,6 +17,7 @@
 #include "video_core/renderer_opengl/gl_state_tracker.h"
 
 import common.types;
+import common;
 
 namespace Core::Frontend {
 class EmuWindow;

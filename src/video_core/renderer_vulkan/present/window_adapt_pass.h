@@ -10,9 +10,10 @@
 #include <cstdint>
 #include <list>
 
-#include "common/math_util.h"
 #include "common/overlay_panels.h"
 #include "video_core/vulkan_common/vulkan_wrapper.h"
+
+import common;
 
 namespace Layout {
 struct FramebufferLayout;

@@ -9,6 +9,9 @@ export import :memory_detect;
 export import :hex;
 export import :inherit;
 export import :intrusive_list;
+
+export import :lru;
+export import :math;
 export import :parent_of_member;
 export import :point;
 export import :pseudo_handle;
