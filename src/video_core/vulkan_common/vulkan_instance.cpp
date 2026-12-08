@@ -10,6 +10,7 @@
 #include <span>
 #include <vector>
 #include <cstring>
+#include <algorithm>
 
 #include "common/logging.h"
 #include "common/frontend/emu_window.h"
