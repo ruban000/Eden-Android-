@@ -6,13 +6,13 @@
 
 module;
 
+#include <chrono>
+
 #if defined(_WIN32)
 #include <windows.h>
 #else
 #include <ctime>
 #endif
-
-#include <chrono>
 
 module common;
 
