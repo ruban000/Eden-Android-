@@ -3,7 +3,7 @@
 // SPDX-FileCopyrightText: Copyright 2018 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <algorithm>
 #include <array>
@@ -17,7 +17,9 @@
 #include <vector>
 #include <mutex>
 
-namespace Common {
+export module common:ring_buffer;
+
+export namespace Common {
 
 /// SPSC ring buffer
 /// @tparam T            Element type

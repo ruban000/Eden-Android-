@@ -7,8 +7,11 @@
 #include <numeric>
 #include <thread>
 #include <vector>
+
 #include <catch2/catch_test_macros.hpp>
-#include "common/ring_buffer.h"
+
+import common.types;
+import common;
 
 namespace Common {
 

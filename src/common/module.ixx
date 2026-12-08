@@ -8,6 +8,7 @@ export import :memory_detect;
 
 export import :hex;
 
+export import :ring_buffer;
 export import :scratch;
 export import :slot_vector;
 export import :sparse_large_vector;

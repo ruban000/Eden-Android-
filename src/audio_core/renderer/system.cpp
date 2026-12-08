@@ -6,6 +6,7 @@
 
 #include <chrono>
 #include <span>
+#include <cstring>
 
 #include "audio_core/adsp/apps/audio_renderer/audio_renderer.h"
 #include "audio_core/adsp/apps/audio_renderer/command_buffer.h"

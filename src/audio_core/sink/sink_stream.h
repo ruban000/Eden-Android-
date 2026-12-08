@@ -17,10 +17,10 @@
 
 #include "audio_core/common/common.h"
 #include "audio_core/host.h"
-#include "common/ring_buffer.h"
 
 import common.thread;
 import common.types;
+import common;
 
 namespace AudioCore::Sink {
 

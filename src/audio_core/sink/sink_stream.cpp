@@ -10,6 +10,7 @@
 #include <span>
 #include <vector>
 #include <cmath>
+#include <cstring>
 
 #include "audio_core/audio_core.h"
 #include "audio_core/common/common.h"
