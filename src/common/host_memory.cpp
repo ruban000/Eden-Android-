@@ -17,7 +17,6 @@ module;
 #endif
 
 #include <iterator>
-import common.container;
 #include <boost/icl/separate_interval_set.hpp>
 #include <windows.h>
 
@@ -77,7 +76,11 @@ import common.container;
 
 module common;
 
+#ifdef _WIN32
+import common.container;
+#elif !defined(__OPENORBIS__) && !defined(__managarm__)
 import :free;
+#endif
 import :host_memory;
 import :dynamic_library;
 
