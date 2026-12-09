@@ -8,8 +8,6 @@
 #include <mutex>
 #include <string>
 #include <tuple>
-#include "common/cpu_features.h"
-#include "common/cpu_features.h"
 
 #ifdef _WIN32
 #include "common/windows/timer_resolution.h"
@@ -19,6 +17,7 @@
 #include "core/hardware_properties.h"
 
 import common.settings;
+import common;
 
 namespace Core::Timing {
 

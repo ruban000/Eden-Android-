@@ -5,6 +5,8 @@
 // SPDX-FileCopyrightText: Copyright 2013 Dolphin Emulator Project / 2015 Citra Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+module;
+
 #include <array>
 #include <cstring>
 #include <fstream>
@@ -14,7 +16,13 @@
 #include <string_view>
 #include <thread>
 #include <vector>
+
 #ifdef _WIN32
+
+#ifdef ARCHITECTURE_x86_64
+#include <intrin.h>
+#endif
+
 #include <windows.h>
 #elif defined(__DragonFly__) || defined(__FreeBSD__)
 #include <sys/types.h>
@@ -24,15 +32,20 @@
 #endif
 
 #include "common/bit_util.h"
-#include "common/cpu_features.h"
 #include "common/logging.h"
+
+#ifdef ARCHITECTURE_x86_64
+#include "common/x64/rdtsc.h"
+#endif
+
+module common;
+
+import :cpu_features;
 
 import common.types;
 
 #ifdef ARCHITECTURE_x86_64
-#include "common/x64/rdtsc.h"
 #ifdef _MSC_VER
-#include <intrin.h>
 static inline u64 xgetbv(u32 index) { return _xgetbv(index); }
 #else
 static inline void __cpuidex(int info[4], u32 function_id, u32 subfunction_id) {
@@ -56,8 +69,6 @@ static inline u64 xgetbv(u32 index) {
 }
 #endif // _MSC_VER
 #endif
-
-import common;
 
 namespace Common {
 #ifdef ARCHITECTURE_x86_64

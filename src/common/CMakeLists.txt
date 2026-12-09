@@ -80,7 +80,6 @@ add_library(common STATIC
     result.h
     vector_math.cpp
     cpu_features.cpp
-    cpu_features.h
 
     net/net.cpp
 
@@ -155,6 +154,7 @@ target_sources(common PUBLIC FILE_SET common_modules
     scm_rev.ixx
 
     # common
+    cpu_features.ixx
     demangle.ixx
     device_power_state.ixx
     div_ceil.ixx

@@ -8,7 +8,6 @@
 #include "qt_common.h"
 
 #include "common/logging.h"
-#include "common/cpu_features.h"
 #include "core/memory.h"
 
 #include <QGuiApplication>

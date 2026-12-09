@@ -5,7 +5,7 @@
 // SPDX-FileCopyrightText: Copyright 2013 Dolphin Emulator Project / 2015 Citra Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <optional>
 #include <string_view>
@@ -13,9 +13,11 @@
 #include <memory>
 #include <ratio>
 
+export module common:cpu_features;
+
 import common.types;
 
-namespace Common {
+export namespace Common {
 
 class WallClock {
 public:

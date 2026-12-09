@@ -30,6 +30,7 @@
 #include <set>
 #include <typeindex>
 #include <initializer_list>
+#include <ratio>
 
 #include <boost/unordered/unordered_flat_map.hpp>
 #include <boost/unordered/unordered_flat_set.hpp>

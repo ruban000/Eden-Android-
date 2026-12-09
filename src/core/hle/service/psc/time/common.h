@@ -11,7 +11,6 @@
 #include <type_traits>
 #include <format>
 
-#include "common/cpu_features.h"
 #include "core/hle/kernel/k_event.h"
 #include "core/hle/service/kernel_helpers.h"
 #include "core/hle/service/psc/time/errors.h"

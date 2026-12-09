@@ -7,10 +7,12 @@
 #include <array>
 #include <tuple>
 #include <algorithm>
-#include <stdint.h>
+#include <cstring>
+#include <cstdint>
 
-#if defined(ARCHITECTURE_x86_64)
+#ifdef ARCHITECTURE_x86_64
 #include <immintrin.h>
+import common;
 #endif
 
 extern "C" {
@@ -36,10 +38,6 @@ extern "C" {
 #include "video_core/host1x/vic.h"
 #include "video_core/memory_manager.h"
 #include "video_core/textures/decoders.h"
-
-#if defined(ARCHITECTURE_x86_64)
-#include "common/cpu_features.h"
-#endif
 
 import common.settings;
 

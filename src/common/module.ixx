@@ -5,6 +5,7 @@ export module common;
 
 export import :concepts;
 
+export import :cpu_features;
 export import :demangle;
 export import :device_power_state;
 export import :div_ceil;

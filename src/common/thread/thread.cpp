@@ -65,7 +65,6 @@ module;
 #include <vector>
 #endif
 
-#include "common/cpu_features.h"
 #ifdef ARCHITECTURE_x86_64
 #ifdef _MSC_VER
 #include <intrin.h>
