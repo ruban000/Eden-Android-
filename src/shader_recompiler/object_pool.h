@@ -76,7 +76,11 @@ private:
         }
 
         void Release() {
-            std::destroy_n(storage.get(), used_objects);
+            // Storage's destructor is empty, so the objects have to be destroyed one by one;
+            // destroying the Storage elements would leak whatever the objects own.
+            for (size_t i = 0; i < used_objects; ++i) {
+                std::destroy_at(std::addressof(storage[i].object));
+            }
             used_objects = 0;
         }
 
