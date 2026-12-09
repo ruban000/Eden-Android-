@@ -25,12 +25,12 @@ module;
 #include <cerrno>
 #endif
 
-#include "common/alignment.h"
 #include "common/assert.h"
 
 module common;
 
 import :sparse_large_vector;
+import common.alignment;
 import common.types;
 
 namespace Common {

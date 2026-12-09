@@ -9,11 +9,11 @@
 #include <array>
 #include <bit>
 
-#include "common/alignment.h"
 #include "common/assert.h"
 #include "core/hle/kernel/k_system_control.h"
 
 import common;
+import common.alignment;
 import common.bit;
 import common.types;
 

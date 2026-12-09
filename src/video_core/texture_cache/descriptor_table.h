@@ -9,12 +9,12 @@
 #include <algorithm>
 #include <vector>
 
-#include "common/alignment.h"
 #include "common/assert.h"
 
 #include "video_core/memory_manager.h"
 #include "video_core/rasterizer_interface.h"
 
+import common.alignment;
 import common.types;
 import common;
 

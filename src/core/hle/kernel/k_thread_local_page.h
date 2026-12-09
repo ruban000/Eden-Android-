@@ -9,13 +9,13 @@
 #include <algorithm>
 #include <array>
 
-#include "common/alignment.h"
 #include "common/assert.h"
 
 #include "core/hle/kernel/memory_types.h"
 #include "core/hle/kernel/slab_helpers.h"
 #include "common/result.h"
 
+import common.alignment;
 import common.types;
 import common;
 

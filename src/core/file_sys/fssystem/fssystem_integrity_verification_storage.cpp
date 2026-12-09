@@ -9,8 +9,9 @@
 
 #include <cstring>
 
-#include "common/alignment.h"
 #include "core/file_sys/fssystem/fssystem_integrity_verification_storage.h"
+
+import common.alignment;
 
 namespace FileSys {
 

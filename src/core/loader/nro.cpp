@@ -12,7 +12,6 @@
 #include <utility>
 #include <vector>
 
-#include "common/alignment.h"
 #include "common/common_funcs.h"
 #include "common/logging.h"
 #include "core/core.h"
@@ -31,6 +30,7 @@
 #include "core/arm/nce/patcher.h"
 #endif
 
+import common.alignment;
 import common.types;
 import common;
 import common.settings;

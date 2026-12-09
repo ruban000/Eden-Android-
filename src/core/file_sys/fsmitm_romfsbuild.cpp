@@ -9,12 +9,13 @@
 #include <algorithm>
 #include <string_view>
 
-#include "common/alignment.h"
 #include "common/assert.h"
 #include "core/file_sys/fsmitm_romfsbuild.h"
 #include "core/file_sys/ips_layer.h"
 #include "core/file_sys/vfs/vfs.h"
 #include "core/file_sys/vfs/vfs_vector.h"
+
+import common.alignment;
 
 namespace FileSys {
 

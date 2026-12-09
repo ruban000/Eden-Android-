@@ -11,10 +11,10 @@
 #include <limits>
 #include <utility>
 
-#include "common/alignment.h"
 #include "common/common_funcs.h"
 #include "video_core/buffer_cache/word_manager.h"
 
+import common.alignment;
 import common.types;
 
 namespace VideoCommon {

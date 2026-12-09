@@ -22,6 +22,8 @@
 #include "core/hle/kernel/k_shared_memory.h"
 #endif
 
+import common.alignment;
+
 namespace Service::RO {
 
 namespace {

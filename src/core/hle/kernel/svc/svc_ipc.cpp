@@ -16,6 +16,7 @@
 #include "core/hle/kernel/svc_results.h"
 
 import common;
+import common.alignment;
 
 namespace Kernel::Svc {
 

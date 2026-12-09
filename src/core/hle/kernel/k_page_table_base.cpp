@@ -12,6 +12,7 @@
 #include "core/hle/kernel/k_system_resource.h"
 
 import common;
+import common.alignment;
 import common.types;
 import common.settings;
 

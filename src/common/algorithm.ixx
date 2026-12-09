@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Copyright 2019 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <algorithm>
 #include <functional>
@@ -11,7 +11,9 @@
 // Note: If the algorithm is not general-purpose and/or doesn't operate on iterators,
 //       it should probably not be placed within this header.
 
-namespace Common {
+export module common:algorithm;
+
+export namespace Common {
 
 template <class ForwardIt, class T, class Compare = std::less<>>
 [[nodiscard]] ForwardIt BinaryFind(ForwardIt first, ForwardIt last, const T& value,

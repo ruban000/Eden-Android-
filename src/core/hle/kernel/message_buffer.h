@@ -3,9 +3,9 @@
 
 #pragma once
 
-#include "common/alignment.h"
 #include "core/hle/kernel/k_thread.h"
 
+import common.alignment;
 import common.bit;
 
 namespace Kernel {

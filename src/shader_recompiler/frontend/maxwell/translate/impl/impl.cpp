@@ -7,6 +7,7 @@
 #include "shader_recompiler/frontend/ir/ir_emitter.h"
 #include "shader_recompiler/frontend/maxwell/translate/impl/impl.h"
 
+import common.alignment;
 import common.bit;
 
 namespace Shader::Maxwell {

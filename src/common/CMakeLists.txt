@@ -22,11 +22,10 @@ include(GenerateSCMRev)
 add_library(common STATIC
     address_space.cpp
     address_space.h
-    algorithm.h
-    alignment.h
+
+    # TODO: convert assert to a module
     assert.cpp
     assert.h
-    atomic_ops.h
     cityhash.cpp
     common_funcs.h
     demangle.cpp
@@ -156,7 +155,12 @@ target_sources(common PUBLIC FILE_SET common_modules
     # common.endian
     swap.ixx
 
+    # common.alignment
+    alignment.ixx
+
     # common
+    algorithm.ixx
+    atomic_ops.ixx
     cityhash.ixx
     concepts.ixx
     controller_console_state.ixx

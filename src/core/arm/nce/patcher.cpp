@@ -3,7 +3,6 @@
 
 #include <numeric>
 #include <bit>
-#include "common/alignment.h"
 
 #include "core/arm/nce/arm_nce.h"
 #include "core/arm/nce/guest_context.h"
@@ -15,6 +14,7 @@
 #include "core/memory.h"
 #include "core/hle/kernel/k_thread.h"
 
+import common.alignment;
 import common.types;
 import common;
 

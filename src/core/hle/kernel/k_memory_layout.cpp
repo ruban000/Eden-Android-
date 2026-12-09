@@ -8,9 +8,10 @@
 #include <algorithm>
 #include <charconv>
 
-#include "common/alignment.h"
 #include "core/hle/kernel/k_memory_layout.h"
 #include "core/hle/kernel/k_system_control.h"
+
+import common.alignment;
 
 namespace Kernel {
 

@@ -48,6 +48,7 @@ import :android;
 #endif
 
 import common;
+import common.types;
 import common.bit;
 
 namespace Common::FS {

@@ -10,7 +10,6 @@
 #include <mutex>
 
 #include "common/assert.h"
-#include "common/atomic_ops.h"
 
 import common;
 import common.types;

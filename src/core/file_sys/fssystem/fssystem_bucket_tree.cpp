@@ -11,6 +11,8 @@
 #include "core/file_sys/fssystem/fssystem_bucket_tree.h"
 #include "core/file_sys/fssystem/fssystem_bucket_tree_utils.h"
 
+import common.alignment;
+
 namespace FileSys {
 
 namespace {

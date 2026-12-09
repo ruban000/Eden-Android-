@@ -14,6 +14,7 @@
 #include "core/hle/kernel/kernel.h"
 #include "core/hle/kernel/svc_results.h"
 
+import common.alignment;
 import common.settings;
 import common;
 

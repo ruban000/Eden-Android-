@@ -4,6 +4,8 @@
 #include "core/core.h"
 #include "core/hle/kernel/k_page_heap.h"
 
+import common.alignment;
+
 namespace Kernel {
 
 void KPageHeap::Initialize(KPhysicalAddress address, size_t size,

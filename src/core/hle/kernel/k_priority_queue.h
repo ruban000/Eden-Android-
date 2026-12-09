@@ -12,9 +12,9 @@
 #include <concepts>
 #include <cstddef>
 
-#include "common/alignment.h"
 #include "common/assert.h"
 
+import common.alignment;
 import common.types;
 
 namespace Kernel {

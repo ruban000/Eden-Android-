@@ -12,7 +12,6 @@
 #include <utility>
 #include <vector>
 
-#include "common/alignment.h"
 #include "common/assert.h"
 #include "common/logging.h"
 
@@ -23,6 +22,7 @@
 #include "video_core/gpu_logging/gpu_logging.h"
 
 import common;
+import common.alignment;
 import common.types;
 import common.settings;
 

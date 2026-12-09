@@ -6,8 +6,8 @@
 
 #pragma once
 
-#include "common/alignment.h"
 
+import common.alignment;
 import common.types;
 
 namespace VideoCommon {

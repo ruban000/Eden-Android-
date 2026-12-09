@@ -6,9 +6,9 @@
 
 #include "audio_core/renderer/memory/address_info.h"
 #include "audio_core/renderer/memory/pool_mapper.h"
-#include "common/alignment.h"
 
 import common;
+import common.alignment;
 
 namespace AudioCore::Renderer {
 

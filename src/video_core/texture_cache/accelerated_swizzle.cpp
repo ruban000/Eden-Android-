@@ -7,13 +7,13 @@
 #include <array>
 #include <bit>
 
-#include "common/alignment.h"
 #include "video_core/surface.h"
 
 #include "video_core/texture_cache/accelerated_swizzle.h"
 #include "video_core/texture_cache/util.h"
 #include "video_core/textures/decoders.h"
 
+import common.alignment;
 import common.types;
 import common;
 

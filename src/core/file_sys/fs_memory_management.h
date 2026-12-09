@@ -4,7 +4,8 @@
 #pragma once
 
 #include <mutex>
-#include "common/alignment.h"
+
+import common.alignment;
 
 namespace FileSys {
 

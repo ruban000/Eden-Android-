@@ -32,6 +32,7 @@
 #include "video_core/shader_cache.h"
 #include "video_core/texture_cache/texture_cache_base.h"
 
+import common.alignment;
 import common.settings;
 import common;
 

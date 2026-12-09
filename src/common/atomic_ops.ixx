@@ -4,8 +4,7 @@
 // SPDX-FileCopyrightText: Copyright 2020 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
-
+module;
 
 #if _MSC_VER
 #include <intrin.h>
@@ -13,16 +12,18 @@
 #include <cstring>
 #endif
 
+export module common:atomic;
+
 import common.types;
 
-namespace Common {
+export namespace Common {
 
 #if _MSC_VER
 
 template <typename T>
-[[nodiscard]] inline bool AtomicCompareAndSwap(T* pointer, T value, T expected);
+[[nodiscard]] bool AtomicCompareAndSwap(T* pointer, T value, T expected);
 template <typename T>
-[[nodiscard]] inline bool AtomicCompareAndSwap(T* pointer, T value, T expected, T& actual);
+[[nodiscard]] bool AtomicCompareAndSwap(T* pointer, T value, T expected, T& actual);
 
 template <>
 [[nodiscard]] inline bool AtomicCompareAndSwap<u8>(u8* pointer, u8 value, u8 expected) {

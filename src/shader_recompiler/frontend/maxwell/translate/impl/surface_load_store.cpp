@@ -10,6 +10,7 @@
 #include "shader_recompiler/frontend/ir/modifiers.h"
 #include "shader_recompiler/frontend/maxwell/translate/impl/impl.h"
 
+import common.alignment;
 import common.bit;
 import common.types;
 

@@ -4,14 +4,16 @@
 // SPDX-FileCopyrightText: 2014 Jannik Vogel <email@jannikvogel.de>
 // SPDX-License-Identifier: CC0-1.0
 
-#pragma once
+module;
 
 #include <bit>
 #include <cstddef>
 #include <new>
 #include <type_traits>
 
-namespace Common {
+export module common.alignment;
+
+export namespace Common {
 
 template <typename T>
     requires std::is_integral_v<T>

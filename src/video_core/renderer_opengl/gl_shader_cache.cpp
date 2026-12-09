@@ -11,7 +11,6 @@
 #include <string>
 #include <thread>
 
-#include "common/alignment.h"
 #include "common/assert.h"
 #include "common/logging.h"
 #include "shader_recompiler/backend/glasm/emit_glasm.h"
@@ -33,6 +32,7 @@
 #include "video_core/shader_environment.h"
 #include "video_core/shader_notify.h"
 
+import common.alignment;
 import common.thread;
 import common.fs;
 import common.settings;

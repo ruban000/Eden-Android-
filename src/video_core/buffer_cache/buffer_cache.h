@@ -15,6 +15,7 @@
 #include "video_core/host1x/gpu_device_memory_manager.h"
 #include "video_core/texture_cache/util.h"
 
+import common.alignment;
 import common.settings;
 
 namespace VideoCommon {

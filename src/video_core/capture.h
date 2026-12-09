@@ -6,10 +6,10 @@
 
 #pragma once
 
-#include "common/alignment.h"
 #include "common/frontend/framebuffer_layout.h"
 #include "video_core/surface.h"
 
+import common.alignment;
 import common.bit;
 import common.types;
 

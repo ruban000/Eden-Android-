@@ -26,7 +26,6 @@ extern "C" {
 #endif
 }
 
-#include "common/alignment.h"
 #include "common/assert.h"
 #include "common/logging.h"
 
@@ -38,6 +37,7 @@ extern "C" {
 #include "video_core/memory_manager.h"
 #include "video_core/textures/decoders.h"
 
+import common.alignment;
 import common.bit;
 import common.settings;
 

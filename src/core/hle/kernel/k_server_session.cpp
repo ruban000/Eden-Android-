@@ -27,6 +27,7 @@
 #include "core/hle/service/ipc_helpers.h"
 #include "core/memory.h"
 
+import common.alignment;
 import common.types;
 import common;
 

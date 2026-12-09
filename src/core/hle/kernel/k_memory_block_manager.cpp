@@ -3,6 +3,8 @@
 
 #include "core/hle/kernel/k_memory_block_manager.h"
 
+import common.alignment;
+
 namespace Kernel {
 
 KMemoryBlockManager::KMemoryBlockManager() = default;

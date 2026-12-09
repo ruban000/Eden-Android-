@@ -24,6 +24,7 @@
 #include "core/memory.h"
 
 import common;
+import common.alignment;
 import common.types;
 
 namespace Kernel {

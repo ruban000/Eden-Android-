@@ -8,10 +8,10 @@
 
 #include <span>
 
-#include "common/alignment.h"
 #include "common/assert.h"
 
 import common.types;
+import common.alignment;
 
 namespace AudioCore {
 /**

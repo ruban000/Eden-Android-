@@ -14,7 +14,6 @@
 #include <vector>
 
 #include "common/assert.h"
-#include "common/atomic_ops.h"
 #include "common/logging.h"
 #include "common/scope_exit.h"
 
@@ -30,6 +29,7 @@
 #include "video_core/host1x/host1x.h"
 #include "video_core/rasterizer_download_area.h"
 
+import common.alignment;
 import common.types;
 import common;
 import common.settings;

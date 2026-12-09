@@ -63,7 +63,6 @@ module;
 #include <random>
 #include <cstring>
 
-#include "common/alignment.h"
 #include "common/assert.h"
 #include "common/logging.h"
 
@@ -84,6 +83,7 @@ import :free;
 import :host_memory;
 import :dynamic_library;
 
+import common.alignment;
 import common.types;
 
 #if defined(__ANDROID__) && __ANDROID_API__ < 30

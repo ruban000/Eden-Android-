@@ -9,13 +9,13 @@
 #include <cstring>
 #include <span>
 
-#include "common/alignment.h"
 #include "common/assert.h"
 
 #include "video_core/gpu.h"
 #include "video_core/textures/decoders.h"
 
 import common;
+import common.alignment;
 import common.bit;
 
 namespace Tegra::Texture {

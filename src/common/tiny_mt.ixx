@@ -11,10 +11,9 @@ module;
 #include <cstring>
 #include <algorithm>
 
-#include "common/alignment.h"
-
 export module common:tiny_mt;
 
+import common.alignment;
 import common.types;
 
 export namespace Common {

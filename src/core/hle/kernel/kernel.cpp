@@ -47,6 +47,7 @@
 #include "core/hle/service/sm/sm.h"
 #include "core/memory.h"
 
+import common.alignment;
 import common.thread;
 import common.container;
 

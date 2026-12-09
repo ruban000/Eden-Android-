@@ -36,6 +36,7 @@
 #include "video_core/vulkan_common/vulkan_wrapper.h"
 
 import common;
+import common.alignment;
 import common.types;
 
 namespace Vulkan {

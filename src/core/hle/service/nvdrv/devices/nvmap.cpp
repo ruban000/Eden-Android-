@@ -8,7 +8,6 @@
 #include <bit>
 #include <cstring>
 
-#include "common/alignment.h"
 #include "common/assert.h"
 #include "common/logging.h"
 #include "core/core.h"
@@ -21,6 +20,8 @@
 #include "core/memory.h"
 
 using Core::Memory::YUZU_PAGESIZE;
+
+import common.alignment;
 
 namespace Service::Nvidia::Devices {
 

@@ -10,11 +10,11 @@
 
 #include <glad/glad.h>
 
-#include "common/alignment.h"
 #include "common/assert.h"
 #include "video_core/renderer_opengl/gl_staging_buffer_pool.h"
 
 
+import common.alignment;
 import common.bit;
 
 namespace OpenGL {

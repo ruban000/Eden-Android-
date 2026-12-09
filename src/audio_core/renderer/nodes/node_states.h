@@ -10,8 +10,8 @@
 #include <vector>
 
 #include "audio_core/renderer/nodes/edge_matrix.h"
-#include "common/alignment.h"
 
+import common.alignment;
 import common.types;
 
 namespace AudioCore::Renderer {

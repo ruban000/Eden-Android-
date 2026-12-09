@@ -12,9 +12,9 @@
 
 #include <boost/container/small_vector.hpp>
 
-#include "common/alignment.h"
 #include "common/assert.h"
 
+import common.alignment;
 import common.types;
 
 namespace Service::android {

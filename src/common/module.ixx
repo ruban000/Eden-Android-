@@ -5,6 +5,8 @@ export module common;
 
 export import :concepts;
 
+export import :algorithm;
+export import :atomic;
 export import :cityhash;
 export import :controller;
 export import :cpu_features;

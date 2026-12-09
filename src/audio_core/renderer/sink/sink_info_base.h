@@ -7,6 +7,7 @@
 #pragma once
 
 #include <array>
+#include <algorithm>
 
 #include "audio_core/common/common.h"
 #include "audio_core/renderer/behavior/behavior_info.h"

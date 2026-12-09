@@ -12,6 +12,7 @@
 #include <typeinfo>
 
 import common;
+import common.alignment;
 
 namespace Service {
 

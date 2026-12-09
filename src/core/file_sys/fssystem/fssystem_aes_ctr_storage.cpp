@@ -6,12 +6,12 @@
 
 #include <boost/container/static_vector.hpp>
 
-#include "common/alignment.h"
 
 #include "core/file_sys/fssystem/fssystem_aes_ctr_storage.h"
 #include "core/file_sys/fssystem/fssystem_utility.h"
 
 import common;
+import common.alignment;
 
 namespace FileSys {
 

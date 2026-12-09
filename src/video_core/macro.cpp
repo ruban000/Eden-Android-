@@ -8,6 +8,7 @@
 #include <fstream>
 #include <optional>
 #include <span>
+#include <format>
 
 #include <fstream>
 #include <variant>

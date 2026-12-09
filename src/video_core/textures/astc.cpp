@@ -16,11 +16,11 @@
 
 #include <boost/container/static_vector.hpp>
 
-#include "common/alignment.h"
 #include <ranges>
 #include "video_core/textures/astc.h"
 #include "video_core/textures/workers.h"
 
+import common.alignment;
 import common.types;
 
 class InputBitStream {

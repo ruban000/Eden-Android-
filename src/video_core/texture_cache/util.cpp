@@ -16,7 +16,6 @@
 #include <span>
 #include <vector>
 
-#include "common/alignment.h"
 #include "common/assert.h"
 #include "video_core/compatible_formats.h"
 
@@ -33,6 +32,7 @@
 #include "video_core/textures/bcn.h"
 #include "video_core/textures/decoders.h"
 
+import common.alignment;
 import common.bit;
 import common.types;
 import common.settings;

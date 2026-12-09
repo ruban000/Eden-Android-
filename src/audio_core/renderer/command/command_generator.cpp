@@ -22,7 +22,8 @@
 #include "audio_core/renderer/sink/sink_context.h"
 #include "audio_core/renderer/splitter/splitter_context.h"
 #include "audio_core/renderer/voice/voice_context.h"
-#include "common/alignment.h"
+
+import common.alignment;
 
 namespace AudioCore::Renderer {
 

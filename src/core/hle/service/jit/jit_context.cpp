@@ -15,7 +15,6 @@
 #include <dynarmic/interface/A64/config.h>
 #include <dynarmic/interface/code_page.h>
 
-#include "common/alignment.h"
 #include "common/common_funcs.h"
 #include "common/logging.h"
 
@@ -23,6 +22,7 @@
 #include "core/memory.h"
 
 import common;
+import common.alignment;
 
 using namespace Common::ELF;
 

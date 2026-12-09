@@ -6,7 +6,6 @@
 
 #pragma once
 
-#include "common/alignment.h"
 #include "common/assert.h"
 
 #include "core/hle/kernel/k_typed_address.h"
@@ -14,6 +13,7 @@
 #include "core/hle/kernel/svc_types.h"
 
 import common;
+import common.alignment;
 
 namespace Kernel {
 

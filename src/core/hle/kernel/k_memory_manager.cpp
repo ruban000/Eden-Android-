@@ -6,7 +6,6 @@
 
 #include <algorithm>
 
-#include "common/alignment.h"
 #include "common/assert.h"
 #include "common/scope_exit.h"
 #include "core/core.h"
@@ -17,6 +16,8 @@
 #include "core/hle/kernel/k_page_table.h"
 #include "core/hle/kernel/kernel.h"
 #include "core/hle/kernel/svc_results.h"
+
+import common.alignment;
 
 namespace Kernel {
 

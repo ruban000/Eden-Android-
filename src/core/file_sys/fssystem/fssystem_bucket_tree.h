@@ -10,13 +10,13 @@
 #include <type_traits>
 #include <cstring>
 
-#include "common/alignment.h"
 #include "common/common_funcs.h"
 
 #include "core/file_sys/vfs/vfs.h"
 #include "common/result.h"
 
 import common;
+import common.alignment;
 import common.types;
 
 namespace FileSys {

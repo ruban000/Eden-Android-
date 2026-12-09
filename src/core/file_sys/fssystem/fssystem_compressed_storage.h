@@ -15,6 +15,7 @@
 #include "core/file_sys/fssystem/fssystem_compression_common.h"
 
 import common;
+import common.alignment;
 
 namespace FileSys {
 

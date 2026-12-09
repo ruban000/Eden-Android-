@@ -24,6 +24,7 @@
 #include "core/arm/nce/arm_nce.h"
 #endif
 
+import common.alignment;
 import common.settings;
 
 namespace Kernel {
