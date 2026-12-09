@@ -28,11 +28,11 @@ module;
 #include <unistd.h>
 #endif
 
+module common.settings;
+
 import common;
 import common.fs;
 import common.types;
-
-module common.settings;
 
 import :settings;
 import :enums;

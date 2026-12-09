@@ -5,6 +5,8 @@ export module common;
 
 export import :concepts;
 
+export import :cityhash;
+export import :controller;
 export import :cpu_features;
 export import :demangle;
 export import :device_power_state;

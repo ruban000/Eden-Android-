@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Eden Emulator Project
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#pragma once
+module;
 
 #include <array>
 #include <atomic>
@@ -15,8 +15,9 @@
 
 import common.settings;
 
+export module common:controller;
 
-namespace Common {
+export namespace Common {
 
 /// State shared between the console-mode engine (in the main window) and the Controllers tab:
 /// the UI reads and requests, the engine applies on its next tick.

@@ -20,15 +20,18 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 #include "common/assert.h"
-#include "common/controller_console_state.h"
+
 #include "hid_core/frontend/emulated_controller.h"
 #include "hid_core/hid_core.h"
 #include "hid_core/hid_types.h"
+
 #include "input_common/drivers/keyboard.h"
 #include "input_common/drivers/mouse.h"
 #include "input_common/main.h"
+
 #include "qt_common/config/qt_config.h"
 #include "ui_configure_input_player.h"
+
 #include "yuzu/bootmanager.h"
 #include "yuzu/configuration/configure_input_player.h"
 #include "yuzu/configuration/configure_input_player_widget.h"

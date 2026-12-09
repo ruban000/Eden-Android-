@@ -47,13 +47,15 @@
 // of a+b is easily derived from the hashes of a and b.  This property
 // doesn't hold for any hash functions in this file.
 
-#pragma once
+module;
 
 #include <cstddef>
 
 import common.types;
 
-namespace Common {
+export module common:cityhash;
+
+export namespace Common {
 
 // Hash function for a byte array.
 [[nodiscard]] u64 CityHash64(const char* buf, size_t len);

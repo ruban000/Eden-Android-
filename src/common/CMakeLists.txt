@@ -30,7 +30,6 @@ add_library(common STATIC
     bit_field.h
     bit_util.h
     cityhash.cpp
-    cityhash.h
     common_funcs.h
     demangle.cpp
     device_power_state.cpp
@@ -100,8 +99,6 @@ target_sources(common PUBLIC FILE_SET common_modules
     TYPE CXX_MODULES FILES
     module.ixx
 
-    concepts.ixx
-
     # common.fs
     fs/file.ixx
     fs/fs.ixx
@@ -154,6 +151,9 @@ target_sources(common PUBLIC FILE_SET common_modules
     scm_rev.ixx
 
     # common
+    cityhash.ixx
+    concepts.ixx
+    controller_console_state.ixx
     cpu_features.ixx
     demangle.ixx
     device_power_state.ixx

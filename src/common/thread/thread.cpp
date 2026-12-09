@@ -77,6 +77,7 @@ module;
 module common.thread;
 
 import common;
+import common.types;
 
 import :thread;
 

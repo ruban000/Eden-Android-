@@ -12,7 +12,7 @@
 #include <utility>
 
 #include "common/bit_field.h"
-#include "common/cityhash.h"
+
 #include "shader_recompiler/shader_info.h"
 #include "video_core/engines/maxwell_3d.h"
 #include "video_core/renderer_opengl/gl_buffer_cache.h"
@@ -21,6 +21,7 @@
 #include "video_core/transform_feedback.h"
 
 import common.types;
+import common;
 
 namespace OpenGL {
 

@@ -7,10 +7,10 @@
 #include <array>
 #include <cmath>
 
-#include "common/cityhash.h"
 #include "video_core/textures/texture.h"
 
 import common.settings;
+import common;
 
 using Tegra::Texture::TICEntry;
 using Tegra::Texture::TSCEntry;

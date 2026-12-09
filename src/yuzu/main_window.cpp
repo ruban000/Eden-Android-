@@ -24,7 +24,6 @@
 #endif
 
 #include <boost/algorithm/string/split.hpp>
-#include "common/controller_console_state.h"
 #include "frontend_common/settings_generator.h"
 #include "render/performance_overlay.h"
 #ifdef HAS_RESHADE

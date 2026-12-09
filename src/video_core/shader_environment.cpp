@@ -12,7 +12,6 @@
 #include <utility>
 
 #include "common/assert.h"
-#include "common/cityhash.h"
 #include "common/logging.h"
 
 #include "shader_recompiler/environment.h"

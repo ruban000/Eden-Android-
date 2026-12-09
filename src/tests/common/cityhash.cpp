@@ -8,7 +8,8 @@
 
 #include <catch2/catch_test_macros.hpp>
 
-#include "common/cityhash.h"
+import common;
+import common.types;
 
 constexpr char msg[] = "The blue frogs are singing under the crimson sky.\n"
                        "It is time to run, Robert.";

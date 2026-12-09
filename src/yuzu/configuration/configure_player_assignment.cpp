@@ -44,11 +44,11 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 
-#include "common/controller_console_state.h"
 #include "qt_common/config/uisettings.h"
 #include "yuzu/configuration/configure_player_assignment.h"
 #include "yuzu/configuration/input_profiles.h"
 
+import common;
 import common.fs;
 import common.settings;
 

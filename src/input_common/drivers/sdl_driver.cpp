@@ -18,7 +18,6 @@
 #include <cstring>
 #include <cmath>
 
-#include "common/controller_console_state.h"
 #include "common/logging.h"
 
 #include "input_common/drivers/sdl_driver.h"
