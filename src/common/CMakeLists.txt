@@ -27,8 +27,6 @@ add_library(common STATIC
     assert.cpp
     assert.h
     atomic_ops.h
-    bit_field.h
-    bit_util.h
     cityhash.cpp
     common_funcs.h
     demangle.cpp
@@ -150,6 +148,14 @@ target_sources(common PUBLIC FILE_SET common_modules
     # common.scm
     scm_rev.ixx
 
+    # common.bit
+    bit/bit_field.ixx
+    bit/bit_util.ixx
+    bit/bit_module.ixx
+
+    # common.endian
+    swap.ixx
+
     # common
     cityhash.ixx
     concepts.ixx
@@ -195,7 +201,6 @@ target_sources(common PUBLIC FILE_SET common_modules
     steady_clock.ixx
     stream.ixx
     string_util.ixx
-    swap.ixx
     time_zone.ixx
     tiny_mt.ixx
     tree.ixx

@@ -9,7 +9,6 @@
 #include <array>
 
 #include "common/assert.h"
-#include "common/bit_field.h"
 #include "core/hle/kernel/k_auto_object.h"
 #include "core/hle/kernel/k_spin_lock.h"
 #include "core/hle/kernel/k_thread.h"
@@ -19,6 +18,7 @@
 #include "common/result.h"
 
 import common;
+import common.bit;
 import common.types;
 
 namespace Kernel {

@@ -8,8 +8,9 @@
 #pragma once
 
 #include <array>
-#include "common/bit_field.h"
 
+import common.bit;
+import common.endian;
 import common.types;
 
 namespace Service::Nvidia {

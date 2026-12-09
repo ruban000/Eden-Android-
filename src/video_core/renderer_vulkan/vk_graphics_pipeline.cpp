@@ -15,7 +15,6 @@
 
 #include "video_core/renderer_vulkan/pipeline_helper.h"
 
-#include "common/bit_field.h"
 #include "video_core/renderer_vulkan/maxwell_to_vk.h"
 #include "video_core/renderer_vulkan/pipeline_statistics.h"
 #include "video_core/renderer_vulkan/vk_buffer_cache.h"
@@ -37,6 +36,7 @@
 #define LAMBDA_FORCEINLINE [[gnu::always_inline]]
 #endif
 
+import common.bit;
 import common.settings;
 
 namespace Vulkan {

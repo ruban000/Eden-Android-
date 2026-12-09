@@ -9,12 +9,12 @@
 #include <array>
 #include <type_traits>
 
-#include "common/bit_field.h"
 
 #include "video_core/engines/maxwell_3d.h"
 #include "video_core/surface.h"
 #include "video_core/transform_feedback.h"
 
+import common.bit;
 import common.types;
 
 namespace Vulkan {

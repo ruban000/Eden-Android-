@@ -6,11 +6,11 @@
 
 #pragma once
 
-#include "common/bit_field.h"
 #include "hid_core/irsensor/irs_types.h"
 #include "core/hle/service/hid/irsensor/processor_base.h"
 #include "core/hle/service/hid/resources/irs_ring_lifo.h"
 
+import common.bit;
 import common.types;
 
 namespace Core {

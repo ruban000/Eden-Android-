@@ -8,8 +8,8 @@
 
 #include <span>
 
-#include "common/bit_field.h"
 
+import common.bit;
 import common.types;
 import common;
 

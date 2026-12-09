@@ -9,11 +9,12 @@
 
 #include <array>
 #include <vector>
-#include "common/bit_field.h"
 #include "core/hle/service/nvdrv/devices/nvdevice.h"
 #include "core/hle/service/nvdrv/nvdrv.h"
 #include "video_core/host1x/syncpoint_manager.h"
 
+import common.bit;
+import common.endian;
 import common.types;
 
 namespace Service::Nvidia::NvCore {

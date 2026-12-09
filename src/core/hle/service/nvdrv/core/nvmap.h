@@ -14,10 +14,10 @@
 #include <optional>
 #include <assert.h>
 
-#include "common/bit_field.h"
 #include "core/hle/service/nvdrv/core/container.h"
 #include "common/nvnflinger/nvdata.h"
 
+import common.bit;
 import common.types;
 import common.container;
 

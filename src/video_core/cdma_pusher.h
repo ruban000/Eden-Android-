@@ -13,10 +13,10 @@
 #include <thread>
 #include <vector>
 
-#include "common/bit_field.h"
 #include "common/common_funcs.h"
 #include "video_core/host1x/control.h"
 
+import common.bit;
 import common.types;
 import common;
 

@@ -6,9 +6,9 @@
 
 #pragma once
 
-#include "common/bit_field.h"
 #include "shader_recompiler/frontend/ir/flow_test.h"
 
+import common.bit;
 import common.types;
 
 namespace Shader::Maxwell {

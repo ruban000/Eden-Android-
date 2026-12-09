@@ -10,10 +10,10 @@
 #include <array>
 #include <type_traits>
 
-#include "common/bit_field.h"
 #include "common/common_funcs.h"
 
 import common;
+import common.bit;
 import common.types;
 
 namespace Core::HID {

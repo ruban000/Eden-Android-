@@ -6,9 +6,9 @@
 
 #pragma once
 
-#include "common/bit_field.h"
 #include "common/common_funcs.h"
 
+import common.bit;
 import common.types;
 import common;
 

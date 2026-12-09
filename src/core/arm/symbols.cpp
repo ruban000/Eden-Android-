@@ -6,13 +6,13 @@
 
 #include <cstring>
 
-#include "common/bit_field.h"
 #include "common/common_funcs.h"
 #include "core/arm/symbols.h"
 #include "core/core.h"
 #include "core/memory.h"
 
 import common;
+import common.bit;
 
 using namespace Common::ELF;
 

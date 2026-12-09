@@ -10,9 +10,9 @@
 #include <span>
 #include <variant>
 #include <vector>
-#include "common/bit_field.h"
 #include "video_core/host.h"
 
+import common.bit;
 import common.types;
 import common.container;
 

@@ -6,8 +6,8 @@
 
 #pragma once
 
-#include "common/bit_field.h"
 
+import common.bit;
 import common.types;
 
 namespace Service::PSC {

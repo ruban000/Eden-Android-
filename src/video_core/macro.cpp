@@ -26,10 +26,10 @@
 #include "video_core/macro.h"
 
 #include "common/assert.h"
-#include "common/bit_field.h"
 #include "common/logging.h"
 #include "video_core/engines/maxwell_3d.h"
 
+import common.bit;
 import common.fs;
 import common.settings;
 import common.container;

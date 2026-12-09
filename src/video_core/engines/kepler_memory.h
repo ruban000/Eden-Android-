@@ -8,12 +8,12 @@
 
 #include <array>
 #include <cstddef>
-#include "common/bit_field.h"
 #include "common/common_funcs.h"
 #include "video_core/engines/engine_interface.h"
 #include "video_core/engines/engine_upload.h"
 #include "video_core/host.h"
 
+import common.bit;
 import common.types;
 
 namespace Tegra {

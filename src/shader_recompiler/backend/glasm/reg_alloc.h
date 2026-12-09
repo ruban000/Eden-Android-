@@ -11,9 +11,9 @@
 #include <format>
 #include <numeric>
 
-#include "common/bit_field.h"
 #include "shader_recompiler/exception.h"
 
+import common.bit;
 import common.types;
 
 namespace Shader::IR {

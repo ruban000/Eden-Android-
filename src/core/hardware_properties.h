@@ -7,11 +7,12 @@
 #pragma once
 
 #include <cstdint>
+#include <cstddef>
 #include <array>
 #include <tuple>
 
-#include "common/bit_util.h"
 
+import common.bit;
 import common.types;
 
 namespace Core {

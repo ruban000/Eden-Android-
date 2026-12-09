@@ -15,7 +15,6 @@
 #include <boost/container/small_vector.hpp>
 #include <bit>
 #include <numeric>
-#include "common/bit_util.h"
 
 #include "video_core/renderer_vulkan/vk_texture_cache.h"
 #include "video_core/gpu_logging/gpu_logging.h"
@@ -36,6 +35,7 @@
 #include "video_core/vulkan_common/vulkan_wrapper.h"
 #include "video_core/textures/decoders.h"
 
+import common.bit;
 import common.settings;
 
 namespace Vulkan {

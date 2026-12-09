@@ -11,8 +11,9 @@
 #include <cstring>
 #include <type_traits>
 #include <catch2/catch_test_macros.hpp>
-#include "common/bit_field.h"
 
+import common.bit;
+import common.endian;
 import common.types;
 
 TEST_CASE("BitField", "[common]") {

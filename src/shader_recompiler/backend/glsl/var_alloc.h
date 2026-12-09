@@ -10,8 +10,8 @@
 #include <string>
 #include <vector>
 
-#include "common/bit_field.h"
 
+import common.bit;
 import common.types;
 
 namespace Shader::IR {

@@ -6,12 +6,12 @@
 
 #pragma once
 
-#include "common/bit_util.h"
 #include "common/common_funcs.h"
 
 #define ARCH_ARM64
 #define BOARD_NINTENDO_NX
 
+import common.bit;
 import common.types;
 
 namespace Kernel {

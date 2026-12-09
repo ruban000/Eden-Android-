@@ -18,6 +18,7 @@
 
 #include "input_common/helpers/joycon_protocol/joycon_types.h"
 
+import common;
 import common.types;
 
 namespace InputCommon::Joycon {

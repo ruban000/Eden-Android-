@@ -8,10 +8,10 @@
 
 #include <array>
 
-#include "common/bit_field.h"
 #include "common/common_funcs.h"
 
 import common;
+import common.bit;
 import common.uuid;
 import common.types;
 

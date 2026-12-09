@@ -11,7 +11,6 @@ module;
 #include <span>
 
 #include "common/assert.h"
-#include "common/bit_util.h"
 
 #include "common/logging.h"
 
@@ -49,6 +48,7 @@ import :android;
 #endif
 
 import common;
+import common.bit;
 
 namespace Common::FS {
 

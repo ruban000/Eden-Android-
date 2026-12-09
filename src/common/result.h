@@ -6,12 +6,13 @@
 
 #pragma once
 
+#include <cstdint>
 #include <type_traits>
 #include "common/assert.h"
-#include "common/bit_field.h"
 #include "common/common_funcs.h"
 
 import common;
+import common.bit;
 import common.types;
 
 // All the constants in this file come from <https://switchbrew.org/wiki/Error_codes>

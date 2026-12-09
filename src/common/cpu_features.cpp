@@ -31,7 +31,6 @@ module;
 #include <sys/system_properties.h>
 #endif
 
-#include "common/bit_util.h"
 #include "common/logging.h"
 
 #ifdef ARCHITECTURE_x86_64
@@ -42,6 +41,7 @@ module common;
 
 import :cpu_features;
 
+import common.bit;
 import common.types;
 
 #ifdef ARCHITECTURE_x86_64

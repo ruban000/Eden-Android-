@@ -30,7 +30,7 @@ module common;
 
 import :cityhash;
 
-import :swap;
+import common.endian;
 
 namespace Common {
 

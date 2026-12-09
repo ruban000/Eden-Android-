@@ -14,7 +14,6 @@
 #include <array>
 
 #include "common/assert.h"
-#include "common/bit_util.h"
 #include "common/common_funcs.h"
 #include "common/logging.h"
 #include "core/core.h"
@@ -38,6 +37,7 @@
 #include "common/result.h"
 #include "core/memory.h"
 
+import common.bit;
 import common.thread;
 import common.types;
 import common.settings;

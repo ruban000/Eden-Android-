@@ -5,15 +5,13 @@
 // SPDX-FileCopyrightText: 2014 Dolphin Emulator Project
 // SPDX-License-Identifier: BSD-3-Clause AND GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <cstddef>
 #include <limits>
 #include <type_traits>
 #include <climits>
 #include <format>
-
-import common;
 
 /*
  * Abstract bitfield class
@@ -87,6 +85,13 @@ import common;
  * TODO(neobrain): Confirm that this is a proper fix and not just masking
  * symptoms.
  */
+
+export module common.bit:field;
+
+import common.endian;
+
+export {
+
 #pragma pack(1)
 template <std::size_t Position, std::size_t Bits, typename T, typename EndianTag = LETag>
     requires std::is_trivially_copyable_v<T>
@@ -180,3 +185,5 @@ struct std::formatter<BitField<Position, Bits, T, EndianTag>> : std::formatter<T
         return std::formatter<T>::format(bitfield.Value(), ctx);
     }
 };
+
+}

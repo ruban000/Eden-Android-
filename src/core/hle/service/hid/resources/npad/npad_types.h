@@ -8,11 +8,12 @@
 
 #include <vector>
 
-#include "common/bit_field.h"
 #include "common/common_funcs.h"
 #include "hid_core/hid_types.h"
 #include <vector>
 
+import common.bit;
+import common.endian;
 import common.types;
 
 namespace Core::HID {

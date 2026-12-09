@@ -9,11 +9,11 @@
 #include <array>
 #include <vector>
 
-#include "common/bit_field.h"
 #include "common/common_funcs.h"
 #include "core/file_sys/content_meta_platform.h"
 #include "core/file_sys/vfs/vfs_types.h"
 
+import common.bit;
 import common.types;
 import common;
 

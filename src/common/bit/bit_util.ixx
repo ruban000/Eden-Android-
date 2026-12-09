@@ -4,16 +4,18 @@
 // SPDX-FileCopyrightText: Copyright 2018 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <bit>
 #include <climits>
 #include <cstddef>
 #include <type_traits>
 
+export module common.bit:util;
+
 import common.types;
 
-namespace Common {
+export namespace Common {
 
 /// Gets the size of a specified type T in bits.
 template <typename T>

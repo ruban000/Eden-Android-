@@ -12,9 +12,10 @@
 
 #include "common/alignment.h"
 #include "common/assert.h"
-#include "common/bit_util.h"
 #include "video_core/renderer_opengl/gl_staging_buffer_pool.h"
 
+
+import common.bit;
 
 namespace OpenGL {
 

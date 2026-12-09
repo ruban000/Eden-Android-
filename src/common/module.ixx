@@ -48,7 +48,7 @@ export import :sparse_large_vector;
 export import :steady_clock;
 export import :stream;
 export import :string;
-export import :swap;
+export import common.endian;
 export import :time_zone;
 export import :tiny_mt;
 export import :tree;

@@ -28,7 +28,6 @@ extern "C" {
 
 #include "common/alignment.h"
 #include "common/assert.h"
-#include "common/bit_field.h"
 #include "common/logging.h"
 
 #include "video_core/engines/maxwell_3d.h"
@@ -39,6 +38,7 @@ extern "C" {
 #include "video_core/memory_manager.h"
 #include "video_core/textures/decoders.h"
 
+import common.bit;
 import common.settings;
 
 #if defined(ARCHITECTURE_x86_64) \

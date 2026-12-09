@@ -17,9 +17,10 @@
 
 #include <SDL3/SDL_hidapi.h>
 
-#include "common/bit_field.h"
 #include "common/common_funcs.h"
 
+import common.bit;
+import common.endian;
 import common.types;
 
 namespace InputCommon::Joycon {

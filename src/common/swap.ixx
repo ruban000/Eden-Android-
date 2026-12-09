@@ -15,7 +15,7 @@ module;
 #include <bit>
 #include <format>
 
-export module common:swap;
+export module common.endian;
 
 import common.types;
 
