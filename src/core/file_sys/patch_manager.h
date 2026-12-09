@@ -19,6 +19,10 @@ namespace Core {
 class System;
 }
 
+namespace Loader {
+class AppLoader;
+}
+
 namespace Service::FileSystem {
 class FileSystemController;
 }
@@ -106,6 +110,12 @@ public:
 
     /// @brief Gets NACP metadata (accounting for any patches or updates)
     [[nodiscard]] static PatchManager::Metadata GetMetadataFromBaseOrUpdate(Core::System& system, u64 application_id) noexcept;
+
+    /// Display version from installed content metadata, or from @p loader / the running app when
+    /// unavailable (e.g. homebrew NRO).
+    [[nodiscard]] static std::string GetDisplayVersionString(Core::System& system, u64 program_id,
+                                                               Loader::AppLoader* loader =
+                                                                   nullptr) noexcept;
 
 private:
     [[nodiscard]] VirtualDir GetModificationLoadRoot(bool sdmc = false) const;

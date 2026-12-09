@@ -218,10 +218,13 @@ void ConfigurePerGame::LoadConfiguration() {
             ui->display_name->setText(QString::fromStdString(title));
 
         FileSys::NACP nacp;
-        if (loader->ReadControlData(nacp) == Loader::ResultStatus::Success)
+        if (loader->ReadControlData(nacp) == Loader::ResultStatus::Success) {
             ui->display_developer->setText(QString::fromStdString(nacp.GetDeveloperName()));
-
-        ui->display_version->setText(QStringLiteral("1.0.0"));
+            ui->display_version->setText(
+                QString::fromStdString(Loader::ReadApplicationDisplayVersion(*loader)));
+        } else {
+            ui->display_version->setText(QStringLiteral("1.0.0"));
+        }
     }
 
     if (control.second != nullptr) {

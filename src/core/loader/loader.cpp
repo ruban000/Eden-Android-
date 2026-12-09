@@ -29,6 +29,7 @@
 #include "core/loader/nso.h"
 #include "core/loader/nsp.h"
 #include "core/loader/xci.h"
+#include "core/file_sys/control_metadata.h"
 
 namespace Loader {
 
@@ -407,6 +408,15 @@ std::unique_ptr<AppLoader> GetLoader(Core::System& system, FileSys::VirtualFile 
     LOG_DEBUG(Loader, "Loading file {} as {}...", file->GetName(), GetFileTypeString(type));
 
     return GetFileLoader(system, std::move(file), type, program_id, program_index);
+}
+
+std::string ReadApplicationDisplayVersion(AppLoader& loader) {
+    FileSys::NACP nacp;
+    if (loader.ReadControlData(nacp) != ResultStatus::Success) {
+        return "1.0.0";
+    }
+    const auto version = nacp.GetVersionString();
+    return version.empty() ? "1.0.0" : version;
 }
 
 } // namespace Loader

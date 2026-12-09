@@ -12,6 +12,7 @@
 #include "core/file_sys/common_funcs.h"
 #include "core/file_sys/control_metadata.h"
 #include "core/file_sys/patch_manager.h"
+#include "core/loader/loader.h"
 #include "core/file_sys/registered_cache.h"
 #include "core/file_sys/savedata_factory.h"
 #include "core/hle/kernel/k_transfer_memory.h"
@@ -223,8 +224,9 @@ Result IApplicationFunctions::GetDisplayVersion(Out<DisplayVersion> out_display_
         std::memcpy(out_display_version->string.data(), version.data(),
                     (std::min)(version.size(), out_display_version->string.size()));
     } else {
-        static constexpr char default_version[]{"1.0.0"};
-        std::memcpy(out_display_version->string.data(), default_version, sizeof(default_version));
+        const auto& version = Loader::ReadApplicationDisplayVersion(system.GetAppLoader());
+        std::memcpy(out_display_version->string.data(), version.data(),
+                    (std::min)(version.size(), out_display_version->string.size()));
     }
 
     out_display_version->string[out_display_version->string.size() - 1] = '\0';

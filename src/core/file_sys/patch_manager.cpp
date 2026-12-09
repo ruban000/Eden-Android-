@@ -1191,4 +1191,22 @@ PatchManager::Metadata PatchManager::ParseControlNCA(const NCA& nca) const {
     return pm_update.GetControlMetadata();
 }
 
+std::string PatchManager::GetDisplayVersionString(Core::System& system, u64 program_id,
+                                                  Loader::AppLoader* loader) noexcept {
+    const auto metadata = GetMetadataFromBaseOrUpdate(system, program_id);
+    if (metadata.first != nullptr) {
+        const auto version = metadata.first->GetVersionString();
+        if (!version.empty()) {
+            return version;
+        }
+    }
+    if (loader != nullptr) {
+        return Loader::ReadApplicationDisplayVersion(*loader);
+    }
+    if (system.IsPoweredOn()) {
+        return Loader::ReadApplicationDisplayVersion(system.GetAppLoader());
+    }
+    return "1.0.0";
+}
+
 } // namespace FileSys

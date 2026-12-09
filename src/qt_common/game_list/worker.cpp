@@ -213,9 +213,13 @@ QList<QStandardItem*> MakeGameListEntry(const std::string& path, const std::stri
         });
 
     u64 play_time = play_time_manager.GetPlayTime(program_id);
+    const QString control_version =
+        QString::fromStdString(Loader::ReadApplicationDisplayVersion(loader));
+
     return QList<QStandardItem*>{
         new GameListItemPath(FormatGameName(path), icon, QString::fromStdString(name),
-                             file_type_string, program_id, play_time, patch_versions),
+                             file_type_string, program_id, play_time, patch_versions,
+                             control_version),
         new GameListItem(file_type_string),
         new GameListItemSize(size),
         new GameListItemPlayTime(play_time),

@@ -359,4 +359,7 @@ protected:
 std::unique_ptr<AppLoader> GetLoader(Core::System& system, FileSys::VirtualFile file,
                                      u64 program_id = 0, std::size_t program_index = 0);
 
+/// Reads the application display version from the loader's embedded NACP, or "1.0.0" if absent.
+[[nodiscard]] std::string ReadApplicationDisplayVersion(AppLoader& loader);
+
 } // namespace Loader

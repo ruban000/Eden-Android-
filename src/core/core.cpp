@@ -375,9 +375,8 @@ struct System::Impl {
         GetAndResetPerfStats();
         perf_stats->BeginSystemFrame();
 
-        const FileSys::PatchManager pm(params.program_id, system.GetFileSystemController(), system.GetContentProvider());
-        auto const metadata = pm.GetControlMetadata();
-        std::string title_version = metadata.first != nullptr ? metadata.first->GetVersionString() : "";
+        std::string title_version = FileSys::PatchManager::GetDisplayVersionString(
+            system, params.program_id, app_loader.get());
 
         if (app_loader->ReadProgramId(program_id) != Loader::ResultStatus::Success) {
             LOG_ERROR(Core, "Failed to find program id for ROM");

@@ -7220,11 +7220,8 @@ void MainWindow::UpdateCheatOverlay() {
         const u64 program_id = QtCommon::system->GetApplicationProcessProgramID();
         if (version_of != program_id) {
             version_of = program_id;
-            const FileSys::PatchManager pm{program_id, QtCommon::system->GetFileSystemController(),
-                                           QtCommon::system->GetContentProvider()};
-            const auto control = pm.GetControlMetadata();
-            version_text = control.first ? QString::fromStdString(control.first->GetVersionString())
-                                         : QString{};
+            version_text = QString::fromStdString(FileSys::PatchManager::GetDisplayVersionString(
+                *QtCommon::system, program_id));
         }
         version = version_text;
     }
