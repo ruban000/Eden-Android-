@@ -18,6 +18,11 @@ namespace AudioCore::Renderer {
 
 class LightLimiterInfo : public EffectInfoBase {
 public:
+    void ReleaseState() override {
+        std::destroy_at(reinterpret_cast<State*>(state.data()));
+        state.fill(0);
+    }
+
     enum class ProcessingMode {
         Mode0,
         Mode1,

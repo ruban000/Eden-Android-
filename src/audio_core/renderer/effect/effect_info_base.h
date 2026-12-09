@@ -321,6 +321,12 @@ public:
     virtual void UpdateForCommandGeneration() {}
 
     /**
+     * Destroy the typed state of this effect. The state is kept as raw bytes, so effects whose
+     * state owns host memory (delay lines, look-ahead buffers) have to release it here.
+     */
+    virtual void ReleaseState() {}
+
+    /**
      * Initialize a new result state. Version 2 only, unused.
      *
      * @param result_state - Result state to initialize.

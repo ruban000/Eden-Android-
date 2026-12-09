@@ -408,6 +408,10 @@ void System::Finalize() {
 
     applet_resource_user_id = 0;
 
+    for (u32 i = 0; i < effect_context.GetCount(); i++) {
+        effect_context.GetInfo(i).ReleaseState();
+    }
+
     PoolMapper pool_mapper(process_handle, false);
     pool_mapper.Unmap(memory_pool_info);
 

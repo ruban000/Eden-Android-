@@ -15,6 +15,11 @@ namespace AudioCore::Renderer {
 
 class I3dl2ReverbInfo : public EffectInfoBase {
 public:
+    void ReleaseState() override {
+        std::destroy_at(reinterpret_cast<State*>(state.data()));
+        state.fill(0);
+    }
+
     struct ParameterVersion1 {
         /* 0x00 */ std::array<s8, MaxChannels> inputs;
         /* 0x06 */ std::array<s8, MaxChannels> outputs;
