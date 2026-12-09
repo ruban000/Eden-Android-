@@ -31,6 +31,7 @@ module common;
 import :cityhash;
 
 import common.endian;
+import common.types;
 
 namespace Common {
 

@@ -4,6 +4,7 @@
 #pragma once
 
 #include <mutex>
+#include <memory>
 
 #include "core/arm/arm_interface.h"
 #include "core/arm/nce/guest_context.h"

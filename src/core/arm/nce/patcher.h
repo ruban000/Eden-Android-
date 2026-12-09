@@ -5,6 +5,8 @@
 
 #include <span>
 #include <vector>
+#include <optional>
+
 #include <oaknut/code_block.hpp>
 #include <oaknut/oaknut.hpp>
 

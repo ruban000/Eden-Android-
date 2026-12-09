@@ -19,6 +19,11 @@ module;
 
 #ifdef _WIN32
 
+// broken GCC workaround(?)
+#if defined(__MINGW32__) && defined(ARCHITECTURE_x86_64)
+#include <immintrin.h>
+#endif
+
 #ifdef ARCHITECTURE_x86_64
 #include <intrin.h>
 #endif
