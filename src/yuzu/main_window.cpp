@@ -9846,6 +9846,7 @@ bool MainWindow::question(QWidget* parent, const QString& title, const QString& 
     int res = box_dialog->exec();
 
     controller_navigation->UnloadController();
+    box_dialog->deleteLater();
     return res == QMessageBox::Yes;
 }
 
