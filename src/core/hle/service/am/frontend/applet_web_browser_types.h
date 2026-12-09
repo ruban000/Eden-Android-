@@ -14,6 +14,7 @@
 import common.types;
 import common;
 import common.container;
+import common.endian;
 
 namespace Service::AM::Frontend {
 

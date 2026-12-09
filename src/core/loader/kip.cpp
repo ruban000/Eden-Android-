@@ -14,6 +14,7 @@
 #include "core/loader/kip.h"
 #include "core/memory.h"
 
+import common.memory;
 import common.settings;
 import common;
 

@@ -32,6 +32,7 @@ module common.settings;
 
 import common;
 import common.fs;
+import common.time;
 import common.types;
 
 import :settings;

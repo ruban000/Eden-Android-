@@ -30,6 +30,7 @@
 #include "video_core/rasterizer_download_area.h"
 
 import common.alignment;
+import common.memory;
 import common.types;
 import common;
 import common.settings;

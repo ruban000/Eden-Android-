@@ -17,7 +17,9 @@
 #include "video_core/host1x/control.h"
 
 import common.bit;
+import common.memory;
 import common.types;
+import common.endian;
 import common;
 
 namespace Tegra {

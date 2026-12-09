@@ -15,6 +15,7 @@
 #include "video_core/memory_manager.h"
 
 import common;
+import common.memory;
 
 namespace Tegra::Memory {
 

@@ -14,6 +14,7 @@
 
 import common.types;
 import common;
+import common.endian;
 
 namespace Loader {
 enum class ResultStatus : u16;

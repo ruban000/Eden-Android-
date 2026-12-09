@@ -14,6 +14,7 @@
 #include "audio_core/renderer/voice/voice_state.h"
 
 import common;
+import common.memory;
 import common.types;
 
 namespace AudioCore::Renderer {

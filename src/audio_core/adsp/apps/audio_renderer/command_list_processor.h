@@ -12,6 +12,7 @@
 #include "audio_core/host.h"
 #include "audio_core/renderer/command/command_list_header.h"
 
+import common.memory;
 import common.types;
 import common;
 

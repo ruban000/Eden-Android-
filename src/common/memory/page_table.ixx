@@ -10,7 +10,7 @@ module;
 #include <bit>
 #include <tuple>
 
-export module common:page_table;
+export module common.memory:page_table;
 
 import common.types;
 

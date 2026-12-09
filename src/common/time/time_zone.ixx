@@ -10,7 +10,7 @@ module;
 #include <chrono>
 #include <string>
 
-export module common:time_zone;
+export module common.time:time_zone;
 
 export namespace Common::TimeZone {
 

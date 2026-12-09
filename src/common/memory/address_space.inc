@@ -4,11 +4,6 @@
 // SPDX-FileCopyrightText: 2021 Skyline Team and Contributors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include <algorithm>
-
-#include "common/address_space.h"
-#include "common/assert.h"
-
 #define MAP_MEMBER(returnType)                                                                     \
     template <typename VaType, VaType UnmappedVa, typename PaType, PaType UnmappedPa,              \
               bool PaContigSplit, size_t AddressSpaceBits, typename ExtraBlockInfo>                \

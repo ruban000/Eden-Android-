@@ -19,6 +19,7 @@
 #include "video_core/rasterizer_interface.h"
 #include "video_core/shader_environment.h"
 
+import common.memory;
 import common.types;
 import common.container;
 

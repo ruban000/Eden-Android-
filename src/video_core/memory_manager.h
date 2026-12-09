@@ -19,6 +19,7 @@
 #include "video_core/host1x/gpu_device_memory_manager.h"
 #include "video_core/pte_kind.h"
 
+import common.memory;
 import common.types;
 import common;
 

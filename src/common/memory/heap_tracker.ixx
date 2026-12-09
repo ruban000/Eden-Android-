@@ -8,11 +8,11 @@ module;
 #include <set>
 #include <shared_mutex>
 
-export module common:heap;
+export module common.memory:heap;
 
+import common;
 import common.types;
 
-import :irbt;
 import :host_memory;
 
 export namespace Common {

@@ -15,6 +15,7 @@
 #include "core/hle/kernel/k_thread.h"
 
 import common.alignment;
+import common.memory;
 import common.types;
 import common;
 

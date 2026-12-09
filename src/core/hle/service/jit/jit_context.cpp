@@ -23,6 +23,7 @@
 
 import common;
 import common.alignment;
+import common.memory;
 
 using namespace Common::ELF;
 

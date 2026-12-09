@@ -10,6 +10,7 @@
 
 #include "input_common/drivers/mouse.h"
 
+import common.time;
 import common.uuid;
 import common.settings;
 import common;

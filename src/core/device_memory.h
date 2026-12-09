@@ -9,6 +9,7 @@
 #include <cstdint>
 
 import common;
+import common.memory;
 import common.types;
 
 namespace Core {

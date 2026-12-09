@@ -19,6 +19,7 @@
 #include <sys/syscall.h>
 #include <unistd.h>
 
+import common.memory;
 import common.types;
 import common.signal;
 

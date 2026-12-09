@@ -6,7 +6,7 @@
 
 module;
 
-export module common:memory_detect;
+export module common.memory:memory_detect;
 
 import common.types;
 

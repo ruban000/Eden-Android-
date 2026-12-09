@@ -20,6 +20,7 @@
 #include "core/hle/service/sm/sm.h"
 
 import common;
+import common.time;
 import common.uuid;
 import common.settings;
 

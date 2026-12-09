@@ -19,6 +19,7 @@
 #include "video_core/texture_cache/util.h"
 
 import common.alignment;
+import common.memory;
 
 namespace Tegra {
 using Tegra::Memory::GuestMemoryFlags;

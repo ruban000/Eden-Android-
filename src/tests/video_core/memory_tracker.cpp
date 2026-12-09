@@ -14,6 +14,7 @@
 #include "core/memory.h"
 #include "video_core/host1x/gpu_device_memory_manager.h"
 
+import common.memory;
 import common.types;
 import common.container;
 

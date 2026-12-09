@@ -1,7 +1,10 @@
 // SPDX-FileCopyrightText: 2021 Skyline Team and Contributors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "common/address_space.inc"
+module common.memory;
+
+import :address_space;
+import common.types;
 
 namespace Common {
 

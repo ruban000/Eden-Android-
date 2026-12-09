@@ -15,6 +15,7 @@
 
 #include "common/result.h"
 
+import common.memory;
 import common.types;
 import common;
 

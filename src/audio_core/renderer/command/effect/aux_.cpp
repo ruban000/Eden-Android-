@@ -11,6 +11,7 @@
 #include "audio_core/renderer/effect/aux_.h"
 
 import common;
+import common.memory;
 
 namespace AudioCore::Renderer {
 /**

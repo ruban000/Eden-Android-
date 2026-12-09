@@ -8,7 +8,7 @@ module;
 
 #include <cstddef>
 
-module common;
+module common.memory;
 
 import :page_table;
 

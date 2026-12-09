@@ -25,6 +25,7 @@
 #endif
 
 import common.alignment;
+import common.memory;
 import common.settings;
 
 namespace Kernel {

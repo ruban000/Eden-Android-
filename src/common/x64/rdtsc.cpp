@@ -8,7 +8,7 @@
 
 #include "common/x64/rdtsc.h"
 
-import common;
+import common.time;
 import common.types;
 
 namespace Common::X64 {

@@ -13,6 +13,7 @@
 
 import common.types;
 import common;
+import common.endian;
 
 namespace Core::Crypto {
 class KeyManager;

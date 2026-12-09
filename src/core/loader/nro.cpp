@@ -31,6 +31,7 @@
 #endif
 
 import common.alignment;
+import common.memory;
 import common.types;
 import common;
 import common.settings;

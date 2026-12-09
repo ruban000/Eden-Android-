@@ -8,9 +8,9 @@ module;
 
 #include <chrono>
 
-import common.types;
+export module common.time:steady_clock;
 
-export module common:steady_clock;
+import common.types;
 
 export namespace Common {
 

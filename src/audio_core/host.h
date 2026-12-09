@@ -10,6 +10,7 @@
 #include <string>
 
 import common;
+import common.memory;
 import common.types;
 
 namespace Core::Timing {

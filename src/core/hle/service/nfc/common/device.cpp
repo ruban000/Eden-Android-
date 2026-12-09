@@ -36,6 +36,7 @@
 #include "hid_core/hid_types.h"
 
 import common;
+import common.time;
 import common.fs;
 
 namespace Service::NFC {

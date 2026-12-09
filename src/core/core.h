@@ -21,6 +21,7 @@
 #include "core/hle/service/kernel_helpers.h"
 #include "video_core/host.h"
 
+import common.memory;
 import common.types;
 
 namespace Core::Frontend {

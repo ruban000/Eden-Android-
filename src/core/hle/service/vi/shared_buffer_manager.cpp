@@ -25,6 +25,7 @@
 #include "video_core/gpu.h"
 #include "video_core/host1x/host1x.h"
 
+import common.memory;
 import common.types;
 import common;
 

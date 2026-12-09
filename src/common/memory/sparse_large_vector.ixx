@@ -22,7 +22,7 @@ module;
 
 #include "common/assert.h"
 
-export module common:sparse_large_vector;
+export module common.memory:sparse_large_vector;
 
 import common.types;
 

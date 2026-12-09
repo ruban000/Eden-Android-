@@ -11,6 +11,7 @@
 #include "core/core_timing.h"
 #include "core/hle/kernel/k_process.h"
 
+import common.memory;
 import common.settings;
 
 namespace Core {

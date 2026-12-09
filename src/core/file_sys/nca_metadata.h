@@ -15,6 +15,7 @@
 
 import common.types;
 import common;
+import common.endian;
 
 namespace FileSys {
 class CNMT;

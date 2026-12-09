@@ -28,7 +28,7 @@ module;
 
 #include <cwchar>
 
-module common;
+module common.memory;
 
 import common.types;
 

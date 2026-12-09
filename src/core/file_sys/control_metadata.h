@@ -13,6 +13,7 @@
 #include "core/file_sys/vfs/vfs_types.h"
 
 import common.types;
+import common.endian;
 import common;
 
 namespace FileSys {

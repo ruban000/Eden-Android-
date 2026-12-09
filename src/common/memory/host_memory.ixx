@@ -11,7 +11,7 @@ module;
 
 #include "common/common_funcs.h"
 
-export module common:host_memory;
+export module common.memory:host_memory;
 
 import common.types;
 

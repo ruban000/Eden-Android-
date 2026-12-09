@@ -15,7 +15,6 @@
 #include <optional>
 #include <vector>
 
-#include "common/address_space.h"
 #include "common/common_funcs.h"
 #include "core/hle/service/nvdrv/core/nvmap.h"
 #include "core/hle/service/nvdrv/devices/nvdevice.h"
@@ -23,6 +22,7 @@
 import common.types;
 import common;
 import common.container;
+import common.memory;
 
 namespace Tegra {
 class MemoryManager;

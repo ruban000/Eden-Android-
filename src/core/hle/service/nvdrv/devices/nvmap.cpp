@@ -22,6 +22,7 @@
 using Core::Memory::YUZU_PAGESIZE;
 
 import common.alignment;
+import common.memory;
 
 namespace Service::Nvidia::Devices {
 

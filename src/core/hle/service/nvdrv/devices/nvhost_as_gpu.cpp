@@ -23,6 +23,7 @@
 #include "video_core/rasterizer_interface.h"
 
 import common.alignment;
+import common.memory;
 import common.types;
 
 namespace Service::Nvidia::Devices {

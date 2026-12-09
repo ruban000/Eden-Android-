@@ -19,6 +19,7 @@ using Core::Memory::YUZU_PAGESIZE;
 constexpr size_t BIG_PAGE_SIZE = YUZU_PAGESIZE * 16;
 
 import common.alignment;
+import common.memory;
 
 namespace Service::Nvidia::NvCore {
 NvMap::Handle::Handle(u64 size_, Id id_)

@@ -9,7 +9,7 @@ module;
 #include <mutex>
 #include <boost/icl/interval_set.hpp>
 
-module common:free;
+module common.memory:free;
 
 namespace Common {
 

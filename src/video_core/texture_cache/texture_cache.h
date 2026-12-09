@@ -24,6 +24,7 @@
 #include "video_core/textures/decoders.h"
 
 import common.alignment;
+import common.memory;
 import common.settings;
 import common.container;
 import common;

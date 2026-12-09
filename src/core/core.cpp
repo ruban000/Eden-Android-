@@ -69,6 +69,7 @@
 // This is defined by synchapi.h and conflicts with Timing::CreateEvent
 #undef CreateEvent
 
+import common.memory;
 import common.types;
 import common.fs;
 import common;

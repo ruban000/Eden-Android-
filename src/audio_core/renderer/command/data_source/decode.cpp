@@ -14,6 +14,7 @@
 #include "common/logging.h"
 
 import common;
+import common.memory;
 
 namespace AudioCore::Renderer {
 

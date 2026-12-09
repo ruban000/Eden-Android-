@@ -10,6 +10,7 @@
 
 import common.bit;
 import common.types;
+import common.endian;
 import common;
 
 namespace IPC {

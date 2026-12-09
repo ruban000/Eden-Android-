@@ -7,6 +7,7 @@
 #include <catch2/catch_test_macros.hpp>
 
 import common;
+import common.memory;
 import common.types;
 
 using Common::HostMemory;

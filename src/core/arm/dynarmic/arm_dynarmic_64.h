@@ -17,6 +17,7 @@
 #include "dynarmic/interface/A64/config.h"
 
 import common;
+import common.memory;
 import common.types;
 import common.container;
 

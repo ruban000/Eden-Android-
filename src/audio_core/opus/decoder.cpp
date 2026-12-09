@@ -14,6 +14,7 @@
 
 import common;
 import common.alignment;
+import common.endian;
 
 namespace AudioCore::OpusDecoder {
 using namespace Service::Audio;

@@ -27,7 +27,7 @@ module;
 
 #include "common/assert.h"
 
-module common;
+module common.memory;
 
 import :sparse_large_vector;
 import common.alignment;

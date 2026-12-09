@@ -23,6 +23,7 @@
 
 import common;
 import common.types;
+import common.endian;
 
 namespace InputCommon::CemuhookUDP {
 

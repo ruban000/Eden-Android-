@@ -15,6 +15,7 @@
 #include <vector>
 #include <span>
 
+import common.memory;
 import common.types;
 import common;
 

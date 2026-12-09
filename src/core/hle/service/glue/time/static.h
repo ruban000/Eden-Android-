@@ -11,6 +11,7 @@
 #include "core/hle/service/glue/time/time_zone.h"
 #include "core/hle/service/psc/time/common.h"
 
+import common.time;
 import common.types;
 
 namespace Core {

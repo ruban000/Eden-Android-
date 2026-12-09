@@ -9,6 +9,7 @@
 
 import common;
 import common.alignment;
+import common.memory;
 
 namespace AudioCore::Renderer {
 

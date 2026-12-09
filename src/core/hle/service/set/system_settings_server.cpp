@@ -23,6 +23,7 @@
 #include "core/hle/service/set/settings_server.h"
 #include "core/hle/service/set/system_settings_server.h"
 
+import common.time;
 import common.uuid;
 import common.fs;
 import common;

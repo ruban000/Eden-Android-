@@ -16,6 +16,7 @@
 #include "video_core/texture_cache/util.h"
 
 import common.alignment;
+import common.memory;
 import common.settings;
 
 namespace VideoCommon {

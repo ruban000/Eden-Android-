@@ -20,8 +20,6 @@ endif()
 include(GenerateSCMRev)
 
 add_library(common STATIC
-    address_space.cpp
-    address_space.h
 
     # TODO: convert assert to a module
     assert.cpp
@@ -46,27 +44,29 @@ add_library(common STATIC
     fs/ryujinx_compat.cpp
     fs/symlink.cpp
 
-    heap_tracker.cpp
     hex_util.cpp
-    host_memory.cpp
     logging.cpp
     logging.h
-    memory_detect.cpp
-    multi_level_page_table.cpp
-    page_table.cpp
+    memory/address_space.cpp
+    memory/address_space.inc
+    memory/heap_tracker.cpp
+    memory/host_memory.cpp
+    memory/memory_detect.cpp
+    memory/multi_level_page_table.cpp
+    memory/page_table.cpp
+    memory/sparse_large_vector.cpp
     param_package.cpp
     range_sets.cpp
     ${CMAKE_CURRENT_BINARY_DIR}/scm_rev.cpp
     scope_exit.h
-    sparse_large_vector.cpp
     stb.cpp
     stb.h
-    steady_clock.cpp
+    time/steady_clock.cpp
     stream.cpp
     string_util.cpp
     adpf.cpp
     adpf.h
-    time_zone.cpp
+    time/time_zone.cpp
     random.cpp
     nvnflinger/buffer_transform_flags.h
     nvnflinger/fence.h
@@ -158,6 +158,23 @@ target_sources(common PUBLIC FILE_SET common_modules
     # common.alignment
     alignment.ixx
 
+    # common.memory
+    memory/address_space.ixx
+    memory/guest_memory.ixx
+    memory/guest_memory_access.ixx
+    memory/heap_tracker.ixx
+    memory/host_memory.ixx
+    memory/memory_detect.ixx
+    memory/memory_module.ixx
+    memory/multi_level_page_table.ixx
+    memory/page_table.ixx
+    memory/sparse_large_vector.ixx
+
+    # common.time
+    time/steady_clock.ixx
+    time/time_module.ixx
+    time/time_zone.ixx
+
     # common
     algorithm.ixx
     atomic_ops.ixx
@@ -172,12 +189,8 @@ target_sources(common PUBLIC FILE_SET common_modules
     elf.ixx
     error.ixx
     fixed_point.ixx
-    guest_memory.ixx
-    guest_memory_access.ixx
     hash.ixx
-    heap_tracker.ixx
     hex_util.ixx
-    host_memory.ixx
     inherit.ixx
     input.ixx
     intrusive_list.ixx
@@ -185,11 +198,8 @@ target_sources(common PUBLIC FILE_SET common_modules
     literals.ixx
     lru_cache.ixx
     math_util.ixx
-    memory_detect.ixx
-    multi_level_page_table.ixx
     overflow.ixx
     overlay_panels.ixx
-    page_table.ixx
     param_package.ixx
     parent_of_member.ixx
     point.ixx
@@ -201,11 +211,8 @@ target_sources(common PUBLIC FILE_SET common_modules
     ring_buffer.ixx
     scratch_buffer.ixx
     slot_vector.ixx
-    sparse_large_vector.ixx
-    steady_clock.ixx
     stream.ixx
     string_util.ixx
-    time_zone.ixx
     tiny_mt.ixx
     tree.ixx
     unique_function.ixx
@@ -213,7 +220,7 @@ target_sources(common PUBLIC FILE_SET common_modules
     web_result.ixx)
 
 target_sources(common PRIVATE FILE_SET common_private_modules
-    TYPE CXX_MODULES FILES free_region_manager.ixx)
+    TYPE CXX_MODULES FILES memory/free_region_manager.ixx)
 
 # used by zbic and common
 add_library(common_types STATIC)

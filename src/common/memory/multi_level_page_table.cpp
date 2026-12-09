@@ -22,7 +22,7 @@ module;
 
 #include "common/assert.h"
 
-module common;
+module common.memory;
 
 import common.types;
 

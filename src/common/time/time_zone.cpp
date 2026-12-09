@@ -16,7 +16,7 @@ module;
 
 #include "common/logging.h"
 
-module common;
+module common.time;
 
 import common.types;
 import :time_zone;

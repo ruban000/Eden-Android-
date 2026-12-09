@@ -23,6 +23,7 @@
 #endif
 
 import common.alignment;
+import common.memory;
 
 namespace Service::RO {
 

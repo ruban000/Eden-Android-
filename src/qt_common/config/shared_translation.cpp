@@ -16,6 +16,7 @@
 #include "qt_common/config/uisettings.h"
 
 import common;
+import common.time;
 import common.settings;
 
 namespace ConfigurationShared {

@@ -33,6 +33,7 @@
 #include "video_core/textures/decoders.h"
 
 import common.alignment;
+import common.memory;
 import common.bit;
 import common.types;
 import common.settings;

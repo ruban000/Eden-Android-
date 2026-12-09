@@ -13,6 +13,7 @@
 
 import common;
 import common.alignment;
+import common.memory;
 import common.types;
 import common.settings;
 

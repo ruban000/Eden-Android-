@@ -16,6 +16,7 @@
 
 import common;
 import common.alignment;
+import common.endian;
 
 namespace FileSys {
 

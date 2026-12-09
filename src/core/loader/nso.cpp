@@ -25,6 +25,7 @@
 #include "core/arm/nce/patcher.h"
 #endif
 
+import common.memory;
 import common.zbic;
 import common.compression;
 import common;

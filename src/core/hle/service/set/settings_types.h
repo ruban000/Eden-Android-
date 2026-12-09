@@ -13,6 +13,7 @@
 #include "core/hle/service/psc/time/common.h"
 
 import common;
+import common.time;
 import common.bit;
 import common.uuid;
 import common.types;

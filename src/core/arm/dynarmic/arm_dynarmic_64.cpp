@@ -15,6 +15,7 @@
 #include "core/hle/kernel/k_process.h"
 #include "dynarmic/interface/A64/config.h"
 
+import common.memory;
 import common.settings;
 
 namespace Core {

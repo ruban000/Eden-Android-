@@ -50,7 +50,7 @@ import common.bit;
 import common.types;
 
 #ifdef ARCHITECTURE_x86_64
-#ifdef _MSC_VER
+#ifdef _WIN32
 static inline u64 xgetbv(u32 index) { return _xgetbv(index); }
 #else
 static inline void __cpuidex(int info[4], u32 function_id, u32 subfunction_id) {

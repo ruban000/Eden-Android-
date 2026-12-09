@@ -15,6 +15,7 @@
 import common;
 import common.bit;
 import common.types;
+import common.endian;
 
 namespace Core::HID {
 

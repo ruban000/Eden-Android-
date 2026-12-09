@@ -4,16 +4,20 @@
 // SPDX-FileCopyrightText: 2021 Skyline Team and Contributors
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#pragma once
+module;
 
+#include <algorithm>
 #include <concepts>
+#include <cstddef>
 #include <functional>
 #include <mutex>
 #include <vector>
 
-import common.types;
+#include "common/assert.h"
 
-namespace Common {
+export module common.memory:address_space;
+
+export namespace Common {
 template <typename VaType, size_t AddressSpaceBits>
 concept AddressSpaceValid = std::is_unsigned_v<VaType> && sizeof(VaType) * 8 >=
 AddressSpaceBits;
@@ -152,3 +156,5 @@ private:
     VaType current_linear_alloc_end;
 };
 } // namespace Common
+
+#include "common/memory/address_space.inc"

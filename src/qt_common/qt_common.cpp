@@ -37,6 +37,7 @@
 #endif
 
 import common;
+import common.memory;
 import common.fs;
 import common.scm;
 

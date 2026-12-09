@@ -20,9 +20,10 @@ module;
 #include <ctime>
 #endif
 
-module common;
+module common.time;
 
 import :steady_clock;
+import common.types;
 
 namespace Common {
 

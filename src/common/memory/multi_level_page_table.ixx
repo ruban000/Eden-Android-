@@ -10,7 +10,7 @@ module;
 #include <utility>
 #include <vector>
 
-export module common:mlpt;
+export module common.memory:mlpt;
 
 import common.types;
 

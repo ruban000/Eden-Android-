@@ -15,6 +15,7 @@
 #include "video_core/textures/decoders.h"
 
 import common;
+import common.memory;
 
 namespace Tegra::Engines::Upload {
 

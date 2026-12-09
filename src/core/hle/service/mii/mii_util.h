@@ -14,6 +14,7 @@
 import common;
 import common.uuid;
 import common.types;
+import common.endian;
 
 namespace Service::Mii {
 class MiiUtil {

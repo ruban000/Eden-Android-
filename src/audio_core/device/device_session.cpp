@@ -12,6 +12,7 @@
 #include "audio_core/sink/sink_stream.h"
 
 import common;
+import common.memory;
 
 namespace AudioCore {
 

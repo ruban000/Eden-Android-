@@ -14,11 +14,10 @@ module;
 
 #include "common/assert.h"
 
+export module common.memory:guest_memory;
+
+import common;
 import common.types;
-
-export module common:guest_memory;
-
-import :scratch;
 
 export namespace Core::Memory {
 

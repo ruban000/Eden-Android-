@@ -6,6 +6,7 @@
 #include <cstddef>
 #include <functional>
 
+import common.memory;
 import common.types;
 import common;
 

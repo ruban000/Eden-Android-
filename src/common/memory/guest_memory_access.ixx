@@ -5,11 +5,10 @@ module;
 
 #include <cstddef>
 
-import common.types;
-
-export module common:guest_memory_access;
+export module common.memory:guest_memory_access;
 
 import :guest_memory;
+import common.types;
 
 export namespace Core::Memory {
 

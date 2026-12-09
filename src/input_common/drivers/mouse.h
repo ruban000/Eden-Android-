@@ -12,6 +12,7 @@
 #include "input_common/input_engine.h"
 
 import common;
+import common.time;
 
 namespace InputCommon {
 

@@ -73,15 +73,15 @@ module;
 #endif
 #endif
 
-module common;
+module common.memory;
 
 #ifdef _WIN32
+import common;
 import common.container;
 #elif !defined(__OPENORBIS__) && !defined(__managarm__)
 import :free;
 #endif
 import :host_memory;
-import :dynamic_library;
 
 import common.alignment;
 import common.types;

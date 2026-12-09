@@ -9,6 +9,7 @@
 #include "core/hle/kernel/svc.h"
 
 import common.alignment;
+import common.memory;
 
 namespace Kernel::Svc {
 

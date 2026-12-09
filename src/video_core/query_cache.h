@@ -25,6 +25,7 @@
 #include "video_core/rasterizer_interface.h"
 
 import common.container;
+import common.memory;
 import common;
 
 namespace VideoCore {

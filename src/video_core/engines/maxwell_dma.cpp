@@ -17,6 +17,7 @@
 #include "video_core/renderer_base.h"
 #include "video_core/textures/decoders.h"
 
+import common.memory;
 import common.settings;
 import common;
 

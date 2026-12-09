@@ -12,6 +12,7 @@
 #include "video_core/memory_manager.h"
 #include "video_core/rasterizer_interface.h"
 
+import common.memory;
 import common.settings;
 
 namespace Tegra {
