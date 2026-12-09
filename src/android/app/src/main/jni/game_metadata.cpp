@@ -47,10 +47,12 @@ static RomMetadata CacheRomMetadata(const std::string& path) {
             entry.version = control.first->GetVersionString();
         } else {
             FileSys::NACP nacp{};
-            entry.developer = loader->ReadControlData(nacp) == Loader::ResultStatus::Success
-                ? nacp.GetDeveloperName()
-                : "";
-            entry.version = "1.0.0";
+            if (loader->ReadControlData(nacp) == Loader::ResultStatus::Success) {
+                entry.developer = nacp.GetDeveloperName();
+                entry.version = Loader::ReadApplicationDisplayVersion(*loader);
+            } else {
+                entry.version = "1.0.0";
+            }
         }
         if (loader->GetFileType() == Loader::FileType::NRO) {
             auto loader_nro = reinterpret_cast<Loader::AppLoader_NRO*>(loader.get());
