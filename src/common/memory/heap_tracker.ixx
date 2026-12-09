@@ -10,7 +10,7 @@ module;
 
 export module common.memory:heap;
 
-import common;
+import common.container;
 import common.types;
 
 import :host_memory;

@@ -141,6 +141,13 @@ target_sources(common PUBLIC FILE_SET common_modules
     # common.container
     container/container_module.ixx
     container/container_hash.ixx
+    container/intrusive_list.ixx
+    container/intrusive_red_black_tree.ixx
+    container/lru_cache.ixx
+    container/parent_of_member.ixx
+    container/ring_buffer.ixx
+    container/slot_vector.ixx
+    container/tree.ixx
     container/unordered_map.ixx
     container/unordered_set.ixx
 
@@ -203,24 +210,17 @@ target_sources(common PUBLIC FILE_SET common_modules
     hex_util.ixx
     inherit.ixx
     input.ixx
-    intrusive_list.ixx
-    intrusive_red_black_tree.ixx
     literals.ixx
-    lru_cache.ixx
     math_util.ixx
     overflow.ixx
     overlay_panels.ixx
     param_package.ixx
-    parent_of_member.ixx
     point.ixx
     pseudo_handle.ixx
     random.ixx
-    ring_buffer.ixx
-    slot_vector.ixx
     stream.ixx
     string_util.ixx
     tiny_mt.ixx
-    tree.ixx
     unique_function.ixx
     vector_math.ixx
     web_result.ixx)

@@ -10,7 +10,7 @@ module;
 #include <memory>
 #include <type_traits>
 
-export module common:lru;
+export module common.container:lru;
 
 import common.types;
 

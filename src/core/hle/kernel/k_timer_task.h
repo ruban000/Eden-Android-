@@ -7,6 +7,7 @@
 #pragma once
 
 import common;
+import common.container;
 
 namespace Kernel {
 

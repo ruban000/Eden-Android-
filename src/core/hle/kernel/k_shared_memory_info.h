@@ -6,6 +6,7 @@
 #include "core/hle/kernel/slab_helpers.h"
 
 import common;
+import common.container;
 
 namespace Kernel {
 

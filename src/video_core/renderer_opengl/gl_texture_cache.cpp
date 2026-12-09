@@ -23,6 +23,7 @@
 #include "video_core/texture_cache/util.h"
 
 import common.bit;
+import common.container;
 import common.settings;
 import common;
 

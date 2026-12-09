@@ -16,6 +16,7 @@
 #include "core/hle/service/psc/time/errors.h"
 
 import common;
+import common.container;
 import common.uuid;
 import common.types;
 

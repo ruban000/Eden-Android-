@@ -8,7 +8,7 @@ module;
 
 export module common.range:range_mutex;
 
-import common;
+import common.container;
 import common.types;
 
 export namespace Common {

@@ -13,10 +13,10 @@ module;
 
 #include "common/assert.h"
 
-export module common:intrusive_list;
+export module common.container:intrusive_list;
 
-import :inherit;
 import :parent_of_member;
+import common.inherit;
 
 export namespace Common {
 

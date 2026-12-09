@@ -18,6 +18,7 @@
 #include "audio_core/common/common.h"
 #include "audio_core/host.h"
 
+import common.container;
 import common.thread;
 import common.types;
 import common;

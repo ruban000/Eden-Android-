@@ -12,6 +12,7 @@
 #include "core/hle/kernel/k_typed_address.h"
 
 import common;
+import common.container;
 
 namespace Kernel {
 

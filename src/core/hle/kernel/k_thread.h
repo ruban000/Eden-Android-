@@ -28,6 +28,7 @@
 #include "core/hle/kernel/svc_types.h"
 #include "common/result.h"
 
+import common.container;
 import common.thread;
 import common;
 

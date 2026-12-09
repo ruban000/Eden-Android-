@@ -17,6 +17,7 @@
 #include "common/result.h"
 
 import common;
+import common.container;
 
 namespace Service {
 class HLERequestContext;

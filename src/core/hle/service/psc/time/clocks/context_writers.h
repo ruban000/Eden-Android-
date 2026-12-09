@@ -13,6 +13,7 @@
 #include "core/hle/service/psc/time/common.h"
 #include "core/hle/service/psc/time/shared_memory.h"
 
+import common.container;
 import common.types;
 
 namespace Kernel {

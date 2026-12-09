@@ -10,11 +10,11 @@ module;
 
 #include "common/assert.h"
 
-export module common:irbt;
+export module common.container:irbt;
 
-import :inherit;
 import :tree;
 import :parent_of_member;
+import common.inherit;
 
 // FIXME: Clean up exports. Whoever wrote this file should be skewered.
 

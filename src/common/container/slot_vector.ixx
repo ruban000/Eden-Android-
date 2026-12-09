@@ -15,7 +15,7 @@ module;
 
 #include "common/assert.h"
 
-export module common:slot_vector;
+export module common.container:slot_vector;
 
 import common.types;
 

@@ -16,6 +16,7 @@
 #include "common/result.h"
 
 import common.alignment;
+import common.container;
 import common.types;
 import common;
 

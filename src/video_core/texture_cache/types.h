@@ -8,6 +8,7 @@
 
 #include "common/common_funcs.h"
 
+import common.container;
 import common.types;
 import common;
 

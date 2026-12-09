@@ -26,7 +26,7 @@ module;
 #include <cstdint>
 #include <concepts>
 
-export module common:tree;
+export module common.container:tree;
 
 export namespace Common::freebsd {
 

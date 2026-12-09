@@ -14,6 +14,7 @@
 #include "core/hle/kernel/svc_results.h"
 
 import common;
+import common.container;
 
 namespace Kernel {
 

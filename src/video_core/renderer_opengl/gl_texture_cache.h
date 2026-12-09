@@ -19,6 +19,7 @@
 #include "video_core/texture_cache/image_view_base.h"
 #include "video_core/texture_cache/texture_cache_base.h"
 
+import common.container;
 import common.settings;
 
 namespace OpenGL {

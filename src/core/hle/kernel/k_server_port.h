@@ -15,6 +15,7 @@
 #include "core/hle/kernel/k_synchronization_object.h"
 
 import common;
+import common.container;
 
 namespace Kernel {
 

@@ -9,6 +9,7 @@
 #include "core/hle/kernel/svc_types.h"
 
 import common;
+import common.container;
 
 namespace Kernel {
 

@@ -9,6 +9,7 @@
 #include <cstdint>
 
 import common;
+import common.container;
 
 namespace Kernel {
 class KSynchronizationObject;

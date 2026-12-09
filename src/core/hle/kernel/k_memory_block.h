@@ -13,6 +13,7 @@
 #include "core/hle/kernel/svc_types.h"
 
 import common;
+import common.container;
 import common.alignment;
 
 namespace Kernel {

@@ -6,7 +6,7 @@
 
 // Some useful classes to inherit.
 
-export module common:inherit;
+export module common.inherit;
 
 export namespace Common {
 

@@ -16,6 +16,7 @@
 #include "core/hle/service/os/multi_wait.h"
 #include "core/hle/service/os/mutex.h"
 
+import common.container;
 import common.thread;
 
 namespace Core {

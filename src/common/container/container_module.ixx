@@ -3,6 +3,13 @@
 
 export module common.container;
 
-export import :map;
-export import :set;
 export import :hash;
+export import :intrusive_list;
+export import :irbt;
+export import :lru;
+export import :map;
+export import :parent_of_member;
+export import :ring_buffer;
+export import :set;
+export import :slot_vector;
+export import :tree;

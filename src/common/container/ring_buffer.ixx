@@ -17,7 +17,7 @@ module;
 #include <vector>
 #include <mutex>
 
-export module common:ring_buffer;
+export module common.container:ring_buffer;
 
 export namespace Common {
 

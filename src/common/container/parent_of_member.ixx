@@ -12,7 +12,7 @@ module;
 
 #include "common/assert.h"
 
-export module common:parent_of_member;
+export module common.container:parent_of_member;
 
 import common.types;
 
