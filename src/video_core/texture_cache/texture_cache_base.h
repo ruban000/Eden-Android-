@@ -33,6 +33,7 @@
 #include "video_core/texture_cache/types.h"
 #include "video_core/textures/texture.h"
 
+import common.hash;
 import common.memory;
 import common.thread;
 import common.types;

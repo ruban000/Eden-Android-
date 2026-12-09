@@ -16,6 +16,7 @@
 #include <span>
 
 import common.memory;
+import common.range;
 import common.types;
 import common;
 

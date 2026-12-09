@@ -15,6 +15,7 @@
 #include "video_core/texture_cache/types.h"
 #include "video_core/textures/texture.h"
 
+import common.memory;
 import common.types;
 import common;
 

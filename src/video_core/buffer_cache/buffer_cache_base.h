@@ -33,6 +33,8 @@
 #include "video_core/surface.h"
 #include "video_core/texture_cache/types.h"
 
+import common.memory;
+import common.range;
 import common.types;
 import common.container;
 import common;

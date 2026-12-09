@@ -21,6 +21,7 @@
 #include "video_core/texture_cache/format_lookup_table.h"
 #include "video_core/textures/texture.h"
 
+import common.hash;
 import common.types;
 import common.fs;
 import common.settings;

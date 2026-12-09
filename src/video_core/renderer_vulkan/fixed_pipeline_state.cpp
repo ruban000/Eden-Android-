@@ -14,6 +14,7 @@
 #include "video_core/renderer_vulkan/fixed_pipeline_state.h"
 #include "video_core/renderer_vulkan/vk_state_tracker.h"
 
+import common.hash;
 import common.types;
 import common.settings;
 import common;

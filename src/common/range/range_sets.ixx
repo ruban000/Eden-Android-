@@ -9,7 +9,7 @@ module;
 #include <functional>
 #include <memory>
 
-export module common:range_sets;
+export module common.range:range_sets;
 
 import common.types;
 

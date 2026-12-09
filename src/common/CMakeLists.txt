@@ -24,7 +24,6 @@ add_library(common STATIC
     # TODO: convert assert to a module
     assert.cpp
     assert.h
-    cityhash.cpp
     common_funcs.h
     demangle.cpp
     device_power_state.cpp
@@ -44,6 +43,7 @@ add_library(common STATIC
     fs/ryujinx_compat.cpp
     fs/symlink.cpp
 
+    hash/cityhash.cpp
     hex_util.cpp
     logging.cpp
     logging.h
@@ -56,7 +56,7 @@ add_library(common STATIC
     memory/page_table.cpp
     memory/sparse_large_vector.cpp
     param_package.cpp
-    range_sets.cpp
+    range/range_sets.cpp
     ${CMAKE_CURRENT_BINARY_DIR}/scm_rev.cpp
     scope_exit.h
     stb.cpp
@@ -158,6 +158,17 @@ target_sources(common PUBLIC FILE_SET common_modules
     # common.alignment
     alignment.ixx
 
+    # common.hash
+    hash/cityhash.ixx
+    hash/hash.ixx
+    hash/hash_module.ixx
+
+    # common.range
+    range/range_map.ixx
+    range/range_module.ixx
+    range/range_mutex.ixx
+    range/range_sets.ixx
+
     # common.memory
     memory/address_space.ixx
     memory/guest_memory.ixx
@@ -168,6 +179,7 @@ target_sources(common PUBLIC FILE_SET common_modules
     memory/memory_module.ixx
     memory/multi_level_page_table.ixx
     memory/page_table.ixx
+    memory/scratch_buffer.ixx
     memory/sparse_large_vector.ixx
 
     # common.time
@@ -178,7 +190,6 @@ target_sources(common PUBLIC FILE_SET common_modules
     # common
     algorithm.ixx
     atomic_ops.ixx
-    cityhash.ixx
     concepts.ixx
     controller_console_state.ixx
     cpu_features.ixx
@@ -189,7 +200,6 @@ target_sources(common PUBLIC FILE_SET common_modules
     elf.ixx
     error.ixx
     fixed_point.ixx
-    hash.ixx
     hex_util.ixx
     inherit.ixx
     input.ixx
@@ -205,11 +215,7 @@ target_sources(common PUBLIC FILE_SET common_modules
     point.ixx
     pseudo_handle.ixx
     random.ixx
-    range_map.ixx
-    range_mutex.ixx
-    range_sets.ixx
     ring_buffer.ixx
-    scratch_buffer.ixx
     slot_vector.ixx
     stream.ixx
     string_util.ixx

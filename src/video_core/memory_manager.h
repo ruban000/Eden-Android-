@@ -20,6 +20,7 @@
 #include "video_core/pte_kind.h"
 
 import common.memory;
+import common.range;
 import common.types;
 import common;
 

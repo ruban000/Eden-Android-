@@ -21,6 +21,7 @@
 #include "core/hle/kernel/k_handle_table.h"
 #include "core/hle/kernel/svc_common.h"
 
+import common.memory;
 import common.types;
 import common;
 

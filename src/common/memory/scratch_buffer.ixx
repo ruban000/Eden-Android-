@@ -10,7 +10,7 @@ module;
 #include <cstring>
 #include <memory>
 
-export module common:scratch;
+export module common.memory:scratch;
 
 export namespace Common {
 

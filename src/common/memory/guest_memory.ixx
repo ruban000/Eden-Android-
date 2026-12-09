@@ -16,7 +16,7 @@ module;
 
 export module common.memory:guest_memory;
 
-import common;
+import :scratch;
 import common.types;
 
 export namespace Core::Memory {

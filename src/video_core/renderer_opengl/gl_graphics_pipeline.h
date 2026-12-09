@@ -20,6 +20,7 @@
 #include "video_core/transform_feedback.h"
 
 import common.bit;
+import common.hash;
 import common.types;
 import common;
 

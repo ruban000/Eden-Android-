@@ -14,6 +14,7 @@
 #include "video_core/host1x/nvdec_common.h"
 #include "video_core/host1x/codec_types.h"
 
+import common.memory;
 import common.types;
 import common;
 

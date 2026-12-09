@@ -8,7 +8,7 @@ module;
 
 #include <boost/functional/hash.hpp>
 
-export module common:hash;
+export module common.hash:hash;
 
 export namespace Common {
 

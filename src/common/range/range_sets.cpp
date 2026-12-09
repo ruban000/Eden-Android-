@@ -19,7 +19,7 @@ module;
 #include <boost/pool/pool_alloc.hpp>
 #include <boost/pool/poolfwd.hpp>
 
-module common;
+module common.range;
 
 import common.types;
 

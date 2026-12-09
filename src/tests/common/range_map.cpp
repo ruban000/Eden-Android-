@@ -5,7 +5,7 @@
 
 #include <catch2/catch_test_macros.hpp>
 
-import common;
+import common.range;
 import common.types;
 
 enum class MappedEnum : u32 {

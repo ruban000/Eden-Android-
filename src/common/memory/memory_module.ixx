@@ -11,4 +11,5 @@ export import :host_memory;
 export import :memory_detect;
 export import :mlpt;
 export import :page_table;
+export import :scratch;
 export import :sparse_large_vector;

@@ -26,7 +26,7 @@ module;
 #define HAVE_BUILTIN_EXPECT 1
 #endif
 
-module common;
+module common.hash;
 
 import :cityhash;
 

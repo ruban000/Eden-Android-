@@ -13,6 +13,7 @@
 #include "video_core/host1x/ffmpeg.h"
 
 import common;
+import common.memory;
 import common.types;
 
 namespace Tegra::Host1x {

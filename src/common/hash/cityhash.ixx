@@ -51,9 +51,9 @@ module;
 
 #include <cstddef>
 
-import common.types;
+export module common.hash:cityhash;
 
-export module common:cityhash;
+import common.types;
 
 export namespace Common {
 

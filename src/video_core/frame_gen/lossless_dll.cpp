@@ -10,6 +10,7 @@
 #include "video_core/frame_gen/lsfg_translate.h"
 
 import common.fs;
+import common.hash;
 import common;
 
 namespace VideoCore::FrameGen {

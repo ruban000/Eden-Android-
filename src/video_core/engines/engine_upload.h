@@ -10,6 +10,7 @@
 
 
 import common.bit;
+import common.memory;
 import common.types;
 import common;
 

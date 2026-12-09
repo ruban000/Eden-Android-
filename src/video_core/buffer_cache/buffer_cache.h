@@ -17,6 +17,7 @@
 
 import common.alignment;
 import common.memory;
+import common.range;
 import common.settings;
 
 namespace VideoCommon {

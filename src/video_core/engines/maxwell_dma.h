@@ -15,6 +15,7 @@
 #include "video_core/host.h"
 
 import common.bit;
+import common.memory;
 import common.types;
 import common;
 

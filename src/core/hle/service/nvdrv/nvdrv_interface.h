@@ -12,6 +12,7 @@
 #include "core/hle/service/service.h"
 
 import common;
+import common.memory;
 
 namespace Service::Nvidia {
 

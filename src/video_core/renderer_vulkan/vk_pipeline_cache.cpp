@@ -47,6 +47,7 @@
 #include "../../android/app/src/main/jni/android_settings.h"
 #endif
 
+import common.hash;
 import common.thread;
 import common.fs;
 import common;

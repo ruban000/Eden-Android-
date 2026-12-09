@@ -6,7 +6,7 @@
 #include "core/hle/service/nvdrv/core/heap_mapper.h"
 #include "video_core/host1x/host1x.h"
 
-import common;
+import common.range;
 
 namespace Service::Nvidia::NvCore {
 

@@ -10,6 +10,7 @@
 
 #include "video_core/textures/texture.h"
 
+import common.hash;
 import common.settings;
 import common;
 

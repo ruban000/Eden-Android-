@@ -6,11 +6,10 @@ module;
 #include <condition_variable>
 #include <mutex>
 
-export module common:range_mutex;
+export module common.range:range_mutex;
 
+import common;
 import common.types;
-
-import :intrusive_list;
 
 export namespace Common {
 

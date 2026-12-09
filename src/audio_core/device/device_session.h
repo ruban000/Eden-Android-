@@ -17,6 +17,7 @@
 #include "audio_core/errors.h"
 
 import common;
+import common.memory;
 
 namespace Core {
 namespace Timing {

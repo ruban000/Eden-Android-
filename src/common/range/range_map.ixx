@@ -9,7 +9,7 @@ module;
 #include <map>
 #include <type_traits>
 
-export module common:range_map;
+export module common.range:range_map;
 
 import common.types;
 
