@@ -93,6 +93,25 @@ void Config::WriteToIni() const {
         LOG_ERROR(Frontend, "Config file could not be saved!");
     }
     fclose(fp);
+    if (rc < 0) {
+        return;
+    }
+
+    // SimpleIni keeps a copy of every key and value that was replaced until Reset, so every save
+    // makes the config grow in memory. Reload the file that was just written to release them.
+#ifdef _WIN32
+    _wfopen_s(&fp, Common::UTF8ToUTF16W(config_loc).data(), L"rb, ccs=UTF-8");
+#else
+    fp = fopen(config_loc.c_str(), "rb");
+#endif
+    if (fp == nullptr) {
+        return;
+    }
+    config->Reset();
+    if (config->LoadFile(fp) < 0) {
+        LOG_ERROR(Frontend, "Config file could not be reloaded!");
+    }
+    fclose(fp);
 }
 
 void Config::SetUpIni() {
