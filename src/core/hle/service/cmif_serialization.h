@@ -6,12 +6,12 @@
 
 #pragma once
 
-#include "common/div_ceil.h"
-
 #include "core/hle/service/cmif_types.h"
 #include "core/hle/service/ipc_helpers.h"
 #include "core/hle/service/service.h"
 #include <typeinfo>
+
+import common;
 
 namespace Service {
 

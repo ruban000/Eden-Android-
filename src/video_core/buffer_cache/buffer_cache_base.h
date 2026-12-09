@@ -19,7 +19,6 @@
 #include <boost/container/static_vector.hpp>
 #include <boost/container/small_vector.hpp>
 
-#include "common/div_ceil.h"
 #include "common/scope_exit.h"
 
 #include "video_core/buffer_cache/buffer_base.h"

@@ -17,8 +17,8 @@
 
 #include "common/alignment.h"
 #include "common/common_funcs.h"
-#include "common/div_ceil.h"
 #include "common/logging.h"
+
 #include "core/hle/service/jit/jit_context.h"
 #include "core/memory.h"
 

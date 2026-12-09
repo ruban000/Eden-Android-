@@ -15,10 +15,11 @@
 
 #include "common/alignment.h"
 #include "common/common_funcs.h"
-#include "common/div_ceil.h"
+
 #include "video_core/host1x/gpu_device_memory_manager.h"
 
 import common.types;
+import common;
 
 namespace VideoCommon {
 

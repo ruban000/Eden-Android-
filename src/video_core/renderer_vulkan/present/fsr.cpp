@@ -7,8 +7,6 @@
 #include <format>
 #include <cstdint>
 
-#include "common/div_ceil.h"
-
 #include "video_core/fsr.h"
 #include "video_core/host_shaders/vulkan_fidelityfx_fsr_easu_fp16_frag_spv.h"
 #include "video_core/host_shaders/vulkan_fidelityfx_fsr_easu_fp32_frag_spv.h"
@@ -23,6 +21,7 @@
 
 import common.types;
 import common.settings;
+import common;
 
 namespace Vulkan {
 using namespace FSR;

@@ -19,8 +19,8 @@
 #include "common/alignment.h"
 #include "common/assert.h"
 #include "common/bit_util.h"
-#include "common/div_ceil.h"
 #include "video_core/compatible_formats.h"
+
 #include "video_core/engines/maxwell_3d.h"
 #include "video_core/guest_memory.h"
 #include "video_core/memory_manager.h"

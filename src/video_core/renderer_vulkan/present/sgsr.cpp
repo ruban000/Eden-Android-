@@ -4,8 +4,6 @@
 #include <algorithm>
 #include <cstdint>
 
-#include "common/div_ceil.h"
-
 //#include "video_core/sgsr.h"
 #include "video_core/host_shaders/sgsr1_shader_mobile_frag_spv.h"
 #include "video_core/host_shaders/sgsr1_shader_mobile_edge_direction_frag_spv.h"
@@ -18,6 +16,7 @@
 
 import common.types;
 import common.settings;
+import common;
 
 namespace Vulkan {
 

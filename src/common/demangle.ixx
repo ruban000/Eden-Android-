@@ -4,11 +4,13 @@
 // SPDX-FileCopyrightText: Copyright 2020 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <string>
 
-namespace Common {
+export module common:demangle;
+
+export namespace Common {
 
 std::string DemangleSymbol(const std::string& mangled);
 

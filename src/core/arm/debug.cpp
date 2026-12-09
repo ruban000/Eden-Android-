@@ -6,12 +6,13 @@
 
 #include <format>
 
-#include "common/demangle.h"
 #include "core/arm/debug.h"
 #include "core/arm/symbols.h"
 #include "core/hle/kernel/k_process.h"
 #include "core/hle/kernel/k_thread.h"
 #include "core/memory.h"
+
+import common;
 
 namespace Core {
 

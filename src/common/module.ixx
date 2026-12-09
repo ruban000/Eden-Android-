@@ -5,6 +5,9 @@ export module common;
 
 export import :concepts;
 
+export import :demangle;
+export import :device_power_state;
+export import :div_ceil;
 export import :dynamic_library;
 export import :elf;
 export import :error;

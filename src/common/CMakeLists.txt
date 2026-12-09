@@ -33,10 +33,7 @@ add_library(common STATIC
     cityhash.h
     common_funcs.h
     demangle.cpp
-    demangle.h
     device_power_state.cpp
-    device_power_state.h
-    div_ceil.h
     dynamic_library.cpp
     error.cpp
 
@@ -158,6 +155,9 @@ target_sources(common PUBLIC FILE_SET common_modules
     scm_rev.ixx
 
     # common
+    demangle.ixx
+    device_power_state.ixx
+    div_ceil.ixx
     dynamic_library.ixx
     elf.ixx
     error.ixx

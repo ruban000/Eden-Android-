@@ -17,8 +17,8 @@
 #include "common/address_space.inc"
 #include "common/alignment.h"
 #include "common/assert.h"
-#include "common/div_ceil.h"
 #include "common/scope_exit.h"
+
 #include "video_core/host1x/device_memory_manager.h"
 
 import common.types;

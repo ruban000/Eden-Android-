@@ -1,12 +1,14 @@
 // SPDX-FileCopyrightText: Copyright 2020 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#pragma once
+module;
 
 #include <cstddef>
 #include <type_traits>
 
-namespace Common {
+export module common:div_ceil;
+
+export namespace Common {
 
 /// Ceiled integer division.
 template <typename N, typename D>

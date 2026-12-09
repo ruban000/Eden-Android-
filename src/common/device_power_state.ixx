@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: Copyright 2025 Eden Emulator Project
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#pragma once
+export module common:device_power_state;
 
-namespace Common {
+export namespace Common {
 struct PowerStatus {
     int percentage = -1;
     bool charging = false;
