@@ -152,11 +152,12 @@ Finally, configure:
 
 ```sh
 cmake -S . -B build/mingw --toolchain CMakeModules/toolchains/MinGWCross.cmake \
-    -GNinja -DQT_HOST_PATH=/usr/lib64/qt6 -DCMAKE_BUILD_TYPE=Release
+    -GNinja -DQT_HOST_PATH=/usr/lib64/qt6 -DYUZU_USE_BUNDLED_QT=ON -DCMAKE_BUILD_TYPE=Release
 ```
 
 - `QT_HOST_PATH` is the host installation of Qt 6 you noted earlier.
 - This can be a bit slow during incremental builds, so `-DUSE_CCACHE=ON` is recommended.
+- `-DYUZU_USE_BUNDLED_QT=ON` can be omitted if you've built all the necessary dependencies into your MinGW sysroot already.
 
 From there, build as normal:
 
