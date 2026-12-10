@@ -592,6 +592,11 @@ endif()
 if (ENABLE_QT)
     if (YUZU_USE_BUNDLED_QT)
         AddJsonPackage(NAME qt MODULE_PATH)
+
+        # allow cross comp targets to use this outside the sysroot
+        if (CMAKE_FIND_ROOT_PATH_MODE_PACKAGE STREQUAL "ONLY" AND Qt6_SOURCE_DIR)
+            list(PREPEND CMAKE_FIND_ROOT_PATH "${Qt6_SOURCE_DIR}")
+        endif()
     else()
         message(STATUS "Using system Qt")
         if (NOT Qt6_DIR)
