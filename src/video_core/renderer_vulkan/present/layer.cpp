@@ -189,7 +189,7 @@ void Layer::CreateRawImages(const Device& device, const Tegra::FramebufferConfig
     for (size_t i = 0; i < image_count; ++i) {
         raw_images[i] =
             CreateWrappedImage(memory_allocator, {framebuffer.width, framebuffer.height}, format);
-        raw_image_views[i] = CreateWrappedImageView(device, raw_images[i], format);
+        raw_image_views[i] = CreateWrappedImageView(device, *raw_images[i], format);
     }
 }
 

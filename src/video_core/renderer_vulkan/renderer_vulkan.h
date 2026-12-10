@@ -89,13 +89,17 @@ private:
 
     vk::DebugUtilsMessenger debug_messenger;
 
+#if !defined(__ANDROID__)
     vk::SurfaceKHR surface;
+#endif
 
     Device device;
     MemoryAllocator memory_allocator;
     StateTracker state_tracker;
     Scheduler scheduler;
+#if !defined(__ANDROID__)
     Swapchain swapchain;
+#endif
     PresentManager present_manager;
     BlitScreen blit_swapchain;
     BlitScreen blit_capture;

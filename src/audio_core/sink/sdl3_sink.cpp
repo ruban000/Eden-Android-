@@ -174,6 +174,20 @@ public:
 
 private:
     /**
+     * Append samples only when the SDL stream was opened successfully.
+     *
+     * A failed SDL device leaves stream null. Queuing into the base sink would then block the
+     * audio renderer forever because no SDL callback can drain the queue.
+     */
+    void AppendBuffer(SinkBuffer& buffer, std::span<s16> samples) override {
+        if (stream == nullptr) {
+            buffer.consumed = true;
+            return;
+        }
+        SinkStream::AppendBuffer(buffer, samples);
+    }
+
+    /**
      * Main callback from SDL. Either expects samples from us (audio render/audio out), or will
      * provide samples to be copied (audio in).
      *
@@ -236,6 +250,7 @@ SDLSink::SDLSink(std::string_view target_device_name) {
             output_device.clear();
         }
         device_channels = 2;
+        initialized = true;
     }
 }
 

@@ -27,6 +27,17 @@ constexpr char auto_device_name[] = "auto";
 class Sink {
 public:
     virtual ~Sink() = default;
+
+    /**
+     * Check whether the sink was initialized successfully.
+     *
+     * A sink that failed to initialize must be replaced by the null sink; otherwise its
+     * streams can accept buffers that no device will ever consume.
+     */
+    virtual bool IsValid() const {
+        return true;
+    }
+
     /**
      * Close a given stream.
      *

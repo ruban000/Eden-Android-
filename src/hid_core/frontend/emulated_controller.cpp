@@ -90,6 +90,9 @@ Settings::ControllerType EmulatedController::MapNPadToSettingsType(NpadStyleInde
 void EmulatedController::ReloadFromSettings() {
     const auto player_index = Service::HID::NpadIdTypeToIndex(npad_id_type);
     const auto& player = Settings::values.players.GetValue()[player_index];
+    LOG_DEBUG(Service_HID, "ReloadFromSettings npad_id={} player_index={} A='{}' LStick='{}'", static_cast<int>(npad_id_type),
+              player_index, std::string(player.buttons[Settings::NativeButton::A]),
+              std::string(player.analogs[Settings::NativeAnalog::LStick]));
 
     for (std::size_t index = 0; index < player.buttons.size(); ++index) {
         button_params[index] = Common::ParamPackage(player.buttons[index]);
@@ -761,6 +764,8 @@ void EmulatedController::StartMotionCalibration() {
 }
 
 void EmulatedController::SetButton(const Common::Input::CallbackStatus& callback, std::size_t index, Common::UUID uuid) {
+    LOG_DEBUG(Service_HID, "SetButton npad_id={} index={} value={}", static_cast<int>(npad_id_type), index,
+              TransformToButton(callback).value);
     if (index >= controller.button_values.size()) {
         return;
     }

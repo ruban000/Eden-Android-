@@ -95,7 +95,7 @@ LsfgImage::LsfgImage(const Device& device, MemoryAllocator& memory_allocator, Vk
                      VkFormat format_)
     : extent{std::max(1u, extent_.width), std::max(1u, extent_.height)}, format{format_} {
     image = CreateChainImage(memory_allocator, extent, format);
-    view = CreateWrappedImageView(device, image, format);
+    view = CreateWrappedImageView(device, *image, format);
 }
 
 LsfgBarriers& LsfgBarriers::Push(LsfgImage& image, VkAccessFlags src_access,

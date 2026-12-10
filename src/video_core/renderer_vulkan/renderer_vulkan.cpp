@@ -40,9 +40,6 @@
 #include "video_core/vulkan_common/vulkan_memory_allocator.h"
 #include "video_core/vulkan_common/vulkan_surface.h"
 #include "video_core/vulkan_common/vulkan_wrapper.h"
-#ifdef __ANDROID__
-#include <jni.h>
-#endif
 namespace Vulkan {
 namespace {
 
@@ -128,6 +125,15 @@ Device CreateDevice(const vk::Instance& instance, const vk::InstanceDispatch& dl
     return Device(*instance, physical_device, surface, dld);
 }
 
+#if defined(__ANDROID__)
+namespace {
+Device CreateAndroidPresentDevice(const vk::Instance& instance, const vk::InstanceDispatch& dld) {
+    ScopedAndroidExportableFence scope;
+    return CreateDevice(instance, dld, VK_NULL_HANDLE);
+}
+} // Anonymous namespace
+#endif
+
 RendererVulkan::RendererVulkan(Core::Frontend::EmuWindow& emu_window,
                                Tegra::MaxwellDeviceMemoryManager& device_memory_,
                                Tegra::GPU& gpu_,
@@ -147,6 +153,17 @@ try
     // Create debug messenger if debug is enabled
     , debug_messenger(Settings::values.renderer_debug ? CreateDebugUtilsCallback(instance)
                                                     : vk::DebugUtilsMessenger{})
+#if defined(__ANDROID__)
+    // Window system integration lives in the frontend process and now goes through SurfaceControl
+    // transactions, so the backend has no surface, no swapchain and no present queue. The physical
+    // device comes from the ordinary selection path: a shared hardware buffer is a system handle,
+    // so the frontend and the backend no longer have to be on the same Vulkan device.
+    , device(CreateAndroidPresentDevice(instance, dld))
+    , memory_allocator(device)
+    , state_tracker()
+    , scheduler(device, state_tracker)
+    , present_manager(instance, device, memory_allocator, scheduler, PresentHooks())
+#else
     // Create surface
     , surface(CreateSurface(instance, render_window.GetWindowInfo()))
     , device(CreateDevice(instance, dld, *surface))
@@ -165,6 +182,7 @@ try
                       scheduler,
                       swapchain,
                       surface)
+#endif
     , blit_swapchain(device_memory,
                    device,
                    memory_allocator,
@@ -229,7 +247,11 @@ void RendererVulkan::Composite(std::span<const Tegra::FramebufferConfig> framebu
     blit_swapchain.DrawToFrame(device, rasterizer, frame, framebuffers,
                                render_window.GetFramebufferLayout(),
                                present_manager.SwapchainImageCount(),
+#if defined(__ANDROID__)
+                               present_manager.FrameViewFormat());
+#else
                                swapchain.GetImageViewFormat());
+#endif
 
 #ifdef HAS_LSFG
     void(frame_gen.WantedGenerations(present_manager.MaxExtraFrames()));
@@ -286,7 +308,7 @@ vk::Buffer RendererVulkan::RenderToBuffer(std::span<const Tegra::FramebufferConf
         Frame f{};
         f.image =
             CreateWrappedImage(memory_allocator, VkExtent2D{layout.width, layout.height}, format);
-        f.image_view = CreateWrappedImageView(device, f.image, format);
+        f.image_view = CreateWrappedImageView(device, *f.image, format);
         f.framebuffer = blit_capture.CreateFramebuffer(device, layout, *f.image_view, format);
         return f;
     }();
@@ -364,7 +386,7 @@ void RendererVulkan::RenderAppletCaptureLayer(
 
     if (!applet_frame.image) {
         applet_frame.image = CreateWrappedImage(memory_allocator, CaptureImageSize, CaptureFormat);
-        applet_frame.image_view = CreateWrappedImageView(device, applet_frame.image, CaptureFormat);
+        applet_frame.image_view = CreateWrappedImageView(device, *applet_frame.image, CaptureFormat);
         applet_frame.framebuffer = blit_applet.CreateFramebuffer(device,
             VideoCore::Capture::Layout, *applet_frame.image_view, CaptureFormat);
     }

@@ -12,7 +12,6 @@
 #include <cstdint>
 #include <dlfcn.h>
 
-#include "common/android/id_cache.h"
 #include "common/logging.h"
 #include "common/settings.h"
 #include "input_common/drivers/android.h"
@@ -67,12 +66,6 @@ void EmuWindow_Android::OnTouchReleased(int id) {
 void EmuWindow_Android::OnFrameDisplayed() {
     UpdateObservedFrameRate();
     UpdateFrameRateHint();
-
-    if (!m_first_frame) {
-        Common::Android::RunJNIOnFiber<void>(
-            [&](JNIEnv* env) { EmulationSession::GetInstance().OnEmulationStarted(); });
-        m_first_frame = true;
-    }
 }
 
 void EmuWindow_Android::UpdateObservedFrameRate() {
@@ -258,11 +251,21 @@ EmuWindow_Android::EmuWindow_Android(ANativeWindow* surface,
     : m_driver_library{driver_library} {
     LOG_INFO(Frontend, "initializing");
 
+    window_info.type = Core::Frontend::WindowSystemType::Android;
+
     if (!surface) {
-        LOG_CRITICAL(Frontend, "surface is nullptr");
+        LOG_INFO(Frontend, "no surface, the frontend reports the display size over IPC");
         return;
     }
 
     OnSurfaceChanged(surface);
-    window_info.type = Core::Frontend::WindowSystemType::Android;
+}
+
+void EmuWindow_Android::OnSurfaceSizeChanged(u32 width, u32 height) {
+    if (width == 0 || height == 0) {
+        return;
+    }
+    m_window_width = width;
+    m_window_height = height;
+    UpdateCurrentFramebufferLayout(m_window_width, m_window_height);
 }

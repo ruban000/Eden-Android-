@@ -8,6 +8,7 @@
 
 #include <ranges>
 #include "common/settings.h"
+#include "video_core/renderer_vulkan/vk_android_fence.h"
 #include "video_core/renderer_vulkan/vk_master_semaphore.h"
 #include "video_core/vulkan_common/vulkan_device.h"
 #include "video_core/vulkan_common/vulkan_wrapper.h"
@@ -128,6 +129,7 @@ VkResult MasterSemaphore::SubmitQueueTimeline(vk::CommandBuffer& cmdbuf,
                                               vk::CommandBuffer& upload_cmdbuf,
                                               VkSemaphore signal_semaphore,
                                               VkSemaphore wait_semaphore, u64 host_tick) {
+    const VkFence external_fence = GetAndroidPresentFence();
     const VkSemaphore timeline_semaphore = *semaphore;
 
     if (device.HasSynchronization2()) {
@@ -191,6 +193,11 @@ VkResult MasterSemaphore::SubmitQueueTimeline(vk::CommandBuffer& cmdbuf,
             .signalSemaphoreInfoCount = num_signal_semaphores,
             .pSignalSemaphoreInfos = signal_infos.data(),
         };
+        if (external_fence != VK_NULL_HANDLE) {
+            // The Android present path owns this fence and waits on it itself.
+            return device.GetGraphicsQueue().Submit2(submit_info2, external_fence);
+        }
+
         return device.GetGraphicsQueue().Submit2(submit_info2);
     }
 
@@ -229,13 +236,14 @@ VkResult MasterSemaphore::SubmitQueueTimeline(vk::CommandBuffer& cmdbuf,
         .pSignalSemaphores = p_signal_sems,
     };
 
-    return device.GetGraphicsQueue().Submit(submit_info);
+    return device.GetGraphicsQueue().Submit(submit_info, external_fence);
 }
 
 VkResult MasterSemaphore::SubmitQueueFence(vk::CommandBuffer& cmdbuf,
                                            vk::CommandBuffer& upload_cmdbuf,
                                            VkSemaphore signal_semaphore, VkSemaphore wait_semaphore,
                                            u64 host_tick) {
+    const VkFence external_fence = GetAndroidPresentFence();
     if (device.HasSynchronization2()) {
         const std::array<VkCommandBufferSubmitInfo, 2> cmdbuffer_infos{{
             {
@@ -284,12 +292,20 @@ VkResult MasterSemaphore::SubmitQueueFence(vk::CommandBuffer& cmdbuf,
             .pSignalSemaphoreInfos = num_signal_semaphores ? &signal_info : nullptr,
         };
 
-        auto fence = GetFreeFence();
-        auto result = device.GetGraphicsQueue().Submit2(submit_info2, *fence);
+        // The caller may supply the fence this submission must signal; it then waits on it itself
+        // and it is not tracked here. Otherwise a pooled fence is used and recycled by the wait
+        // thread, which is what advances the known GPU tick.
+        vk::Fence pooled_fence;
+        VkFence submit_fence = external_fence;
+        if (submit_fence == VK_NULL_HANDLE) {
+            pooled_fence = GetFreeFence();
+            submit_fence = *pooled_fence;
+        }
+        auto result = device.GetGraphicsQueue().Submit2(submit_info2, submit_fence);
 
-        if (result == VK_SUCCESS) {
+        if (result == VK_SUCCESS && external_fence == VK_NULL_HANDLE) {
             std::scoped_lock lock{wait_mutex};
-            wait_queue.emplace(host_tick, std::move(fence));
+            wait_queue.emplace(host_tick, std::move(pooled_fence));
             wait_cv.notify_one();
         }
 
@@ -319,12 +335,19 @@ VkResult MasterSemaphore::SubmitQueueFence(vk::CommandBuffer& cmdbuf,
         .pSignalSemaphores = p_signal_sems,
     };
 
-    auto fence = GetFreeFence();
-    auto result = device.GetGraphicsQueue().Submit(submit_info, *fence);
+    // The caller may supply the fence this submission must signal; it then waits on it itself and
+    // it is not tracked here. Otherwise a pooled fence is used and recycled by the wait thread.
+    vk::Fence pooled_fence;
+    VkFence submit_fence = external_fence;
+    if (submit_fence == VK_NULL_HANDLE) {
+        pooled_fence = GetFreeFence();
+        submit_fence = *pooled_fence;
+    }
+    auto result = device.GetGraphicsQueue().Submit(submit_info, submit_fence);
 
-    if (result == VK_SUCCESS) {
+    if (result == VK_SUCCESS && external_fence == VK_NULL_HANDLE) {
         std::scoped_lock lock{wait_mutex};
-        wait_queue.emplace(host_tick, std::move(fence));
+        wait_queue.emplace(host_tick, std::move(pooled_fence));
         wait_cv.notify_one();
     }
 

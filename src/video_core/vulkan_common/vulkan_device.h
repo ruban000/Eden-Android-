@@ -223,6 +223,23 @@ enum class NvidiaArchitecture {
     Arch_AmpereOrNewer,
 };
 
+#if defined(__ANDROID__)
+/// Requests the exportable SYNC_FD fence probe for the next Device constructed on this thread.
+/// The split present backend uses this instead of adding an Android-only parameter to the shared
+/// Device constructor.
+class ScopedAndroidExportableFence {
+public:
+    ScopedAndroidExportableFence() noexcept;
+    ~ScopedAndroidExportableFence();
+
+    ScopedAndroidExportableFence(const ScopedAndroidExportableFence&) = delete;
+    ScopedAndroidExportableFence& operator=(const ScopedAndroidExportableFence&) = delete;
+
+private:
+    bool previous;
+};
+#endif
+
 /// Handles data specific to a physical device.
 class Device {
 public:
@@ -284,7 +301,12 @@ public:
 
     /// Returns the main present queue.
     vk::Queue GetPresentQueue() const {
+#if defined(__ANDROID__)
+        // Android has no surface, so there is no present queue.
+        return {};
+#else
         return present_queue;
+#endif
     }
 
     /// Returns main graphics queue family index.
@@ -294,7 +316,12 @@ public:
 
     /// Returns main present queue family index.
     u32 GetPresentFamily() const {
+#if defined(__ANDROID__)
+        // Android has no surface, so there is no present family. Keep the upstream API shape.
+        return 0;
+#else
         return present_family;
+#endif
     }
 
     /// Returns the current Vulkan API version provided in Vulkan-formatted version numbers.
@@ -911,6 +938,12 @@ FN_MAX_LIMIT_LIST
 
     bool HasTimelineSemaphore() const;
 
+#if defined(__ANDROID__)
+    /// SYNC_FD completion fence, export capable. The only cross-process completion signal the
+    /// split present path accepts; the backend renderer requires it at device creation.
+    bool HasFenceSyncFd() const { return fence_sync_fd; }
+#endif
+
     /// Returns true if the device supports VK_KHR_synchronization2.
     bool HasSynchronization2() const {
         return extensions.synchronization2;
@@ -1154,12 +1187,12 @@ private:
     vk::PhysicalDevice physical; ///< Physical device.
     vk::Device logical;          ///< Logical device.
     vk::Queue graphics_queue;    ///< Main graphics queue.
-    vk::Queue present_queue;     ///< Main present queue.
+    vk::Queue present_queue;     ///< Main present queue. Android leaves this empty.
     vk::PipelineCache static_pipeline_cache;
     bool owns_static_pipeline_cache{};
     u32 instance_version{};      ///< Vulkan instance version.
     u32 graphics_family{};       ///< Main graphics queue family index.
-    u32 present_family{};        ///< Main present queue family index.
+    u32 present_family{};        ///< Main present queue family index. Android leaves this zero.
     bool graphics_family_sparse_binding{};
 
     struct Extensions {
@@ -1233,6 +1266,9 @@ private:
     bool has_nsight_graphics{};                ///< Has Nsight Graphics attached
     bool has_radeon_gpu_profiler{};            ///< Has Radeon GPU Profiler attached.
     bool supports_d24_depth{};                 ///< Supports D24 depth buffers.
+#if defined(__ANDROID__)
+    bool fence_sync_fd{};                      ///< SYNC_FD fence export (split present path).
+#endif
     bool must_emulate_scaled_formats{};        ///< Requires scaled vertex format emulation
     bool dynamic_state3_blending{};            ///< Has blending features of dynamic_state3.
     bool dynamic_state3_enables{};             ///< Has at least one enable feature of dynamic_state3.

@@ -750,6 +750,12 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
         onPhysicalControllerStateChanged(InputHandler.androidControllers.isNotEmpty())
 
         binding.surfaceEmulation.holder.addCallback(this)
+        binding.surfaceInputOverlay.postDelayed({
+            android.util.Log.i(
+                "EdenInput",
+                "overlay vis=${binding.surfaceInputOverlay.visibility} container=${binding.inputContainer.visibility} shown=${binding.surfaceInputOverlay.isShown} alpha=${binding.surfaceInputOverlay.alpha} touchListener=${binding.surfaceInputOverlay.hasOnClickListeners()} parent=${binding.surfaceInputOverlay.parent}"
+            )
+        }, 3000)
         binding.doneControlConfig.setOnClickListener { stopConfiguringControls() }
 
         binding.drawerLayout.addDrawerListener(object : DrawerListener {
@@ -1251,34 +1257,50 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
                 quickSettings.addPerGameConfigStatusIndicator(container)
             }
 
+            val useSpeedLimit = BooleanSetting.RENDERER_USE_SPEED_LIMIT.getBoolean(false)
+            val speedLimit = ShortSetting.RENDERER_SPEED_LIMIT.getShort(false)
+            val turboLimit = ShortSetting.RENDERER_TURBO_SPEED_LIMIT.getShort(false)
+            val slowLimit = ShortSetting.RENDERER_SLOW_SPEED_LIMIT.getShort(false)
+
             lateinit var slowSpeed: MaterialSwitch
             lateinit var turboSpeed: MaterialSwitch
 
             turboSpeed = quickSettings.addCustomToggle(
                 R.string.turbo_speed_limit,
-                NativeLibrary.isTurboMode(),
-                BooleanSetting.RENDERER_USE_SPEED_LIMIT.getBoolean(false),
+                useSpeedLimit && speedLimit == turboLimit,
+                useSpeedLimit,
                 container
             ) { enabled ->
-                if (enabled)
+                if (enabled) {
                     slowSpeed.isChecked = false
-                NativeLibrary.setTurboSpeedLimit(enabled)
+                    BooleanSetting.RENDERER_USE_SPEED_LIMIT.setBoolean(true)
+                    ShortSetting.RENDERER_SPEED_LIMIT.setShort(turboLimit)
+                } else if (!slowSpeed.isChecked) {
+                    BooleanSetting.RENDERER_USE_SPEED_LIMIT.setBoolean(false)
+                }
             }!!
 
             slowSpeed = quickSettings.addCustomToggle(
                 R.string.slow_speed_limit,
-                NativeLibrary.isSlowMode(),
-                BooleanSetting.RENDERER_USE_SPEED_LIMIT.getBoolean(false),
+                useSpeedLimit && speedLimit == slowLimit,
+                useSpeedLimit,
                 container
             ) { enabled ->
-                if (enabled)
+                if (enabled) {
                     turboSpeed.isChecked = false
-                NativeLibrary.setSlowSpeedLimit(enabled)
+                    BooleanSetting.RENDERER_USE_SPEED_LIMIT.setBoolean(true)
+                    ShortSetting.RENDERER_SPEED_LIMIT.setShort(slowLimit)
+                } else if (!turboSpeed.isChecked) {
+                    BooleanSetting.RENDERER_USE_SPEED_LIMIT.setBoolean(false)
+                }
             }!!
+
+            turboSpeed.isEnabled = useSpeedLimit
+            slowSpeed.isEnabled = useSpeedLimit
 
             quickSettings.addCustomToggle(
                 R.string.frame_limit_enable,
-                BooleanSetting.RENDERER_USE_SPEED_LIMIT.getBoolean(false),
+                useSpeedLimit,
                 true,
                 container
             ) { enabled ->
@@ -1290,7 +1312,7 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
                 turboSpeed.isEnabled = enabled
                 slowSpeed.isEnabled = enabled
 
-                NativeLibrary.setStandardSpeedLimit(enabled)
+                BooleanSetting.RENDERER_USE_SPEED_LIMIT.setBoolean(enabled)
             }!!
 
             quickSettings.addSliderSetting(

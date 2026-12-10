@@ -105,7 +105,7 @@ void WindowAdaptPass::Draw(const Device& device, RasterizerVulkan& rasterizer, S
             // (A frame still on the GPU may be drawing the old image: replaced once it's done)
             scheduler.Wait(quad.used_tick);
             quad.image = CreateWrappedImage(memory_allocator, extent, overlay_format);
-            quad.view = CreateWrappedImageView(device, quad.image, overlay_format);
+            quad.view = CreateWrappedImageView(device, *quad.image, overlay_format);
             quad.pool = CreateWrappedDescriptorPool(device, 1, 1);
             const std::vector layouts(1u, *descriptor_set_layout);
             quad.sets = CreateWrappedDescriptorSets(quad.pool, layouts);

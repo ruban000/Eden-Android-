@@ -275,6 +275,7 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        android.util.Log.i("EdenInput", "dispatch action=${event.action} shown=${isShown} vis=${visibility} preview=$staticPreviewMode gameless=$gamelessMode edit=$inEditMode enabled=$isEnabled clickable=$isClickable")
         if (staticPreviewMode) {
             return false
         }
@@ -282,6 +283,7 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
     }
 
     override fun onTouch(v: View, event: MotionEvent): Boolean {
+        android.util.Log.i("EdenInput", "onTouch action=${event.action} at=${event.x.toInt()},${event.y.toInt()}")
         if (staticPreviewMode) {
             return false
         }

@@ -6,13 +6,19 @@
 
 package org.yuzu.yuzu_emu
 
+import android.app.ActivityManager
 import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.os.ParcelFileDescriptor
+import android.os.VibrationEffect
+import android.os.VibratorManager
+import android.system.Os
 import org.yuzu.yuzu_emu.features.input.NativeInput
 import java.io.File
 import java.io.FileOutputStream
+import kotlin.system.exitProcess
 import java.security.KeyStore
 import javax.net.ssl.TrustManagerFactory
 import javax.net.ssl.X509TrustManager
@@ -61,6 +67,9 @@ class YuzuApplication : Application() {
         super.onCreate()
         application = this
         documentsTree = DocumentsTree()
+        // The emulator core lives in its own process; it must be started before
+        // anything touches NativeLibrary.
+        startBackend()
         DirectoryInitialization.start()
 
         // Initialize Freedreno config BEFORE loading native library
@@ -76,6 +85,52 @@ class YuzuApplication : Application() {
         ControllerNavigationGlobalHook.install(this)
 
         createNotificationChannels()
+    }
+
+    fun vibrate(milliseconds: Long, amplitude: Int) {
+        val vibratorManager = getSystemService(VIBRATOR_MANAGER_SERVICE) as VibratorManager
+        val vibrationEffect = VibrationEffect.createOneShot(milliseconds, amplitude)
+        (if (vibratorManager.vibratorIds.isNotEmpty())
+            vibratorManager.getVibrator(vibratorManager.vibratorIds.last())
+        else
+            vibratorManager.defaultVibrator).vibrate(vibrationEffect)
+    }
+
+    private fun startBackend() {
+        try {
+            val fd = ParcelFileDescriptor.open(
+                File(applicationInfo.nativeLibraryDir, "libeden.so"),
+                ParcelFileDescriptor.MODE_READ_ONLY
+            )
+            Os.setenv("EDEN_BACKEND_ID", fd.fd.toString(), true)
+            // bionic resolves libpreload.so by absolute path and satisfies the
+            // backend executable's DT_NEEDED entry.
+            Os.setenv(
+                "LD_PRELOAD",
+                "${applicationInfo.nativeLibraryDir}/libpreload.so",
+                true
+            )
+            System.loadLibrary("eden-android")
+            Thread {
+                Backend.initialize(fd).start()
+                NativeLibrary.waitForMainLooper()
+            }.run {
+                start()
+                join(4000)
+                if (!isAlive) {
+                    return@startBackend
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+        exit()
+    }
+
+    fun exit() {
+        (getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager)
+            .appTasks.forEach { it.finishAndRemoveTask() }
+        exitProcess(-1)
     }
 
     companion object {

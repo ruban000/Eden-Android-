@@ -67,3 +67,8 @@ vulkansdk*.exe
 
 # Build-time generated external sources
 externals/generated
+
+# Local build logs, backup copies and push log leftovers
+build-*.log
+*.bak
+.pushlog*

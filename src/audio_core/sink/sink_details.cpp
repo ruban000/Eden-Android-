@@ -140,7 +140,13 @@ std::vector<std::string> GetDeviceListForSink(Settings::AudioEngine sink_id, boo
 }
 
 std::unique_ptr<Sink> CreateSinkFromID(Settings::AudioEngine sink_id, std::string_view device_id) {
-    return GetOutputSinkDetails(sink_id).factory(device_id);
+    auto sink = GetOutputSinkDetails(sink_id).factory(device_id);
+    if (!sink->IsValid()) {
+        LOG_ERROR(Audio_Sink, "Audio backend {} failed to initialize; using the null sink",
+                  Settings::CanonicalizeEnum(sink_id));
+        return std::make_unique<NullSink>(device_id);
+    }
+    return sink;
 }
 
 } // namespace AudioCore::Sink

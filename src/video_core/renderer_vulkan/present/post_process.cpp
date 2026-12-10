@@ -335,7 +335,7 @@ PostProcessChain::PostProcessChain(const Device& device, MemoryAllocator& alloca
 
     m_fallback_sampler = CreateWrappedSampler(device);
     m_fallback_image = CreateWrappedImage(allocator, VkExtent2D{1, 1}, VK_FORMAT_R8G8B8A8_UNORM);
-    m_fallback_view = CreateWrappedImageView(device, m_fallback_image, VK_FORMAT_R8G8B8A8_UNORM);
+    m_fallback_view = CreateWrappedImageView(device, *m_fallback_image, VK_FORMAT_R8G8B8A8_UNORM);
 
     if (!BuildEffects(device, allocator, scheduler)) {
         m_effects.clear();
@@ -353,7 +353,7 @@ void PostProcessChain::CreatePingPongImages(const Device& device, MemoryAllocato
     for (auto& frame : m_frames) {
         for (size_t i = 0; i < frame.images.size(); ++i) {
             frame.images[i] = CreateWrappedImage(allocator, m_extent, BACKBUFFER_FORMAT);
-            frame.views[i] = CreateWrappedImageView(device, frame.images[i], BACKBUFFER_FORMAT);
+            frame.views[i] = CreateWrappedImageView(device, *frame.images[i], BACKBUFFER_FORMAT);
         }
     }
 }
@@ -414,7 +414,7 @@ bool PostProcessChain::BuildEffects(const Device& device, MemoryAllocator& alloc
             }
 
             out.image = CreateWrappedImage(allocator, out.extent, out.format);
-            out.view = CreateWrappedImageView(device, out.image, out.format);
+            out.view = CreateWrappedImageView(device, *out.image, out.format);
             effect.textures.push_back(std::move(out));
         }
 

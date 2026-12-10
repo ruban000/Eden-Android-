@@ -24,6 +24,10 @@ public:
     explicit SDLSink(std::string_view device_id);
     ~SDLSink() override;
 
+    bool IsValid() const override {
+        return initialized;
+    }
+
     /**
      * Create a new sink stream.
      *
@@ -78,6 +82,8 @@ private:
     std::string input_device;
     /// Vector of streams managed by this sink
     std::vector<SinkStreamPtr> sink_streams;
+    /// Whether SDL's audio subsystem and device channels are ready
+    bool initialized{};
 };
 
 /**

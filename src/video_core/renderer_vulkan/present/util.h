@@ -20,13 +20,13 @@ vk::Image CreateWrappedImage(MemoryAllocator& allocator, VkExtent2D dimensions, 
 void TransitionImageLayout(vk::CommandBuffer& cmdbuf, VkImage image, VkImageLayout target_layout,
                            VkImageLayout source_layout = VK_IMAGE_LAYOUT_GENERAL);
 void UploadImage(const Device& device, MemoryAllocator& allocator, Scheduler& scheduler,
-                 vk::Image& image, VkExtent2D dimensions, VkFormat format,
+                 VkImage image, VkExtent2D dimensions, VkFormat format,
                  std::span<const u8> initial_contents = {});
 void DownloadColorImage(vk::CommandBuffer& cmdbuf, VkImage image, VkBuffer buffer,
                         VkExtent3D extent);
 void ClearColorImage(vk::CommandBuffer& cmdbuf, VkImage image);
 
-vk::ImageView CreateWrappedImageView(const Device& device, vk::Image& image, VkFormat format);
+vk::ImageView CreateWrappedImageView(const Device& device, VkImage image, VkFormat format);
 vk::RenderPass CreateWrappedRenderPass(const Device& device, VkFormat format,
                                        VkImageLayout initial_layout = VK_IMAGE_LAYOUT_GENERAL);
 vk::Framebuffer CreateWrappedFramebuffer(const Device& device, vk::RenderPass& render_pass,

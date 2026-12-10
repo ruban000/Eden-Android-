@@ -9,6 +9,7 @@
 #include <chrono>
 #include <filesystem>
 #include <fstream>
+#include <mutex>
 #include <optional>
 #include <thread>
 #include "common/container/unordered_map.h"
@@ -39,6 +40,11 @@
 namespace Vulkan {
 using namespace Common::Literals;
 namespace {
+
+#if defined(__ANDROID__)
+thread_local bool require_exportable_fence = false;
+#endif
+
 namespace Alternatives {
 constexpr std::array STENCIL8_UINT{
     VK_FORMAT_D16_UNORM_S8_UINT,
@@ -448,6 +454,17 @@ void Device::RemoveExtensionFeatureIfUnsuitable(bool is_suitable, Feature& featu
     }
 }
 
+#if defined(__ANDROID__)
+ScopedAndroidExportableFence::ScopedAndroidExportableFence() noexcept
+    : previous{require_exportable_fence} {
+    require_exportable_fence = true;
+}
+
+ScopedAndroidExportableFence::~ScopedAndroidExportableFence() {
+    require_exportable_fence = previous;
+}
+#endif
+
 Device::Device(VkInstance instance_, vk::PhysicalDevice physical_, VkSurfaceKHR surface,
                const vk::InstanceDispatch& dld_)
     : instance{instance_}, dld{dld_}, physical{physical_},
@@ -478,6 +495,71 @@ Device::Device(VkInstance instance_, vk::PhysicalDevice physical_, VkSurfaceKHR 
     }
 
     SetupFamilies(surface);
+#if defined(__ANDROID__)
+    // The split present path hands images to the foreign queue family and
+    // shares them as AHardwareBuffers. Both extensions are unconditional on
+    // Android, so fail loudly instead of silently falling back.
+    for (const char* interop_extension :
+         {VK_EXT_QUEUE_FAMILY_FOREIGN_EXTENSION_NAME,
+          VK_ANDROID_EXTERNAL_MEMORY_ANDROID_HARDWARE_BUFFER_EXTENSION_NAME}) {
+        if (!supported_extensions.contains(interop_extension)) {
+            LOG_ERROR(Render_Vulkan, "Required Android interop extension {} is missing",
+                      interop_extension);
+            throw vk::Exception(VK_ERROR_EXTENSION_NOT_PRESENT);
+        }
+        loaded_extensions.insert(interop_extension);
+    }
+    // Probe the cross-process completion signal of the split present path: a per-frame fence
+    // exported as a SYNC_FD, which the frontend hands to SurfaceFlinger as the acquire fence of a
+    // SurfaceControl transaction. Only the backend renderer requires it; driver-info probes create
+    // a Device without this capability so they still work on drivers without exportable fences.
+    if (require_exportable_fence) {
+        u32 fence_sync_features = 0;
+        const bool fence_ext_loaded =
+            loaded_extensions.contains(VK_KHR_EXTERNAL_FENCE_FD_EXTENSION_NAME);
+
+        auto get_fence_properties = reinterpret_cast<PFN_vkGetPhysicalDeviceExternalFencePropertiesKHR>(
+            dld_.vkGetInstanceProcAddr(instance_, "vkGetPhysicalDeviceExternalFenceProperties"));
+        if (get_fence_properties == nullptr) {
+            get_fence_properties =
+                reinterpret_cast<PFN_vkGetPhysicalDeviceExternalFencePropertiesKHR>(
+                    dld_.vkGetInstanceProcAddr(
+                        instance_, "vkGetPhysicalDeviceExternalFencePropertiesKHR"));
+        }
+
+        if (get_fence_properties != nullptr) {
+            VkPhysicalDeviceExternalFenceInfo fence_info{
+                .sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTERNAL_FENCE_INFO,
+                .pNext = nullptr,
+                .handleType = VK_EXTERNAL_FENCE_HANDLE_TYPE_SYNC_FD_BIT,
+            };
+            VkExternalFenceProperties fence_props{
+                .sType = VK_STRUCTURE_TYPE_EXTERNAL_FENCE_PROPERTIES,
+                .pNext = nullptr,
+            };
+            get_fence_properties(physical_, &fence_info, &fence_props);
+            fence_sync_features = fence_props.externalFenceFeatures;
+            fence_sync_fd = fence_ext_loaded &&
+                            (fence_sync_features & VK_EXTERNAL_FENCE_FEATURE_EXPORTABLE_BIT) != 0;
+        }
+
+        // The probes run once per process; report the raw feature flags a single time so the
+        // logcat does not repeat them for every device enumeration.
+        static std::once_flag probe_log_once;
+        std::call_once(probe_log_once, [&] {
+            LOG_INFO(Render_Vulkan, "External sync probe: SYNC_FD fence features 0x{:x}",
+                     fence_sync_features);
+        });
+
+        if (!fence_sync_fd) {
+            LOG_ERROR(Render_Vulkan,
+                      "The split present path requires VK_KHR_external_fence_fd with an exportable "
+                      "SYNC_FD fence (features=0x%x); without it a frame cannot cross to the frontend",
+                      fence_sync_features);
+            throw vk::Exception(VK_ERROR_EXTENSION_NOT_PRESENT);
+        }
+    }
+#endif
     const auto queue_cis = GetDeviceQueueCreateInfos();
 
     // GetSuitability has already configured the linked list of features for us.
@@ -735,7 +817,10 @@ Device::Device(VkInstance instance_, vk::PhysicalDevice physical_, VkSurfaceKHR 
     logical = vk::Device::Create(physical, queue_cis, ExtensionListForVulkan(loaded_extensions), first_next, dld);
 
     graphics_queue = logical.GetQueue(graphics_family);
+#if !defined(__ANDROID__)
+    // Android creates the device without a surface, so there is no present queue to fetch.
     present_queue = logical.GetQueue(present_family);
+#endif
 
     VmaVulkanFunctions functions{};
     functions.vkGetInstanceProcAddr = dld.vkGetInstanceProcAddr;
@@ -1045,6 +1130,20 @@ bool Device::GetSuitability(bool requires_swapchain) {
 
     FOR_EACH_VK_FEATURE_EXT(FEATURE_EXTENSION);
     FOR_EACH_VK_EXTENSION(EXTENSION);
+
+#if defined(__ANDROID__)
+    // Frames are shared with the frontend process through hardware buffers and file descriptor
+    // backed semaphores, so these extensions have to be enabled even without a swapchain.
+    for (const auto* name : {VK_KHR_EXTERNAL_SEMAPHORE_FD_EXTENSION_NAME,
+                             VK_KHR_EXTERNAL_FENCE_EXTENSION_NAME,
+                             VK_KHR_EXTERNAL_FENCE_FD_EXTENSION_NAME,
+                             VK_KHR_EXTERNAL_MEMORY_FD_EXTENSION_NAME,
+                             VK_ANDROID_EXTERNAL_MEMORY_ANDROID_HARDWARE_BUFFER_EXTENSION_NAME}) {
+        if (supported_extensions.contains(name)) {
+            loaded_extensions.insert(name);
+        }
+    }
+#endif
 
     extensions.depth_stencil_resolve =
         extensions.depth_stencil_resolve &&
@@ -1577,9 +1676,12 @@ void Device::SetupFamilies(VkSurfaceKHR surface) {
         graphics_family_sparse_binding =
             (queue_family_properties[*graphics].queueFlags & VK_QUEUE_SPARSE_BINDING_BIT) != 0;
     }
+#if !defined(__ANDROID__)
+    // Android creates the device without a surface, so there is no present family.
     if (present) {
         present_family = *present;
     }
+#endif
 }
 
 bool Device::TryReserveCustomBorderColorSamplers(size_t count) const {
@@ -1683,7 +1785,13 @@ void Device::CollectToolingInfo() {
 std::vector<VkDeviceQueueCreateInfo> Device::GetDeviceQueueCreateInfos() const {
     static constexpr float QUEUE_PRIORITY = 1.0f;
 
+#if defined(__ANDROID__)
+    // Android has no surface, so present_family is never set to a real family and only the
+    // graphics queue has to be created.
+    ::Common::unordered_set<u32> unique_queue_families{graphics_family};
+#else
     ::Common::unordered_set<u32> unique_queue_families{graphics_family, present_family};
+#endif
     std::vector<VkDeviceQueueCreateInfo> queue_cis;
     queue_cis.reserve(unique_queue_families.size());
 
