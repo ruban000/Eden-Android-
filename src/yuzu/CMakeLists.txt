@@ -230,6 +230,7 @@ add_executable(yuzu
 
     yuzu.qrc
     yuzu.rc
+    ../../dist/yuzu.manifest
     migration_dialog.h migration_dialog.cpp
     migration_worker.h migration_worker.cpp
     libqt_common.h libqt_common.cpp

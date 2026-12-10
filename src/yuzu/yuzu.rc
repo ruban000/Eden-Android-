@@ -19,4 +19,4 @@ IDI_ICON1               ICON                    "../../dist/eden.ico"
 // RT_MANIFEST
 //
 
-0                       RT_MANIFEST             "../../dist/yuzu.manifest"
+// The manifest is merged by the linker (see CMakeLists.txt), so it ends up as resource 1.
