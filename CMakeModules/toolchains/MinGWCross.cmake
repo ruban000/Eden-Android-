@@ -25,7 +25,7 @@ set(CMAKE_SYSROOT /usr/${prefix})
 
 # Fedora moment
 if (IS_DIRECTORY "${CMAKE_SYSROOT}/sys-root")
-    set(CMAKE_SYSROOT "${CMAKE_SYSROOT}/sys-root/mingw")
+    set(CMAKE_SYSROOT "${CMAKE_SYSROOT}/sys-root")
 endif()
 
 # cmake var setup
