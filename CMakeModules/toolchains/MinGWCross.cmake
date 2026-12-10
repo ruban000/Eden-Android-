@@ -23,6 +23,11 @@ string(REGEX REPLACE "-${CROSS_COMPILER}$" "" prefix "${prefix}")
 # TODO: custom sysroot support
 set(CMAKE_SYSROOT /usr/${prefix})
 
+# Fedora moment
+if (IS_DIRECTORY "${CMAKE_SYSROOT}/sys-root")
+    set(CMAKE_SYSROOT "${CMAKE_SYSROOT}/sys-root/mingw")
+endif()
+
 # cmake var setup
 set(CMAKE_SYSTEM_NAME Windows)
 set(CMAKE_SYSTEM_PROCESSOR "${CROSS_TARGET}")
