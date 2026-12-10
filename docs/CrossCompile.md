@@ -159,7 +159,7 @@ cmake -S . -B build/mingw --toolchain CMakeModules/toolchains/MinGWCross.cmake \
 
 - `QT_HOST_PATH` is the host installation of Qt 6 you noted earlier.
 - This can be a bit slow during incremental builds, so `-DUSE_CCACHE=ON` is recommended.
-- `-DYUZU_USE_BUNDLED_QT=ON` can be omitted if you've built all the necessary dependencies into your MinGW sysroot already.
+- `-DYUZU_USE_BUNDLED_QT=ON` *can* be omitted in theory, but in practice, most distributions' MinGW builds are totally broken and not worth bothering with. You're best off just using all bundled dependencies to make your life easier.
 
 From there, build as normal:
 

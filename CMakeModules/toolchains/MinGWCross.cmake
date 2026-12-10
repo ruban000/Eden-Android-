@@ -24,23 +24,11 @@ string(REGEX REPLACE "-${CROSS_COMPILER}$" "" prefix "${prefix}")
 set(CMAKE_SYSROOT /usr/${prefix})
 
 # Fedora moment
-# TODO: Package maintainers need to be beheaded ASAP
 if (IS_DIRECTORY "${CMAKE_SYSROOT}/sys-root")
     set(CMAKE_SYSROOT "${CMAKE_SYSROOT}/sys-root")
     set(CMAKE_FIND_ROOT_PATH "${CMAKE_SYSROOT}/mingw")
-
-    # use sysroot for pkgconfig
-    set(ENV{PKG_CONFIG_PATH} "${CMAKE_SYSROOT}/mingw/lib/pkgconfig")
-    set(ENV{PKG_CONFIG_LIBDIR} "${CMAKE_SYSROOT}/mingw/lib/pkgconfig")
-    set(ENV{PKG_CONFIG_SYSROOT_DIR} "${CMAKE_SYSROOT}")
 else()
-    # TODO: CHeck arch and debian
     set(CMAKE_FIND_ROOT_PATH "${CMAKE_SYSROOT}")
-
-    # use sysroot for pkgconfig
-    set(ENV{PKG_CONFIG_PATH} "${CMAKE_SYSROOT}/usr/lib/pkgconfig")
-    set(ENV{PKG_CONFIG_LIBDIR} "${CMAKE_SYSROOT}/usr/lib/pkgconfig")
-    set(ENV{PKG_CONFIG_SYSROOT_DIR} "${CMAKE_SYSROOT}")
 endif()
 
 # cmake var setup
@@ -67,6 +55,11 @@ set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
 set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)
 set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
 set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE ONLY)
+
+# use sysroot for pkgconfig
+set(ENV{PKG_CONFIG_PATH} "${CMAKE_SYSROOT}/usr/lib/pkgconfig")
+set(ENV{PKG_CONFIG_LIBDIR} "${CMAKE_SYSROOT}/usr/lib/pkgconfig")
+set(ENV{PKG_CONFIG_SYSROOT_DIR} "${CMAKE_SYSROOT}")
 
 # sanity checks
 if (NOT IS_DIRECTORY ${CMAKE_SYSROOT})
