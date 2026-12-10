@@ -106,7 +106,7 @@ This is packaged with POSIX threads and UCRT already as the default.
 <details>
 <summary>Fedora Linux</summary>
 
-`sudo dnf install ucrt64-gcc ucrt64-winpthreads`
+`sudo dnf install ucrt64-gcc-c++ ucrt64-winpthreads`
 
 This is packaged with POSIX threads and UCRT. The target triple is `x86_64-w64-mingw32ucrt` instead of `x86_64-w64-mingw32`.
 
