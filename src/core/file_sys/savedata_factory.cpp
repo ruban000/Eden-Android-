@@ -53,6 +53,26 @@ std::string GetFutureSaveDataPath(SaveDataSpaceId space_id, SaveDataType type, u
     }
 }
 
+std::string GetCacheStoragePath(const VirtualDir& dir, std::string_view space_path, u64 title_id,
+                                u16 index) {
+    std::string path = std::format("{}save/cachestorage/{:016X}/{}", space_path, title_id, index);
+    if (index != 0 || dir->GetDirectoryRelative(path) != nullptr) {
+        return path;
+    }
+
+    // Cache storage used to ignore the index and keep a title id of 0 unresolved, so existing data
+    // may still be in one of these folders. Keep using it instead of starting with an empty one.
+    for (const u64 legacy_id : {title_id, u64{0}}) {
+        std::string legacy_path = std::format("{}save/cache/{:016X}", space_path, legacy_id);
+        if (dir->GetDirectoryRelative(legacy_path) != nullptr) {
+            LOG_INFO(Service_FS, "Using legacy cache storage at {}", legacy_path);
+            return legacy_path;
+        }
+    }
+
+    return path;
+}
+
 } // Anonymous namespace
 
 SaveDataFactory::SaveDataFactory(Core::System& system_, ProgramId program_id_,
@@ -63,7 +83,7 @@ SaveDataFactory::~SaveDataFactory() = default;
 
 VirtualDir SaveDataFactory::Create(SaveDataSpaceId space, const SaveDataAttribute& meta) const {
     const auto save_directory = GetFullPath(program_id, dir, space, meta.type, meta.program_id,
-                                            meta.user_id, meta.system_save_data_id);
+                                            meta.user_id, meta.system_save_data_id, meta.index);
 
     return dir->CreateDirectoryRelative(save_directory);
 }
@@ -71,7 +91,7 @@ VirtualDir SaveDataFactory::Create(SaveDataSpaceId space, const SaveDataAttribut
 VirtualDir SaveDataFactory::Open(SaveDataSpaceId space, const SaveDataAttribute& meta) const {
 
     const auto save_directory = GetFullPath(program_id, dir, space, meta.type, meta.program_id,
-                                            meta.user_id, meta.system_save_data_id);
+                                            meta.user_id, meta.system_save_data_id, meta.index);
 
     auto out = dir->GetDirectoryRelative(save_directory);
 
@@ -103,10 +123,11 @@ std::string SaveDataFactory::GetSaveDataSpaceIdPath(SaveDataSpaceId space) {
 
 std::string SaveDataFactory::GetFullPath(ProgramId program_id, VirtualDir dir,
                                          SaveDataSpaceId space, SaveDataType type, u64 title_id,
-                                         u128 user_id, u64 save_id) {
+                                         u128 user_id, u64 save_id, u16 index) {
     // According to switchbrew, if a save is of type SaveData and the title id field is 0, it should
     // be interpreted as the title id of the current process.
-    if (type == SaveDataType::Account || type == SaveDataType::Device) {
+    if (type == SaveDataType::Account || type == SaveDataType::Device ||
+        type == SaveDataType::Cache) {
         if (title_id == 0) {
             title_id = program_id;
         }
@@ -136,7 +157,7 @@ std::string SaveDataFactory::GetFullPath(ProgramId program_id, VirtualDir dir,
         return std::format("{}{:016X}/{:016X}{:016X}/{:016X}", out, 0, user_id[1], user_id[0],
                            title_id);
     case SaveDataType::Cache:
-        return std::format("{}save/cache/{:016X}", out, title_id);
+        return GetCacheStoragePath(dir, out, title_id, index);
     default:
         ASSERT_MSG(false, "Unrecognized SaveDataType: {:02X}", static_cast<u8>(type));
         return std::format("{}save/unknown_{:X}/{:016X}", out, static_cast<u8>(type), title_id);

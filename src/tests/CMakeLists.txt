@@ -19,6 +19,7 @@ add_executable(tests
     core/core_timing.cpp
     core/file_sys/nca_metadata.cpp
     core/file_sys/program_metadata.cpp
+    core/file_sys/savedata_factory.cpp
     core/loader/extracted_nsp.cpp
     core/internal_network/network.cpp
     video_core/memory_tracker.cpp
