@@ -541,6 +541,11 @@ std::pair<s32, Errno> BSD_USA::SocketImpl(Domain domain, Type type, Protocol pro
     UNIMPLEMENTED_IF_MSG(unk_flag, "Unknown flag in type");
     type = static_cast<Type>(static_cast<u32>(type) & ~0x20000000);
 
+    if (domain != Domain::INET && domain != Domain::Unspecified) {
+        LOG_WARNING(Service, "Unsupported socket domain={}, returning EAFNOSUPPORT", domain);
+        return {-1, Errno::AFNOSUPPORT};
+    }
+
     const s32 fd = FindFreeFileDescriptorHandle();
     if (fd < 0) {
         LOG_ERROR(Service, "No more file descriptors available");
@@ -560,11 +565,17 @@ std::pair<s32, Errno> BSD_USA::SocketImpl(Domain domain, Type type, Protocol pro
         descriptor.socket = std::make_shared<Network::Socket>();
     }
 
-    descriptor.socket->Initialize(Translate(domain), Translate(type), Translate(protocol));
+    const Network::Errno init_errno =
+        descriptor.socket->Initialize(Translate(domain), Translate(type), Translate(protocol));
+    if (init_errno != Network::Errno::SUCCESS) {
+        file_descriptors[fd].reset();
+        return {-1, Translate(init_errno)};
+    }
     descriptor.is_connection_based = IsConnectionBased(type);
 
     if (Settings::values.airplane_mode.GetValue() && descriptor.is_connection_based) {
         LOG_ERROR(Service, "Airplane mode is enabled, cannot create socket");
+        file_descriptors[fd].reset();
         return {-1, Errno::NOTCONN};
     }
 
