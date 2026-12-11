@@ -109,6 +109,26 @@ TEST_CASE("Cache storage creation keeps legacy data in place", "[core][file_sys]
     REQUIRE(dir->GetDirectoryRelative("/user/save/cachestorage/0100BEE017FC0000/2") != nullptr);
 }
 
+TEST_CASE("Cache storage can be created with an explicit program id", "[core][file_sys]") {
+    TestSaveDirectory save;
+    const auto& dir = save.Get();
+
+    // AM creates cache storage through a factory without a program id of its own.
+    Core::System system;
+    const SaveDataFactory factory{system, 0, dir};
+    const auto attribute = SaveDataAttribute::Make(TestProgramId, SaveDataType::Cache, {}, 0, 3);
+
+    const auto created = factory.Create(SaveDataSpaceId::User, attribute);
+    REQUIRE(created != nullptr);
+    REQUIRE(created->CreateFile("json.cache") != nullptr);
+    REQUIRE(dir->GetDirectoryRelative("/user/save/cachestorage/0100BEE017FC0000/3") != nullptr);
+
+    // Creating it again keeps the existing contents.
+    const auto created_again = factory.Create(SaveDataSpaceId::User, attribute);
+    REQUIRE(created_again != nullptr);
+    REQUIRE(created_again->GetFile("json.cache") != nullptr);
+}
+
 TEST_CASE("Account and device save paths are unchanged", "[core][file_sys]") {
     TestSaveDirectory save;
     const u128 user_id{0x1122334455667788, 0x99AABBCCDDEEFF00};

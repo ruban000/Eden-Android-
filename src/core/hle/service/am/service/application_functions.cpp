@@ -262,8 +262,17 @@ Result IApplicationFunctions::GetSaveDataSize(Out<u64> out_normal_size, Out<u64>
 Result IApplicationFunctions::CreateCacheStorage(Out<u32> out_target_media,
                                                  Out<u64> out_required_size, u16 index,
                                                  u64 normal_size, u64 journal_size) {
-    LOG_WARNING(Service_AM, "(STUBBED) called with index={} size={:#x} journal_size={:#x}", index,
-                normal_size, journal_size);
+    LOG_DEBUG(Service_AM, "called with index={} size={:#x} journal_size={:#x}", index, normal_size,
+              journal_size);
+
+    // Size limits are not enforced on the host, so the requested sizes are not stored.
+    const auto attribute =
+        FileSys::SaveDataAttribute::Make(m_applet->program_id, FileSys::SaveDataType::Cache, {},
+                                         FileSys::InvalidSystemSaveDataId, index);
+
+    FileSys::VirtualDir cache_storage{};
+    R_TRY(system.GetFileSystemController().OpenSaveDataController()->CreateSaveData(
+        &cache_storage, FileSys::SaveDataSpaceId::User, attribute));
 
     *out_target_media = 1; // Nand
     *out_required_size = 0;
