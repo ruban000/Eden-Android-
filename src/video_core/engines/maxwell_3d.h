@@ -3173,12 +3173,7 @@ public:
         return 0;
     }
 
-    void RefreshParameters() {
-        if (!current_macro_dirty) {
-            return;
-        }
-        RefreshParametersImpl();
-    }
+    void RefreshParameters(size_t first = 0, size_t count = (std::numeric_limits<size_t>::max)());
 
     bool AnyParametersDirty() const {
         return current_macro_dirty;
@@ -3252,8 +3247,6 @@ private:
 
     /// Handles writes to syncing register.
     void ProcessSyncPoint();
-
-    void RefreshParametersImpl();
 
     bool IsMethodExecutable(u32 method);
 
