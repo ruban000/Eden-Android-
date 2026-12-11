@@ -750,6 +750,7 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
         onPhysicalControllerStateChanged(InputHandler.androidControllers.isNotEmpty())
 
         binding.surfaceEmulation.holder.addCallback(this)
+        binding.surfaceInputOverlay.emulationSurface = binding.surfaceEmulation
         binding.doneControlConfig.setOnClickListener { stopConfiguringControls() }
 
         binding.drawerLayout.addDrawerListener(object : DrawerListener {
@@ -1608,6 +1609,7 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
         handler.removeCallbacksAndMessages(null)
         clearPausedFrame()
         _binding?.surfaceInputOverlay?.touchEventListener = null
+        _binding?.surfaceInputOverlay?.emulationSurface = null
         _binding = null
         isAmiiboPickerOpen = false
     }
@@ -2004,6 +2006,7 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
         if (this::emulationState.isInitialized) {
             emulationState.updateSurface()
         }
+        b.surfaceInputOverlay.emulationSurface = b.surfaceEmulation
         emulationActivity?.buildPictureInPictureParams()
         updateOrientation()
     }

@@ -90,6 +90,21 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
     // External listener for EmulationFragment joypad overlay auto-hide
     var touchEventListener: ((MotionEvent) -> Unit)? = null
 
+    /** The [FixedRatioSurfaceView] (or other render target) touches should be mapped onto. */
+    var emulationSurface: View? = null
+
+    private fun mapTouchToEmulationSurface(x: Float, y: Float): Pair<Float, Float> {
+        val surface = emulationSurface ?: return x to y
+        val mappedX = x + (left - surface.left)
+        val mappedY = y + (top - surface.top)
+        if (surface.width <= 0 || surface.height <= 0) {
+            return mappedX to mappedY
+        }
+        val clampedX = mappedX.coerceIn(0f, surface.width.toFloat())
+        val clampedY = mappedY.coerceIn(0f, surface.height.toFloat())
+        return clampedX to clampedY
+    }
+
     override fun onCheckIsTextEditor(): Boolean = true
 
     override fun onCreateInputConnection(outAttrs: EditorInfo): InputConnection {
@@ -380,7 +395,8 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
             motionEvent == MotionEvent.ACTION_UP || motionEvent == MotionEvent.ACTION_POINTER_UP
 
         if (isActionDown && !isTouchInputConsumed(pointerId)) {
-            NativeInput.onTouchPressed(pointerId, xPosition.toFloat(), yPosition.toFloat())
+            val (mappedX, mappedY) = mapTouchToEmulationSurface(xPosition.toFloat(), yPosition.toFloat())
+            NativeInput.onTouchPressed(pointerId, mappedX, mappedY)
         }
 
         if (isActionMove) {
@@ -389,7 +405,8 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
                 if (isTouchInputConsumed(fingerId)) {
                     continue
                 }
-                NativeInput.onTouchMoved(fingerId, event.getX(i), event.getY(i))
+                val (mappedX, mappedY) = mapTouchToEmulationSurface(event.getX(i), event.getY(i))
+                NativeInput.onTouchMoved(fingerId, mappedX, mappedY)
             }
         }
 
