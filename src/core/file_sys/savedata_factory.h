@@ -46,6 +46,8 @@ public:
 
     static std::string GetSaveDataSpaceIdPath(SaveDataSpaceId space);
     static std::string GetCacheStorageRoot(SaveDataSpaceId space, u64 title_id);
+    /// Folder that held cache storage before it was split by index. Index 0 still falls back to it.
+    static std::string GetLegacyCacheStoragePath(SaveDataSpaceId space, u64 title_id);
     static std::string GetFullPath(ProgramId program_id, VirtualDir dir, SaveDataSpaceId space,
                                    SaveDataType type, u64 title_id, u128 user_id, u64 save_id,
                                    u16 index = 0);

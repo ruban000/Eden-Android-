@@ -329,18 +329,28 @@ void RemoveCustomConfiguration(u64 program_id, const std::string& game_path) {
 }
 
 void RemoveCacheStorage(u64 program_id) {
+    // The legacy folder of title id 0 was shared by all titles, so it is never removed for one.
+    if (program_id == 0) {
+        return;
+    }
+
     const auto nand_dir = Common::FS::GetEdenPath(Common::FS::EdenPath::NANDDir);
-    auto vfs_nand_dir =
-        vfs->OpenDirectory(Common::FS::PathToUTF8String(nand_dir), FileSys::OpenMode::Read);
+    constexpr auto space = FileSys::SaveDataSpaceId::User;
 
-    const auto cache_storage_path = FileSys::SaveDataFactory::GetFullPath(
-        {}, vfs_nand_dir, FileSys::SaveDataSpaceId::User, FileSys::SaveDataType::Cache,
-        0 /* program_id */, {}, 0);
+    // All indices of the title, and the legacy folder that only this title used.
+    for (const auto& cache_storage_path :
+         {FileSys::SaveDataFactory::GetCacheStorageRoot(space, program_id),
+          FileSys::SaveDataFactory::GetLegacyCacheStoragePath(space, program_id)}) {
+        const auto path = Common::FS::ConcatPathSafe(nand_dir, cache_storage_path);
 
-    const auto path = Common::FS::ConcatPathSafe(nand_dir, cache_storage_path);
+        // ConcatPathSafe returns the NAND root if the path escapes it, never remove that.
+        if (path == nand_dir) {
+            continue;
+        }
 
-    // Not an error if it wasn't cleared.
-    Common::FS::RemoveDirRecursively(path);
+        // Not an error if it wasn't cleared.
+        Common::FS::RemoveDirRecursively(path);
+    }
 }
 
 // Metadata //

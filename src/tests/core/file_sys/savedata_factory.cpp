@@ -8,6 +8,7 @@
 #include <vector>
 #include <catch2/catch_test_macros.hpp>
 #include "common/common_funcs.h"
+#include "common/fs/path_util.h"
 #include "core/core.h"
 #include "core/file_sys/savedata_factory.h"
 #include "core/file_sys/vfs/vfs_real.h"
@@ -176,6 +177,19 @@ TEST_CASE("Cache storages of a program are listed by index", "[core][file_sys]")
                 nullptr);
         REQUIRE(ListedIndices(factory).empty());
     }
+}
+
+TEST_CASE("Cache storage folders of a program resolve below the NAND root", "[core][file_sys]") {
+    // The frontend removes these folders, so they must never resolve to the NAND root itself or to
+    // the legacy folder that all titles shared.
+    const auto nand_dir = std::filesystem::temp_directory_path() / "eden_nand";
+    const auto root = Common::FS::ConcatPathSafe(
+        nand_dir, SaveDataFactory::GetCacheStorageRoot(SaveDataSpaceId::User, TestProgramId));
+    const auto legacy = Common::FS::ConcatPathSafe(
+        nand_dir, SaveDataFactory::GetLegacyCacheStoragePath(SaveDataSpaceId::User, TestProgramId));
+
+    REQUIRE(root == (nand_dir / "user/save/cachestorage/0100BEE017FC0000").lexically_normal());
+    REQUIRE(legacy == (nand_dir / "user/save/cache/0100BEE017FC0000").lexically_normal());
 }
 
 TEST_CASE("Account and device save paths are unchanged", "[core][file_sys]") {

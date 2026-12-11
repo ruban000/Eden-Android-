@@ -67,9 +67,8 @@ std::string GetCacheStoragePath(const VirtualDir& dir, SaveDataSpaceId space, u6
 
     // Cache storage used to ignore the index and keep a title id of 0 unresolved, so existing data
     // may still be in one of these folders. Keep using it instead of starting with an empty one.
-    const auto space_path = SaveDataFactory::GetSaveDataSpaceIdPath(space);
     for (const u64 legacy_id : {title_id, u64{0}}) {
-        std::string legacy_path = std::format("{}save/cache/{:016X}", space_path, legacy_id);
+        std::string legacy_path = SaveDataFactory::GetLegacyCacheStoragePath(space, legacy_id);
         if (dir->GetDirectoryRelative(legacy_path) != nullptr) {
             LOG_INFO(Service_FS, "Using legacy cache storage at {}", legacy_path);
             return legacy_path;
@@ -162,6 +161,10 @@ std::string SaveDataFactory::GetSaveDataSpaceIdPath(SaveDataSpaceId space) {
 
 std::string SaveDataFactory::GetCacheStorageRoot(SaveDataSpaceId space, u64 title_id) {
     return std::format("{}save/cachestorage/{:016X}", GetSaveDataSpaceIdPath(space), title_id);
+}
+
+std::string SaveDataFactory::GetLegacyCacheStoragePath(SaveDataSpaceId space, u64 title_id) {
+    return std::format("{}save/cache/{:016X}", GetSaveDataSpaceIdPath(space), title_id);
 }
 
 std::string SaveDataFactory::GetFullPath(ProgramId program_id, VirtualDir dir,
