@@ -90,7 +90,6 @@ class InputOverlay(context: Context, attrs: AttributeSet?) :
     // External listener for EmulationFragment joypad overlay auto-hide
     var touchEventListener: ((MotionEvent) -> Unit)? = null
 
-    /** The [FixedRatioSurfaceView] (or other render target) touches should be mapped onto. */
     var emulationSurface: View? = null
 
     private fun mapTouchToEmulationSurface(x: Float, y: Float): Pair<Float, Float> {
