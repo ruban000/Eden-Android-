@@ -48,6 +48,9 @@ import common.types;
 
 #ifdef ARCHITECTURE_x86_64
 #ifdef _WIN32
+#if defined(__MINGW32__) && !defined(__clang__)
+__attribute__((target("xsave")))
+#endif
 static inline u64 xgetbv(u32 index) { return _xgetbv(index); }
 #else
 static inline void __cpuidex(int info[4], u32 function_id, u32 subfunction_id) {

@@ -32,8 +32,9 @@
 #ifdef _WIN32
 #include <QSettings>
 #include <windows.h>
-#include "common/windows/timer_resolution.h"
 #include "core/core_timing.h"
+
+import common.windows;
 #endif
 
 import common;

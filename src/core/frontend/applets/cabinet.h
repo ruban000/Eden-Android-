@@ -7,6 +7,7 @@
 #pragma once
 
 #include <functional>
+#include <string>
 #include <memory>
 
 #include "core/frontend/applets/applet.h"

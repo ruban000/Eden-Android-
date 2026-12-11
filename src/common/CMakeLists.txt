@@ -25,6 +25,7 @@ add_library(common STATIC
     assert.cpp
     assert.h
     common_funcs.h
+    controller_console_state.cpp
     demangle.cpp
     device_power_state.cpp
     dynamic_library.cpp
@@ -55,6 +56,7 @@ add_library(common STATIC
     memory/multi_level_page_table.cpp
     memory/page_table.cpp
     memory/sparse_large_vector.cpp
+    overlay_panels.cpp
     param_package.cpp
     range/range_sets.cpp
     ${CMAKE_CURRENT_BINARY_DIR}/scm_rev.cpp
@@ -261,8 +263,11 @@ target_compile_options(zbic_compression PRIVATE
 target_link_libraries(common INTERFACE zbic_compression)
 
 if(WIN32)
-    target_sources(common PRIVATE windows/timer_resolution.cpp
-        windows/timer_resolution.h)
+    target_sources(common PRIVATE windows/timer_resolution.cpp)
+
+    target_sources(common PUBLIC FILE_SET common_modules
+        TYPE CXX_MODULES FILES windows/timer_resolution.ixx)
+
     target_link_libraries(common PRIVATE ntdll)
 endif()
 

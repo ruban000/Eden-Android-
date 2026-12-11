@@ -10,7 +10,7 @@
 #include <tuple>
 
 #ifdef _WIN32
-#include "common/windows/timer_resolution.h"
+import common.windows;
 #endif
 
 #include "core/core_timing.h"

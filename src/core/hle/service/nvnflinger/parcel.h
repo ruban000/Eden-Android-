@@ -10,6 +10,7 @@
 #include <span>
 #include <vector>
 #include <algorithm>
+#include <string>
 
 #include <boost/container/small_vector.hpp>
 

@@ -10,7 +10,7 @@
 #include <cstddef>
 #include <array>
 #include <tuple>
-
+#include <bit>
 
 import common.bit;
 import common.types;

@@ -6,6 +6,7 @@
 
 module;
 
+#include <cstring>
 #include <vector>
 #include <filesystem>
 #include <span>

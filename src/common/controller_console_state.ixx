@@ -6,7 +6,6 @@ module;
 #include <array>
 #include <atomic>
 #include <chrono>
-#include <cstdlib>
 #include <mutex>
 #include <set>
 #include <string>
@@ -92,18 +91,11 @@ struct ControllerConsoleState {
     std::array<int, 10> joycon_held{};
 };
 
-[[nodiscard]] inline ControllerConsoleState& GetControllerConsoleState() {
-    static ControllerConsoleState instance;
-    return instance;
-}
+[[nodiscard]] ControllerConsoleState& GetControllerConsoleState();
 
 /// True when Eden was launched through Steam: Steam Input then wraps the controllers in
 /// virtual ones
-[[nodiscard]] inline bool RunningUnderSteam() {
-    static const bool launched =
-        std::getenv("SteamGameId") != nullptr || std::getenv("SteamAppId") != nullptr;
-    return launched;
-}
+[[nodiscard]] bool RunningUnderSteam();
 
 /// True when Steam Input's virtual pads are the players: under Steam, not bypassed, with
 /// Steam's pads around. Otherwise the real controllers are, as outside Steam.

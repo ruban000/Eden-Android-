@@ -50,18 +50,7 @@ enum class OverlayPanelId : std::size_t {
 
 inline constexpr std::size_t OverlayPanelCount = static_cast<std::size_t>(OverlayPanelId::Count);
 
-[[nodiscard]] inline std::array<OverlayPanel, OverlayPanelCount>& GetOverlayPanels() {
-    static std::array<OverlayPanel, OverlayPanelCount> panels;
-    static const bool placed = [] {
-        panels[static_cast<std::size_t>(OverlayPanelId::Hints)].anchor =
-            OverlayAnchor::BottomLeft;
-        panels[static_cast<std::size_t>(OverlayPanelId::Cheats)].anchor =
-            OverlayAnchor::TopRight;
-        return true;
-    }();
-    (void)placed;
-    return panels;
-}
+[[nodiscard]] std::array<OverlayPanel, OverlayPanelCount>& GetOverlayPanels();
 
 [[nodiscard]] inline OverlayPanel& GetOverlayPanel(OverlayPanelId id) {
     return GetOverlayPanels()[static_cast<std::size_t>(id)];

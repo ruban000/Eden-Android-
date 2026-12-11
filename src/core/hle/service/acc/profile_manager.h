@@ -9,6 +9,7 @@
 #include <array>
 #include <optional>
 #include <vector>
+#include <string>
 
 #include "common/common_funcs.h"
 #include "common/result.h"

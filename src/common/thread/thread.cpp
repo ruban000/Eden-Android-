@@ -30,7 +30,8 @@ module;
 #endif
 
 #include <windows.h>
-#include "common/windows/timer_resolution.h"
+
+import common.windows;
 #else
 #if defined(__FreeBSD__)
 #include <sys/cpuset.h>

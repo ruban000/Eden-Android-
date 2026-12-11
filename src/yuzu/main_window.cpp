@@ -226,7 +226,8 @@ import common;
 #include "qt_common/gamemode.h"
 
 #ifdef _WIN32
-#include "common/windows/timer_resolution.h"
+import common.windows;
+
 #include "core/core_timing.h"
 
 #include <QPlatformSurfaceEvent>
