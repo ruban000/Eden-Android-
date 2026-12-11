@@ -23,6 +23,13 @@
 #include "jni/emu_window/emu_window.h"
 #include "jni/native.h"
 
+namespace {
+u32 TouchCoordToFramebufferPixel(float coord) {
+    const long rounded = std::lround(coord);
+    return rounded < 0 ? 0u : static_cast<u32>(rounded);
+}
+} // namespace
+
 void EmuWindow_Android::OnSurfaceChanged(ANativeWindow* surface) {
     if (!surface) {
         LOG_INFO(Frontend, "EmuWindow_Android::OnSurfaceChanged received null surface");
@@ -49,15 +56,15 @@ void EmuWindow_Android::OnSurfaceChanged(ANativeWindow* surface) {
 }
 
 void EmuWindow_Android::OnTouchPressed(int id, float x, float y) {
-    const auto [touch_x, touch_y] = MapToTouchScreen(
-        static_cast<u32>(std::max(0.f, std::lround(x))), static_cast<u32>(std::max(0.f, std::lround(y))));
+    const auto [touch_x, touch_y] =
+        MapToTouchScreen(TouchCoordToFramebufferPixel(x), TouchCoordToFramebufferPixel(y));
     EmulationSession::GetInstance().GetInputSubsystem().GetTouchScreen()->TouchPressed(touch_x,
                                                                                        touch_y, id);
 }
 
 void EmuWindow_Android::OnTouchMoved(int id, float x, float y) {
-    const auto [touch_x, touch_y] = MapToTouchScreen(
-        static_cast<u32>(std::max(0.f, std::lround(x))), static_cast<u32>(std::max(0.f, std::lround(y))));
+    const auto [touch_x, touch_y] =
+        MapToTouchScreen(TouchCoordToFramebufferPixel(x), TouchCoordToFramebufferPixel(y));
     EmulationSession::GetInstance().GetInputSubsystem().GetTouchScreen()->TouchMoved(touch_x,
                                                                                      touch_y, id);
 }
