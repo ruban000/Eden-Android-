@@ -34,6 +34,7 @@
 #include "common/bit_field.h"
 #include "common/logging.h"
 #include "video_core/engines/maxwell_3d.h"
+#include "video_core/test_switch.h"
 
 namespace Tegra {
 
@@ -202,7 +203,8 @@ void HLE_MultiDrawIndexedIndirectCount::Execute(VideoCore::Host& system, Engines
     const auto topology = Maxwell3D::Regs::PrimitiveTopology(parameters[2]);
     const u32 start_indirect = parameters[0];
     const u32 end_indirect = parameters[1];
-    if (IsTopologySafe(topology) && start_indirect == 0) {
+    static const bool no_gpu_indirect = VideoCommon::TestSwitch("EDEN_TEST_NO_GPU_INDIRECT");
+    if (!no_gpu_indirect && IsTopologySafe(topology) && start_indirect == 0) {
         if (start_indirect >= end_indirect) {
             // Nothing to do.
             return;

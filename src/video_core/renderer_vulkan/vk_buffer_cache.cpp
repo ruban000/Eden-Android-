@@ -549,6 +549,30 @@ void BufferCacheRuntime::ClearBuffer(VkBuffer dest_buffer, u32 offset, size_t si
 void BufferCacheRuntime::BindStorageBuffer(VkBuffer buffer, VkDeviceAddress address,
                                            VkDeviceSize offset, VkDeviceSize size) {
     const bool oversized{buffer != VK_NULL_HANDLE && size > device.GetMaxStorageBufferRange()};
+    // [test] XC2 device loss (EE only): does any storage buffer here really exceed the driver's
+    // limit, i.e. does the large storage buffer table do any work on this machine?
+    {
+        static bool logged_limit = false;
+        static u64 oversized_binds = 0;
+        static u64 binds = 0;
+        if (!logged_limit) {
+            logged_limit = true;
+            LOG_WARNING(Render_Vulkan, "[test] maxStorageBufferRange = {} bytes",
+                        device.GetMaxStorageBufferRange());
+        }
+        ++binds;
+        if (oversized) {
+            ++oversized_binds;
+            if (oversized_binds <= 20 || oversized_binds % 1000 == 0) {
+                LOG_WARNING(Render_Vulkan,
+                            "[test] oversized storage buffer bind #{}: {} bytes (of {} binds)",
+                            oversized_binds, size, binds);
+            }
+        } else if (binds % 100000 == 0) {
+            LOG_WARNING(Render_Vulkan, "[test] storage buffer binds {}, oversized {}", binds,
+                        oversized_binds);
+        }
+    }
     if (oversized && (!device.IsBufferDeviceAddressSupported() ||
                       !device.IsShaderInt64Supported() || address == 0)) {
         throw std::runtime_error(

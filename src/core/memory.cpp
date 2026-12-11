@@ -35,6 +35,7 @@
 #include "video_core/host1x/gpu_device_memory_manager.h"
 #include "video_core/host1x/host1x.h"
 #include "video_core/rasterizer_download_area.h"
+#include "video_core/test_switch.h"
 
 namespace Core::Memory {
 

@@ -47,6 +47,7 @@
 #include "video_core/shader_environment.h"
 #include "video_core/shader_notify.h"
 #include "video_core/surface.h"
+#include "video_core/test_switch.h"
 #include "video_core/vulkan_common/vulkan_device.h"
 #include "video_core/vulkan_common/vulkan_wrapper.h"
 
@@ -479,10 +480,11 @@ PipelineCache::PipelineCache(Tegra::MaxwellDeviceMemoryManager& device_memory_,
     // Oversized binds need buffer device address + Int64; a device whose storage buffer range
     // covers every 32-bit guest size never has one (AMD's Windows driver lost the device in
     // Xenoblade 2 with the table compiled into every shader).
-    // Device addresses also carry the per-draw table (host viewport for the #4575 varying
-    // passes, #4813 pointer windows).
-    const bool device_address_capable =
-        device.IsBufferDeviceAddressSupported() && device.IsShaderInt64Supported();
+    // EE: device addresses also carry the per-draw table (host viewport for the #4575 varying
+    // passes, #4813 pointer windows); EDEN_TEST_NO_LARGE_SSBO turns all of it off, as before.
+    const bool device_address_capable = device.IsBufferDeviceAddressSupported() &&
+                                        device.IsShaderInt64Supported() &&
+                                        !VideoCommon::TestSwitch("EDEN_TEST_NO_LARGE_SSBO");
     large_storage_capable = device_address_capable &&
                             device.GetMaxStorageBufferRange() < (std::numeric_limits<u32>::max)();
     LOG_INFO(Render_Vulkan, "Large storage buffers: per pipeline, {} (maxStorageBufferRange {:#x})",
@@ -539,9 +541,16 @@ PipelineCache::PipelineCache(Tegra::MaxwellDeviceMemoryManager& device_memory_,
         host_info.support_barycentric_varyings = false;
         host_info.support_geometry_varyings = false;
     }
+    if (VideoCommon::TestSwitch("EDEN_TEST_NO_VARYINGS")) {
+        // [test] only the D24 varying passes off, the large storage buffer table stays on
+        host_info.support_position_varyings = false;
+        host_info.support_barycentric_varyings = false;
+        host_info.support_geometry_varyings = false;
+    }
     // Only graphics pipelines bind pointer windows; their metadata uses device addresses.
     graphics_host_info = host_info;
-    graphics_host_info.support_pointer_windows = device_address_capable;
+    graphics_host_info.support_pointer_windows =
+        device_address_capable && !VideoCommon::TestSwitch("EDEN_TEST_NO_POINTER_WINDOWS", false);
 
     if (device.GetMaxVertexInputAttributes() < Maxwell::NumVertexAttributes) {
         LOG_WARNING(Render_Vulkan, "maxVertexInputAttributes is too low: {} < {}",
