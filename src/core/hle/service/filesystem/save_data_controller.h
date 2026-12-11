@@ -24,6 +24,8 @@ public:
                         const FileSys::SaveDataAttribute& attribute);
     Result OpenSaveDataSpace(FileSys::VirtualDir* out_save_data_space,
                              FileSys::SaveDataSpaceId space);
+    std::vector<std::pair<u16, FileSys::VirtualDir>> ListCacheStorages(
+        FileSys::SaveDataSpaceId space, u64 title_id);
 
     FileSys::SaveDataSize ReadSaveDataSize(FileSys::SaveDataType type, u64 title_id, u128 user_id);
     void WriteSaveDataSize(FileSys::SaveDataType type, u64 title_id, u128 user_id,

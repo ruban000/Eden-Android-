@@ -8,11 +8,13 @@
 
 #include <memory>
 #include <string>
+#include <utility>
+#include <vector>
 #include "common/common_funcs.h"
 #include "common/common_types.h"
+#include "common/result.h"
 #include "core/file_sys/fs_save_data_types.h"
 #include "core/file_sys/vfs/vfs.h"
-#include "common/result.h"
 
 namespace Core {
 class System;
@@ -38,7 +40,12 @@ public:
 
     VirtualDir GetSaveDataSpaceDirectory(SaveDataSpaceId space) const;
 
+    /// Returns the existing cache storages of a title as (index, directory), sorted by index.
+    std::vector<std::pair<u16, VirtualDir>> ListCacheStorages(SaveDataSpaceId space,
+                                                              u64 title_id) const;
+
     static std::string GetSaveDataSpaceIdPath(SaveDataSpaceId space);
+    static std::string GetCacheStorageRoot(SaveDataSpaceId space, u64 title_id);
     static std::string GetFullPath(ProgramId program_id, VirtualDir dir, SaveDataSpaceId space,
                                    SaveDataType type, u64 title_id, u128 user_id, u64 save_id,
                                    u16 index = 0);

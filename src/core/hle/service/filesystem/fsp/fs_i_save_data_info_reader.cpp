@@ -17,15 +17,27 @@ ISaveDataInfoReader::ISaveDataInfoReader(Core::System& system_,
                                          FileSys::SaveDataSpaceId space)
     : ServiceFramework{system_, "ISaveDataInfoReader"}, save_data_controller{
                                                             save_data_controller_} {
+    RegisterFunctions();
+    FindAllSaves(space);
+}
+
+ISaveDataInfoReader::ISaveDataInfoReader(Core::System& system_,
+                                         std::shared_ptr<SaveDataController> save_data_controller_,
+                                         CacheStorageOnly, u64 program_id)
+    : ServiceFramework{system_, "ISaveDataInfoReader"},
+      save_data_controller{save_data_controller_} {
+    RegisterFunctions();
+    FindCacheStorages(program_id);
+}
+
+ISaveDataInfoReader::~ISaveDataInfoReader() = default;
+
+void ISaveDataInfoReader::RegisterFunctions() {
     static const FunctionInfo functions[] = {
         {0, D<&ISaveDataInfoReader::ReadSaveDataInfo>, "ReadSaveDataInfo"},
     };
     RegisterHandlers(functions);
-
-    FindAllSaves(space);
 }
-
-ISaveDataInfoReader::~ISaveDataInfoReader() = default;
 
 static u64 stoull_be(std::string_view str) {
     if (str.size() != 16) {
@@ -158,6 +170,27 @@ void ISaveDataInfoReader::FindTemporaryStorageSaves(FileSys::SaveDataSpaceId spa
                 });
             }
         }
+    }
+}
+
+void ISaveDataInfoReader::FindCacheStorages(u64 program_id) {
+    // Cache storage is always created on user NAND, see IApplicationFunctions::CreateCacheStorage.
+    constexpr auto space = FileSys::SaveDataSpaceId::User;
+
+    for (const auto& [index, storage] :
+         save_data_controller->ListCacheStorages(space, program_id)) {
+        info.emplace_back(SaveDataInfo{
+            0,
+            space,
+            FileSys::SaveDataType::Cache,
+            {},
+            {},
+            0,
+            program_id,
+            storage->GetSize(),
+            index,
+            FileSys::SaveDataRank::Primary,
+        });
     }
 }
 

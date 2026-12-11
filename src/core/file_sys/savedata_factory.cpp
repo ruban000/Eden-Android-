@@ -4,6 +4,10 @@
 // SPDX-FileCopyrightText: Copyright 2018 yuzu Emulator Project
 // SPDX-License-Identifier: GPL-2.0-or-later
 
+#include <algorithm>
+#include <charconv>
+#include <string>
+
 #include "common/assert.h"
 #include "common/common_types.h"
 #include "common/logging.h"
@@ -53,15 +57,17 @@ std::string GetFutureSaveDataPath(SaveDataSpaceId space_id, SaveDataType type, u
     }
 }
 
-std::string GetCacheStoragePath(const VirtualDir& dir, std::string_view space_path, u64 title_id,
+std::string GetCacheStoragePath(const VirtualDir& dir, SaveDataSpaceId space, u64 title_id,
                                 u16 index) {
-    std::string path = std::format("{}save/cachestorage/{:016X}/{}", space_path, title_id, index);
+    std::string path =
+        std::format("{}/{}", SaveDataFactory::GetCacheStorageRoot(space, title_id), index);
     if (index != 0 || dir->GetDirectoryRelative(path) != nullptr) {
         return path;
     }
 
     // Cache storage used to ignore the index and keep a title id of 0 unresolved, so existing data
     // may still be in one of these folders. Keep using it instead of starting with an empty one.
+    const auto space_path = SaveDataFactory::GetSaveDataSpaceIdPath(space);
     for (const u64 legacy_id : {title_id, u64{0}}) {
         std::string legacy_path = std::format("{}save/cache/{:016X}", space_path, legacy_id);
         if (dir->GetDirectoryRelative(legacy_path) != nullptr) {
@@ -106,6 +112,39 @@ VirtualDir SaveDataFactory::GetSaveDataSpaceDirectory(SaveDataSpaceId space) con
     return dir->GetDirectoryRelative(GetSaveDataSpaceIdPath(space));
 }
 
+std::vector<std::pair<u16, VirtualDir>> SaveDataFactory::ListCacheStorages(SaveDataSpaceId space,
+                                                                           u64 title_id) const {
+    if (title_id == 0) {
+        title_id = program_id;
+    }
+
+    std::vector<std::pair<u16, VirtualDir>> out;
+    if (const auto root = dir->GetDirectoryRelative(GetCacheStorageRoot(space, title_id))) {
+        for (auto& storage : root->GetSubdirectories()) {
+            const auto name = storage->GetName();
+            u16 index{};
+            const auto result = std::from_chars(name.data(), name.data() + name.size(), index);
+            // Only accept the exact spelling GetCacheStoragePath uses, e.g. not "01" for index 1.
+            if (result.ec == std::errc{} && std::to_string(index) == name) {
+                out.emplace_back(index, std::move(storage));
+            }
+        }
+    }
+
+    // Index 0 may still be served from a legacy folder, see GetCacheStoragePath.
+    const auto has_index_0 =
+        std::ranges::any_of(out, [](const auto& storage) { return storage.first == 0; });
+    if (!has_index_0) {
+        const auto path = GetCacheStoragePath(dir, space, title_id, 0);
+        if (auto legacy = dir->GetDirectoryRelative(path)) {
+            out.emplace_back(u16{0}, std::move(legacy));
+        }
+    }
+
+    std::ranges::sort(out, {}, [](const auto& storage) { return storage.first; });
+    return out;
+}
+
 std::string SaveDataFactory::GetSaveDataSpaceIdPath(SaveDataSpaceId space) {
     switch (space) {
     case SaveDataSpaceId::System:
@@ -119,6 +158,10 @@ std::string SaveDataFactory::GetSaveDataSpaceIdPath(SaveDataSpaceId space) {
         ASSERT_MSG(false, "Unrecognized SaveDataSpaceId: {:02X}", static_cast<u8>(space));
         return "/unrecognized/"; ///< To prevent corruption when ignoring asserts.
     }
+}
+
+std::string SaveDataFactory::GetCacheStorageRoot(SaveDataSpaceId space, u64 title_id) {
+    return std::format("{}save/cachestorage/{:016X}", GetSaveDataSpaceIdPath(space), title_id);
 }
 
 std::string SaveDataFactory::GetFullPath(ProgramId program_id, VirtualDir dir,
@@ -157,7 +200,7 @@ std::string SaveDataFactory::GetFullPath(ProgramId program_id, VirtualDir dir,
         return std::format("{}{:016X}/{:016X}{:016X}/{:016X}", out, 0, user_id[1], user_id[0],
                            title_id);
     case SaveDataType::Cache:
-        return GetCacheStoragePath(dir, out, title_id, index);
+        return GetCacheStoragePath(dir, space, title_id, index);
     default:
         ASSERT_MSG(false, "Unrecognized SaveDataType: {:02X}", static_cast<u8>(type));
         return std::format("{}save/unknown_{:X}/{:016X}", out, static_cast<u8>(type), title_id);

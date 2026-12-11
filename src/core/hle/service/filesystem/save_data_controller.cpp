@@ -77,6 +77,11 @@ Result SaveDataController::OpenSaveDataSpace(FileSys::VirtualDir* out_save_data_
     return ResultSuccess;
 }
 
+std::vector<std::pair<u16, FileSys::VirtualDir>> SaveDataController::ListCacheStorages(
+    FileSys::SaveDataSpaceId space, u64 title_id) {
+    return factory->ListCacheStorages(space, title_id);
+}
+
 FileSys::SaveDataSize SaveDataController::ReadSaveDataSize(FileSys::SaveDataType type, u64 title_id,
                                                            u128 user_id) {
     const auto value = factory->ReadSaveDataSize(type, title_id, user_id);

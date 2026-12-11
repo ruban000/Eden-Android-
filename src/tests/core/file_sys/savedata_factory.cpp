@@ -5,6 +5,7 @@
 #include <filesystem>
 #include <format>
 #include <string>
+#include <vector>
 #include <catch2/catch_test_macros.hpp>
 #include "common/common_funcs.h"
 #include "core/core.h"
@@ -50,6 +51,15 @@ private:
 std::string CachePath(const VirtualDir& dir, u64 title_id, u16 index) {
     return SaveDataFactory::GetFullPath(TestProgramId, dir, SaveDataSpaceId::User,
                                         SaveDataType::Cache, title_id, {}, 0, index);
+}
+
+std::vector<u16> ListedIndices(const SaveDataFactory& factory) {
+    std::vector<u16> indices;
+    for (const auto& [index, storage] : factory.ListCacheStorages(SaveDataSpaceId::User, 0)) {
+        REQUIRE(storage != nullptr);
+        indices.push_back(index);
+    }
+    return indices;
 }
 
 } // namespace
@@ -127,6 +137,45 @@ TEST_CASE("Cache storage can be created with an explicit program id", "[core][fi
     const auto created_again = factory.Create(SaveDataSpaceId::User, attribute);
     REQUIRE(created_again != nullptr);
     REQUIRE(created_again->GetFile("json.cache") != nullptr);
+}
+
+TEST_CASE("Cache storages of a program are listed by index", "[core][file_sys]") {
+    TestSaveDirectory save;
+    const auto& dir = save.Get();
+    Core::System system;
+    const SaveDataFactory factory{system, TestProgramId, dir};
+
+    SECTION("No cache storage exists") {
+        REQUIRE(ListedIndices(factory).empty());
+    }
+
+    SECTION("Only folders named by a valid index are listed") {
+        for (const auto* name : {"8", "0", "2", "01", "2x", "abc", "-1", "70000"}) {
+            REQUIRE(dir->CreateDirectoryRelative(std::format(
+                        "/user/save/cachestorage/0100BEE017FC0000/{}", name)) != nullptr);
+        }
+        REQUIRE(ListedIndices(factory) == std::vector<u16>{0, 2, 8});
+    }
+
+    SECTION("Legacy folder is listed as index 0") {
+        REQUIRE(dir->CreateDirectoryRelative("/user/save/cache/0000000000000000") != nullptr);
+        REQUIRE(dir->CreateDirectoryRelative("/user/save/cachestorage/0100BEE017FC0000/1") !=
+                nullptr);
+        REQUIRE(ListedIndices(factory) == std::vector<u16>{0, 1});
+    }
+
+    SECTION("Index 0 is listed once when both new and legacy folders exist") {
+        REQUIRE(dir->CreateDirectoryRelative("/user/save/cache/0000000000000000") != nullptr);
+        REQUIRE(dir->CreateDirectoryRelative("/user/save/cachestorage/0100BEE017FC0000/0") !=
+                nullptr);
+        REQUIRE(ListedIndices(factory) == std::vector<u16>{0});
+    }
+
+    SECTION("Cache storages of other programs are not listed") {
+        REQUIRE(dir->CreateDirectoryRelative("/user/save/cachestorage/0100000000010000/3") !=
+                nullptr);
+        REQUIRE(ListedIndices(factory).empty());
+    }
 }
 
 TEST_CASE("Account and device save paths are unchanged", "[core][file_sys]") {

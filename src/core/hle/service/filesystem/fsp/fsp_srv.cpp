@@ -371,10 +371,10 @@ Result FSP_SRV::OpenSaveDataInfoReaderBySaveDataSpaceId(
 
 Result FSP_SRV::OpenSaveDataInfoReaderOnlyCacheStorage(
     OutInterface<ISaveDataInfoReader> out_interface) {
-    LOG_WARNING(Service_FS, "(STUBBED) called");
+    LOG_DEBUG(Service_FS, "called, program_id={:016X}", program_id);
 
-    *out_interface = std::make_shared<ISaveDataInfoReader>(system, save_data_controller,
-                                                           FileSys::SaveDataSpaceId::Temporary);
+    *out_interface = std::make_shared<ISaveDataInfoReader>(
+        system, save_data_controller, ISaveDataInfoReader::CacheStorageOnly{}, program_id);
 
     R_SUCCEED();
 }

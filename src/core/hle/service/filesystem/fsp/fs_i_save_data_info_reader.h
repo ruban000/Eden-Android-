@@ -17,9 +17,15 @@ class SaveDataController;
 
 class ISaveDataInfoReader final : public ServiceFramework<ISaveDataInfoReader> {
 public:
+    /// Selects a reader that only lists the cache storages of one program.
+    struct CacheStorageOnly {};
+
     explicit ISaveDataInfoReader(Core::System& system_,
                                  std::shared_ptr<SaveDataController> save_data_controller_,
                                  FileSys::SaveDataSpaceId space);
+    explicit ISaveDataInfoReader(Core::System& system_,
+                                 std::shared_ptr<SaveDataController> save_data_controller_,
+                                 CacheStorageOnly, u64 program_id);
     ~ISaveDataInfoReader() override;
 
     struct SaveDataInfo {
@@ -41,7 +47,9 @@ public:
                             OutArray<SaveDataInfo, BufferAttr_HipcMapAlias> out_entries);
 
 private:
+    void RegisterFunctions();
     void FindAllSaves(FileSys::SaveDataSpaceId space);
+    void FindCacheStorages(u64 program_id);
     void FindNormalSaves(FileSys::SaveDataSpaceId space, const FileSys::VirtualDir& type);
     void FindTemporaryStorageSaves(FileSys::SaveDataSpaceId space, const FileSys::VirtualDir& type);
 
