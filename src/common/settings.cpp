@@ -10,6 +10,7 @@
 #include <exception>
 #include <stdexcept>
 #endif
+#include <algorithm>
 #include <compare>
 #include <cstddef>
 #include <filesystem>
@@ -449,6 +450,45 @@ void SetSpeedMode(const SpeedMode& mode) {
 void ToggleStandardMode() {
     values.use_speed_limit.SetValue(!values.use_speed_limit.GetValue());
     SetSpeedMode(SpeedMode::Standard);
+}
+
+bool PresentationFramePacingEnabled() {
+    return values.use_speed_limit.GetValue();
+}
+
+double PresentationFramePacingTargetHz() {
+    const auto mode = values.frame_pacing_mode.GetValue();
+    switch (mode) {
+    case FramePacingMode::Target_15:
+        return 15.0;
+    case FramePacingMode::Target_30:
+        return 30.0;
+    case FramePacingMode::Target_60:
+        return 60.0;
+    case FramePacingMode::Target_90:
+        return 90.0;
+    case FramePacingMode::Target_120:
+        return 120.0;
+    case FramePacingMode::Target_Auto:
+    default:
+        return values.limit_display_fps.GetValue() ? 60.0 : 0.0;
+    }
+}
+
+float EffectiveDisplayRefreshHz(const s32 swap_interval) {
+    const s32 interval = std::max<s32>(swap_interval, 1);
+    const float native_hz = 60.f / static_cast<float>(interval);
+
+    if (!values.limit_display_fps.GetValue()) {
+        return native_hz;
+    }
+
+    const double cap_hz = PresentationFramePacingTargetHz();
+    if (cap_hz <= 0.0) {
+        return native_hz;
+    }
+
+    return std::min(native_hz, static_cast<float>(cap_hz));
 }
 
 void ToggleTurboMode() {

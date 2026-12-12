@@ -51,7 +51,8 @@ static VkPresentModeKHR ChooseSwapPresentMode(bool has_imm, bool has_mailbox,
         if (Settings::values.frame_gen.GetValue()) {
             return mode == Settings::VSyncMode::FifoRelaxed ? mode : Settings::VSyncMode::Fifo;
         }
-        if (Settings::values.use_speed_limit.GetValue() &&
+        if ((Settings::values.use_speed_limit.GetValue() ||
+             Settings::values.limit_display_fps.GetValue()) &&
             Settings::values.current_speed_mode.GetValue() != Settings::SpeedMode::Turbo) {
             return mode;
         }
@@ -186,27 +187,36 @@ bool Swapchain::AcquireNextImage() {
     const u64 wait_tick = resource_tick < scheduler.CurrentTick() ? resource_tick : 0;
 
     const auto wait_with_frame_pacing = [this, wait_tick] {
-    switch (Settings::values.frame_pacing_mode.GetValue()) {
-    case Settings::FramePacingMode::Target_Auto:
-        scheduler.Wait(wait_tick);
-        break;
-    case Settings::FramePacingMode::Target_30:
-        scheduler.Wait(wait_tick, 30.0);
-        break;
-    case Settings::FramePacingMode::Target_60:
-        scheduler.Wait(wait_tick, 60.0);
-        break;
-    case Settings::FramePacingMode::Target_90:
-        scheduler.Wait(wait_tick, 90.0);
-        break;
-    case Settings::FramePacingMode::Target_120:
-        scheduler.Wait(wait_tick, 120.0);
-        break;
-    }
+        if (Settings::values.limit_display_fps.GetValue()) {
+            // VI conductor schedules composes/vsync at EffectiveDisplayRefreshHz().
+            scheduler.Wait(wait_tick);
+            return;
+        }
+        switch (Settings::values.frame_pacing_mode.GetValue()) {
+        case Settings::FramePacingMode::Target_Auto:
+            scheduler.Wait(wait_tick);
+            break;
+        case Settings::FramePacingMode::Target_15:
+            scheduler.Wait(wait_tick, 15.0);
+            break;
+        case Settings::FramePacingMode::Target_30:
+            scheduler.Wait(wait_tick, 30.0);
+            break;
+        case Settings::FramePacingMode::Target_60:
+            scheduler.Wait(wait_tick, 60.0);
+            break;
+        case Settings::FramePacingMode::Target_90:
+            scheduler.Wait(wait_tick, 90.0);
+            break;
+        case Settings::FramePacingMode::Target_120:
+            scheduler.Wait(wait_tick, 120.0);
+            break;
+        }
     };
 
 #ifdef __ANDROID__
-    if (android_get_device_api_level() >= 30) {
+    if (android_get_device_api_level() >= 30 &&
+        !Settings::values.limit_display_fps.GetValue()) {
         scheduler.Wait(wait_tick);
     } else {
         wait_with_frame_pacing();

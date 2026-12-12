@@ -227,6 +227,22 @@
         <item>3</item>
     </integer-array>
 
+    <!-- FramePacingMode enum ordinals in src/common/settings_enums.h -->
+    <string-array name="displayFpsTargetNames">
+        <item>15 FPS</item>
+        <item>30 FPS</item>
+        <item>60 FPS</item>
+        <item>90 FPS</item>
+        <item>120 FPS</item>
+    </string-array>
+    <integer-array name="displayFpsTargetValues">
+        <item>5</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+    </integer-array>
+
     <string-array name="rendererScreenLayoutNames">
         <item>@string/screen_layout_auto</item>
         <item>@string/screen_layout_sensor_landscape</item>

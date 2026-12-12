@@ -530,6 +530,13 @@ class SettingsFragmentPresenter(
         sl.apply {
             add(IntSetting.RENDERER_RESOLUTION.key)
             add(IntSetting.RENDERER_VSYNC.key)
+            add(BooleanSetting.RENDERER_LIMIT_DISPLAY_FPS.key)
+            if (BooleanSetting.RENDERER_LIMIT_DISPLAY_FPS.getBoolean(
+                    getNeedsGlobalForKey(BooleanSetting.RENDERER_LIMIT_DISPLAY_FPS.key)
+                )
+            ) {
+                add(IntSetting.FRAME_PACING_MODE.key)
+            }
             add(IntSetting.RENDERER_SCALING_FILTER.key)
             if (isSharpnessScalingFilterSelected()) {
                 add(IntSetting.FSR_SHARPENING_SLIDER.key)

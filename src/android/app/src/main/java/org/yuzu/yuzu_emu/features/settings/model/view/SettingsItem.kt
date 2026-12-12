@@ -616,6 +616,22 @@ abstract class SettingsItem(
                 )
             )
             put(
+                SwitchSetting(
+                    BooleanSetting.RENDERER_LIMIT_DISPLAY_FPS,
+                    titleId = R.string.limit_display_fps,
+                    descriptionId = R.string.limit_display_fps_description
+                )
+            )
+            put(
+                SingleChoiceSetting(
+                    IntSetting.FRAME_PACING_MODE,
+                    titleId = R.string.display_fps_target,
+                    descriptionId = R.string.display_fps_target_description,
+                    choicesId = R.array.displayFpsTargetNames,
+                    valuesId = R.array.displayFpsTargetValues
+                )
+            )
+            put(
                 SingleChoiceSetting(
                     IntSetting.RENDERER_SCALING_FILTER,
                     titleId = R.string.renderer_scaling_filter,

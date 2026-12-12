@@ -307,6 +307,11 @@ struct Values {
 
     SwitchableSetting<bool> sync_core_speed{linkage, false, "sync_core_speed", Category::Core,
                                             Specialization::Default};
+
+    /// Caps presentation FPS via the Vulkan present path without changing emulation speed.
+    SwitchableSetting<bool> limit_display_fps{linkage, false, "limit_display_fps",
+                                              Category::Renderer, Specialization::Paired, true,
+                                              true};
     SwitchableSetting<bool> enable_cheats_by_default{linkage, true, "enable_cheats_by_default", Category::Core};
     SwitchableSetting<bool> cheat_overlay{linkage, false, "cheat_overlay", Category::Core};
 
@@ -618,7 +623,7 @@ struct Values {
     SwitchableSetting<FramePacingMode, true> frame_pacing_mode{linkage,
                                                                FramePacingMode::Target_Auto,
                                                                FramePacingMode::Target_Auto,
-                                                               FramePacingMode::Target_120,
+                                                               FramePacingMode::Target_15,
                                                                "frame_pacing_mode",
                                                                Category::RendererAdvanced,
                                                                Specialization::Default,
@@ -1048,6 +1053,15 @@ void SetSpeedMode(const SpeedMode &mode);
 void ToggleStandardMode();
 void ToggleTurboMode();
 void ToggleSlowMode();
+
+/// True when the renderer should sleep to pace frames (speed limit or display FPS cap).
+bool PresentationFramePacingEnabled();
+
+/// Target present rate in Hz when pacing is active; 0 if pacing should not sleep.
+double PresentationFramePacingTargetHz();
+
+/// Guest display rate from swap interval, overridden by the display FPS cap when set.
+float EffectiveDisplayRefreshHz(s32 swap_interval);
 
 std::string GetTimeZoneString(TimeZone time_zone);
 
