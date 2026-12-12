@@ -123,16 +123,8 @@ struct HLE_MultiLayerClear final {
     void Execute(VideoCore::Host& system, Engines::Maxwell3D& maxwell3d, std::span<const u32> parameters, [[maybe_unused]] u32 method);
 };
 struct HLE_MultiDrawIndexedIndirectCount final {
-    explicit HLE_MultiDrawIndexedIndirectCount(std::span<const u32> code_) : code{code_} {}
-    void Execute(VideoCore::Host& system, Engines::Maxwell3D& maxwell3d,
-                 std::span<const u32> parameters, u32 method);
-    std::span<const u32> code;
-};
-struct HLE_MultiDrawArraysIndirectCount final {
-    explicit HLE_MultiDrawArraysIndirectCount(std::span<const u32> code_) : code{code_} {}
-    void Execute(VideoCore::Host& system, Engines::Maxwell3D& maxwell3d,
-                 std::span<const u32> parameters, u32 method);
-    std::span<const u32> code;
+    void Execute(VideoCore::Host& system, Engines::Maxwell3D& maxwell3d, std::span<const u32> parameters, [[maybe_unused]] u32 method);
+    void Fallback(VideoCore::Host& system, Engines::Maxwell3D& maxwell3d, std::span<const u32> parameters);
 };
 struct HLE_DrawIndirectByteCount final {
     void Execute(VideoCore::Host& system, Engines::Maxwell3D& maxwell3d, std::span<const u32> parameters, [[maybe_unused]] u32 method);
@@ -204,14 +196,25 @@ struct DynamicCachedMacro {
     virtual void Execute(VideoCore::Host& system, Engines::Maxwell3D& maxwell3d, std::span<const u32> parameters, u32 method) = 0;
 };
 
-using AnyCachedMacro =
-    std::variant<std::monostate, HLEMacro, HLE_DrawArraysIndirect, HLE_DrawIndexedIndirect,
-                 HLE_MultiDrawIndexedIndirectCount, HLE_MultiLayerClear, HLE_C713C83D8F63CCF3,
-                 HLE_D7333D26E0A93EDE, HLE_BindShader, HLE_SetRasterBoundingBox,
-                 HLE_ClearConstBuffer, HLE_ClearMemory, HLE_TransformFeedbackSetup,
-                 HLE_DrawIndirectByteCount, MacroInterpreterImpl,
-                 // Used for JIT x86 macro
-                 std::unique_ptr<DynamicCachedMacro>, HLE_MultiDrawArraysIndirectCount>;
+using AnyCachedMacro = std::variant<
+    std::monostate,
+    HLEMacro,
+    HLE_DrawArraysIndirect,
+    HLE_DrawIndexedIndirect,
+    HLE_MultiDrawIndexedIndirectCount,
+    HLE_MultiLayerClear,
+    HLE_C713C83D8F63CCF3,
+    HLE_D7333D26E0A93EDE,
+    HLE_BindShader,
+    HLE_SetRasterBoundingBox,
+    HLE_ClearConstBuffer,
+    HLE_ClearMemory,
+    HLE_TransformFeedbackSetup,
+    HLE_DrawIndirectByteCount,
+    MacroInterpreterImpl,
+    // Used for JIT x86 macro
+    std::unique_ptr<DynamicCachedMacro>
+>;
 
 struct MacroEngine {
     MacroEngine(bool is_interpreted_) noexcept : is_interpreted{is_interpreted_} {}
