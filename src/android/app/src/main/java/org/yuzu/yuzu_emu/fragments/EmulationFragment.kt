@@ -1302,6 +1302,26 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
                 units = "%",
             )
 
+            quickSettings.addCustomToggle(
+                R.string.target_frame_rate,
+                BooleanSetting.RENDERER_USE_TARGET_FRAME_RATE.getBoolean(false),
+                true,
+                container
+            ) { enabled ->
+                BooleanSetting.RENDERER_USE_TARGET_FRAME_RATE.setBoolean(enabled)
+                addQuickSettings()
+            }
+
+            if (BooleanSetting.RENDERER_USE_TARGET_FRAME_RATE.getBoolean(false)) {
+                quickSettings.addIntSetting(
+                    R.string.target_frame_rate_value,
+                    container,
+                    IntSetting.FRAME_PACING_MODE,
+                    R.array.targetFrameRateNames,
+                    R.array.targetFrameRateValues
+                )
+            }
+
             quickSettings.addBooleanSetting(
                 R.string.use_docked_mode,
                 container,

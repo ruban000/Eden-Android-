@@ -119,10 +119,8 @@ std::unique_ptr<TranslationMap> InitializeTranslations(QObject* parent) {
               "without affecting game speed (animations, physics, etc.).\n"
               "Can help reduce stuttering at lower framerates."));
     INSERT(Settings, use_target_frame_rate, tr("Target Frame Rate"),
-           tr("Runs the emulated display stack (VI vsync and composition) at the target frame "
-              "rate. Use this to reduce GPU load on weaker hardware.\n"
-              "Pair with Frame Pacing Mode for 15/30/60 FPS targets. Keep Limit Speed off or at "
-              "100%%. With multicore, enable Synchronize Core Speed if gameplay runs too fast."));
+           tr("Limits emulation speed to the frame rate set in Frame Pacing Mode.\n"
+              "60 FPS is normal speed. Lower or higher targets slow down or speed up the game."));
     INSERT(Settings, enable_cheats_by_default, tr("Enable cheats by default"),
            tr("Enables regular cheats when a game starts. Master Code entries are always enabled. "
               "Individual cheats can still be toggled from Cheats in the menu bar while the game is "
