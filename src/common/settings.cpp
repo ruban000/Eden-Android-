@@ -453,7 +453,7 @@ void ToggleStandardMode() {
 }
 
 bool PresentationFramePacingEnabled() {
-    return values.use_speed_limit.GetValue();
+    return values.use_speed_limit.GetValue() || values.use_target_frame_rate.GetValue();
 }
 
 double PresentationFramePacingTargetHz() {

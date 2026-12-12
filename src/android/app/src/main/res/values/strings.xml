@@ -600,9 +600,9 @@
     <!-- Graphics settings strings -->
     <string name="renderer_resolution">Resolution (Handheld/Docked)</string>
     <string name="target_frame_rate">Target frame rate</string>
-    <string name="target_frame_rate_description">Limits emulation speed to the frame rate selected below.</string>
+    <string name="target_frame_rate_description">Limits displayed frames without changing emulation speed.</string>
     <string name="target_frame_rate_value">Target frame rate</string>
-    <string name="target_frame_rate_value_description">Specifies the target frame rate. 60 FPS is normal speed. Lower or higher values slow down or speed up emulation.</string>
+    <string name="target_frame_rate_value_description">Specifies the maximum displayed frame rate.</string>
     <string name="renderer_vsync">VSync mode</string>
     <string name="renderer_scaling_filter">Window adapting filter</string>
     <string name="fsr_sharpness">FSR/SGSR sharpness</string>

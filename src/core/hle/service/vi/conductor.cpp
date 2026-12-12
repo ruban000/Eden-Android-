@@ -108,7 +108,7 @@ s64 Conductor::GetNextTicks() const {
             // SpeedLimiter::DoSpeedLimiting.
             speed_scale = 100.f / Settings::SpeedLimit();
         } else if (settings.use_target_frame_rate.GetValue()) {
-            // Guest display stack runs at EffectiveDisplayRefreshHz(); keep game-time scale at 100%.
+            // Frame cap is applied on present; keep VI timing at the guest refresh rate.
             speed_scale = 1.f;
         } else {
             // Run at unlocked framerate.
@@ -124,7 +124,8 @@ s64 Conductor::GetNextTicks() const {
         speed_scale = 1.f;
     }
 
-    const f32 effective_fps = Settings::EffectiveDisplayRefreshHz(m_swap_interval);
+    const s32 swap_interval = std::max<s32>(m_swap_interval, 1);
+    const f32 effective_fps = 60.f / static_cast<f32>(swap_interval);
     return static_cast<s64>(speed_scale * (1000000000.f / effective_fps));
 }
 
@@ -143,7 +144,8 @@ s64 Conductor::GetFramePeriodNs() const {
     }
     speed_scale /= m_compose_speed_scale;
 
-    const f32 effective_fps = Settings::EffectiveDisplayRefreshHz(m_swap_interval);
+    const s32 swap_interval = std::max<s32>(m_swap_interval, 1);
+    const f32 effective_fps = 60.f / static_cast<f32>(swap_interval);
     s64 period = static_cast<s64>(speed_scale * (1000000000.f / effective_fps));
     if (unlocked) {
         period /= UNLOCKED_TARGET_DIVISOR;

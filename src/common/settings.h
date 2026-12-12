@@ -308,7 +308,7 @@ struct Values {
     SwitchableSetting<bool> sync_core_speed{linkage, false, "sync_core_speed", Category::Core,
                                             Specialization::Default};
 
-    /// Caps emulation and display speed to frame_pacing_mode (Hz), independent of Limit speed %.
+    /// Caps host presentation to frame_pacing_mode (Hz) without Limit speed %.
     SwitchableSetting<bool> use_target_frame_rate{linkage, false, "use_target_frame_rate",
                                                   Category::Renderer, Specialization::Paired, true,
                                                   true};

@@ -119,8 +119,8 @@ std::unique_ptr<TranslationMap> InitializeTranslations(QObject* parent) {
               "without affecting game speed (animations, physics, etc.).\n"
               "Can help reduce stuttering at lower framerates."));
     INSERT(Settings, use_target_frame_rate, tr("Target Frame Rate"),
-           tr("Limits emulation speed to the frame rate set in Frame Pacing Mode.\n"
-              "60 FPS is normal speed. Lower or higher targets slow down or speed up the game."));
+           tr("Limits displayed frames without changing emulation speed.\n"
+              "Set the cap with Frame Pacing Mode. Keep Limit Speed off or at 100%."));
     INSERT(Settings, enable_cheats_by_default, tr("Enable cheats by default"),
            tr("Enables regular cheats when a game starts. Master Code entries are always enabled. "
               "Individual cheats can still be toggled from Cheats in the menu bar while the game is "

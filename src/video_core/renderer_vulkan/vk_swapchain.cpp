@@ -188,8 +188,12 @@ bool Swapchain::AcquireNextImage() {
 
     const auto wait_with_frame_pacing = [this, wait_tick] {
         if (Settings::values.use_target_frame_rate.GetValue()) {
-            // VI conductor schedules composes/vsync at EffectiveDisplayRefreshHz().
-            scheduler.Wait(wait_tick);
+            const double target_hz = Settings::PresentationFramePacingTargetHz();
+            if (target_hz > 0.0) {
+                scheduler.Wait(wait_tick, target_hz);
+            } else {
+                scheduler.Wait(wait_tick);
+            }
             return;
         }
         switch (Settings::values.frame_pacing_mode.GetValue()) {
