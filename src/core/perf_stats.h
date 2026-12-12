@@ -17,6 +17,8 @@ struct PerfStatsResults {
     double system_fps;
     /// Average game FPS (GPU frame renders) in Hz
     double average_game_fps;
+    /// Average output FPS (swapchain presents, including interpolated frames) in Hz
+    double average_output_fps;
     /// Walltime per system frame, in seconds, excluding any waits
     double frametime;
     /// Ratio of walltime / emulated time elapsed
@@ -37,6 +39,7 @@ public:
     void BeginSystemFrame();
     void EndSystemFrame();
     void EndGameFrame();
+    void EndOutputFrame();
 
     PerfStatsResults GetAndResetStats(std::chrono::microseconds current_system_time_us);
 
@@ -73,6 +76,8 @@ private:
     u32 system_frames = 0;
     /// Cumulative number of game frames (GSP frame submissions) since last reset
     std::atomic<u32> game_frames = 0;
+    /// Cumulative swapchain presents since last reset
+    std::atomic<u32> output_frames = 0;
 
     /// Point when the previous system frame ended
     Clock::time_point previous_frame_end = reset_point;
@@ -82,6 +87,7 @@ private:
     Clock::duration previous_frame_length = Clock::duration::zero();
     /// Previously computed fps
     double previous_fps = 0;
+    double previous_output_fps = 0;
 };
 
 class SpeedLimiter {

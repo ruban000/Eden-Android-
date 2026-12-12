@@ -1672,6 +1672,7 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
             val FPS = 1
             val FRAMETIME = 2
             //val SPEED = 3
+            val OUTPUT_FPS = 4
             val sb = StringBuilder()
             perfStatsUpdater = {
                 if (emulationViewModel.emulationStarted.value &&
@@ -1684,7 +1685,17 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
                     val actualFps = perfStats[FPS]
 
                     if (BooleanSetting.SHOW_FPS.getBoolean(needsGlobal)) {
-                        var fpsText = String.format("FPS: %.1f", actualFps)
+                        val frameGenOn = BooleanSetting.RENDERER_FRAME_GEN.getBoolean(needsGlobal)
+                        val outputFps = perfStats[OUTPUT_FPS]
+                        val fpsText = if (frameGenOn && outputFps >= 1.0) {
+                            getString(
+                                R.string.perf_overlay_fps_frame_gen,
+                                actualFps,
+                                outputFps
+                            )
+                        } else {
+                            String.format("FPS: %.1f", actualFps)
+                        }
                         sb.append(fpsText)
                     }
 

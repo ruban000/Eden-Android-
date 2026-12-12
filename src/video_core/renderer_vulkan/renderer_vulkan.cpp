@@ -164,7 +164,8 @@ try
                       memory_allocator,
                       scheduler,
                       swapchain,
-                      surface)
+                      surface,
+                      gpu.Host())
     , blit_swapchain(device_memory,
                    device,
                    memory_allocator,

@@ -1018,6 +1018,12 @@ void System::EndGameFrame() {
     GetPerfStats().EndGameFrame();
 }
 
+void System::EndOutputFrame() {
+    if (impl->perf_stats) {
+        impl->perf_stats->EndOutputFrame();
+    }
+}
+
 void System::RegisterHostThread() {
     impl->kernel.RegisterHostThread();
 }

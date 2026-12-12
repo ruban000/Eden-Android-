@@ -140,6 +140,10 @@ public:
     /// Binds a renderer to the GPU.
     void BindRenderer(std::unique_ptr<VideoCore::RendererBase> renderer);
 
+    [[nodiscard]] VideoCore::Host& Host();
+
+    [[nodiscard]] const VideoCore::Host& Host() const;
+
     /// Flush all current written commands into the host GPU for execution.
     void FlushCommands();
     /// Synchronizes CPU writes with Host GPU memory.

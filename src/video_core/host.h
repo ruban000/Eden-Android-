@@ -35,6 +35,7 @@ public:
     virtual void GatherGPUDirtyMemory(std::function<void(PAddr, size_t)>& callback) = 0;
     [[nodiscard]] virtual u64 GPUTicks() = 0;
     virtual void EndGameFrame() = 0;
+    virtual void EndOutputFrame() = 0;
 
 protected:
     ~Host() = default;

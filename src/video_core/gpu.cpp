@@ -434,6 +434,14 @@ void GPU::BindRenderer(std::unique_ptr<VideoCore::RendererBase> renderer) {
     impl->BindRenderer(std::move(renderer));
 }
 
+VideoCore::Host& GPU::Host() {
+    return impl->system;
+}
+
+const VideoCore::Host& GPU::Host() const {
+    return impl->system;
+}
+
 void GPU::FlushCommands() {
     impl->FlushCommands();
 }

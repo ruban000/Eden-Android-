@@ -5,6 +5,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 #include "common/settings.h"
+#include "video_core/host.h"
 #include "common/thread.h"
 #include "common/frontend/emu_window.h"
 #ifdef HAS_LSFG
@@ -119,7 +120,8 @@ PresentManager::PresentManager(const vk::Instance& instance_,
                                MemoryAllocator& memory_allocator_,
                                Scheduler& scheduler_,
                                Swapchain& swapchain_,
-                               vk::SurfaceKHR& surface_)
+                               vk::SurfaceKHR& surface_,
+                               VideoCore::Host& host_)
     : instance{instance_}
     , render_window{render_window_}
     , device{device_}
@@ -127,6 +129,7 @@ PresentManager::PresentManager(const vk::Instance& instance_,
     , scheduler{scheduler_}
     , swapchain{swapchain_}
     , surface{surface_}
+    , host{host_}
     , blit_supported{CanBlitToSwapchain(device.GetPhysical(), swapchain.GetImageViewFormat())}
     , storage_supported{CanStoreToFrame(device.GetPhysical(), swapchain.GetImageFormat())}
     , use_present_thread{Settings::values.async_presentation.GetValue()}
@@ -583,6 +586,12 @@ void PresentManager::CopyToSwapchainImpl(Frame* frame) {
 
     // Present
     swapchain.Present(render_semaphore);
+
+#ifdef HAS_LSFG
+    if (Settings::values.frame_gen.GetValue()) {
+        host.EndOutputFrame();
+    }
+#endif
 }
 
 } // namespace Vulkan

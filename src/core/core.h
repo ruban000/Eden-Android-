@@ -425,6 +425,7 @@ public:
     [[nodiscard]] const u8* DeviceMemoryBase() override;
     [[nodiscard]] Core::Memory::GuestMemoryAccess& ApplicationGuestMemory() override;
     void EndGameFrame() override;
+    void EndOutputFrame() override;
 
     /// Tells if system is running on multicore.
     [[nodiscard]] bool IsMulticore() const;

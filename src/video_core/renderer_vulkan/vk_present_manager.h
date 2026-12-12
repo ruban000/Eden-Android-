@@ -20,6 +20,10 @@ namespace Core::Frontend {
 class EmuWindow;
 } // namespace Core::Frontend
 
+namespace VideoCore {
+class Host;
+} // namespace VideoCore
+
 namespace Vulkan {
 
 class Device;
@@ -48,7 +52,8 @@ public:
                    MemoryAllocator& memory_allocator,
                    Scheduler& scheduler,
                    Swapchain& swapchain,
-                   vk::SurfaceKHR& surface);
+                   vk::SurfaceKHR& surface,
+                   VideoCore::Host& host);
     ~PresentManager();
 
     /// Returns the last used presentation frame
@@ -93,6 +98,7 @@ private:
     Scheduler& scheduler;
     Swapchain& swapchain;
     vk::SurfaceKHR& surface;
+    VideoCore::Host& host;
     vk::CommandPool cmdpool;
     std::vector<Frame> frames;
     boost::container::deque<Frame*> present_queue;

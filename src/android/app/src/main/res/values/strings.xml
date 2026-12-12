@@ -112,6 +112,7 @@
     <string name="enable_stats_overlay_">Enable Performance Stats Overlay</string>
     <string name="stats_overlay_options_description">Configure what information is shown in the performance stats overlay</string>
     <string name="show_fps">Show FPS</string>
+    <string name="perf_overlay_fps_frame_gen">FPS: %1$.0f → %2$.0f</string>
     <string name="show_fps_description">Display current frames per second</string>
     <string name="show_frametime">Show Frametime</string>
     <string name="show_app_ram_usage">Show App Memory Usage</string>
