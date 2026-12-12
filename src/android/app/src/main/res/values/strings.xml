@@ -599,10 +599,10 @@
 
     <!-- Graphics settings strings -->
     <string name="renderer_resolution">Resolution (Handheld/Docked)</string>
-    <string name="limit_display_fps">Limit display FPS</string>
-    <string name="limit_display_fps_description">Runs the emulated display (vsync and composition) at the target rate for lower GPU load. Keep Limit speed off or at 100%. Enable Synchronize Core Speed if the game runs too fast on multicore.</string>
-    <string name="display_fps_target">Display FPS target</string>
-    <string name="display_fps_target_description">Target refresh for the Switch display stack (for example 30 or 15 FPS). Not the same as Limit speed, which slows the whole game.</string>
+    <string name="target_frame_rate">Target frame rate</string>
+    <string name="target_frame_rate_description">Limits the emulated display (vsync and composition) to the frame rate below for lower GPU load. Keep Limit speed off or at 100%. Enable Synchronize Core Speed if the game runs too fast on multicore.</string>
+    <string name="target_frame_rate_value">Frame rate</string>
+    <string name="target_frame_rate_value_description">Target for the Switch display stack (for example 30 or 15 FPS). Not the same as Limit speed, which slows the whole game.</string>
     <string name="renderer_vsync">VSync mode</string>
     <string name="renderer_scaling_filter">Window adapting filter</string>
     <string name="fsr_sharpness">FSR/SGSR sharpness</string>

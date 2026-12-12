@@ -107,7 +107,7 @@ s64 Conductor::GetNextTicks() const {
             // Scales the speed based on speed_limit setting on MC. SC is handled by
             // SpeedLimiter::DoSpeedLimiting.
             speed_scale = 100.f / Settings::SpeedLimit();
-        } else if (settings.limit_display_fps.GetValue()) {
+        } else if (settings.use_target_frame_rate.GetValue()) {
             // Guest display stack runs at EffectiveDisplayRefreshHz(); keep game-time scale at 100%.
             speed_scale = 1.f;
         } else {
@@ -135,7 +135,7 @@ s64 Conductor::GetFramePeriodNs() const {
     if (settings.use_multi_core.GetValue()) {
         if (settings.use_speed_limit.GetValue()) {
             speed_scale = 100.f / Settings::SpeedLimit();
-        } else if (settings.limit_display_fps.GetValue()) {
+        } else if (settings.use_target_frame_rate.GetValue()) {
             speed_scale = 1.f;
         } else {
             unlocked = true;

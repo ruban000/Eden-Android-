@@ -118,9 +118,9 @@ std::unique_ptr<TranslationMap> InitializeTranslations(QObject* parent) {
            tr("Synchronizes CPU core speed with the game's maximum rendering speed to boost FPS "
               "without affecting game speed (animations, physics, etc.).\n"
               "Can help reduce stuttering at lower framerates."));
-    INSERT(Settings, limit_display_fps, tr("Limit Display FPS"),
-           tr("Runs the emulated display stack (VI vsync and composition) at the target rate. Use "
-              "this to reduce GPU load on weaker hardware.\n"
+    INSERT(Settings, use_target_frame_rate, tr("Target Frame Rate"),
+           tr("Runs the emulated display stack (VI vsync and composition) at the target frame "
+              "rate. Use this to reduce GPU load on weaker hardware.\n"
               "Pair with Frame Pacing Mode for 15/30/60 FPS targets. Keep Limit Speed off or at "
               "100%%. With multicore, enable Synchronize Core Speed if gameplay runs too fast."));
     INSERT(Settings, enable_cheats_by_default, tr("Enable cheats by default"),

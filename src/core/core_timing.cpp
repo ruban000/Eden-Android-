@@ -234,7 +234,7 @@ u64 CoreTiming::GetClockTicks() const {
         f64 divisor = 1.0;
         if (::Settings::values.use_speed_limit.GetValue()) {
             divisor = f64(Settings::SpeedLimit()) * 0.01;
-        } else if (::Settings::values.limit_display_fps.GetValue()) {
+        } else if (::Settings::values.use_target_frame_rate.GetValue()) {
             // Compensate guest CNTPCT when the display stack runs below 60 Hz (multicore / wall clock).
             divisor = f64(Settings::EffectiveDisplayRefreshHz(1)) / 60.0;
         }

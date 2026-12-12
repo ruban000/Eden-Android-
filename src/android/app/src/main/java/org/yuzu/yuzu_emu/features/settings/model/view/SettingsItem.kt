@@ -617,18 +617,18 @@ abstract class SettingsItem(
             )
             put(
                 SwitchSetting(
-                    BooleanSetting.RENDERER_LIMIT_DISPLAY_FPS,
-                    titleId = R.string.limit_display_fps,
-                    descriptionId = R.string.limit_display_fps_description
+                    BooleanSetting.RENDERER_USE_TARGET_FRAME_RATE,
+                    titleId = R.string.target_frame_rate,
+                    descriptionId = R.string.target_frame_rate_description
                 )
             )
             put(
                 SingleChoiceSetting(
                     IntSetting.FRAME_PACING_MODE,
-                    titleId = R.string.display_fps_target,
-                    descriptionId = R.string.display_fps_target_description,
-                    choicesId = R.array.displayFpsTargetNames,
-                    valuesId = R.array.displayFpsTargetValues
+                    titleId = R.string.target_frame_rate_value,
+                    descriptionId = R.string.target_frame_rate_value_description,
+                    choicesId = R.array.targetFrameRateNames,
+                    valuesId = R.array.targetFrameRateValues
                 )
             )
             put(

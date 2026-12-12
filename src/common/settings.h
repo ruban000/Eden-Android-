@@ -308,10 +308,10 @@ struct Values {
     SwitchableSetting<bool> sync_core_speed{linkage, false, "sync_core_speed", Category::Core,
                                             Specialization::Default};
 
-    /// Caps presentation FPS via the Vulkan present path without changing emulation speed.
-    SwitchableSetting<bool> limit_display_fps{linkage, false, "limit_display_fps",
-                                              Category::Renderer, Specialization::Paired, true,
-                                              true};
+    /// Limits the emulated display stack to frame_pacing_mode without changing Limit speed.
+    SwitchableSetting<bool> use_target_frame_rate{linkage, false, "use_target_frame_rate",
+                                                  Category::Renderer, Specialization::Paired, true,
+                                                  true};
     SwitchableSetting<bool> enable_cheats_by_default{linkage, true, "enable_cheats_by_default", Category::Core};
     SwitchableSetting<bool> cheat_overlay{linkage, false, "cheat_overlay", Category::Core};
 
@@ -1060,7 +1060,7 @@ bool PresentationFramePacingEnabled();
 /// Target present rate in Hz when pacing is active; 0 if pacing should not sleep.
 double PresentationFramePacingTargetHz();
 
-/// Guest display rate from swap interval, overridden by the display FPS cap when set.
+/// Guest display rate from swap interval, overridden by target frame rate when enabled.
 float EffectiveDisplayRefreshHz(s32 swap_interval);
 
 std::string GetTimeZoneString(TimeZone time_zone);

@@ -471,7 +471,7 @@ double PresentationFramePacingTargetHz() {
         return 120.0;
     case FramePacingMode::Target_Auto:
     default:
-        return values.limit_display_fps.GetValue() ? 60.0 : 0.0;
+        return values.use_target_frame_rate.GetValue() ? 60.0 : 0.0;
     }
 }
 
@@ -479,7 +479,7 @@ float EffectiveDisplayRefreshHz(const s32 swap_interval) {
     const s32 interval = std::max<s32>(swap_interval, 1);
     const float native_hz = 60.f / static_cast<float>(interval);
 
-    if (!values.limit_display_fps.GetValue()) {
+    if (!values.use_target_frame_rate.GetValue()) {
         return native_hz;
     }
 

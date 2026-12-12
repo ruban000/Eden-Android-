@@ -52,7 +52,7 @@ static VkPresentModeKHR ChooseSwapPresentMode(bool has_imm, bool has_mailbox,
             return mode == Settings::VSyncMode::FifoRelaxed ? mode : Settings::VSyncMode::Fifo;
         }
         if ((Settings::values.use_speed_limit.GetValue() ||
-             Settings::values.limit_display_fps.GetValue()) &&
+             Settings::values.use_target_frame_rate.GetValue()) &&
             Settings::values.current_speed_mode.GetValue() != Settings::SpeedMode::Turbo) {
             return mode;
         }
@@ -187,7 +187,7 @@ bool Swapchain::AcquireNextImage() {
     const u64 wait_tick = resource_tick < scheduler.CurrentTick() ? resource_tick : 0;
 
     const auto wait_with_frame_pacing = [this, wait_tick] {
-        if (Settings::values.limit_display_fps.GetValue()) {
+        if (Settings::values.use_target_frame_rate.GetValue()) {
             // VI conductor schedules composes/vsync at EffectiveDisplayRefreshHz().
             scheduler.Wait(wait_tick);
             return;
@@ -216,7 +216,7 @@ bool Swapchain::AcquireNextImage() {
 
 #ifdef __ANDROID__
     if (android_get_device_api_level() >= 30 &&
-        !Settings::values.limit_display_fps.GetValue()) {
+        !Settings::values.use_target_frame_rate.GetValue()) {
         scheduler.Wait(wait_tick);
     } else {
         wait_with_frame_pacing();

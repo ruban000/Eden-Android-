@@ -530,9 +530,9 @@ class SettingsFragmentPresenter(
         sl.apply {
             add(IntSetting.RENDERER_RESOLUTION.key)
             add(IntSetting.RENDERER_VSYNC.key)
-            add(BooleanSetting.RENDERER_LIMIT_DISPLAY_FPS.key)
-            if (BooleanSetting.RENDERER_LIMIT_DISPLAY_FPS.getBoolean(
-                    getNeedsGlobalForKey(BooleanSetting.RENDERER_LIMIT_DISPLAY_FPS.key)
+            add(BooleanSetting.RENDERER_USE_TARGET_FRAME_RATE.key)
+            if (BooleanSetting.RENDERER_USE_TARGET_FRAME_RATE.getBoolean(
+                    getNeedsGlobalForKey(BooleanSetting.RENDERER_USE_TARGET_FRAME_RATE.key)
                 )
             ) {
                 add(IntSetting.FRAME_PACING_MODE.key)
