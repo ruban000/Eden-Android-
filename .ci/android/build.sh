@@ -93,10 +93,28 @@ LOWER_FLAVOR=$(echo "$FLAVOR" | sed 's/./\L&/')
 LOWER_TYPE=$(echo "$TYPE" | sed 's/./\L&/')
 
 if [ -n "${ANDROID_KEYSTORE_B64}" ]; then
+    if [ -z "${ANDROID_KEYSTORE_PASS}" ]; then
+        echo "-- ! ANDROID_KEYSTORE_PASS is required when a keystore is provided." >&2
+        exit 1
+    fi
+
     export ANDROID_KEYSTORE_FILE="${GITHUB_WORKSPACE}/ks.jks"
     echo "${ANDROID_KEYSTORE_B64}" | base64 --decode > "${ANDROID_KEYSTORE_FILE}"
-	SHA1SUM=$(keytool -list -v -storepass "${ANDROID_KEYSTORE_PASS}" -keystore "${ANDROID_KEYSTORE_FILE}" | grep SHA1 | cut -d " " -f3)
-	echo "-- Keystore SHA1 is ${SHA1SUM}"
+
+    # Discover the real private-key alias from the supplied keystore.
+    if [ -z "${ANDROID_KEY_ALIAS}" ]; then
+        ANDROID_KEY_ALIAS=$(keytool -list -v -storepass "${ANDROID_KEYSTORE_PASS}" -keystore "${ANDROID_KEYSTORE_FILE}" |
+            sed -n 's/^Alias name: //p' | head -n 1)
+        if [ -z "${ANDROID_KEY_ALIAS}" ]; then
+            echo "-- ! Could not find a key alias in the supplied keystore." >&2
+            exit 1
+        fi
+        export ANDROID_KEY_ALIAS
+    fi
+
+    SHA1SUM=$(keytool -list -v -storepass "${ANDROID_KEYSTORE_PASS}" -keystore "${ANDROID_KEYSTORE_FILE}" | grep SHA1 | head -n 1 | cut -d " " -f3)
+    echo "-- Keystore SHA1 is ${SHA1SUM}"
+    echo "-- Release signing alias detected."
 fi
 
 cd src/android
