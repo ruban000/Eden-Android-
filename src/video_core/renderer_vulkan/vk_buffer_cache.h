@@ -83,6 +83,12 @@ public:
     vk::Buffer diff_shadow;
     std::unique_ptr<Common::RangeSet<u64>> diff_valid;
 
+    /// MiO masking step 3 (Debug Knob bit MASK_DOWNLOAD_KNOB_BIT): word 0 = the current binding's
+    /// offset in this buffer (the shader's base), word 1 + k = 1 when a masked compute store hit
+    /// this buffer's 256-byte chunk k
+    vk::Buffer write_mask;
+    VkDeviceAddress write_mask_address{};
+
 private:
     struct BufferView {
         u32 offset;
@@ -157,6 +163,8 @@ public:
     /// GPU-side readback diff (Debug Knob bit DIFF_KNOB_BIT): download only the 256-byte chunks
     /// that changed
     static constexpr u8 DIFF_KNOB_BIT = 11; // 2048; bits 0-10 are the test switches (test_switch.h)
+    static constexpr u8 MASK_DOWNLOAD_KNOB_BIT =
+        13; // 8192: write masks drive downloads (MiO step 3)
     [[nodiscard]] bool DiffReady() const;
     [[nodiscard]] bool DiffFits(u64 size) const;
     [[nodiscard]] u64 DiffAlignment() const;
@@ -273,7 +281,7 @@ public:
     /// SE test (EDEN_TEST_MASK_WRITES): binds a device-local u32 per 256 bytes of a storage buffer.
     /// Public: BufferCache tests for it with `if constexpr (requires {...})`, and a private member made that
     /// check false (masks were never pushed: the queue ran one entry short, 12-08)
-    void BindStorageMask(u32 storage_size, u32 base);
+    bool BindStorageMask(u32 storage_size, u32 base, Buffer* buffer = nullptr);
 
 private:
     void BindStorageBuffer(VkBuffer buffer, VkDeviceAddress address, VkDeviceSize offset,

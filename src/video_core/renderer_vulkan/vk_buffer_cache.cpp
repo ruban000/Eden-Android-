@@ -642,7 +642,25 @@ void BufferCacheRuntime::BindStorageBuffer(VkBuffer buffer, VkDeviceAddress addr
                                             : VK_WHOLE_SIZE);
 }
 
-void BufferCacheRuntime::BindStorageMask(u32 storage_size, u32 base) {
+bool BufferCacheRuntime::BindStorageMask(u32 storage_size, u32 base, Buffer* buffer) {
+    if (buffer != nullptr && storage_size != 0 &&
+        Settings::GetDebugKnobAt(MASK_DOWNLOAD_KNOB_BIT)) {
+        bool created = false;
+        const VkDeviceSize bytes_all = (1 + (buffer->SizeBytes() + 255) / 256) * 4;
+        if (!buffer->write_mask) {
+            buffer->write_mask = CreateBuffer(device, memory_allocator, bytes_all, 1);
+            ClearBuffer(*buffer->write_mask, 0, bytes_all, 0);
+            if (device.IsBufferDeviceAddressSupported()) {
+                buffer->write_mask_address =
+                    device.GetLogical().GetBufferDeviceAddress(*buffer->write_mask);
+            }
+            created = true;
+        }
+        ClearBuffer(*buffer->write_mask, 0, 4, base);
+        guest_descriptor_queue.AddBuffer(*buffer->write_mask, buffer->write_mask_address, 0,
+                                         bytes_all);
+        return created;
+    }
     // Word 0 = base (the binding's device address & 255), then one u32 per 256-byte chunk of the device's grid
     // (Shader::STORAGE_MASK_CHUNK_SIZE) the binding touches; never a null descriptor
     const VkDeviceSize bytes{(1 + (VkDeviceSize{base} + storage_size + 255) / 256) * 4};
@@ -651,6 +669,7 @@ void BufferCacheRuntime::BindStorageMask(u32 storage_size, u32 base) {
     ClearBuffer(ref.buffer, static_cast<u32>(ref.offset), bytes, 0);
     ClearBuffer(ref.buffer, static_cast<u32>(ref.offset), 4, base);
     guest_descriptor_queue.AddBuffer(ref.buffer, ref.device_address, ref.offset, bytes);
+    return false;
 }
 
 VkDeviceAddress BufferCacheRuntime::UploadStorageBufferAddresses(bool has_table,

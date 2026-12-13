@@ -1494,12 +1494,35 @@ void BufferCache<P>::BindHostComputeStorageBuffers() {
     });
     // SE test: one write mask per masked storage buffer, in index order, right after them
     if constexpr (requires { runtime.BindStorageMask(u32{}, u32{}); }) {
+        boost::container::small_vector<BufferId, 8> mask_bound;
         ForEachEnabledBit(compute_storage_masks, [&](u32 index) {
             const bool enabled = ((channel_state->enabled_compute_storage_buffers >> index) & 1) != 0;
             const Binding& binding = channel_state->compute_storage_buffers[index];
-            // base = the binding's offset in the device's 256-byte grid (mask word 0, read by the shader)
-            runtime.BindStorageMask(enabled ? binding.size : 0,
-                                    enabled ? static_cast<u32>(binding.device_addr & 255) : 0);
+            if (enabled) {
+                Buffer& buffer = slot_buffers[binding.buffer_id];
+                const bool first = std::find(mask_bound.begin(), mask_bound.end(),
+                                             binding.buffer_id) == mask_bound.end();
+                if (first) {
+                    mask_bound.push_back(binding.buffer_id);
+                    const bool created = runtime.BindStorageMask(
+                        binding.size, buffer.Offset(binding.device_addr), &buffer);
+                    if (created && mask_writes_test) {
+                        // a new mask cannot vouch for writes made before it existed: the first
+                        // download is a full one
+                        unmasked_gpu_written_ranges.Add(buffer.CpuAddr(), buffer.SizeBytes());
+                    }
+                } else {
+                    // word 0 holds the first binding's base; this one's flags would land wrong, so
+                    // count it unmasked
+                    runtime.BindStorageMask(binding.size,
+                                            static_cast<u32>(binding.device_addr & 255));
+                    if (mask_writes_test) {
+                        unmasked_gpu_written_ranges.Add(binding.device_addr, binding.size);
+                    }
+                }
+            } else {
+                runtime.BindStorageMask(0, 0);
+            }
         });
     }
 }
