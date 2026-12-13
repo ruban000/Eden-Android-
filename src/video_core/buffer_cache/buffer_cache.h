@@ -1481,7 +1481,8 @@ void BufferCache<P>::BindHostComputeStorageBuffers() {
         buffer.MarkUsage(offset, size);
 
         if (is_written) {
-            MarkWrittenBuffer(binding.buffer_id, binding.device_addr, size, true);
+            const bool masked = ((compute_storage_masks >> index) & 1) != 0;
+            MarkWrittenBuffer(binding.buffer_id, binding.device_addr, size, true, masked);
         }
 
         if constexpr (NEEDS_BIND_STORAGE_INDEX) {
@@ -1781,7 +1782,8 @@ void BufferCache<P>::UpdateComputeTextureBuffers() {
 }
 
 template <class P>
-void BufferCache<P>::MarkWrittenBuffer(BufferId buffer_id, DAddr device_addr, u32 size, bool needs_sync) {
+void BufferCache<P>::MarkWrittenBuffer(BufferId buffer_id, DAddr device_addr, u32 size, bool needs_sync,
+                                       bool masked) {
     if constexpr (!IS_OPENGL) {
         if (needs_sync) {
             Buffer& buffer = slot_buffers[buffer_id];
@@ -1791,6 +1793,9 @@ void BufferCache<P>::MarkWrittenBuffer(BufferId buffer_id, DAddr device_addr, u3
     memory_tracker.MarkRegionAsGpuModified(device_addr, size);
     gpu_modified_ranges.Add(device_addr, size);
     uncommitted_gpu_modified_ranges.Add(device_addr, size);
+    if (mask_writes_test && !masked) {
+        unmasked_gpu_written_ranges.Add(device_addr, size);
+    }
     if (UploadStats::Enabled()) {  // [test] MiO
         UploadStats::Stats::Get().GpuWrote(device_addr, size);
     }

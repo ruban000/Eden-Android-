@@ -16,6 +16,7 @@
 #include <span>
 #include <type_traits>
 #include <vector>
+#include <cstdlib>
 
 #include "common/container/unordered_map.h"
 #include "common/container/unordered_set.h"
@@ -518,7 +519,8 @@ private:
 
     void UpdateComputeTextureBuffers();
 
-    void MarkWrittenBuffer(BufferId buffer_id, DAddr device_addr, u32 size, bool needs_sync = false);
+    void MarkWrittenBuffer(BufferId buffer_id, DAddr device_addr, u32 size, bool needs_sync = false,
+                           bool masked = false); // SE test: a masked compute SSBO (its shader marks its own chunks)
 
     [[nodiscard]] BufferId FindBuffer(DAddr device_addr, u32 size, bool sparse_compatible);
 
@@ -621,6 +623,10 @@ private:
     u64 buffer_generation = 1;
     Common::RangeSet<DAddr> uncommitted_gpu_modified_ranges;
     Common::RangeSet<DAddr> gpu_modified_ranges;
+    /// SE test (EDEN_TEST_MASK_WRITES, MiO step 3): GPU writes no shader write mask saw (graphics SSBO/TBO/XFB,
+    /// multi-range and unmasked compute bindings); a download treats these ranges as wholly written
+    Common::RangeSet<DAddr> unmasked_gpu_written_ranges;
+    const bool mask_writes_test = std::getenv("EDEN_TEST_MASK_WRITES") != nullptr;
     std::deque<Common::RangeSet<DAddr>> committed_gpu_modified_ranges;
 
     // [test] MiO lazy readback: device pages (DEVICE_PAGESIZE) holding GPU-written bytes that were not
