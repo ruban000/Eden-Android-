@@ -15,6 +15,7 @@
 #include "common/bit_util.h"
 #include "common/common_types.h"
 #include "common/literals.h"
+#include "video_core/gpu_logging/gpu_logging.h"
 #include "video_core/renderer_vulkan/vk_scheduler.h"
 #include "video_core/renderer_vulkan/vk_staging_buffer_pool.h"
 #include "video_core/vulkan_common/vulkan_device.h"
@@ -98,10 +99,23 @@ StagingBufferPool::StagingBufferPool(const Device& device_, MemoryAllocator& mem
     ASSERT_MSG(!stream_pointer.empty(), "Stream buffer must be host visible!");
 }
 
-StagingBufferPool::~StagingBufferPool() = default;
+StagingBufferPool::~StagingBufferPool() {
+    if (GPU::Logging::IsActive()) {
+        LOG_INFO(Render_Vulkan,
+                 "[Staging] Stream requests: {}, stream bytes: {}, stream fallbacks: {} "
+                 "({} bytes), pooled reuses: {}, new staging buffers: {}",
+                 stream_requests.load(std::memory_order_relaxed),
+                 stream_bytes.load(std::memory_order_relaxed),
+                 stream_fallback_requests.load(std::memory_order_relaxed),
+                 stream_fallback_bytes.load(std::memory_order_relaxed),
+                 reused_staging_buffers.load(std::memory_order_relaxed),
+                 created_staging_buffers.load(std::memory_order_relaxed));
+    }
+}
 
 StagingBufferRef StagingBufferPool::Request(size_t size, MemoryUsage usage, bool deferred) {
     if (!deferred && usage == MemoryUsage::Upload && size <= region_size) {
+        stream_requests.fetch_add(1, std::memory_order_relaxed);
         return GetStreamBuffer(size);
     }
     return GetStagingBuffer(size, usage, deferred);
@@ -131,6 +145,8 @@ StagingBufferRef StagingBufferPool::GetStreamBuffer(size_t size) {
     if (AreRegionsActive(Region(free_iterator) + 1,
                          (std::min)(Region(iterator + size) + 1, NUM_SYNCS))) {
         // Avoid waiting for the previous usages to be free
+        stream_fallback_requests.fetch_add(1, std::memory_order_relaxed);
+        stream_fallback_bytes.fetch_add(size, std::memory_order_relaxed);
         return GetStagingBuffer(size, MemoryUsage::Upload);
     }
     const u64 current_tick = scheduler.CurrentTick();
@@ -148,9 +164,12 @@ StagingBufferRef StagingBufferPool::GetStreamBuffer(size_t size) {
 
         if (AreRegionsActive(0, Region(size) + 1)) {
             // Avoid waiting for the previous usages to be free
+            stream_fallback_requests.fetch_add(1, std::memory_order_relaxed);
+            stream_fallback_bytes.fetch_add(size, std::memory_order_relaxed);
             return GetStagingBuffer(size, MemoryUsage::Upload);
         }
     }
+    stream_bytes.fetch_add(size, std::memory_order_relaxed);
     const size_t offset = iterator;
     iterator = Common::AlignUp(iterator + size, MAX_ALIGNMENT);
     return StagingBufferRef{
@@ -173,8 +192,10 @@ bool StagingBufferPool::AreRegionsActive(size_t region_begin, size_t region_end)
 StagingBufferRef StagingBufferPool::GetStagingBuffer(size_t size, MemoryUsage usage,
                                                      bool deferred) {
     if (const std::optional<StagingBufferRef> ref = TryGetReservedBuffer(size, usage, deferred)) {
+        reused_staging_buffers.fetch_add(1, std::memory_order_relaxed);
         return *ref;
     }
+    created_staging_buffers.fetch_add(1, std::memory_order_relaxed);
     return CreateStagingBuffer(size, usage, deferred);
 }
 
