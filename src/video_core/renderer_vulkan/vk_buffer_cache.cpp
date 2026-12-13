@@ -642,13 +642,14 @@ void BufferCacheRuntime::BindStorageBuffer(VkBuffer buffer, VkDeviceAddress addr
                                             : VK_WHOLE_SIZE);
 }
 
-void BufferCacheRuntime::BindStorageMask(u32 storage_size) {
-    // One u32 per 256-byte chunk (Shader::STORAGE_MASK_CHUNK_SIZE); never a null descriptor
-    const VkDeviceSize bytes{
-        (std::max<VkDeviceSize>)(4, (VkDeviceSize{storage_size} + 255) / 256 * 4)};
+void BufferCacheRuntime::BindStorageMask(u32 storage_size, u32 base) {
+    // Word 0 = base (the binding's device address & 255), then one u32 per 256-byte chunk of the device's grid
+    // (Shader::STORAGE_MASK_CHUNK_SIZE) the binding touches; never a null descriptor
+    const VkDeviceSize bytes{(1 + (VkDeviceSize{base} + storage_size + 255) / 256) * 4};
     const StagingBufferRef ref{staging_pool.Request(bytes, MemoryUsage::DeviceLocal)};
-    // Pool buffers are reused: start every dispatch from an all-zero mask
+    // Pool buffers are reused: start every dispatch from an all-zero mask, then the base word
     ClearBuffer(ref.buffer, static_cast<u32>(ref.offset), bytes, 0);
+    ClearBuffer(ref.buffer, static_cast<u32>(ref.offset), 4, base);
     guest_descriptor_queue.AddBuffer(ref.buffer, ref.device_address, ref.offset, bytes);
 }
 

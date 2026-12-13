@@ -151,9 +151,15 @@ void MarkStorageWrite(EmitContext& ctx, u32 binding, const IR::Value& offset) {
     if (mask.value == 0) {
         return;
     }
-    const Id chunk{ctx.OpShiftRightLogical(
-        ctx.U32[1], ctx.Def(offset),
-        ctx.Const(static_cast<u32>(std::countr_zero(STORAGE_MASK_CHUNK_SIZE))))};
+    // Word 0 = the binding's device address & 255 (host): chunks follow the device's 256-byte grid, from word 1
+    const Id base_pointer{
+        ctx.OpAccessChain(ctx.storage_types.U32.element, mask, ctx.u32_zero_value, ctx.u32_zero_value)};
+    const Id base{ctx.OpLoad(ctx.U32[1], base_pointer)};
+    const Id chunk{ctx.OpIAdd(
+        ctx.U32[1],
+        ctx.OpShiftRightLogical(ctx.U32[1], ctx.OpIAdd(ctx.U32[1], base, ctx.Def(offset)),
+                                ctx.Const(static_cast<u32>(std::countr_zero(STORAGE_MASK_CHUNK_SIZE)))),
+        ctx.Const(1U))};
     const Id pointer{
         ctx.OpAccessChain(ctx.storage_types.U32.element, mask, ctx.u32_zero_value, chunk)};
     ctx.OpStore(pointer, ctx.Const(1U));

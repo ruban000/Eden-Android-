@@ -1493,12 +1493,13 @@ void BufferCache<P>::BindHostComputeStorageBuffers() {
         }
     });
     // SE test: one write mask per masked storage buffer, in index order, right after them
-    if constexpr (requires { runtime.BindStorageMask(u32{}); }) {
+    if constexpr (requires { runtime.BindStorageMask(u32{}, u32{}); }) {
         ForEachEnabledBit(compute_storage_masks, [&](u32 index) {
-            const bool enabled =
-                ((channel_state->enabled_compute_storage_buffers >> index) & 1) != 0;
-            runtime.BindStorageMask(enabled ? channel_state->compute_storage_buffers[index].size
-                                            : 0);
+            const bool enabled = ((channel_state->enabled_compute_storage_buffers >> index) & 1) != 0;
+            const Binding& binding = channel_state->compute_storage_buffers[index];
+            // base = the binding's offset in the device's 256-byte grid (mask word 0, read by the shader)
+            runtime.BindStorageMask(enabled ? binding.size : 0,
+                                    enabled ? static_cast<u32>(binding.device_addr & 255) : 0);
         });
     }
 }
