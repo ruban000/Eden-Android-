@@ -1,0 +1,114 @@
+name: Android APK
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build standard Android APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+
+    env:
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 5G
+      CCACHE_COMPILERCHECK: content
+      CCACHE_BASEDIR: ${{ github.workspace }}
+      CCACHE: "true"
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: false
+
+      - name: Restore Git submodule cache
+        uses: actions/cache@v4
+        with:
+          path: .git/modules
+          key: ${{ runner.os }}-git-submodules-${{ hashFiles('.gitmodules') }}
+          restore-keys: |
+            ${{ runner.os }}-git-submodules-
+
+      - name: Initialize Git submodules
+        shell: bash
+        run: |
+          if [[ -f .gitmodules ]]; then
+            git submodule sync --recursive
+            git submodule update --init --recursive
+          else
+            echo "No Git submodules are configured in this repository."
+          fi
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK, NDK and CMake
+        shell: bash
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager \
+            "platform-tools" \
+            "platforms;android-36" \
+            "build-tools;36.0.0" \
+            "ndk;30.0.16248370" \
+            "cmake;3.31.6"
+
+      - name: Install ccache
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ccache
+          ccache --version
+          ccache --max-size="${CCACHE_MAXSIZE}"
+
+      - name: Restore C++ compiler cache
+        uses: actions/cache@v4
+        with:
+          path: .ccache
+          key: ${{ runner.os }}-android-cxx-${{ hashFiles('CMakeLists.txt', 'CMakeModules/**', 'externals/**') }}
+          restore-keys: |
+            ${{ runner.os }}-android-cxx-
+
+      - name: Restore CPM dependency cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/cpm
+          key: ${{ runner.os }}-android-cpm-${{ hashFiles('cpmfile.json') }}
+          restore-keys: |
+            ${{ runner.os }}-android-cpm-
+
+      - name: Set up Gradle and restore Gradle caches
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build standard Release APK
+        shell: bash
+        run: |
+          chmod +x .ci/android/build.sh
+          ./.ci/android/build.sh --target standard --build-type Release
+
+      - name: Upload APK and AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: eden-android-standard-release
+          path: |
+            artifacts/*.apk
+            artifacts/*.aab
+          if-no-files-found: error
+          retention-days: 14
