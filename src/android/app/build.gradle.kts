@@ -399,20 +399,17 @@ afterEvaluate {
         val baseName = "app-$flavor-$type"
 
         val apkFile = outputsDir.file("apk/$flavor/$type/$baseName.apk")
-        val aabFile = outputsDir.file("bundle/$variantName/$baseName.aab")
 
         val taskName = "copy${variantTask}Outputs"
 
         tasks.register<Copy>(taskName) {
             group = "publishing"
-            description = "Copy APK and AAB for $variantName to $artifactsDir"
+            description = "Copy APK for $variantName to $artifactsDir"
 
             from(apkFile)
-            from(aabFile)
             into(artifactsDir)
 
             dependsOn("assemble${variantTask}")
-            dependsOn("bundle${variantTask}")
         }
     }
 }
