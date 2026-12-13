@@ -1522,7 +1522,8 @@ void BufferCache<P>::BindHostComputeStorageBuffers() {
     if constexpr (requires { runtime.BindStorageMask(u32{}, u32{}); }) {
         boost::container::small_vector<BufferId, 8> mask_bound;
         ForEachEnabledBit(compute_storage_masks, [&](u32 index) {
-            const bool enabled = ((channel_state->enabled_compute_storage_buffers >> index) & 1) != 0;
+            const bool enabled =
+                ((channel_state->enabled_compute_storage_buffers >> index) & 1) != 0;
             const Binding& binding = channel_state->compute_storage_buffers[index];
             if (enabled) {
                 Buffer& buffer = slot_buffers[binding.buffer_id];
@@ -1832,8 +1833,8 @@ void BufferCache<P>::UpdateComputeTextureBuffers() {
 }
 
 template <class P>
-void BufferCache<P>::MarkWrittenBuffer(BufferId buffer_id, DAddr device_addr, u32 size, bool needs_sync,
-                                       bool masked) {
+void BufferCache<P>::MarkWrittenBuffer(BufferId buffer_id, DAddr device_addr, u32 size,
+                                       bool needs_sync, bool masked) {
     if constexpr (!IS_OPENGL) {
         if (needs_sync) {
             Buffer& buffer = slot_buffers[buffer_id];

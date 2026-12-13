@@ -564,7 +564,8 @@ void BufferCacheRuntime::DiffDrop(Buffer& buffer) {
 }
 
 bool BufferCacheRuntime::MaskDownloadOn() const {
-    static const bool env_on = std::getenv("EDEN_TEST_MASK_DOWNLOAD") != nullptr;  // [test] Deck runs set env, not knobs
+    static const bool env_on =
+        std::getenv("EDEN_TEST_MASK_DOWNLOAD") != nullptr; // [test] Deck runs set env, not knobs
     return env_on || Settings::GetDebugKnobAt(MASK_DOWNLOAD_KNOB_BIT);
 }
 
@@ -691,8 +692,8 @@ bool BufferCacheRuntime::BindStorageMask(u32 storage_size, u32 base, Buffer* buf
                                          bytes_all);
         return created;
     }
-    // Word 0 = base (the binding's device address & 255), then one u32 per 256-byte chunk of the device's grid
-    // (Shader::STORAGE_MASK_CHUNK_SIZE) the binding touches; never a null descriptor
+    // Word 0 = base (the binding's device address & 255), then one u32 per 256-byte chunk of the
+    // device's grid (Shader::STORAGE_MASK_CHUNK_SIZE) the binding touches; never a null descriptor
     const VkDeviceSize bytes{(1 + (VkDeviceSize{base} + storage_size + 255) / 256) * 4};
     const StagingBufferRef ref{staging_pool.Request(bytes, MemoryUsage::DeviceLocal)};
     // Pool buffers are reused: start every dispatch from an all-zero mask, then the base word
