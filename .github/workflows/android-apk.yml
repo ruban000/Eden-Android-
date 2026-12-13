@@ -20,10 +20,8 @@ jobs:
     timeout-minutes: 120
 
     env:
-      CCACHE_DIR: ${{ github.workspace }}/.ccache
-      CCACHE_MAXSIZE: 5G
-      CCACHE_COMPILERCHECK: content
-      CCACHE_BASEDIR: ${{ github.workspace }}
+      SCCACHE_DIR: ${{ github.workspace }}/.sccache
+      SCCACHE_CACHE_SIZE: 5G
       CCACHE: "true"
 
     steps:
@@ -87,17 +85,16 @@ jobs:
             "ndk;30.0.16248370" \
             "cmake;3.31.6"
 
-      - name: Install ccache
+      - name: Install sccache
         run: |
           sudo apt-get update
-          sudo apt-get install -y ccache
-          ccache --version
-          ccache --max-size="${CCACHE_MAXSIZE}"
+          sudo apt-get install -y sccache
+          sccache --version
 
       - name: Restore C++ compiler cache
         uses: actions/cache@v4
         with:
-          path: .ccache
+          path: .sccache
           key: ${{ runner.os }}-android-cxx-${{ hashFiles('CMakeLists.txt', 'CMakeModules/**', 'externals/**') }}
           restore-keys: |
             ${{ runner.os }}-android-cxx-
