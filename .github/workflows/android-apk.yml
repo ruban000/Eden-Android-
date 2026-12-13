@@ -117,12 +117,10 @@ jobs:
           chmod +x .ci/android/build.sh
           ./.ci/android/build.sh --target standard --build-type Release
 
-      - name: Upload APK and AAB
+      - name: Upload APK only
         uses: actions/upload-artifact@v4
         with:
           name: eden-android-standard-release
-          path: |
-            artifacts/*.apk
-            artifacts/*.aab
+          path: artifacts/*.apk
           if-no-files-found: error
           retention-days: 14
