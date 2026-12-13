@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: android-apk-${{ github.ref }}
@@ -117,10 +117,13 @@ jobs:
           chmod +x .ci/android/build.sh
           ./.ci/android/build.sh --target standard --build-type Release
 
-      - name: Upload APK only
-        uses: actions/upload-artifact@v4
+      - name: Publish direct APK download
+        uses: softprops/action-gh-release@v2
         with:
-          name: eden-android-standard-release
-          path: artifacts/*.apk
-          if-no-files-found: error
-          retention-days: 14
+          tag_name: apk-${{ github.run_number }}
+          name: Android APK build ${{ github.run_number }}
+          body: Automated Standard Release APK from master. Download the .apk asset below; no ZIP archive is required.
+          files: artifacts/*.apk
+          prerelease: true
+          make_latest: false
+          fail_on_unmatched_files: true
