@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cstdlib>
 #include <cstring>
 #include <span>
 #include <stdexcept>
@@ -563,7 +564,8 @@ void BufferCacheRuntime::DiffDrop(Buffer& buffer) {
 }
 
 bool BufferCacheRuntime::MaskDownloadOn() const {
-    return Settings::GetDebugKnobAt(MASK_DOWNLOAD_KNOB_BIT);
+    static const bool env_on = std::getenv("EDEN_TEST_MASK_DOWNLOAD") != nullptr;  // [test] Deck runs set env, not knobs
+    return env_on || Settings::GetDebugKnobAt(MASK_DOWNLOAD_KNOB_BIT);
 }
 
 void BufferCacheRuntime::MaskDownload(Buffer& buffer, u64 offset, u64 size, VkBuffer dst,
