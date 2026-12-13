@@ -1,0 +1,833 @@
+[   0.001288] Input <Info> input_common/drivers/udp_client.cpp:144:UDPClient: Udp Initialization started
+[   0.001452] Input <Info> input_common/drivers/udp_client.cpp:338:StartCommunication: Starting communication with UDP input server on 127.0.0.1:26760
+[   0.012766] Common.Filesystem <Error> common/fs/file.cpp:413:Open: Failed to open the file at path=/storage/emulated/0/Android/data/dev.eden.eden_emulator/files/nand/system/save/8000000000000010/su/avators/profiles.dat, ec_message=No such file or directory
+[   0.012882] Service.ACC <Warning> core/hle/service/acc/profile_manager.cpp:404:ParseUserSaveFile: Failed to load profile data from save data... Generating new user 'Eden' with random UUID.
+[   0.013002] Service.ACC <Info> core/hle/service/acc/profile_manager.cpp:463:WriteUserSaveFile: Writing profiles.dat to /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/nand/system/save/8000000000000010/su/avators/profiles.dat
+[   0.013907] Service.ACC <Info> main/jni/native.cpp:2239:Java_org_yuzu_yuzu_1emu_NativeLibrary_reloadProfiles: Profile manager reloaded, user count: 1
+[   0.020906] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Global configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/config.ini
+[   0.024566] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Global configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/config.ini
+[   0.030046] Frontend <Info> main/jni/native_freedreno.cpp:155:Java_org_yuzu_yuzu_1emu_utils_NativeFreedrenoConfig_initializeFreedrenoConfig: [Freedreno] Configuration system initialized
+[   0.056438] Frontend <Info> main/jni/native.cpp:1395:Java_org_yuzu_yuzu_1emu_NativeLibrary_logDeviceInfo: eden Version: master-ea2603fc3b-master
+[   0.056515] Frontend <Info> main/jni/native.cpp:1396:Java_org_yuzu_yuzu_1emu_NativeLibrary_logDeviceInfo: Host OS: Android API level 37
+[   0.056859] Frontend <Info> main/jni/native_log.cpp:22:Java_org_yuzu_yuzu_1emu_utils_Log_info: Device Manufacturer - motorola
+[   0.056924] Frontend <Info> main/jni/native_log.cpp:22:Java_org_yuzu_yuzu_1emu_utils_Log_info: Device Model - moto g57 power
+[   0.056948] Frontend <Info> main/jni/native_log.cpp:22:Java_org_yuzu_yuzu_1emu_utils_Log_info: SoC Manufacturer - QTI
+[   0.056985] Frontend <Info> main/jni/native_log.cpp:22:Java_org_yuzu_yuzu_1emu_utils_Log_info: SoC Model - SM6435
+[   0.059004] Frontend <Info> main/jni/native_log.cpp:22:Java_org_yuzu_yuzu_1emu_utils_Log_info: CPU Info - CPUs: 4x Cortex-A78 + 4x Cortex-A55
+[   0.059095] Frontend <Info> main/jni/native_log.cpp:22:Java_org_yuzu_yuzu_1emu_utils_Log_info: CPU Info - 8 Threads
+[   0.059114] Frontend <Info> main/jni/native_log.cpp:22:Java_org_yuzu_yuzu_1emu_utils_Log_info: CPU Info - Features: NEON+DP+FP16 | Crypto | LSE | RCpc
+[   0.059124] Frontend <Info> main/jni/native_log.cpp:22:Java_org_yuzu_yuzu_1emu_utils_Log_info: CPU Info - LLVM CPU: Cortex-A55
+[   0.133941] Frontend <Info> main/jni/native_log.cpp:22:Java_org_yuzu_yuzu_1emu_utils_Log_info: Vulkan Driver: - 512.800.78
+[   0.137573] Frontend <Info> main/jni/native_log.cpp:22:Java_org_yuzu_yuzu_1emu_utils_Log_info: Vulkan API Version: - 1.3.284
+[   0.141041] Frontend <Info> main/jni/native_log.cpp:22:Java_org_yuzu_yuzu_1emu_utils_Log_info: Total System Memory - 8.0 GB
+[   5.898598] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Global configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/config.ini
+[   5.904030] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Global configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/config.ini
+[  12.116885] Frontend <Info> frontend_common/firmware_manager.cpp:24:InstallKeys: Installing key files from content://com.android.externalstorage.documents/document/primary%3ADocuments%2Fkeys%202%2Ftitle.keys
+[  12.220740] Frontend <Warning> main/jni/native_log.cpp:18:Java_org_yuzu_yuzu_1emu_utils_Log_warning: [MessageDialogFragment] Tried to set action with no activity!
+[  17.263412] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Global configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/config.ini
+[  17.266614] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Global configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/config.ini
+[  19.535697] Frontend <Info> frontend_common/firmware_manager.cpp:24:InstallKeys: Installing key files from content://com.android.externalstorage.documents/document/primary%3ADocuments%2Fkeys%202%2Fprod.keys
+[  21.822600] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Global configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/config.ini
+[  21.825218] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Global configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/config.ini
+[  25.573975] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Global configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/config.ini
+[  25.577882] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Global configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/config.ini
+[  31.986165] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Global configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/config.ini
+[  31.989155] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Global configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/config.ini
+[  32.120955] Common.Filesystem <Error> common/fs/file.cpp:382:Open: Error mmap'ing file: content://com.android.externalstorage.documents/tree/primary%3ADocuments%2Fkeys%202/document/primary%3ADocuments%2Fkeys%202%2FPokopia%2FSonic%20Mania%20%5B01009AA000FAA000%5D%5BUSA%5D%5Bv0%5D%20ROMSNS.COM.nsp
+[  32.306571] Common.Filesystem <Error> common/fs/file.cpp:382:Open: Error mmap'ing file: content://com.android.externalstorage.documents/tree/primary%3ADocuments%2Fkeys%202/document/primary%3ADocuments%2Fkeys%202%2FPokemon%20Legends%20Z-A.nsp
+[  35.376628] Frontend <Info> main/jni/emu_window/emu_window.cpp:259:EmuWindow_Android: initializing
+[  35.461056] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1081:GetSuitability: Device doesn't support extension VK_EXT_conditional_rendering
+[  35.461129] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1081:GetSuitability: Device doesn't support extension VK_EXT_depth_bias_control
+[  35.461143] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1081:GetSuitability: Device doesn't support extension VK_EXT_depth_range_unrestricted
+[  35.461152] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1081:GetSuitability: Device doesn't support extension VK_EXT_extended_dynamic_state3
+[  35.461159] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1081:GetSuitability: Device doesn't support extension VK_EXT_external_memory_host
+[  35.461166] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1081:GetSuitability: Device doesn't support extension VK_NV_geometry_shader_passthrough
+[  35.461173] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1081:GetSuitability: Device doesn't support extension VK_NV_viewport_array2
+[  35.461178] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1081:GetSuitability: Device doesn't support extension VK_NV_viewport_swizzle
+[  35.461221] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1170:GetSuitability: Device doesn't support feature depthBiasControl
+[  35.461230] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1170:GetSuitability: Device doesn't support feature leastRepresentableValueForceUnormRepresentation
+[  35.461236] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1170:GetSuitability: Device doesn't support feature depthBiasExact
+[  35.461259] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1296:GetSuitability: Extended Dynamic State disabled by user setting, clearing all EDS features
+[  35.461280] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_device.cpp:524:Device: Qualcomm drivers require scaled vertex format emulation.
+[  35.461287] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_device.cpp:526:Device: Qualcomm drivers have broken descriptor aliasing.
+[  35.461292] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_device.cpp:527:Device: Qualcomm drivers have broken color write enable.
+[  35.461298] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_device.cpp:530:Device: Qualcomm drivers have broken shader atomic int64.
+[  35.461303] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_device.cpp:536:Device: Qualcomm drivers have broken workgroup memory explicit layout.
+[  35.461318] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_device.cpp:554:Device: BCn patch debug override active: false (auto-detected: true)
+[  35.461324] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:576:Device: Adreno driver supports BCn textures natively (no patch needed)
+[  35.461330] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_device.cpp:660:Device: Driver requires higher-than-reported binding limits
+[  35.467101] Common.Filesystem <Error> common/fs/fs.cpp:179:CreateDir: Parent directory of path=/storage/emulated/0/Android/data/dev.eden.eden_emulator/files/cache/shader does not exist
+[  35.467334] Common.Filesystem <Error> common/fs/fs.cpp:179:CreateDir: Parent directory of path=/storage/emulated/0/Android/data/dev.eden.eden_emulator/files/cache/shader does not exist
+[  45.242459] Frontend <Info> main/jni/native_log.cpp:22:Java_org_yuzu_yuzu_1emu_utils_Log_info: [SettingsActivity] Settings activity stopping. Saving settings to INI...
+[  45.248618] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Global configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/config.ini
+[  45.252038] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Global configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/config.ini
+[ 103.609848] Common.Filesystem <Error> common/fs/path_util.cpp:308:SetEdenPath: Filesystem object at new_path=/storage/emulated/0/Android/data/dev.eden.eden_emulator/files/tas is not a directory
+[ 103.612522] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Global configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/config.ini
+[ 103.616043] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Global configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/config.ini
+[ 103.801558] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 103.802184] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 103.802872] Frontend <Info> main/jni/native_log.cpp:22:Java_org_yuzu_yuzu_1emu_utils_Log_info: [EmulationFragment] Loading custom settings for Pokémon Legends: Z-A
+[ 103.810354] Frontend <Info> main/jni/native_log.cpp:22:Java_org_yuzu_yuzu_1emu_utils_Log_info: [EmulationFragment] Using global Freedreno config for 0100F43008C44000
+[ 103.919235] Frontend <Info> main/jni/native_log.cpp:22:Java_org_yuzu_yuzu_1emu_utils_Log_info: [EmulationFragment] Starting view setup for game: Pokémon Legends: Z-A
+[ 103.933150] Frontend <Info> main/jni/emu_window/emu_window.cpp:259:EmuWindow_Android: initializing
+[ 104.005099] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1081:GetSuitability: Device doesn't support extension VK_EXT_conditional_rendering
+[ 104.005365] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1081:GetSuitability: Device doesn't support extension VK_EXT_depth_bias_control
+[ 104.005445] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1081:GetSuitability: Device doesn't support extension VK_EXT_depth_range_unrestricted
+[ 104.005483] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1081:GetSuitability: Device doesn't support extension VK_EXT_extended_dynamic_state3
+[ 104.005509] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1081:GetSuitability: Device doesn't support extension VK_EXT_external_memory_host
+[ 104.005538] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1081:GetSuitability: Device doesn't support extension VK_NV_geometry_shader_passthrough
+[ 104.005564] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1081:GetSuitability: Device doesn't support extension VK_NV_viewport_array2
+[ 104.005588] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1081:GetSuitability: Device doesn't support extension VK_NV_viewport_swizzle
+[ 104.005730] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1170:GetSuitability: Device doesn't support feature depthBiasControl
+[ 104.005772] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1170:GetSuitability: Device doesn't support feature leastRepresentableValueForceUnormRepresentation
+[ 104.005813] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1170:GetSuitability: Device doesn't support feature depthBiasExact
+[ 104.006339] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1296:GetSuitability: Extended Dynamic State disabled by user setting, clearing all EDS features
+[ 104.006450] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_device.cpp:524:Device: Qualcomm drivers require scaled vertex format emulation.
+[ 104.006489] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_device.cpp:526:Device: Qualcomm drivers have broken descriptor aliasing.
+[ 104.006515] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_device.cpp:527:Device: Qualcomm drivers have broken color write enable.
+[ 104.006546] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_device.cpp:530:Device: Qualcomm drivers have broken shader atomic int64.
+[ 104.006577] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_device.cpp:536:Device: Qualcomm drivers have broken workgroup memory explicit layout.
+[ 104.006651] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_device.cpp:554:Device: BCn patch debug override active: false (auto-detected: true)
+[ 104.006895] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:576:Device: Adreno driver supports BCn textures natively (no patch needed)
+[ 104.006923] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_device.cpp:660:Device: Driver requires higher-than-reported binding limits
+[ 104.016960] Common.Filesystem <Error> common/fs/fs.cpp:179:CreateDir: Parent directory of path=/storage/emulated/0/Android/data/dev.eden.eden_emulator/files/cache/shader does not exist
+[ 104.017211] Common.Filesystem <Error> common/fs/fs.cpp:179:CreateDir: Parent directory of path=/storage/emulated/0/Android/data/dev.eden.eden_emulator/files/cache/shader does not exist
+[ 104.019242] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:79:SynthesizeSystemArchive: Synthesizing system archive 'SystemVersion' (0x100000000000809).
+[ 104.020266] Common.Filesystem <Warning> core/file_sys/system_archive/system_version.cpp:15:SystemVersion: called, using hardcoded firmware version: c2663accb7490a6ccfe9bc4dfd120ca215490525
+[ 104.020556] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:83:SynthesizeSystemArchive:     - System archive generation successful!
+[ 104.028827] Frontend <Info> main/jni/emu_window/emu_window.cpp:259:EmuWindow_Android: initializing
+[ 104.044068] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1081:GetSuitability: Device doesn't support extension VK_EXT_conditional_rendering
+[ 104.044242] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1081:GetSuitability: Device doesn't support extension VK_EXT_depth_bias_control
+[ 104.044276] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1081:GetSuitability: Device doesn't support extension VK_EXT_depth_range_unrestricted
+[ 104.044302] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1081:GetSuitability: Device doesn't support extension VK_EXT_extended_dynamic_state3
+[ 104.044325] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1081:GetSuitability: Device doesn't support extension VK_EXT_external_memory_host
+[ 104.044352] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1081:GetSuitability: Device doesn't support extension VK_NV_geometry_shader_passthrough
+[ 104.044384] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1081:GetSuitability: Device doesn't support extension VK_NV_viewport_array2
+[ 104.044408] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1081:GetSuitability: Device doesn't support extension VK_NV_viewport_swizzle
+[ 104.044526] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1170:GetSuitability: Device doesn't support feature depthBiasControl
+[ 104.044556] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1170:GetSuitability: Device doesn't support feature leastRepresentableValueForceUnormRepresentation
+[ 104.044599] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1170:GetSuitability: Device doesn't support feature depthBiasExact
+[ 104.044767] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1296:GetSuitability: Extended Dynamic State disabled by user setting, clearing all EDS features
+[ 104.044910] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_device.cpp:524:Device: Qualcomm drivers require scaled vertex format emulation.
+[ 104.044944] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_device.cpp:526:Device: Qualcomm drivers have broken descriptor aliasing.
+[ 104.044990] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_device.cpp:527:Device: Qualcomm drivers have broken color write enable.
+[ 104.045019] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_device.cpp:530:Device: Qualcomm drivers have broken shader atomic int64.
+[ 104.045044] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_device.cpp:536:Device: Qualcomm drivers have broken workgroup memory explicit layout.
+[ 104.045093] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_device.cpp:554:Device: BCn patch debug override active: false (auto-detected: true)
+[ 104.045116] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:576:Device: Adreno driver supports BCn textures natively (no patch needed)
+[ 104.045139] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_device.cpp:660:Device: Driver requires higher-than-reported binding limits
+[ 104.054376] Common.Filesystem <Error> common/fs/fs.cpp:179:CreateDir: Parent directory of path=/storage/emulated/0/Android/data/dev.eden.eden_emulator/files/cache/shader does not exist
+[ 104.055047] Common.Filesystem <Error> common/fs/fs.cpp:179:CreateDir: Parent directory of path=/storage/emulated/0/Android/data/dev.eden.eden_emulator/files/cache/shader does not exist
+[ 104.244951] Render <Info> video_core/post_processing/fx_effect.cpp:278:ReloadFxCatalog: Loaded 22 post-processing effects (22 usable)
+[ 104.827827] Frontend <Info> main/jni/native.cpp:530:RunEmulation: starting
+[ 104.827882] Frontend <Info> main/jni/emu_window/emu_window.cpp:259:EmuWindow_Android: initializing
+[ 104.828159] Config <Info> common/settings.cpp:132:LogSettings: Eden Configuration:
+[ 104.828273] Config <Info> common/settings.cpp:134:LogSettings: M- Debugging.serial_unit: 4052740672
+[ 104.828292] Config <Info> common/settings.cpp:134:LogSettings: M- Debugging.serial_battery: 3921566300
+[ 104.828301] Config <Info> common/settings.cpp:134:LogSettings: M- Renderer.debug: true
+[ 104.828307] Config <Info> common/settings.cpp:134:LogSettings: -- Audio.output_engine: sdl3
+[ 104.828312] Config <Info> common/settings.cpp:134:LogSettings: -- Audio.output_device: auto
+[ 104.828316] Config <Info> common/settings.cpp:134:LogSettings: -- Audio.input_device: auto
+[ 104.828321] Config <Info> common/settings.cpp:134:LogSettings: -- Audio.volume: 100
+[ 104.828325] Config <Info> common/settings.cpp:134:LogSettings: -- Audio.audio_muted: false
+[ 104.828330] Config <Info> common/settings.cpp:134:LogSettings: -- Audio.dump_audio_commands: false
+[ 104.828334] Config <Info> common/settings.cpp:134:LogSettings: -- Core.use_multi_core: true
+[ 104.828338] Config <Info> common/settings.cpp:134:LogSettings: -- Core.builtin_pad_manual: false
+[ 104.828342] Config <Info> common/settings.cpp:134:LogSettings: -- Core.builtin_pad_identity: 
+[ 104.828347] Config <Info> common/settings.cpp:134:LogSettings: -- Core.builtin_pad_blocked: 
+[ 104.828351] Config <Info> common/settings.cpp:134:LogSettings: -- Core.builtin_pad_steam_handle: 
+[ 104.828356] Config <Info> common/settings.cpp:134:LogSettings: -- Core.builtin_pad_steam_manual: false
+[ 104.828360] Config <Info> common/settings.cpp:134:LogSettings: -- Core.memory_layout_mode: Memory_4Gb
+[ 104.828365] Config <Info> common/settings.cpp:134:LogSettings: -- Core.use_speed_limit: true
+[ 104.828369] Config <Info> common/settings.cpp:134:LogSettings: -- Core.speed_limit: 100
+[ 104.828373] Config <Info> common/settings.cpp:134:LogSettings: -- Core.slow_speed_limit: 50
+[ 104.828378] Config <Info> common/settings.cpp:134:LogSettings: -- Core.turbo_speed_limit: 200
+[ 104.828382] Config <Info> common/settings.cpp:134:LogSettings: -- Core.current_speed_mode: Standard
+[ 104.828387] Config <Info> common/settings.cpp:134:LogSettings: -- Core.sync_core_speed: false
+[ 104.828393] Config <Info> common/settings.cpp:134:LogSettings: -- Core.enable_cheats_by_default: true
+[ 104.828398] Config <Info> common/settings.cpp:134:LogSettings: -- Core.cheat_overlay: false
+[ 104.828402] Config <Info> common/settings.cpp:134:LogSettings: -- Cpu.cpu_backend: Nce
+[ 104.828408] Config <Info> common/settings.cpp:134:LogSettings: -- Cpu.cpu_accuracy: Auto
+[ 104.828412] Config <Info> common/settings.cpp:134:LogSettings: -- Cpu.use_custom_cpu_ticks: false
+[ 104.828417] Config <Info> common/settings.cpp:134:LogSettings: -- Cpu.cpu_ticks: 16000
+[ 104.828424] Config <Info> common/settings.cpp:134:LogSettings: -- Cpu.cpuopt_page_tables: true
+[ 104.828428] Config <Info> common/settings.cpp:134:LogSettings: -- Cpu.cpuopt_block_linking: true
+[ 104.828433] Config <Info> common/settings.cpp:134:LogSettings: -- Cpu.cpuopt_return_stack_buffer: true
+[ 104.828437] Config <Info> common/settings.cpp:134:LogSettings: -- Cpu.cpuopt_fast_dispatcher: true
+[ 104.828443] Config <Info> common/settings.cpp:134:LogSettings: -- Cpu.cpuopt_context_elimination: true
+[ 104.828447] Config <Info> common/settings.cpp:134:LogSettings: -- Cpu.cpuopt_const_prop: true
+[ 104.828452] Config <Info> common/settings.cpp:134:LogSettings: -- Cpu.cpuopt_misc_ir: true
+[ 104.828457] Config <Info> common/settings.cpp:134:LogSettings: -- Cpu.cpuopt_reduce_misalign_checks: true
+[ 104.828462] Config <Info> common/settings.cpp:134:LogSettings: -- Cpu.cpuopt_fastmem: true
+[ 104.828471] Config <Info> common/settings.cpp:134:LogSettings: -- Cpu.cpuopt_fastmem_exclusives: true
+[ 104.828474] Config <Info> common/settings.cpp:134:LogSettings: -- Cpu.cpuopt_recompile_exclusives: true
+[ 104.828541] Config <Info> common/settings.cpp:134:LogSettings: -- Cpu.cpuopt_ignore_memory_aborts: true
+[ 104.828546] Config <Info> common/settings.cpp:134:LogSettings: -- Cpu.cpuopt_unsafe_host_mmu: true
+[ 104.828550] Config <Info> common/settings.cpp:134:LogSettings: -- Cpu.cpuopt_unsafe_unfuse_fma: true
+[ 104.828554] Config <Info> common/settings.cpp:134:LogSettings: -- Cpu.cpuopt_unsafe_reduce_fp_error: true
+[ 104.828562] Config <Info> common/settings.cpp:134:LogSettings: -- Cpu.cpuopt_unsafe_ignore_standard_fpcr: true
+[ 104.828566] Config <Info> common/settings.cpp:134:LogSettings: -- Cpu.cpuopt_unsafe_inaccurate_nan: true
+[ 104.828570] Config <Info> common/settings.cpp:134:LogSettings: -- Cpu.cpuopt_unsafe_fastmem_check: true
+[ 104.828575] Config <Info> common/settings.cpp:134:LogSettings: -- Cpu.cpuopt_unsafe_ignore_global_monitor: true
+[ 104.828580] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.backend: Vulkan
+[ 104.828584] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.vulkan_device: 0
+[ 104.828588] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.resolution_setup: Res1X
+[ 104.828592] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.use_vsync: Fifo
+[ 104.828596] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.scaling_filter: NearestNeighbor
+[ 104.828600] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.fsr_sharpening_slider: 0
+[ 104.828604] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.aspect_ratio: R16_9
+[ 104.828608] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.anti_aliasing: None
+[ 104.828613] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.post_shader_chain: 
+[ 104.828617] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.post_shader_preset: 
+[ 104.828621] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.post_shader_enabled: true
+[ 104.828625] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.frame_gen: false
+[ 104.828630] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.frame_gen_multiplier: 2
+[ 104.828633] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.frame_gen_target_rate: 0
+[ 104.828638] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.frame_gen_flow_scale_auto: true
+[ 104.828643] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.frame_gen_flow_scale: 75
+[ 104.828647] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.frame_gen_queue_target: 0
+[ 104.828651] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.frame_gen_dump_flow: false
+[ 104.828656] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.use_asynchronous_gpu_emulation: true
+[ 104.828660] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.fullscreen_mode: Exclusive
+[ 104.828664] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.bg_red: 0
+[ 104.828668] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.bg_green: 0
+[ 104.828672] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.bg_blue: 0
+[ 104.828676] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.gpu_accuracy: Low
+[ 104.828680] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.dma_accuracy: Default
+[ 104.828684] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.gpu_fence_behavior: Default
+[ 104.828690] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.vram_usage_mode: Conservative
+[ 104.828694] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.nvdec_emulation: Cpu
+[ 104.828698] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.max_anisotropy: Default
+[ 104.828702] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.accelerate_astc: Gpu
+[ 104.828706] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.frame_pacing_mode: Target_Auto
+[ 104.828710] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.astc_recompression: Uncompressed
+[ 104.828732] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.sync_memory_operations: false
+[ 104.828736] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.force_max_clock: false
+[ 104.828741] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.use_disk_shader_cache: true
+[ 104.828745] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.use_vulkan_driver_pipeline_cache: true
+[ 104.828749] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.enable_compute_pipelines: false
+[ 104.828754] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.use_video_framerate: false
+[ 104.828758] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.use_reactive_flushing: false
+[ 104.828762] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.barrier_feedback_loops: true
+[ 104.828766] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.enable_buffer_history: false
+[ 104.828771] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.use_optimized_vertex_buffers: false
+[ 104.828775] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.skip_cpu_inner_invalidation: false
+[ 104.828779] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.async_presentation: true
+[ 104.828783] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.fix_bloom_effects: false
+[ 104.828787] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.emulate_bgr565: false
+[ 104.828791] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.use_asynchronous_shaders: false
+[ 104.828795] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.gpu_unswizzle_texture_size: Large
+[ 104.828800] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.gpu_unswizzle_stream_size: Medium
+[ 104.828804] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.gpu_unswizzle_chunk_size: Medium
+[ 104.828808] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.gpu_unswizzle_enabled: false
+[ 104.828812] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.dyna_state: Disabled
+[ 104.828816] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.sample_shading_fraction: 0
+[ 104.828820] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.vertex_input_dynamic_state: false
+[ 104.828824] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.shader_feedback: false
+[ 104.828828] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.nsight_aftermath: false
+[ 104.828832] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.disable_shader_loop_safety_checks: false
+[ 104.828836] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.renderdoc_hotkey: false
+[ 104.828840] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.patch_old_qcom_drivers: false
+[ 104.828844] Config <Info> common/settings.cpp:134:LogSettings: -- Renderer.disable_buffer_reorder: false
+[ 104.828848] Config <Info> common/settings.cpp:134:LogSettings: -- System.fast_cpu_time: Normal
+[ 104.828854] Config <Info> common/settings.cpp:134:LogSettings: -- System.fast_gpu_time: Boost
+[ 104.828858] Config <Info> common/settings.cpp:134:LogSettings: -- System.language_index: EnglishAmerican
+[ 104.828862] Config <Info> common/settings.cpp:134:LogSettings: -- System.region_index: Usa
+[ 104.828866] Config <Info> common/settings.cpp:134:LogSettings: -- System.time_zone_index: Auto
+[ 104.828870] Config <Info> common/settings.cpp:134:LogSettings: -- System.custom_rtc_enabled: false
+[ 104.828874] Config <Info> common/settings.cpp:134:LogSettings: -- System.custom_rtc: 0
+[ 104.828879] Config <Info> common/settings.cpp:134:LogSettings: -- System.custom_rtc_offset: 0
+[ 104.828883] Config <Info> common/settings.cpp:134:LogSettings: -- System.rng_seed_enabled: false
+[ 104.828887] Config <Info> common/settings.cpp:134:LogSettings: -- System.rng_seed: 0
+[ 104.828892] Config <Info> common/settings.cpp:134:LogSettings: -- System.device_name: Eden
+[ 104.828907] Config <Info> common/settings.cpp:134:LogSettings: -- System.current_user: 0
+[ 104.828913] Config <Info> common/settings.cpp:134:LogSettings: -- System.use_docked_mode: Handheld
+[ 104.828917] Config <Info> common/settings.cpp:134:LogSettings: -- System.sound_index: Stereo
+[ 104.828922] Config <Info> common/settings.cpp:134:LogSettings: -- Data Storage.use_virtual_sd: true
+[ 104.828928] Config <Info> common/settings.cpp:134:LogSettings: -- Data Storage.gamecard_inserted: false
+[ 104.828932] Config <Info> common/settings.cpp:134:LogSettings: -- Data Storage.gamecard_current_game: false
+[ 104.828937] Config <Info> common/settings.cpp:134:LogSettings: -- Data Storage.gamecard_path: 
+[ 104.828941] Config <Info> common/settings.cpp:134:LogSettings: -- Data Storage.ext_content_from_game_dirs: true
+[ 104.828945] Config <Info> common/settings.cpp:134:LogSettings: -- Debugging.use_gdbstub: false
+[ 104.828951] Config <Info> common/settings.cpp:134:LogSettings: -- Debugging.gdbstub_port: 6543
+[ 104.828956] Config <Info> common/settings.cpp:134:LogSettings: -- Debugging.program_args: 
+[ 104.828960] Config <Info> common/settings.cpp:134:LogSettings: -- Debugging.dump_exefs: false
+[ 104.828964] Config <Info> common/settings.cpp:134:LogSettings: -- Debugging.dump_nso: false
+[ 104.828968] Config <Info> common/settings.cpp:134:LogSettings: -- Debugging.enable_fs_access_log: false
+[ 104.828972] Config <Info> common/settings.cpp:134:LogSettings: -- Debugging.reporting_services: false
+[ 104.828976] Config <Info> common/settings.cpp:134:LogSettings: -- Debugging.quest_flag: false
+[ 104.828981] Config <Info> common/settings.cpp:134:LogSettings: -- Debugging.use_dev_keys: false
+[ 104.828985] Config <Info> common/settings.cpp:134:LogSettings: -- Debugging.extended_logging: false
+[ 104.828990] Config <Info> common/settings.cpp:134:LogSettings: -- Debugging.use_debug_asserts: false
+[ 104.828994] Config <Info> common/settings.cpp:134:LogSettings: -- Debugging.use_auto_stub: false
+[ 104.828998] Config <Info> common/settings.cpp:134:LogSettings: -- Debugging.enable_all_controllers: false
+[ 104.829002] Config <Info> common/settings.cpp:134:LogSettings: -- Debugging.perform_vulkan_check: true
+[ 104.829006] Config <Info> common/settings.cpp:134:LogSettings: -- Debugging.disable_web_applet: true
+[ 104.829011] Config <Info> common/settings.cpp:134:LogSettings: -- Debugging.gpu_log_level: Off
+[ 104.829016] Config <Info> common/settings.cpp:134:LogSettings: -- Debugging.gpu_log_vulkan_calls: true
+[ 104.829020] Config <Info> common/settings.cpp:134:LogSettings: -- Debugging.gpu_log_shader_dumps: false
+[ 104.829025] Config <Info> common/settings.cpp:134:LogSettings: -- Debugging.gpu_log_memory_tracking: true
+[ 104.829029] Config <Info> common/settings.cpp:134:LogSettings: -- Debugging.gpu_log_driver_debug: true
+[ 104.829034] Config <Info> common/settings.cpp:134:LogSettings: -- Debugging.gpu_log_ring_buffer_size: 512
+[ 104.829038] Config <Info> common/settings.cpp:134:LogSettings: -- Debugging.debug_knobs: 0
+[ 104.829042] Config <Info> common/settings.cpp:134:LogSettings: -- Debugging.dump_guest_shaders: false
+[ 104.829046] Config <Info> common/settings.cpp:134:LogSettings: -- Debugging.dump_macros: false
+[ 104.829051] Config <Info> common/settings.cpp:134:LogSettings: -- Debugging.disable_macro_jit: false
+[ 104.829055] Config <Info> common/settings.cpp:134:LogSettings: -- Debugging.disable_macro_hle: false
+[ 104.829060] Config <Info> common/settings.cpp:134:LogSettings: -- Miscellaneous.log_filter: *:Info
+[ 104.829064] Config <Info> common/settings.cpp:134:LogSettings: -- Miscellaneous.flush_line: false
+[ 104.829069] Config <Info> common/settings.cpp:134:LogSettings: -- Miscellaneous.censor_username: true
+[ 104.829074] Config <Info> common/settings.cpp:134:LogSettings: -- Miscellaneous.first_launch: true
+[ 104.829078] Config <Info> common/settings.cpp:134:LogSettings: -- Network.network_interface: 
+[ 104.829082] Config <Info> common/settings.cpp:134:LogSettings: -- Network.airplane_mode: true
+[ 104.829086] Config <Info> common/settings.cpp:134:LogSettings: -- WebService.web_api_url: api.ynet-fun.xyz
+[ 104.829100] Config <Info> common/settings.cpp:134:LogSettings: -- WebService.eden_username: Eden
+[ 104.829105] Config <Info> common/settings.cpp:134:LogSettings: -- Controls.disable_wgi_xinput: false
+[ 104.829109] Config <Info> common/settings.cpp:134:LogSettings: -- Controls.enable_raw_input: false
+[ 104.829113] Config <Info> common/settings.cpp:134:LogSettings: -- Controls.controller_navigation: true
+[ 104.829117] Config <Info> common/settings.cpp:134:LogSettings: -- Controls.enable_joycon_driver: true
+[ 104.829121] Config <Info> common/settings.cpp:134:LogSettings: -- Controls.enable_procon_driver: false
+[ 104.829125] Config <Info> common/settings.cpp:134:LogSettings: -- Controls.vibration_enabled: true
+[ 104.829130] Config <Info> common/settings.cpp:134:LogSettings: -- Controls.enable_accurate_vibrations: false
+[ 104.829135] Config <Info> common/settings.cpp:134:LogSettings: -- Controls.motion_enabled: true
+[ 104.829139] Config <Info> common/settings.cpp:134:LogSettings: -- Controls.udp_input_servers: 127.0.0.1:26760
+[ 104.829144] Config <Info> common/settings.cpp:134:LogSettings: -- Controls.enable_udp_controller: false
+[ 104.829148] Config <Info> common/settings.cpp:134:LogSettings: -- Controls.pause_tas_on_load: true
+[ 104.829153] Config <Info> common/settings.cpp:134:LogSettings: -- Controls.tas_enable: false
+[ 104.829157] Config <Info> common/settings.cpp:134:LogSettings: -- Controls.tas_loop: false
+[ 104.829162] Config <Info> common/settings.cpp:134:LogSettings: -- Controls.tas_show_recording_dialog: true
+[ 104.829166] Config <Info> common/settings.cpp:134:LogSettings: -- Controls.mouse_panning: false
+[ 104.829171] Config <Info> common/settings.cpp:134:LogSettings: -- Controls.mouse_panning_sensitivity: 50
+[ 104.829175] Config <Info> common/settings.cpp:134:LogSettings: -- Controls.mouse_enabled: false
+[ 104.829180] Config <Info> common/settings.cpp:134:LogSettings: -- Controls.mouse_panning_x_sensitivity: 50
+[ 104.829184] Config <Info> common/settings.cpp:134:LogSettings: -- Controls.mouse_panning_y_sensitivity: 50
+[ 104.829189] Config <Info> common/settings.cpp:134:LogSettings: -- Controls.mouse_panning_deadzone_counterweight: 20
+[ 104.829194] Config <Info> common/settings.cpp:134:LogSettings: -- Controls.mouse_panning_decay_strength: 18
+[ 104.829199] Config <Info> common/settings.cpp:134:LogSettings: -- Controls.mouse_panning_min_decay: 6
+[ 104.829203] Config <Info> common/settings.cpp:134:LogSettings: -- Controls.emulate_analog_keyboard: false
+[ 104.829207] Config <Info> common/settings.cpp:134:LogSettings: -- Controls.keyboard_enabled: false
+[ 104.829212] Config <Info> common/settings.cpp:134:LogSettings: -- Controls.debug_pad_enabled: false
+[ 104.829216] Config <Info> common/settings.cpp:134:LogSettings: -- Controls.touch_device: min_x:100,min_y:50,max_x:1800,max_y:850
+[ 104.829221] Config <Info> common/settings.cpp:134:LogSettings: -- Controls.touch_from_button_map: 0
+[ 104.829226] Config <Info> common/settings.cpp:134:LogSettings: -- Controls.enable_ring_controller: true
+[ 104.829230] Config <Info> common/settings.cpp:134:LogSettings: -- Controls.enable_ir_sensor: false
+[ 104.829234] Config <Info> common/settings.cpp:134:LogSettings: -- Controls.ir_sensor_device: auto
+[ 104.829238] Config <Info> common/settings.cpp:134:LogSettings: -- Controls.random_amiibo_id: false
+[ 104.829243] Config <Info> common/settings.cpp:134:LogSettings: -- LibraryApplet.cabinet_applet_mode: LLE
+[ 104.829247] Config <Info> common/settings.cpp:134:LogSettings: -- LibraryApplet.controller_applet_mode: HLE
+[ 104.829251] Config <Info> common/settings.cpp:134:LogSettings: -- LibraryApplet.data_erase_applet_mode: HLE
+[ 104.829255] Config <Info> common/settings.cpp:134:LogSettings: -- LibraryApplet.error_applet_mode: LLE
+[ 104.829259] Config <Info> common/settings.cpp:134:LogSettings: -- LibraryApplet.net_connect_applet_mode: LLE
+[ 104.829264] Config <Info> common/settings.cpp:134:LogSettings: -- LibraryApplet.player_select_applet_mode: LLE
+[ 104.829268] Config <Info> common/settings.cpp:134:LogSettings: -- LibraryApplet.swkbd_applet_mode: HLE
+[ 104.829281] Config <Info> common/settings.cpp:134:LogSettings: -- LibraryApplet.mii_edit_applet_mode: LLE
+[ 104.829286] Config <Info> common/settings.cpp:134:LogSettings: -- LibraryApplet.web_applet_mode: HLE
+[ 104.829290] Config <Info> common/settings.cpp:134:LogSettings: -- LibraryApplet.shop_applet_mode: HLE
+[ 104.829295] Config <Info> common/settings.cpp:134:LogSettings: -- LibraryApplet.photo_viewer_applet_mode: LLE
+[ 104.829299] Config <Info> common/settings.cpp:134:LogSettings: -- LibraryApplet.offline_web_applet_mode: LLE
+[ 104.829304] Config <Info> common/settings.cpp:134:LogSettings: -- LibraryApplet.login_share_applet_mode: HLE
+[ 104.829309] Config <Info> common/settings.cpp:134:LogSettings: -- LibraryApplet.wifi_web_auth_applet_mode: HLE
+[ 104.829313] Config <Info> common/settings.cpp:134:LogSettings: -- LibraryApplet.my_page_applet_mode: LLE
+[ 104.829318] Config <Info> common/settings.cpp:134:LogSettings: -- LibraryApplet.enable_overlay: false
+[ 104.829322] Config <Info> common/settings.cpp:134:LogSettings: -- LibraryApplet.console_debug_overlay: true
+[ 104.829327] Config <Info> common/settings.cpp:134:LogSettings: -- LibraryApplet.modern_seat_profiles: 
+[ 104.829331] Config <Info> common/settings.cpp:134:LogSettings: -- LibraryApplet.console_hints: true
+[ 104.829335] Config <Info> common/settings.cpp:134:LogSettings: -- LibraryApplet.console_history: true
+[ 104.829341] Config <Info> common/settings.cpp:134:LogSettings: -- LibraryApplet.console_history_size: 10
+[ 104.829345] Config <Info> common/settings.cpp:134:LogSettings: -- LibraryApplet.console_history_seconds: 5
+[ 104.829350] Config <Info> common/settings.cpp:134:LogSettings: -- LibraryApplet.console_history_gaps: false
+[ 104.829354] Config <Info> common/settings.cpp:134:LogSettings: -- LibraryApplet.console_bypass_steam: false
+[ 104.829360] Config <Info> common/settings.cpp:134:LogSettings: -- LibraryApplet.console_joycon_auto: true
+[ 104.829365] Config <Info> common/settings.cpp:134:LogSettings: -- LibraryApplet.console_pause_disconnect: true
+[ 104.829369] Config <Info> common/settings.cpp:134:LogSettings: -- LibraryApplet.console_player_lights: true
+[ 104.829373] Config <Info> common/settings.cpp:134:LogSettings: -- LibraryApplet.console_button_labels: false
+[ 104.829378] Config <Info> common/settings.cpp:134:LogSettings: -- LibraryApplet.console_debug_probes: false
+[ 104.829384] Config <Info> common/settings.cpp:137:LogSettings: CacheDir: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/cache
+[ 104.829392] Config <Info> common/settings.cpp:138:LogSettings: ConfigDir: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config
+[ 104.829397] Config <Info> common/settings.cpp:139:LogSettings: LoadDir: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/load
+[ 104.829403] Config <Info> common/settings.cpp:140:LogSettings: NANDDir: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/nand
+[ 104.829408] Config <Info> common/settings.cpp:141:LogSettings: SaveDir: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/nand
+[ 104.829413] Config <Info> common/settings.cpp:142:LogSettings: SDMCDir: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/sdmc
+[ 105.161071] Loader <Info> core/loader/nca.cpp:102:Load: Read heap size 0x6e6f69 bytes from main.npdm
+[ 105.161445] Loader <Info> core/file_sys/patch_manager.cpp:199:PatchExeFS: Patching ExeFS for title_id=0100F43008C44000
+[ 105.161947] Loader <Info> core/file_sys/patch_manager.cpp:358:PatchExeFS:     ExeFS: LayeredExeFS patches applied successfully
+[ 105.818945] HW.Memory <Info> common/heap_tracker.cpp:25:GetMaxPermissibleResidentMapCount: Current maximum map count: 65530
+[ 105.902514] Loader <Info> core/file_sys/patch_manager.cpp:475:HasNSOPatch: Querying NSO patch existence for build_id=88FB7786A17B61768163AD3D8052C93CEFC61D81, name=rtld
+[ 106.153689] Loader <Info> core/file_sys/patch_manager.cpp:475:HasNSOPatch: Querying NSO patch existence for build_id=7222E13ECF6ADB3249B5DD5C57FA40B102245FCE, name=main
+[ 106.231486] Loader <Info> core/file_sys/patch_manager.cpp:475:HasNSOPatch: Querying NSO patch existence for build_id=DF7A3960C74C3A4803F826C5871532523AA9CF2A, name=sdk
+[ 106.234250] Loader <Info> core/loader/nca.cpp:121:Load: Set pointer buffer size to 0x8000 bytes for ProgramID 0x0100f43008c44000 (Heap size: 0x6e6f69)
+[ 106.238455] Loader <Info> core/loader/nca.cpp:128:Load: Control data for 0100F43008C44000: name="Pokémon Legends: Z-A" supported_languages=000070FD
+[ 106.262235] Core <Info> core/core.cpp:339:Load: Loading Pokémon Legends: Z-A (0100F43008C44000) ...
+[ 106.364335] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1081:GetSuitability: Device doesn't support extension VK_EXT_conditional_rendering
+[ 106.364415] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1081:GetSuitability: Device doesn't support extension VK_EXT_depth_bias_control
+[ 106.364431] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1081:GetSuitability: Device doesn't support extension VK_EXT_depth_range_unrestricted
+[ 106.364440] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1081:GetSuitability: Device doesn't support extension VK_EXT_extended_dynamic_state3
+[ 106.364446] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1081:GetSuitability: Device doesn't support extension VK_EXT_external_memory_host
+[ 106.364454] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1081:GetSuitability: Device doesn't support extension VK_NV_geometry_shader_passthrough
+[ 106.364460] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1081:GetSuitability: Device doesn't support extension VK_NV_viewport_array2
+[ 106.364465] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1081:GetSuitability: Device doesn't support extension VK_NV_viewport_swizzle
+[ 106.368685] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1170:GetSuitability: Device doesn't support feature depthBiasControl
+[ 106.368739] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1170:GetSuitability: Device doesn't support feature leastRepresentableValueForceUnormRepresentation
+[ 106.368751] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1170:GetSuitability: Device doesn't support feature depthBiasExact
+[ 106.369278] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1296:GetSuitability: Extended Dynamic State disabled by user setting, clearing all EDS features
+[ 106.370062] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:1670:CollectToolingInfo: Attached debugging tool: Khronos Validation Layer
+[ 106.370107] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_device.cpp:524:Device: Qualcomm drivers require scaled vertex format emulation.
+[ 106.370120] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_device.cpp:526:Device: Qualcomm drivers have broken descriptor aliasing.
+[ 106.370131] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_device.cpp:527:Device: Qualcomm drivers have broken color write enable.
+[ 106.370145] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_device.cpp:530:Device: Qualcomm drivers have broken shader atomic int64.
+[ 106.370156] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_device.cpp:536:Device: Qualcomm drivers have broken workgroup memory explicit layout.
+[ 106.370177] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_device.cpp:554:Device: BCn patch debug override active: false (auto-detected: true)
+[ 106.370184] Render.Vulkan <Info> video_core/vulkan_common/vulkan_device.cpp:576:Device: Adreno driver supports BCn textures natively (no patch needed)
+[ 106.370190] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_device.cpp:660:Device: Driver requires higher-than-reported binding limits
+[ 106.381584] Render.Vulkan <Critical> video_core/vulkan_common/vulkan_debug_callback.cpp:69:DebugUtilCallback: vkCreateDevice(): pCreateInfo->ppEnabledExtensionNames[33] Missing extension required by the device extension VK_KHR_shader_quad_control: VK_KHR_shader_maximal_reconvergence.
+The Vulkan spec states: All required device extensions for each extension in the VkDeviceCreateInfo::ppEnabledExtensionNames list must also be present in that list (https://docs.vulkan.org/spec/latest/chapters/devsandqueues.html#VUID-vkCreateDevice-ppEnabledExtensionNames-01387)
+[ 106.384924] Render.Vulkan <Info> video_core/vulkan_common/vulkan_debug_callback.cpp:73:DebugUtilCallback: vkCreateDevice(): Cannot open shader validation cache at /tmp/shader_validation_cache-10872.bin for reading (it may not exist yet)
+[ 106.397611] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_debug_callback.cpp:71:DebugUtilCallback: vkCreateSwapchainKHR(): pCreateInfo->preTransform (VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR) doesn't match the currentTransform (VK_SURFACE_TRANSFORM_ROTATE_90_BIT_KHR) returned by vkGetPhysicalDeviceSurfaceCapabilitiesKHR, the presentation engine will transform the image content as part of the presentation operation.
+[ 107.852380] Render.Vulkan <Critical> video_core/vulkan_common/vulkan_debug_callback.cpp:69:DebugUtilCallback: vkCreateBuffer(): pCreateInfo->flags includes VK_BUFFER_CREATE_SPARSE_ALIASED_BIT, but the sparseResidencyAliased feature is not enabled.
+The Vulkan spec states: If the sparseResidencyAliased feature is not enabled, flags must not contain VK_BUFFER_CREATE_SPARSE_ALIASED_BIT (https://docs.vulkan.org/spec/latest/chapters/resources.html#VUID-VkBufferCreateInfo-flags-00917)
+[ 107.937443] Render.Vulkan <Info> video_core/renderer_vulkan/vk_pipeline_cache.cpp:508:PipelineCache: DynamicState setting value: 0
+[ 107.937712] Render.Vulkan <Info> video_core/renderer_vulkan/renderer_vulkan.cpp:274:Report: Driver: Qualcomm Technologies Inc. Adreno Vulkan Driver 512.800.78
+[ 107.937754] Render.Vulkan <Info> video_core/renderer_vulkan/renderer_vulkan.cpp:275:Report: Device: Adreno (TM) 710
+[ 107.937765] Render.Vulkan <Info> video_core/renderer_vulkan/renderer_vulkan.cpp:276:Report: Vulkan: 1.3.284
+[ 107.937795] Render.Vulkan <Info> video_core/renderer_vulkan/renderer_vulkan.cpp:277:Report: Available VRAM: 4.00 GiB
+[ 107.937802] Render.Vulkan <Info> video_core/renderer_vulkan/renderer_vulkan.cpp:279:Report: Depth clip enable (VK_EXT_depth_clip_enable): supported
+[ 107.960257] Audio.Sink <Info> audio_core/sink/sdl3_sink.cpp:42:InitializeAudio: SDL audio driver: openslES
+[ 107.967396] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:79:SynthesizeSystemArchive: Synthesizing system archive 'SystemVersion' (0x100000000000809).
+[ 107.967503] Common.Filesystem <Warning> core/file_sys/system_archive/system_version.cpp:15:SystemVersion: called, using hardcoded firmware version: c2663accb7490a6ccfe9bc4dfd120ca215490525
+[ 107.967548] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:83:SynthesizeSystemArchive:     - System archive generation successful!
+[ 108.141310] Core <Info> core/game_settings.cpp:137:LoadOverrides: Applied game settings for title ID 0100F43008C44000 on OS 4, GPU vendor 4 (Qualcomm)
+[ 108.160356] Render.Vulkan <Info> video_core/renderer_vulkan/vk_pipeline_cache.cpp:718:LoadDiskResources: Total Pipeline Count: 0
+[ 108.160655] Render.Vulkan <Info> video_core/renderer_vulkan/vk_pipeline_cache.cpp:1085:SerializeVulkanPipelineCache: Vulkan driver pipelines cached at: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/cache/shader/0100f43008c44000/vulkan_pipelines.bin
+[ 108.168179] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:79:SynthesizeSystemArchive: Synthesizing system archive 'SystemVersion' (0x100000000000809).
+[ 108.168237] Common.Filesystem <Warning> core/file_sys/system_archive/system_version.cpp:15:SystemVersion: called, using hardcoded firmware version: c2663accb7490a6ccfe9bc4dfd120ca215490525
+[ 108.168268] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:83:SynthesizeSystemArchive:     - System archive generation successful!
+[ 108.168738] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:79:SynthesizeSystemArchive: Synthesizing system archive 'SystemVersion' (0x100000000000809).
+[ 108.168788] Common.Filesystem <Warning> core/file_sys/system_archive/system_version.cpp:15:SystemVersion: called, using hardcoded firmware version: c2663accb7490a6ccfe9bc4dfd120ca215490525
+[ 108.168814] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:83:SynthesizeSystemArchive:     - System archive generation successful!
+[ 108.172577] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:79:SynthesizeSystemArchive: Synthesizing system archive 'TimeZoneBinary' (0x10000000000080e).
+[ 108.174364] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:83:SynthesizeSystemArchive:     - System archive generation successful!
+[ 108.175089] Service.SET <Info> core/hle/service/set/system_settings_server.cpp:520:GetExternalSteadyClockSourceId: called, clock_source_id=00000000-0000-0000-0000-000000000000
+[ 108.175229] Service.SET <Info> core/hle/service/set/system_settings_server.cpp:527:SetExternalSteadyClockSourceId: called, clock_source_id=121123d4-68a4-8108-b312-637f755394d0
+[ 108.177099] Service.SET <Info> core/hle/service/set/system_settings_server.cpp:536:GetUserSystemClockContext: called
+[ 108.177204] Service.SET <Info> core/hle/service/set/system_settings_server.cpp:923:GetNetworkSystemClockContext: called
+[ 108.177235] Service.SET <Info> core/hle/service/set/system_settings_server.cpp:941:IsUserSystemClockAutomaticCorrectionEnabled: called, out_automatic_correction_enabled=true
+[ 108.177271] Service.SET <Info> core/hle/service/set/system_settings_server.cpp:1371:GetUserSystemClockAutomaticCorrectionUpdatedTime: called
+[ 108.177282] Service.SET <Info> core/hle/service/set/system_settings_server.cpp:897:GetDeviceTimeZoneLocationName: called
+[ 108.184884] Service.SET <Info> core/hle/service/set/system_settings_server.cpp:905:SetDeviceTimeZoneLocationName: called
+[ 108.186700] Service.SET <Info> core/hle/service/set/system_settings_server.cpp:1362:SetDeviceTimeZoneLocationUpdatedTime: called
+[ 108.189168] Service.SET <Info> core/hle/service/set/system_settings_server.cpp:1354:GetDeviceTimeZoneLocationUpdatedTime: called
+[ 108.189787] Service.SET <Info> core/hle/service/set/system_settings_server.cpp:544:SetUserSystemClockContext: called
+[ 108.193234] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:79:SynthesizeSystemArchive: Synthesizing system archive 'SystemVersion' (0x100000000000809).
+[ 108.193305] Common.Filesystem <Warning> core/file_sys/system_archive/system_version.cpp:15:SystemVersion: called, using hardcoded firmware version: c2663accb7490a6ccfe9bc4dfd120ca215490525
+[ 108.193337] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:83:SynthesizeSystemArchive:     - System archive generation successful!
+[ 108.210094] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:79:SynthesizeSystemArchive: Synthesizing system archive 'FontStandard' (0x100000000000811).
+[ 108.210672] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:83:SynthesizeSystemArchive:     - System archive generation successful!
+[ 108.211107] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:79:SynthesizeSystemArchive: Synthesizing system archive 'FontChineseSimple' (0x100000000000814).
+[ 108.214610] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:83:SynthesizeSystemArchive:     - System archive generation successful!
+[ 108.215952] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:79:SynthesizeSystemArchive: Synthesizing system archive 'FontChineseSimple' (0x100000000000814).
+[ 108.216285] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:83:SynthesizeSystemArchive:     - System archive generation successful!
+[ 108.216657] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:79:SynthesizeSystemArchive: Synthesizing system archive 'FontChineseTraditional' (0x100000000000813).
+[ 108.216914] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:83:SynthesizeSystemArchive:     - System archive generation successful!
+[ 108.217081] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:79:SynthesizeSystemArchive: Synthesizing system archive 'FontKorean' (0x100000000000812).
+[ 108.217245] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:83:SynthesizeSystemArchive:     - System archive generation successful!
+[ 108.217380] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:79:SynthesizeSystemArchive: Synthesizing system archive 'FontNintendoExtension' (0x100000000000810).
+[ 108.217432] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:83:SynthesizeSystemArchive:     - System archive generation successful!
+[ 108.217457] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:79:SynthesizeSystemArchive: Synthesizing system archive 'FontNintendoExtension' (0x100000000000810).
+[ 108.217472] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:83:SynthesizeSystemArchive:     - System archive generation successful!
+[ 108.227944] Service.SET <Info> core/hle/service/set/system_settings_server.cpp:931:SetNetworkSystemClockContext: called
+[ 108.235952] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:79:SynthesizeSystemArchive: Synthesizing system archive 'FontStandard' (0x100000000000811).
+[ 108.236147] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:83:SynthesizeSystemArchive:     - System archive generation successful!
+[ 108.236313] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:79:SynthesizeSystemArchive: Synthesizing system archive 'FontChineseSimple' (0x100000000000814).
+[ 108.236903] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:83:SynthesizeSystemArchive:     - System archive generation successful!
+[ 108.237093] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:79:SynthesizeSystemArchive: Synthesizing system archive 'FontChineseSimple' (0x100000000000814).
+[ 108.237399] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:83:SynthesizeSystemArchive:     - System archive generation successful!
+[ 108.237613] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:79:SynthesizeSystemArchive: Synthesizing system archive 'FontChineseTraditional' (0x100000000000813).
+[ 108.237788] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:83:SynthesizeSystemArchive:     - System archive generation successful!
+[ 108.237938] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:79:SynthesizeSystemArchive: Synthesizing system archive 'FontKorean' (0x100000000000812).
+[ 108.238063] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:83:SynthesizeSystemArchive:     - System archive generation successful!
+[ 108.238165] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:79:SynthesizeSystemArchive: Synthesizing system archive 'FontNintendoExtension' (0x100000000000810).
+[ 108.238291] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:83:SynthesizeSystemArchive:     - System archive generation successful!
+[ 108.238333] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:79:SynthesizeSystemArchive: Synthesizing system archive 'FontNintendoExtension' (0x100000000000810).
+[ 108.238349] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:83:SynthesizeSystemArchive:     - System archive generation successful!
+[ 108.238488] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:79:SynthesizeSystemArchive: Synthesizing system archive 'SystemVersion' (0x100000000000809).
+[ 108.238507] Common.Filesystem <Warning> core/file_sys/system_archive/system_version.cpp:15:SystemVersion: called, using hardcoded firmware version: c2663accb7490a6ccfe9bc4dfd120ca215490525
+[ 108.238522] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:83:SynthesizeSystemArchive:     - System archive generation successful!
+[ 108.239584] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:79:SynthesizeSystemArchive: Synthesizing system archive 'SystemVersion' (0x100000000000809).
+[ 108.239639] Common.Filesystem <Warning> core/file_sys/system_archive/system_version.cpp:15:SystemVersion: called, using hardcoded firmware version: c2663accb7490a6ccfe9bc4dfd120ca215490525
+[ 108.239665] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:83:SynthesizeSystemArchive:     - System archive generation successful!
+[ 108.239692] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:79:SynthesizeSystemArchive: Synthesizing system archive 'SystemVersion' (0x100000000000809).
+[ 108.239701] Common.Filesystem <Warning> core/file_sys/system_archive/system_version.cpp:15:SystemVersion: called, using hardcoded firmware version: c2663accb7490a6ccfe9bc4dfd120ca215490525
+[ 108.239711] Service.FS <Info> core/file_sys/system_archive/system_archive.cpp:83:SynthesizeSystemArchive:     - System archive generation successful!
+[ 108.242069] Service.SET <Info> core/hle/service/set/system_settings_server.cpp:951:SetUserSystemClockAutomaticCorrectionEnabled: called, out_automatic_correction_enabled=true
+[ 108.244268] Service.SET <Info> core/hle/service/set/system_settings_server.cpp:1379:SetUserSystemClockAutomaticCorrectionUpdatedTime: called
+[ 108.262401] Service.SET <Info> core/hle/service/set/system_settings_server.cpp:665:GetVibrationMasterVolume: called, vibration_master_volume=1
+[ 108.301564] Service.VI <Warning> core/hle/service/vi/application_display_service.cpp:81:GetManagerDisplayService: (STUBBED) called
+[ 108.301945] Service.AM <Info> core/hle/service/am/service/window_controller.cpp:38:GetAppletResourceUserId: called
+[ 108.302503] Service.AM <Warning> core/hle/service/am/service/common_state_getter.cpp:353:SetRequestExitToLibraryAppletAtExecuteNextProgramEnabled: (STUBBED) called
+[ 108.302785] Service.AM <Warning> core/hle/service/am/service/application_functions.cpp:495:GetGpuErrorDetectedSystemEvent: (STUBBED) called
+[ 108.307096] Service.AM <Info> core/hle/service/am/service/window_controller.cpp:57:AcquireForegroundRights: called
+[ 108.307345] Service.AM <Info> core/hle/service/am/service/self_controller.cpp:189:SetFocusHandlingMode: called, notify=false background=false suspend=true
+[ 108.307975] Service.AM <Info> core/hle/service/am/service/self_controller.cpp:219:SetOutOfFocusSuspendingEnabled: called, enabled=false
+[ 112.330433] Service.AM <Info> core/hle/service/am/service/self_controller.cpp:180:SetPerformanceModeChangedNotification: called, enabled=true
+[ 112.343930] Service.SET <Info> core/hle/service/set/system_settings_server.cpp:1428:GetTouchScreenMode: called, touch_screen_mode=1
+[ 112.348832] Service.HID <Info> hid_core/frontend/emulated_controller.cpp:1330:SetPollingMode: Set polling mode 0, device_index=3
+[ 112.399829] Loader <Info> core/file_sys/patch_manager.cpp:610:PatchRomFS: Patching RomFS for title_id=0100F43008C44000, type=01
+[ 112.544150] Service.AOC <Warning> core/hle/service/aoc/addon_content_manager.cpp:181:GetAddOnContentListChangedEventWithProcessId: (STUBBED) called
+[ 112.567620] Service.NVDRV <Warning> core/hle/service/nvdrv/nvdrv_interface.cpp:158:Initialize: (STUBBED) called
+[ 112.574804] Service.NVDRV <Warning> core/hle/service/nvdrv/nvdrv_interface.cpp:215:SetAruid: (STUBBED) called, pid=0x51
+[ 112.574951] Service.NVDRV <Warning> core/hle/service/nvdrv/nvdrv_interface.cpp:223:SetGraphicsFirmwareMemoryMarginEnabled: (STUBBED) called
+[ 112.584692] Service.VI <Warning> core/hle/service/vi/application_display_service.cpp:81:GetManagerDisplayService: (STUBBED) called
+[ 112.586614] Service.VI <Warning> core/hle/service/vi/application_display_service.cpp:74:GetSystemDisplayService: (STUBBED) called
+[ 112.587300] Service.VI <Warning> core/hle/service/vi/application_display_service.cpp:68:GetRelayService: (STUBBED) called
+[ 112.587919] Service.AM <Warning> core/hle/service/am/service/self_controller.cpp:271:CreateManagedDisplaySeparableLayer: (STUBBED) called
+[ 112.793869] Service.NVDRV <Warning> core/hle/service/nvdrv/devices/nvhost_gpu.cpp:167:SetErrorNotifier: (STUBBED) called, offset=0, size=1000, mem=18
+[ 112.794033] Service.NVDRV <Info> core/hle/service/nvdrv/devices/nvhost_gpu.cpp:443:ChannelSetTimeout: called, timeout=0x266
+[ 112.794106] Service.NVDRV <Info> core/hle/service/nvdrv/devices/nvhost_gpu.cpp:449:ChannelSetTimeslice: called, timeslice=0x3fc00
+[ 113.510057] Service.NS <Info> core/hle/service/ns/read_only_application_control_data_interface.cpp:192:GetApplicationDesiredLanguage: called with supported_languages=000070FD
+[ 114.253353] Service.Audio <Info> audio_core/sink/sdl3_sink.cpp:124:SDLSinkStream: Opening SDL stream 0xb400007a07ecd600 with: rate 48000 channels 2 (system channels 2)  format 32784
+[ 114.652119] Service.ACC <Warning> core/hle/service/acc/acc.cpp:1040:InitializeApplicationInfoV2: (STUBBED) called
+[ 114.652243] Service.AM <Info> core/hle/service/am/service/application_functions.cpp:136:PopLaunchParameter: called, kind=2
+[ 114.652672] Service.AOC <Warning> core/hle/service/aoc/addon_content_manager.cpp:201:CheckAddOnContentMountStatus: (STUBBED) called
+[ 114.653482] Service.FS <Info> core/hle/service/filesystem/fsp/fsp_srv.cpp:273:OpenSaveDataFileSystem: called.
+[ 114.657258] Service.FS <Info> core/hle/service/filesystem/fsp/fsp_srv.cpp:273:OpenSaveDataFileSystem: called.
+[ 114.658556] Service.FS <Info> core/hle/service/filesystem/fsp/fsp_srv.cpp:273:OpenSaveDataFileSystem: called.
+[ 114.658970] Service.FS <Info> core/hle/service/filesystem/fsp/fsp_srv.cpp:273:OpenSaveDataFileSystem: called.
+[ 114.659264] Service.FS <Info> core/hle/service/filesystem/fsp/fsp_srv.cpp:273:OpenSaveDataFileSystem: called.
+[ 114.660785] Service.FS <Info> core/hle/service/filesystem/fsp/fsp_srv.cpp:273:OpenSaveDataFileSystem: called.
+[ 114.662559] Service.FS <Info> core/hle/service/filesystem/fsp/fsp_srv.cpp:273:OpenSaveDataFileSystem: called.
+[ 114.665189] Service.FS <Info> core/hle/service/filesystem/fsp/fsp_srv.cpp:273:OpenSaveDataFileSystem: called.
+[ 114.666279] Service.FS <Info> core/hle/service/filesystem/fsp/fsp_srv.cpp:273:OpenSaveDataFileSystem: called.
+[ 114.666618] Service.FS <Info> core/hle/service/filesystem/fsp/fsp_srv.cpp:273:OpenSaveDataFileSystem: called.
+[ 114.668007] Service.FS <Info> core/hle/service/filesystem/fsp/fsp_srv.cpp:273:OpenSaveDataFileSystem: called.
+[ 114.669713] Service.FS <Info> core/hle/service/filesystem/fsp/fsp_srv.cpp:273:OpenSaveDataFileSystem: called.
+[ 114.673939] Service.BCAT <Info> core/hle/service/bcat/service_creator.cpp:43:CreateBcatService: called, process_id=81
+[ 114.677458] Service.HID <Info> core/hle/service/hid/hid_server.cpp:1468:SetTouchScreenResolution: called, width=1280, height=720, applet_resource_user_id=81
+[ 115.321395] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_debug_callback.cpp:71:DebugUtilCallback: vkCmdPipelineBarrier2(): pDependencyInfo->pImageMemoryBarriers[0].subresourceRange.layerCount is 1 for a 3D image (VkImage 0x6d000000006d) created with VK_IMAGE_CREATE_2D_ARRAY_COMPATIBLE_BIT. The maintenance9 feature is not currently enabled, so layerCount refers to all depth slices. When maintenance9 is enabled, it instead refers to a single depth slice. To remain forward-compatible, layerCount should be set to VK_REMAINING_ARRAY_LAYERS.
+[ 115.323877] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_debug_callback.cpp:71:DebugUtilCallback: vkCmdPipelineBarrier2(): pDependencyInfo->pImageMemoryBarriers[0].subresourceRange.layerCount is 1 for a 3D image (VkImage 0x6d000000006d) created with VK_IMAGE_CREATE_2D_ARRAY_COMPATIBLE_BIT. The maintenance9 feature is not currently enabled, so layerCount refers to all depth slices. When maintenance9 is enabled, it instead refers to a single depth slice. To remain forward-compatible, layerCount should be set to VK_REMAINING_ARRAY_LAYERS.
+[ 115.328851] Render.Vulkan <Critical> video_core/vulkan_common/vulkan_debug_callback.cpp:69:DebugUtilCallback: vkCmdEndQuery(): query (0) was started outside a renderpass.
+The Vulkan spec states: If called within a subpass of a render pass instance, the corresponding vkCmdBeginQuery* command must have been called previously within the same subpass (https://docs.vulkan.org/spec/latest/chapters/queries.html#VUID-vkCmdEndQuery-None-07007)
+[ 115.329547] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_debug_callback.cpp:71:DebugUtilCallback: vkCmdPipelineBarrier2(): pDependencyInfo->pImageMemoryBarriers[0].subresourceRange.layerCount is 1 for a 3D image (VkImage 0x6d000000006d) created with VK_IMAGE_CREATE_2D_ARRAY_COMPATIBLE_BIT. The maintenance9 feature is not currently enabled, so layerCount refers to all depth slices. When maintenance9 is enabled, it instead refers to a single depth slice. To remain forward-compatible, layerCount should be set to VK_REMAINING_ARRAY_LAYERS.
+[ 115.574919] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_debug_callback.cpp:71:DebugUtilCallback: vkCreateGraphicsPipelines(): pCreateInfos[0] Inside the fragment shader, it writes to output Location 0 but there is no VkSubpassDescription::pColorAttachments[0] and this write is unused.
+Spec information at https://docs.vulkan.org/spec/latest/chapters/interfaces.html#interfaces-fragmentoutput
+[ 115.577559] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_debug_callback.cpp:71:DebugUtilCallback: vkCmdPipelineBarrier2(): pDependencyInfo->pImageMemoryBarriers[0].subresourceRange.layerCount is 1 for a 3D image (VkImage 0x6d000000006d) created with VK_IMAGE_CREATE_2D_ARRAY_COMPATIBLE_BIT. The maintenance9 feature is not currently enabled, so layerCount refers to all depth slices. When maintenance9 is enabled, it instead refers to a single depth slice. To remain forward-compatible, layerCount should be set to VK_REMAINING_ARRAY_LAYERS.
+[ 115.580057] Render.Vulkan <Critical> video_core/vulkan_common/vulkan_debug_callback.cpp:69:DebugUtilCallback: vkCmdEndQuery(): query (2) was started outside a renderpass.
+The Vulkan spec states: If called within a subpass of a render pass instance, the corresponding vkCmdBeginQuery* command must have been called previously within the same subpass (https://docs.vulkan.org/spec/latest/chapters/queries.html#VUID-vkCmdEndQuery-None-07007)
+[ 115.581083] Render.Vulkan <Critical> video_core/vulkan_common/vulkan_debug_callback.cpp:69:DebugUtilCallback: vkCmdEndQuery(): query (3) was started outside a renderpass.
+The Vulkan spec states: If called within a subpass of a render pass instance, the corresponding vkCmdBeginQuery* command must have been called previously within the same subpass (https://docs.vulkan.org/spec/latest/chapters/queries.html#VUID-vkCmdEndQuery-None-07007)
+[ 115.581582] Render.Vulkan <Critical> video_core/vulkan_common/vulkan_debug_callback.cpp:69:DebugUtilCallback: vkCmdEndQuery(): query (4) was started outside a renderpass.
+The Vulkan spec states: If called within a subpass of a render pass instance, the corresponding vkCmdBeginQuery* command must have been called previously within the same subpass (https://docs.vulkan.org/spec/latest/chapters/queries.html#VUID-vkCmdEndQuery-None-07007)
+[ 115.937849] Debug <Critical> video_core/texture_cache/format_lookup_table.cpp:276:operator(): /home/runner/work/Eden-Android-/Eden-Android-/src/video_core/texture_cache/format_lookup_table.cpp: assert texture format=0 srgb=false components={0 0 0 0}
+[ 115.938298] Debug <Critical> video_core/texture_cache/format_lookup_table.cpp:276:operator(): /home/runner/work/Eden-Android-/Eden-Android-/src/video_core/texture_cache/format_lookup_table.cpp: assert texture format=0 srgb=false components={0 0 0 0}
+[ 116.026833] Debug <Critical> video_core/texture_cache/format_lookup_table.cpp:276:operator(): /home/runner/work/Eden-Android-/Eden-Android-/src/video_core/texture_cache/format_lookup_table.cpp: assert texture format=0 srgb=false components={0 0 0 0}
+[ 116.185610] Render.Vulkan <Critical> video_core/vulkan_common/vulkan_debug_callback.cpp:69:DebugUtilCallback: vkCmdDraw(): the storage image descriptor [Set 0, Binding 4, Index 0, variable "fs_img2_130"] has VkImageView 0x1830000000183 which overlaps writes to VkImageView 0x16f000000016f but is also VkFramebuffer 0x1700000000170 attachment 0.
+The Vulkan spec states: Memory backing image subresources used as attachments in the current render pass must not be written in any way other than as an attachment by this command (https://docs.vulkan.org/spec/latest/chapters/drawing.html#VUID-vkCmdDraw-None-06537)
+[ 116.187527] Render.Vulkan <Critical> video_core/vulkan_common/vulkan_debug_callback.cpp:69:DebugUtilCallback: vkCmdEndQuery(): query (38) was started outside a renderpass.
+The Vulkan spec states: If called within a subpass of a render pass instance, the corresponding vkCmdBeginQuery* command must have been called previously within the same subpass (https://docs.vulkan.org/spec/latest/chapters/queries.html#VUID-vkCmdEndQuery-None-07007)
+[ 116.212317] Render.Vulkan <Critical> video_core/vulkan_common/vulkan_debug_callback.cpp:69:DebugUtilCallback: vkCmdEndQuery(): query (0) was started outside a renderpass.
+The Vulkan spec states: If called within a subpass of a render pass instance, the corresponding vkCmdBeginQuery* command must have been called previously within the same subpass (https://docs.vulkan.org/spec/latest/chapters/queries.html#VUID-vkCmdEndQuery-None-07007)
+[ 116.212873] Render.Vulkan <Critical> video_core/vulkan_common/vulkan_debug_callback.cpp:69:DebugUtilCallback: vkCmdEndQuery(): query (1) was started outside a renderpass.
+The Vulkan spec states: If called within a subpass of a render pass instance, the corresponding vkCmdBeginQuery* command must have been called previously within the same subpass (https://docs.vulkan.org/spec/latest/chapters/queries.html#VUID-vkCmdEndQuery-None-07007)
+[ 116.213792] Render.Vulkan <Critical> video_core/vulkan_common/vulkan_debug_callback.cpp:69:DebugUtilCallback: vkCmdEndQuery(): query (2) was started outside a renderpass.
+The Vulkan spec states: If called within a subpass of a render pass instance, the corresponding vkCmdBeginQuery* command must have been called previously within the same subpass (https://docs.vulkan.org/spec/latest/chapters/queries.html#VUID-vkCmdEndQuery-None-07007)
+[ 116.214578] Render.Vulkan <Critical> video_core/vulkan_common/vulkan_debug_callback.cpp:69:DebugUtilCallback: vkCmdEndQuery(): query (3) was started outside a renderpass.
+The Vulkan spec states: If called within a subpass of a render pass instance, the corresponding vkCmdBeginQuery* command must have been called previously within the same subpass (https://docs.vulkan.org/spec/latest/chapters/queries.html#VUID-vkCmdEndQuery-None-07007)
+[ 116.216099] Render.Vulkan <Critical> video_core/vulkan_common/vulkan_debug_callback.cpp:69:DebugUtilCallback: (Warning - This VUID has now been reported 10 times, which is the duplicate_message_limit value, this will be the last time reporting it).
+vkCmdEndQuery(): query (4) was started outside a renderpass.
+The Vulkan spec states: If called within a subpass of a render pass instance, the corresponding vkCmdBeginQuery* command must have been called previously within the same subpass (https://docs.vulkan.org/spec/latest/chapters/queries.html#VUID-vkCmdEndQuery-None-07007)
+[ 116.245948] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_debug_callback.cpp:71:DebugUtilCallback: vkCreateGraphicsPipelines(): pCreateInfos[0] Inside the fragment shader, it writes to output Location 0 but there is no VkSubpassDescription::pColorAttachments[0] and this write is unused.
+Spec information at https://docs.vulkan.org/spec/latest/chapters/interfaces.html#interfaces-fragmentoutput
+[ 116.300380] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_debug_callback.cpp:71:DebugUtilCallback: vkCmdPipelineBarrier2(): pDependencyInfo->pImageMemoryBarriers[0].subresourceRange.layerCount is 1 for a 3D image (VkImage 0x2b200000002b2) created with VK_IMAGE_CREATE_2D_ARRAY_COMPATIBLE_BIT. The maintenance9 feature is not currently enabled, so layerCount refers to all depth slices. When maintenance9 is enabled, it instead refers to a single depth slice. To remain forward-compatible, layerCount should be set to VK_REMAINING_ARRAY_LAYERS.
+[ 116.301259] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_debug_callback.cpp:71:DebugUtilCallback: vkCmdPipelineBarrier2(): pDependencyInfo->pImageMemoryBarriers[0].subresourceRange.layerCount is 1 for a 3D image (VkImage 0x2b200000002b2) created with VK_IMAGE_CREATE_2D_ARRAY_COMPATIBLE_BIT. The maintenance9 feature is not currently enabled, so layerCount refers to all depth slices. When maintenance9 is enabled, it instead refers to a single depth slice. To remain forward-compatible, layerCount should be set to VK_REMAINING_ARRAY_LAYERS.
+[ 116.348409] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_debug_callback.cpp:71:DebugUtilCallback: vkCmdPipelineBarrier2(): pDependencyInfo->pImageMemoryBarriers[0].subresourceRange.layerCount is 1 for a 3D image (VkImage 0x2b200000002b2) created with VK_IMAGE_CREATE_2D_ARRAY_COMPATIBLE_BIT. The maintenance9 feature is not currently enabled, so layerCount refers to all depth slices. When maintenance9 is enabled, it instead refers to a single depth slice. To remain forward-compatible, layerCount should be set to VK_REMAINING_ARRAY_LAYERS.
+[ 116.625392] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_debug_callback.cpp:71:DebugUtilCallback: vkCreateGraphicsPipelines(): pCreateInfos[0] Inside the fragment shader, it writes to output Location 0 but there is no VkSubpassDescription::pColorAttachments[0] and this write is unused.
+Spec information at https://docs.vulkan.org/spec/latest/chapters/interfaces.html#interfaces-fragmentoutput
+[ 116.654825] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_debug_callback.cpp:71:DebugUtilCallback: vkCmdPipelineBarrier2(): pDependencyInfo->pImageMemoryBarriers[0].subresourceRange.layerCount is 1 for a 3D image (VkImage 0x6d000000006d) created with VK_IMAGE_CREATE_2D_ARRAY_COMPATIBLE_BIT. The maintenance9 feature is not currently enabled, so layerCount refers to all depth slices. When maintenance9 is enabled, it instead refers to a single depth slice. To remain forward-compatible, layerCount should be set to VK_REMAINING_ARRAY_LAYERS.
+[ 116.675689] Render.Vulkan <Critical> video_core/vulkan_common/vulkan_debug_callback.cpp:69:DebugUtilCallback: vkCmdDraw(): the storage image descriptor [Set 0, Binding 4, Index 0, variable "fs_img2_130"] has VkImageView 0x1830000000183 which overlaps writes to VkImageView 0x16f000000016f but is also VkFramebuffer 0x1700000000170 attachment 0.
+The Vulkan spec states: Memory backing image subresources used as attachments in the current render pass must not be written in any way other than as an attachment by this command (https://docs.vulkan.org/spec/latest/chapters/drawing.html#VUID-vkCmdDraw-None-06537)
+[ 116.794240] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_debug_callback.cpp:71:DebugUtilCallback: vkCmdPipelineBarrier2(): pDependencyInfo->pImageMemoryBarriers[0].subresourceRange.layerCount is 1 for a 3D image (VkImage 0x2b200000002b2) created with VK_IMAGE_CREATE_2D_ARRAY_COMPATIBLE_BIT. The maintenance9 feature is not currently enabled, so layerCount refers to all depth slices. When maintenance9 is enabled, it instead refers to a single depth slice. To remain forward-compatible, layerCount should be set to VK_REMAINING_ARRAY_LAYERS.
+[ 116.885847] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_debug_callback.cpp:71:DebugUtilCallback: (Warning - This VUID has now been reported 10 times, which is the duplicate_message_limit value, this will be the last time reporting it).
+vkCmdPipelineBarrier2(): pDependencyInfo->pImageMemoryBarriers[0].subresourceRange.layerCount is 1 for a 3D image (VkImage 0x6d000000006d) created with VK_IMAGE_CREATE_2D_ARRAY_COMPATIBLE_BIT. The maintenance9 feature is not currently enabled, so layerCount refers to all depth slices. When maintenance9 is enabled, it instead refers to a single depth slice. To remain forward-compatible, layerCount should be set to VK_REMAINING_ARRAY_LAYERS.
+[ 116.900061] Render.Vulkan <Critical> video_core/vulkan_common/vulkan_debug_callback.cpp:69:DebugUtilCallback: vkCmdDraw(): the storage image descriptor [Set 0, Binding 4, Index 0, variable "fs_img2_130"] has VkImageView 0x1830000000183 which overlaps writes to VkImageView 0x16f000000016f but is also VkFramebuffer 0x1700000000170 attachment 0.
+The Vulkan spec states: Memory backing image subresources used as attachments in the current render pass must not be written in any way other than as an attachment by this command (https://docs.vulkan.org/spec/latest/chapters/drawing.html#VUID-vkCmdDraw-None-06537)
+[ 117.052380] Render.Vulkan <Critical> video_core/vulkan_common/vulkan_debug_callback.cpp:69:DebugUtilCallback: vkCmdDraw(): the storage image descriptor [Set 0, Binding 4, Index 0, variable "fs_img2_130"] has VkImageView 0x1830000000183 which overlaps writes to VkImageView 0x16f000000016f but is also VkFramebuffer 0x1700000000170 attachment 0.
+The Vulkan spec states: Memory backing image subresources used as attachments in the current render pass must not be written in any way other than as an attachment by this command (https://docs.vulkan.org/spec/latest/chapters/drawing.html#VUID-vkCmdDraw-None-06537)
+[ 117.252959] Render.Vulkan <Critical> video_core/vulkan_common/vulkan_debug_callback.cpp:69:DebugUtilCallback: vkCmdDraw(): the storage image descriptor [Set 0, Binding 4, Index 0, variable "fs_img2_130"] has VkImageView 0x1830000000183 which overlaps writes to VkImageView 0x16f000000016f but is also VkFramebuffer 0x1700000000170 attachment 0.
+The Vulkan spec states: Memory backing image subresources used as attachments in the current render pass must not be written in any way other than as an attachment by this command (https://docs.vulkan.org/spec/latest/chapters/drawing.html#VUID-vkCmdDraw-None-06537)
+[ 117.371254] Render.Vulkan <Critical> video_core/vulkan_common/vulkan_debug_callback.cpp:69:DebugUtilCallback: vkCmdDraw(): the storage image descriptor [Set 0, Binding 4, Index 0, variable "fs_img2_130"] has VkImageView 0x1830000000183 which overlaps writes to VkImageView 0x16f000000016f but is also VkFramebuffer 0x1700000000170 attachment 0.
+The Vulkan spec states: Memory backing image subresources used as attachments in the current render pass must not be written in any way other than as an attachment by this command (https://docs.vulkan.org/spec/latest/chapters/drawing.html#VUID-vkCmdDraw-None-06537)
+[ 117.411343] Render.Vulkan <Critical> video_core/vulkan_common/vulkan_debug_callback.cpp:69:DebugUtilCallback: vkCmdDraw(): the storage image descriptor [Set 0, Binding 4, Index 0, variable "fs_img2_130"] has VkImageView 0x1830000000183 which overlaps writes to VkImageView 0x16f000000016f but is also VkFramebuffer 0x1700000000170 attachment 0.
+The Vulkan spec states: Memory backing image subresources used as attachments in the current render pass must not be written in any way other than as an attachment by this command (https://docs.vulkan.org/spec/latest/chapters/drawing.html#VUID-vkCmdDraw-None-06537)
+[ 117.456696] Render.Vulkan <Critical> video_core/vulkan_common/vulkan_debug_callback.cpp:69:DebugUtilCallback: vkCmdDraw(): the storage image descriptor [Set 0, Binding 4, Index 0, variable "fs_img2_130"] has VkImageView 0x1830000000183 which overlaps writes to VkImageView 0x16f000000016f but is also VkFramebuffer 0x1700000000170 attachment 0.
+The Vulkan spec states: Memory backing image subresources used as attachments in the current render pass must not be written in any way other than as an attachment by this command (https://docs.vulkan.org/spec/latest/chapters/drawing.html#VUID-vkCmdDraw-None-06537)
+[ 117.490724] Render.Vulkan <Critical> video_core/vulkan_common/vulkan_debug_callback.cpp:69:DebugUtilCallback: vkCmdDraw(): the storage image descriptor [Set 0, Binding 4, Index 0, variable "fs_img2_130"] has VkImageView 0x1830000000183 which overlaps writes to VkImageView 0x16f000000016f but is also VkFramebuffer 0x1700000000170 attachment 0.
+The Vulkan spec states: Memory backing image subresources used as attachments in the current render pass must not be written in any way other than as an attachment by this command (https://docs.vulkan.org/spec/latest/chapters/drawing.html#VUID-vkCmdDraw-None-06537)
+[ 117.534478] Render.Vulkan <Critical> video_core/vulkan_common/vulkan_debug_callback.cpp:69:DebugUtilCallback: (Warning - This VUID has now been reported 10 times, which is the duplicate_message_limit value, this will be the last time reporting it).
+vkCmdDraw(): the storage image descriptor [Set 0, Binding 4, Index 0, variable "fs_img2_130"] has VkImageView 0x1830000000183 which overlaps writes to VkImageView 0x16f000000016f but is also VkFramebuffer 0x1700000000170 attachment 0.
+The Vulkan spec states: Memory backing image subresources used as attachments in the current render pass must not be written in any way other than as an attachment by this command (https://docs.vulkan.org/spec/latest/chapters/drawing.html#VUID-vkCmdDraw-None-06537)
+[ 121.627859] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_debug_callback.cpp:71:DebugUtilCallback: vkCreateGraphicsPipelines(): pCreateInfos[0] Inside the fragment shader, it writes to output Location 0 but there is no VkSubpassDescription::pColorAttachments[0] and this write is unused.
+Spec information at https://docs.vulkan.org/spec/latest/chapters/interfaces.html#interfaces-fragmentoutput
+[ 121.709302] Render.Vulkan <Critical> video_core/vulkan_common/vulkan_debug_callback.cpp:69:DebugUtilCallback: vkCmdDraw(): VkPipeline 0x5460000000546 doesn't set up VK_DYNAMIC_STATE_DEPTH_BOUNDS|VK_DYNAMIC_STATE_STENCIL_COMPARE_MASK|VK_DYNAMIC_STATE_STENCIL_WRITE_MASK|VK_DYNAMIC_STATE_STENCIL_REFERENCE, but since the vkCmdBindPipeline, the related dynamic state commands (vkCmdSetDepthBounds, vkCmdSetStencilCompareMask, vkCmdSetStencilWriteMask, vkCmdSetStencilReference) have been called in this command buffer.
+The Vulkan spec states: If a pipeline is bound to the pipeline bind point used by this command, there must not have been any calls to dynamic state setting commands for any state specified statically in the VkPipeline object bound to the pipeline bind point used by this command, since that pipeline was bound (https://docs.vulkan.org/spec/latest/chapters/drawing.html#VUID-vkCmdDraw-None-08608)
+[ 121.710310] Render.Vulkan <Critical> video_core/vulkan_common/vulkan_debug_callback.cpp:69:DebugUtilCallback: vkCmdDraw(): VkPipeline 0x5460000000546 doesn't set up VK_DYNAMIC_STATE_DEPTH_BOUNDS|VK_DYNAMIC_STATE_STENCIL_COMPARE_MASK|VK_DYNAMIC_STATE_STENCIL_WRITE_MASK|VK_DYNAMIC_STATE_STENCIL_REFERENCE, but since the vkCmdBindPipeline, the related dynamic state commands (vkCmdSetDepthBounds, vkCmdSetStencilCompareMask, vkCmdSetStencilWriteMask, vkCmdSetStencilReference) have been called in this command buffer.
+The Vulkan spec states: If a pipeline is bound to the pipeline bind point used by this command, there must not have been any calls to dynamic state setting commands for any state specified statically in the VkPipeline object bound to the pipeline bind point used by this command, since that pipeline was bound (https://docs.vulkan.org/spec/latest/chapters/drawing.html#VUID-vkCmdDraw-None-08608)
+[ 121.710842] Render.Vulkan <Critical> video_core/vulkan_common/vulkan_debug_callback.cpp:69:DebugUtilCallback: vkCmdDraw(): VkPipeline 0x5460000000546 doesn't set up VK_DYNAMIC_STATE_DEPTH_BOUNDS|VK_DYNAMIC_STATE_STENCIL_COMPARE_MASK|VK_DYNAMIC_STATE_STENCIL_WRITE_MASK|VK_DYNAMIC_STATE_STENCIL_REFERENCE, but since the vkCmdBindPipeline, the related dynamic state commands (vkCmdSetDepthBounds, vkCmdSetStencilCompareMask, vkCmdSetStencilWriteMask, vkCmdSetStencilReference) have been called in this command buffer.
+The Vulkan spec states: If a pipeline is bound to the pipeline bind point used by this command, there must not have been any calls to dynamic state setting commands for any state specified statically in the VkPipeline object bound to the pipeline bind point used by this command, since that pipeline was bound (https://docs.vulkan.org/spec/latest/chapters/drawing.html#VUID-vkCmdDraw-None-08608)
+[ 121.711621] Render.Vulkan <Critical> video_core/vulkan_common/vulkan_debug_callback.cpp:69:DebugUtilCallback: vkCmdDraw(): VkPipeline 0x5460000000546 doesn't set up VK_DYNAMIC_STATE_DEPTH_BOUNDS|VK_DYNAMIC_STATE_STENCIL_COMPARE_MASK|VK_DYNAMIC_STATE_STENCIL_WRITE_MASK|VK_DYNAMIC_STATE_STENCIL_REFERENCE, but since the vkCmdBindPipeline, the related dynamic state commands (vkCmdSetDepthBounds, vkCmdSetStencilCompareMask, vkCmdSetStencilWriteMask, vkCmdSetStencilReference) have been called in this command buffer.
+The Vulkan spec states: If a pipeline is bound to the pipeline bind point used by this command, there must not have been any calls to dynamic state setting commands for any state specified statically in the VkPipeline object bound to the pipeline bind point used by this command, since that pipeline was bound (https://docs.vulkan.org/spec/latest/chapters/drawing.html#VUID-vkCmdDraw-None-08608)
+[ 121.712343] Render.Vulkan <Critical> video_core/vulkan_common/vulkan_debug_callback.cpp:69:DebugUtilCallback: vkCmdDraw(): VkPipeline 0x5460000000546 doesn't set up VK_DYNAMIC_STATE_DEPTH_BOUNDS|VK_DYNAMIC_STATE_STENCIL_COMPARE_MASK|VK_DYNAMIC_STATE_STENCIL_WRITE_MASK|VK_DYNAMIC_STATE_STENCIL_REFERENCE, but since the vkCmdBindPipeline, the related dynamic state commands (vkCmdSetDepthBounds, vkCmdSetStencilCompareMask, vkCmdSetStencilWriteMask, vkCmdSetStencilReference) have been called in this command buffer.
+The Vulkan spec states: If a pipeline is bound to the pipeline bind point used by this command, there must not have been any calls to dynamic state setting commands for any state specified statically in the VkPipeline object bound to the pipeline bind point used by this command, since that pipeline was bound (https://docs.vulkan.org/spec/latest/chapters/drawing.html#VUID-vkCmdDraw-None-08608)
+[ 121.713389] Render.Vulkan <Critical> video_core/vulkan_common/vulkan_debug_callback.cpp:69:DebugUtilCallback: vkCmdDraw(): VkPipeline 0x5460000000546 doesn't set up VK_DYNAMIC_STATE_DEPTH_BOUNDS|VK_DYNAMIC_STATE_STENCIL_COMPARE_MASK|VK_DYNAMIC_STATE_STENCIL_WRITE_MASK|VK_DYNAMIC_STATE_STENCIL_REFERENCE, but since the vkCmdBindPipeline, the related dynamic state commands (vkCmdSetDepthBounds, vkCmdSetStencilCompareMask, vkCmdSetStencilWriteMask, vkCmdSetStencilReference) have been called in this command buffer.
+The Vulkan spec states: If a pipeline is bound to the pipeline bind point used by this command, there must not have been any calls to dynamic state setting commands for any state specified statically in the VkPipeline object bound to the pipeline bind point used by this command, since that pipeline was bound (https://docs.vulkan.org/spec/latest/chapters/drawing.html#VUID-vkCmdDraw-None-08608)
+[ 121.713897] Render.Vulkan <Critical> video_core/vulkan_common/vulkan_debug_callback.cpp:69:DebugUtilCallback: vkCmdDraw(): VkPipeline 0x5460000000546 doesn't set up VK_DYNAMIC_STATE_DEPTH_BOUNDS|VK_DYNAMIC_STATE_STENCIL_COMPARE_MASK|VK_DYNAMIC_STATE_STENCIL_WRITE_MASK|VK_DYNAMIC_STATE_STENCIL_REFERENCE, but since the vkCmdBindPipeline, the related dynamic state commands (vkCmdSetDepthBounds, vkCmdSetStencilCompareMask, vkCmdSetStencilWriteMask, vkCmdSetStencilReference) have been called in this command buffer.
+The Vulkan spec states: If a pipeline is bound to the pipeline bind point used by this command, there must not have been any calls to dynamic state setting commands for any state specified statically in the VkPipeline object bound to the pipeline bind point used by this command, since that pipeline was bound (https://docs.vulkan.org/spec/latest/chapters/drawing.html#VUID-vkCmdDraw-None-08608)
+[ 121.715110] Render.Vulkan <Critical> video_core/vulkan_common/vulkan_debug_callback.cpp:69:DebugUtilCallback: vkCmdDraw(): VkPipeline 0x5460000000546 doesn't set up VK_DYNAMIC_STATE_DEPTH_BOUNDS|VK_DYNAMIC_STATE_STENCIL_COMPARE_MASK|VK_DYNAMIC_STATE_STENCIL_WRITE_MASK|VK_DYNAMIC_STATE_STENCIL_REFERENCE, but since the vkCmdBindPipeline, the related dynamic state commands (vkCmdSetDepthBounds, vkCmdSetStencilCompareMask, vkCmdSetStencilWriteMask, vkCmdSetStencilReference) have been called in this command buffer.
+The Vulkan spec states: If a pipeline is bound to the pipeline bind point used by this command, there must not have been any calls to dynamic state setting commands for any state specified statically in the VkPipeline object bound to the pipeline bind point used by this command, since that pipeline was bound (https://docs.vulkan.org/spec/latest/chapters/drawing.html#VUID-vkCmdDraw-None-08608)
+[ 121.715881] Render.Vulkan <Critical> video_core/vulkan_common/vulkan_debug_callback.cpp:69:DebugUtilCallback: vkCmdDraw(): VkPipeline 0x5460000000546 doesn't set up VK_DYNAMIC_STATE_DEPTH_BOUNDS|VK_DYNAMIC_STATE_STENCIL_COMPARE_MASK|VK_DYNAMIC_STATE_STENCIL_WRITE_MASK|VK_DYNAMIC_STATE_STENCIL_REFERENCE, but since the vkCmdBindPipeline, the related dynamic state commands (vkCmdSetDepthBounds, vkCmdSetStencilCompareMask, vkCmdSetStencilWriteMask, vkCmdSetStencilReference) have been called in this command buffer.
+The Vulkan spec states: If a pipeline is bound to the pipeline bind point used by this command, there must not have been any calls to dynamic state setting commands for any state specified statically in the VkPipeline object bound to the pipeline bind point used by this command, since that pipeline was bound (https://docs.vulkan.org/spec/latest/chapters/drawing.html#VUID-vkCmdDraw-None-08608)
+[ 121.716495] Render.Vulkan <Critical> video_core/vulkan_common/vulkan_debug_callback.cpp:69:DebugUtilCallback: (Warning - This VUID has now been reported 10 times, which is the duplicate_message_limit value, this will be the last time reporting it).
+vkCmdDraw(): VkPipeline 0x5460000000546 doesn't set up VK_DYNAMIC_STATE_DEPTH_BOUNDS|VK_DYNAMIC_STATE_STENCIL_COMPARE_MASK|VK_DYNAMIC_STATE_STENCIL_WRITE_MASK|VK_DYNAMIC_STATE_STENCIL_REFERENCE, but since the vkCmdBindPipeline, the related dynamic state commands (vkCmdSetDepthBounds, vkCmdSetStencilCompareMask, vkCmdSetStencilWriteMask, vkCmdSetStencilReference) have been called in this command buffer.
+The Vulkan spec states: If a pipeline is bound to the pipeline bind point used by this command, there must not have been any calls to dynamic state setting commands for any state specified statically in the VkPipeline object bound to the pipeline bind point used by this command, since that pipeline was bound (https://docs.vulkan.org/spec/latest/chapters/drawing.html#VUID-vkCmdDraw-None-08608)
+[ 173.605536] Service.AM <Warning> core/hle/service/am/service/self_controller.cpp:153:GetLibraryAppletLaunchableEvent: (STUBBED) called
+[ 173.613274] Service.AM <Info> core/hle/service/am/frontend/applet_software_keyboard.cpp:59:Initialize: Initializing Software Keyboard Applet with LibraryAppletMode=0
+[ 173.613336] Service.AM <Info> core/hle/service/am/frontend/applet_software_keyboard.cpp:184:InitializeForeground: Initializing Normal Software Keyboard Applet.
+[ 173.613352] Debug <Critical> core/hle/service/am/frontend/applet_software_keyboard.cpp:218:operator(): /home/runner/work/Eden-Android-/Eden-Android-/src/core/hle/service/am/frontend/applet_software_keyboard.cpp: assert Unknown SwkbdConfig revision=1048590 with size=1224
+[ 173.614286] Frontend <Warning> main/jni/applets/software_keyboard.cpp:106:InitializeKeyboard: (STUBBED) called, backend requested to initialize the normal software keyboard.
+[ 173.614344] Frontend <Info> main/jni/applets/software_keyboard.cpp:137:InitializeKeyboard: 
+KeyboardInitializeParameters:
+ok_text=
+header_text=What is your name?
+sub_text=
+guide_text=
+initial_text=
+max_text_length=12
+min_text_length=1
+initial_cursor_position=0
+type=4
+password_mode=0
+text_draw_type=0
+key_disable_flags=4
+use_blur_background=true
+enable_backspace_button=true
+enable_return_button=false
+disable_cancel_button=false
+[ 177.891721] Frontend <Warning> main/jni/applets/software_keyboard.cpp:215:ExitKeyboard: (STUBBED) called, backend requested to exit the software keyboard.
+[ 177.893128] Service.VI <Info> core/hle/service/am/display_layer_manager.cpp:220:SetOverlayZIndex: called, managed_layer=1 z=2
+[ 179.181820] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_debug_callback.cpp:71:DebugUtilCallback: vkCreateGraphicsPipelines(): pCreateInfos[0] Inside the fragment shader, it writes to output Location 1 with a numeric type of FLOAT but VkSubpassDescription::pColorAttachments[1] pointing at VkRenderPassCreateInfo::pAttachments[0] is created with VK_FORMAT_R8_UINT (numeric type of UINT) which does not match and the resulting values written will be undefined.
+Spec information at https://docs.vulkan.org/spec/latest/chapters/interfaces.html#interfaces-fragmentoutput
+[ 179.182042] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_debug_callback.cpp:71:DebugUtilCallback: vkCreateGraphicsPipelines(): pCreateInfos[0] Inside the fragment shader, it writes to output Location 1 with a numeric type of FLOAT but VkSubpassDescription::pColorAttachments[1] pointing at VkRenderPassCreateInfo::pAttachments[0] is created with VK_FORMAT_R8_UINT (numeric type of UINT) which does not match and the resulting values written will be undefined.
+Spec information at https://docs.vulkan.org/spec/latest/chapters/interfaces.html#interfaces-fragmentoutput
+[ 179.222234] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_debug_callback.cpp:71:DebugUtilCallback: vkCreateGraphicsPipelines(): pCreateInfos[0] Inside the fragment shader, it writes to output Location 0 but there is no VkSubpassDescription::pColorAttachments[0] and this write is unused.
+Spec information at https://docs.vulkan.org/spec/latest/chapters/interfaces.html#interfaces-fragmentoutput
+[ 179.474664] Debug <Critical> video_core/texture_cache/format_lookup_table.cpp:276:operator(): /home/runner/work/Eden-Android-/Eden-Android-/src/video_core/texture_cache/format_lookup_table.cpp: assert texture format=0 srgb=false components={0 0 0 0}
+[ 179.474861] Debug <Critical> video_core/texture_cache/format_lookup_table.cpp:276:operator(): /home/runner/work/Eden-Android-/Eden-Android-/src/video_core/texture_cache/format_lookup_table.cpp: assert texture format=0 srgb=false components={0 0 0 0}
+[ 179.559980] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_debug_callback.cpp:71:DebugUtilCallback: vkCreateGraphicsPipelines(): pCreateInfos[0] Inside the fragment shader, it writes to output Location 0 but there is no VkSubpassDescription::pColorAttachments[0] and this write is unused.
+Spec information at https://docs.vulkan.org/spec/latest/chapters/interfaces.html#interfaces-fragmentoutput
+[ 179.577268] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_debug_callback.cpp:71:DebugUtilCallback: vkCreateGraphicsPipelines(): pCreateInfos[0] Inside the fragment shader, it writes to output Location 1 with a numeric type of FLOAT but VkSubpassDescription::pColorAttachments[1] pointing at VkRenderPassCreateInfo::pAttachments[0] is created with VK_FORMAT_R8_UINT (numeric type of UINT) which does not match and the resulting values written will be undefined.
+Spec information at https://docs.vulkan.org/spec/latest/chapters/interfaces.html#interfaces-fragmentoutput
+[ 179.581521] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_debug_callback.cpp:71:DebugUtilCallback: vkCreateGraphicsPipelines(): pCreateInfos[0] Inside the fragment shader, it writes to output Location 1 with a numeric type of FLOAT but VkSubpassDescription::pColorAttachments[1] pointing at VkRenderPassCreateInfo::pAttachments[0] is created with VK_FORMAT_R8_UINT (numeric type of UINT) which does not match and the resulting values written will be undefined.
+Spec information at https://docs.vulkan.org/spec/latest/chapters/interfaces.html#interfaces-fragmentoutput
+[ 179.586653] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_debug_callback.cpp:71:DebugUtilCallback: vkCreateGraphicsPipelines(): pCreateInfos[0] Inside the fragment shader, it writes to output Location 0 but there is no VkSubpassDescription::pColorAttachments[0] and this write is unused.
+Spec information at https://docs.vulkan.org/spec/latest/chapters/interfaces.html#interfaces-fragmentoutput
+[ 189.264069] Core <Warning> core/core.cpp:786:ResolveCallerProgramId: Could not resolve caller process_id=0, falling back to application 0100F43008C44000
+[ 189.839576] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_debug_callback.cpp:71:DebugUtilCallback: vkCreateGraphicsPipelines(): pCreateInfos[0] Inside the fragment shader, it writes to output Location 0 but there is no VkSubpassDescription::pColorAttachments[0] and this write is unused.
+Spec information at https://docs.vulkan.org/spec/latest/chapters/interfaces.html#interfaces-fragmentoutput
+[ 190.087187] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_debug_callback.cpp:71:DebugUtilCallback: vkCreateGraphicsPipelines(): pCreateInfos[0] Inside the fragment shader, it writes to output Location 0 but there is no VkSubpassDescription::pColorAttachments[0] and this write is unused.
+Spec information at https://docs.vulkan.org/spec/latest/chapters/interfaces.html#interfaces-fragmentoutput
+[ 190.092737] Render.Vulkan <Info> video_core/renderer_vulkan/vk_pipeline_cache.cpp:1085:SerializeVulkanPipelineCache: Vulkan driver pipelines cached at: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/cache/shader/0100f43008c44000/vulkan_pipelines.bin
+[ 206.911377] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_debug_callback.cpp:71:DebugUtilCallback: vkCreateGraphicsPipelines(): pCreateInfos[0] Inside the fragment shader, it writes to output Location 1 with a numeric type of FLOAT but VkSubpassDescription::pColorAttachments[1] pointing at VkRenderPassCreateInfo::pAttachments[0] is created with VK_FORMAT_R8_UINT (numeric type of UINT) which does not match and the resulting values written will be undefined.
+Spec information at https://docs.vulkan.org/spec/latest/chapters/interfaces.html#interfaces-fragmentoutput
+[ 206.913288] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_debug_callback.cpp:71:DebugUtilCallback: vkCreateGraphicsPipelines(): pCreateInfos[0] Inside the fragment shader, it writes to output Location 1 with a numeric type of FLOAT but VkSubpassDescription::pColorAttachments[1] pointing at VkRenderPassCreateInfo::pAttachments[0] is created with VK_FORMAT_R8_UINT (numeric type of UINT) which does not match and the resulting values written will be undefined.
+Spec information at https://docs.vulkan.org/spec/latest/chapters/interfaces.html#interfaces-fragmentoutput
+[ 206.916413] Render.Vulkan <Critical> video_core/renderer_vulkan/vk_compute_pipeline.cpp:117:operator(): Adreno rejected compute shader E11A6ECE0BCBDF41: VK_ERROR_UNKNOWN
+[ 206.929110] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_debug_callback.cpp:71:DebugUtilCallback: vkCreateGraphicsPipelines(): pCreateInfos[0] Inside the fragment shader, it writes to output Location 1 with a numeric type of FLOAT but VkSubpassDescription::pColorAttachments[1] pointing at VkRenderPassCreateInfo::pAttachments[0] is created with VK_FORMAT_R8_UINT (numeric type of UINT) which does not match and the resulting values written will be undefined.
+Spec information at https://docs.vulkan.org/spec/latest/chapters/interfaces.html#interfaces-fragmentoutput
+[ 206.932617] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_debug_callback.cpp:71:DebugUtilCallback: vkCreateGraphicsPipelines(): pCreateInfos[0] Inside the fragment shader, it writes to output Location 1 with a numeric type of FLOAT but VkSubpassDescription::pColorAttachments[1] pointing at VkRenderPassCreateInfo::pAttachments[0] is created with VK_FORMAT_R8_UINT (numeric type of UINT) which does not match and the resulting values written will be undefined.
+Spec information at https://docs.vulkan.org/spec/latest/chapters/interfaces.html#interfaces-fragmentoutput
+[ 206.940863] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_debug_callback.cpp:71:DebugUtilCallback: vkCreateGraphicsPipelines(): pCreateInfos[0] Inside the fragment shader, it writes to output Location 1 with a numeric type of FLOAT but VkSubpassDescription::pColorAttachments[1] pointing at VkRenderPassCreateInfo::pAttachments[0] is created with VK_FORMAT_R8_UINT (numeric type of UINT) which does not match and the resulting values written will be undefined.
+Spec information at https://docs.vulkan.org/spec/latest/chapters/interfaces.html#interfaces-fragmentoutput
+[ 207.034856] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_debug_callback.cpp:71:DebugUtilCallback: (Warning - This VUID has now been reported 10 times, which is the duplicate_message_limit value, this will be the last time reporting it).
+vkCreateGraphicsPipelines(): pCreateInfos[0] Inside the fragment shader, it writes to output Location 1 with a numeric type of FLOAT but VkSubpassDescription::pColorAttachments[1] pointing at VkRenderPassCreateInfo::pAttachments[0] is created with VK_FORMAT_R8_UINT (numeric type of UINT) which does not match and the resulting values written will be undefined.
+Spec information at https://docs.vulkan.org/spec/latest/chapters/interfaces.html#interfaces-fragmentoutput
+[ 207.120519] Render.Vulkan <Critical> video_core/renderer_vulkan/vk_compute_pipeline.cpp:117:operator(): Adreno rejected compute shader 224F0D72DD436DDE: VK_ERROR_UNKNOWN
+[ 207.225521] Render.Vulkan <Critical> video_core/renderer_vulkan/vk_compute_pipeline.cpp:117:operator(): Adreno rejected compute shader 8AD2228ECAE48414: VK_ERROR_UNKNOWN
+[ 208.961098] Render.Vulkan <Warning> video_core/vulkan_common/vulkan_debug_callback.cpp:71:DebugUtilCallback: (Warning - This VUID has now been reported 10 times, which is the duplicate_message_limit value, this will be the last time reporting it).
+vkCreateGraphicsPipelines(): pCreateInfos[0] Inside the fragment shader, it writes to output Location 0 but there is no VkSubpassDescription::pColorAttachments[0] and this write is unused.
+Spec information at https://docs.vulkan.org/spec/latest/chapters/interfaces.html#interfaces-fragmentoutput
+[ 228.107652] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 228.108946] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 234.002685] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 234.003468] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.254372] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.254956] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.270968] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.271640] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.288737] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.289926] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.304145] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.304627] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.321863] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.322620] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.338235] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.338971] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.355268] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.356213] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.371122] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.371730] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.404449] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.405059] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.420931] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.421457] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.438789] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.439578] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.454468] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.455390] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.471741] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.472409] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.488385] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.488995] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.506542] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.507509] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.522013] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.522659] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.539560] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.540482] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.556093] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.557227] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.571550] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.572137] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.588969] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.590188] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.605254] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.606242] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.622099] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 236.622880] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 237.826094] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 237.827333] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 237.841147] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 237.841645] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 237.857906] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 237.858425] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 237.875693] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 237.876638] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 237.891751] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 237.892414] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 237.908485] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 237.909097] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 237.925320] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 237.925925] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 237.942641] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 237.943236] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 237.958461] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 237.958998] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 237.975398] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 237.975871] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 237.991757] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 237.992183] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 238.008847] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 238.009608] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 238.025538] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 238.026490] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 238.041735] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 238.042316] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 238.064538] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 238.065094] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 238.077222] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 238.077850] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 238.093765] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 238.094337] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 238.108475] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 238.109018] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 238.125192] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 238.125725] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 238.143466] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 238.143984] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 238.159022] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 238.159718] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 238.176707] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 238.178233] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 238.197452] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 238.197947] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 238.208887] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 238.209386] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 242.408551] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 242.409446] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 246.572622] Render.Vulkan <Info> video_core/renderer_vulkan/vk_pipeline_cache.cpp:1085:SerializeVulkanPipelineCache: Vulkan driver pipelines cached at: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/cache/shader/0100f43008c44000/vulkan_pipelines.bin
+[ 247.262418] Debug <Critical> video_core/texture_cache/format_lookup_table.cpp:276:operator(): /home/runner/work/Eden-Android-/Eden-Android-/src/video_core/texture_cache/format_lookup_table.cpp: assert texture format=0 srgb=false components={0 0 0 0}
+[ 247.262957] Debug <Critical> video_core/texture_cache/format_lookup_table.cpp:276:operator(): /home/runner/work/Eden-Android-/Eden-Android-/src/video_core/texture_cache/format_lookup_table.cpp: assert texture format=0 srgb=false components={0 0 0 0}
+[ 248.272696] Common.Filesystem <Error> common/fs/path_util.cpp:308:SetEdenPath: Filesystem object at new_path=/storage/emulated/0/Android/data/dev.eden.eden_emulator/files/tas is not a directory
+[ 248.274685] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Global configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/config.ini
+[ 248.279364] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Global configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/config.ini
+[ 248.313200] Service.AM <Info> core/hle/service/am/service/application_functions.cpp:209:SetTerminateResult: (STUBBED) called, result=0x1a80a (2010-0212)
+[ 248.313562] Debug.Emulated <Critical> core/hle/kernel/svc/svc_exception.cpp:56:Break: Userspace PANIC! info1=0x0000230edd1f48, info2=0x00000000000004
+[ 248.313672] Debug.Emulated <Critical> core/hle/kernel/svc/svc_exception.cpp:37:operator(): debug_buffer_err_code=1A80A
+[ 248.314500] Debug.Emulated <Critical> core/hle/kernel/svc/svc_exception.cpp:106:Break: Emulated program broke execution! reason=0x00000000000000, info1=0x0000230edd1f48, info2=0x00000000000004
+[ 248.500583] Core.ARM <Error> core/arm/arm_interface.cpp:43:LogBacktrace: Backtrace @ PC=00000012AE228190
+R00=0000000000000000 R01=000000230EDD1F48 R02=0000000000000004 R03=0000000000000000
+R04=000000230EDD1987 R05=00000023730E4D27 R06=0000000038383831 R07=3535313732332F64
+R08=0000000100000000 R09=00000023720285E8 R10=0000000100000000 R11=0000000000000001
+R12=0000000000000000 R13=0002000000000000 R14=0000020000000000 R15=0000000000000000
+R16=00000012AEC30DE0 R17=00000012AE154560 R18=000000000000003A R19=000000230EDD1F48
+R20=0000000000000000 R21=00000012AE9C872B R22=00000012AE9C872B R23=0000000000000000
+R24=00000012AE9C872B R25=000000230EDD1EF0 R26=00000012AE9C872B R27=00000012AE152BF8
+R28=0000000000000000 R29=000000230EDD1D70 R30=00000012AE154578 R31=000000230EDD1D70
+V00=0000000000000000_0000000000000000 V01=000000230EDD1F20_000000230EDD1EF0
+V02=0000000000000000_0000000000000000 V03=0000000000000000_0000000000000000
+V04=0000000000000000_0000000000000000 V05=0000000000000000_0000000000000000
+V06=0000000000000000_0000000000000000 V07=0000000000000000_0000000000000000
+V08=0000000000000000_0000000000000000 V09=0000000000000000_0000000000000000
+V10=0000000000000000_0000000000000000 V11=0000000000000000_0000000000000000
+V12=0000000000000000_0000000000000000 V13=0000000000000000_0000000000000000
+V14=0000000000000000_0000000000000000 V15=0000000000000000_0000000000000000
+V16=0000000000000000_0000000000000000 V17=0000000000000000_0000000000000000
+V18=0000000000000000_0000000000000000 V19=0000000000000000_0000000000000000
+V20=0000000000000000_0000000000000000 V21=0000000000000000_0000000000000000
+V22=0000000000000000_0000000000000000 V23=0000000000000000_0000000000000000
+V24=0000000000000000_0000000000000000 V25=0000000000000000_0000000000000000
+V26=0000000000000000_0000000000000000 V27=0000000000000000_0000000000000000
+V28=0000000000000000_0000000000000000 V29=0000000000000000_0000000000000000
+V30=0000000000000000_0000000000000000 V31=0000000000000000_0000000000000000
+PSTATE=80000000 FPCR=01000000 FPSR=00000013 TPIDR=00000012ABF744E0
+Module              Address             Original Address    Offset              Symbol
+nnSdk               0000007100170190    00000012AE228190    0000000000170190    
+nnSdk               000000710009C578    00000012AE154578    000000000009C578    nn::diag::detail::Abort(nn::Result const*)
+nnSdk               000000710009AB48    00000012AE152B48    000000000009AB48    
+nnSdk               000000710009ABF8    00000012AE152BF8    000000000009ABF8    
+nnSdk               000000710009ACD8    00000012AE152CD8    000000000009ACD8    
+nnSdk               00000071001E7F08    00000012AE29FF08    00000000001E7F08    
+main_app.nss        0000007102F5D7AC    00000012AB09B7AC    0000000002F5D7AC    
+nnSdk               000000710013E890    00000012AE1F6890    000000000013E890    
+nnSdk               0000007100144AA4    00000012AE1FCAA4    0000000000144AA4    
+unknown             0000007100000000    0000000000000000    0000000000000000    
+
+[ 248.663204] Service.SET <Info> core/hle/service/set/system_settings_server.cpp:665:GetVibrationMasterVolume: called, vibration_master_volume=1
+[ 248.756676] Service.SET <Info> core/hle/service/set/system_settings_server.cpp:544:SetUserSystemClockContext: called
+[ 248.890202] Render.Vulkan <Info> video_core/renderer_vulkan/vk_pipeline_cache.cpp:1085:SerializeVulkanPipelineCache: Vulkan driver pipelines cached at: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/cache/shader/0100f43008c44000/vulkan_pipelines.bin
+[ 249.530521] Render.Vulkan <Info> video_core/vulkan_common/vulkan_debug_callback.cpp:73:DebugUtilCallback: vkDestroyDevice(): Cannot open shader validation cache at /tmp/shader_validation_cache-10872.bin for writing
+[ 249.725164] Debug <Critical> common/host_memory.cpp:770:operator(): /home/runner/work/Eden-Android-/Eden-Android-/src/common/host_memory.cpp: assert virtual_offset + length <= virtual_size
+[ 253.854957] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 253.855512] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 253.867353] Common.Filesystem <Error> common/fs/path_util.cpp:308:SetEdenPath: Filesystem object at new_path=/storage/emulated/0/Android/data/dev.eden.eden_emulator/files/tas is not a directory
+[ 253.868847] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Global configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/config.ini
+[ 253.872924] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Global configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/config.ini
+[ 254.433427] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 254.433904] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 254.439191] Common.Filesystem <Error> common/fs/path_util.cpp:308:SetEdenPath: Filesystem object at new_path=/storage/emulated/0/Android/data/dev.eden.eden_emulator/files/tas is not a directory
+[ 254.440636] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Global configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/config.ini
+[ 254.444111] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Global configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/config.ini
+[ 254.453889] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 254.454327] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 254.458950] Common.Filesystem <Error> common/fs/path_util.cpp:308:SetEdenPath: Filesystem object at new_path=/storage/emulated/0/Android/data/dev.eden.eden_emulator/files/tas is not a directory
+[ 254.460355] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Global configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/config.ini
+[ 254.463568] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Global configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/config.ini
+[ 269.120696] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 269.121233] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 269.127729] Common.Filesystem <Error> common/fs/path_util.cpp:308:SetEdenPath: Filesystem object at new_path=/storage/emulated/0/Android/data/dev.eden.eden_emulator/files/tas is not a directory
+[ 269.129079] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Global configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/config.ini
+[ 269.132343] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Global configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/config.ini
+[ 269.138720] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 269.139203] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Game Specific configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/custom/0100F43008C44000.ini
+[ 269.143813] Common.Filesystem <Error> common/fs/path_util.cpp:308:SetEdenPath: Filesystem object at new_path=/storage/emulated/0/Android/data/dev.eden.eden_emulator/files/tas is not a directory
+[ 269.145114] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Global configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/config.ini
+[ 269.148216] Config <Info> frontend_common/config.cpp:77:WriteToIni: Writing Global configuration to: /storage/emulated/0/Android/data/dev.eden.eden_emulator/files/config/config.ini
+[ 270.673267] Common.Filesystem <Error> common/fs/file.cpp:382:Open: Error mmap'ing file: content://com.android.externalstorage.documents/tree/primary%3ADocuments%2Fkeys%202/document/primary%3ADocuments%2Fkeys%202%2FPokopia%2FSonic%20Mania%20%5B01009AA000FAA000%5D%5BUSA%5D%5Bv0%5D%20ROMSNS.COM.nsp
+[ 270.848170] Common.Filesystem <Error> common/fs/file.cpp:382:Open: Error mmap'ing file: content://com.android.externalstorage.documents/tree/primary%3ADocuments%2Fkeys%202/document/primary%3ADocuments%2Fkeys%202%2FPokemon%20Legends%20Z-A.nsp
