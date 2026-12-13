@@ -85,11 +85,12 @@ jobs:
             "ndk;30.0.16248370" \
             "cmake;3.31.6"
 
-      - name: Install sccache
+      - name: Install native build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y sccache
+          sudo apt-get install -y sccache glslang-tools
           sccache --version
+          glslangValidator --version
 
       - name: Restore C++ compiler cache
         uses: actions/cache@v4
