@@ -1705,7 +1705,13 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
                         val memoryInfo = android.os.Debug.MemoryInfo()
                         android.os.Debug.getMemoryInfo(memoryInfo)
                         val appRamUsage = memoryInfo.totalPss / 1024
-                        sb.append(getString(R.string.process_ram, appRamUsage))
+                        val nativeRamUsage = memoryInfo.nativePss / 1024
+                        val javaRamUsage = memoryInfo.dalvikPss / 1024
+                        val otherRamUsage = memoryInfo.otherPss / 1024
+                        sb.append(
+                            "PSS: ${appRamUsage} MB (Native: ${nativeRamUsage}, " +
+                                "Java: ${javaRamUsage}, Other: ${otherRamUsage})"
+                        )
                     }
 
                     if (BooleanSetting.SHOW_SYSTEM_RAM_USAGE.getBoolean(needsGlobal)) {
