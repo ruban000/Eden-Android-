@@ -628,7 +628,8 @@ private:
     /// SSBO/TBO/XFB, multi-range and unmasked compute bindings); a download treats these ranges as
     /// wholly written
     Common::RangeSet<DAddr> unmasked_gpu_written_ranges;
-    const bool mask_writes_test = VideoCommon::TestSwitch("EDEN_TEST_MASK_WRITES", false); // env or Debug Knob 4096
+    // env or Debug Knob 4096 (CI builds have no env vars)
+    const bool mask_writes_test = VideoCommon::TestSwitch("EDEN_TEST_MASK_WRITES", false);
     std::deque<Common::RangeSet<DAddr>> committed_gpu_modified_ranges;
 
     // [test] MiO lazy readback: device pages (DEVICE_PAGESIZE) holding GPU-written bytes that were not
