@@ -6,6 +6,7 @@
 
 #pragma once
 
+#include <atomic>
 #include <climits>
 #include <vector>
 
@@ -122,6 +123,14 @@ private:
     StagingBuffersCache device_local_cache;
     StagingBuffersCache upload_cache;
     StagingBuffersCache download_cache;
+
+    // Lightweight lifetime counters used to diagnose Android upload-buffer pressure.
+    std::atomic<u64> stream_requests{};
+    std::atomic<u64> stream_bytes{};
+    std::atomic<u64> stream_fallback_requests{};
+    std::atomic<u64> stream_fallback_bytes{};
+    std::atomic<u64> reused_staging_buffers{};
+    std::atomic<u64> created_staging_buffers{};
 
     size_t current_delete_level = 0;
     u64 buffer_index = 0;
