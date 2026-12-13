@@ -762,12 +762,15 @@ void BufferCache<P>::CommitAsyncFlushesHigh() {
     // GPU-side readback diff (Debug Knob): large ranges whose shadow matches guest memory are
     // compared on the GPU and only changed 256-byte chunks reach the staging; a large range without
     // a valid shadow is copied whole and seeds it
-    enum class DiffKind : u8 { Full, Seed, Diff };
+    enum class DiffKind : u8 { Full, Seed, Diff, Mask };
     boost::container::small_vector<DiffKind, 16> diff_kinds(downloads.size(), DiffKind::Full);
     boost::container::small_vector<u64, 16> diff_regions(downloads.size(), 0);
     u64 diff_shift_room = 0;
+    bool mask_on = false;
     if constexpr (requires { runtime.DiffReady(); }) {
-        if (runtime.DiffReady()) {
+        const bool diff_on = runtime.DiffReady();
+        mask_on = mask_writes_test && runtime.MaskDownloadOn();
+        if (diff_on || mask_on) {
             static constexpr u64 DIFF_MIN_BYTES = 64_KiB;
             static constexpr u64 CHUNK = 256;
             const u64 align = runtime.DiffAlignment();
@@ -775,24 +778,33 @@ void BufferCache<P>::CommitAsyncFlushesHigh() {
             for (size_t i = 0; i < downloads.size(); ++i) {
                 auto& [copy, buffer_id] = downloads[i];
                 Buffer& buffer = slot_buffers[buffer_id];
-                const bool eligible = copy.size >= DIFF_MIN_BYTES && copy.src_offset % 4 == 0 &&
-                                      copy.size % 4 == 0 && runtime.DiffFits(copy.size);
-                if (eligible) {
-                    diff_kinds[i] = runtime.DiffValid(buffer, copy.src_offset, copy.size)
-                                        ? DiffKind::Diff
-                                        : DiffKind::Seed;
+                const DAddr range_addr = buffer.CpuAddr() + copy.src_offset;
+                bool unmasked_overlap = false;
+                unmasked_gpu_written_ranges.ForEachInRange(
+                    range_addr, copy.size, [&](DAddr, DAddr) { unmasked_overlap = true; });
+                if (mask_on && buffer.write_mask && copy.src_offset % 256 == 0 &&
+                    copy.size % 4 == 0 && !unmasked_overlap) {
+                    diff_kinds[i] = DiffKind::Mask;
+                } else if (diff_on) {
+                    const bool eligible = copy.size >= DIFF_MIN_BYTES && copy.src_offset % 4 == 0 &&
+                                          copy.size % 4 == 0 && runtime.DiffFits(copy.size);
+                    if (eligible) {
+                        diff_kinds[i] = runtime.DiffValid(buffer, copy.src_offset, copy.size)
+                                            ? DiffKind::Diff
+                                            : DiffKind::Seed;
+                    }
                 }
                 total_size_bytes =
                     Common::AlignUp(total_size_bytes, diff_kinds[i] == DiffKind::Diff ? align : 64);
                 copy.dst_offset = total_size_bytes;
-                if (diff_kinds[i] == DiffKind::Diff) {
+                if (diff_kinds[i] == DiffKind::Diff || diff_kinds[i] == DiffKind::Mask) {
                     diff_regions[i] = copy.size + Common::DivCeil(copy.size, CHUNK) * sizeof(u32);
                     total_size_bytes += diff_regions[i];
                 } else {
                     total_size_bytes += copy.size;
                 }
             }
-            diff_shift_room = align;
+            diff_shift_room = diff_on ? align : 0;
         }
     }
     auto download_staging = runtime.DownloadStagingBuffer(total_size_bytes + diff_shift_room, true);
@@ -821,11 +833,25 @@ void BufferCache<P>::CommitAsyncFlushesHigh() {
                 flags_at = copy.size;
                 runtime.DiffDownload(buffer, copy.src_offset, copy.size, download_staging.buffer,
                                      copy.dst_offset, diff_regions[index], flags_at);
+            } else if (diff_kinds[index] == DiffKind::Mask) {
+                flags_at = copy.size;
+                runtime.MaskDownload(buffer, copy.src_offset, copy.size, download_staging.buffer,
+                                     copy.dst_offset);
+                if (buffer.diff_shadow) {
+                    runtime.DiffDrop(buffer); // the shadow no longer matches guest memory
+                }
             } else {
                 runtime.CopyBuffer(download_staging.buffer, buffer, copies, false);
                 if (diff_kinds[index] == DiffKind::Seed) {
                     runtime.DiffSeed(buffer, copy.src_offset, copy.size);
                 }
+            }
+            // these writes are now on their way to guest memory
+            if (mask_on) {
+                runtime.MaskClear(buffer, copy.src_offset, copy.size);
+            }
+            if (mask_writes_test) {
+                unmasked_gpu_written_ranges.Subtract(orig_device_addr, copy.size);
             }
         } else {
             runtime.CopyBuffer(download_staging.buffer, buffer, copies, false);

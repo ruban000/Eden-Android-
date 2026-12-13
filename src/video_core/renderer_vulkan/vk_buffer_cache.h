@@ -177,6 +177,15 @@ public:
         return diff_any;
     }
 
+    [[nodiscard]] bool MaskDownloadOn() const;
+    /// data [offset, offset+size) to dst at dst_offset, then DivCeil(size,256) mask words (from
+    /// word 1 + offset/256) to dst at dst_offset + size. Requires offset % 256 == 0, size % 4 == 0,
+    /// buffer.write_mask.
+    void MaskDownload(Buffer& buffer, u64 offset, u64 size, VkBuffer dst, u64 dst_offset);
+    /// zero the mask words of the chunks lying FULLY inside [offset, offset+size); no-op without a
+    /// mask
+    void MaskClear(Buffer& buffer, u64 offset, u64 size);
+
     void ClearBuffer(VkBuffer dest_buffer, u32 offset, size_t size, u32 value);
 
     void BindIndexBuffer(PrimitiveTopology topology, IndexFormat index_format, u32 num_indices,

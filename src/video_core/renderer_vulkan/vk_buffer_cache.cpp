@@ -562,6 +562,34 @@ void BufferCacheRuntime::DiffDrop(Buffer& buffer) {
     }
 }
 
+bool BufferCacheRuntime::MaskDownloadOn() const {
+    return Settings::GetDebugKnobAt(MASK_DOWNLOAD_KNOB_BIT);
+}
+
+void BufferCacheRuntime::MaskDownload(Buffer& buffer, u64 offset, u64 size, VkBuffer dst,
+                                      u64 dst_offset) {
+    const std::array data_copies{
+        VideoCommon::BufferCopy{.src_offset = offset, .dst_offset = dst_offset, .size = size}};
+    CopyBuffer(dst, buffer.Handle(), data_copies, false);
+    const std::array mask_copies{VideoCommon::BufferCopy{.src_offset = (1 + offset / 256) * 4,
+                                                         .dst_offset = dst_offset + size,
+                                                         .size = (size + 255) / 256 * 4}};
+    CopyBuffer(dst, *buffer.write_mask, mask_copies, false);
+}
+
+void BufferCacheRuntime::MaskClear(Buffer& buffer, u64 offset, u64 size) {
+    if (!buffer.write_mask) {
+        return;
+    }
+    const u64 first = Common::AlignUp(offset, 256) / 256;
+    const u64 last = (offset + size) / 256;
+    if (last <= first) {
+        return;
+    }
+    ClearBuffer(*buffer.write_mask, static_cast<u32>((1 + first) * 4),
+                static_cast<u32>((last - first) * 4), 0);
+}
+
 void BufferCacheRuntime::PostCopyBarrier() {
     static constexpr VkMemoryBarrier WRITE_BARRIER{
         .sType = VK_STRUCTURE_TYPE_MEMORY_BARRIER,
