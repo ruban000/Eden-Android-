@@ -23,6 +23,8 @@ jobs:
       SCCACHE_DIR: ${{ github.workspace }}/.sccache
       SCCACHE_CACHE_SIZE: 5G
       CCACHE: "true"
+      ANDROID_KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
 
     steps:
       - name: Checkout source
