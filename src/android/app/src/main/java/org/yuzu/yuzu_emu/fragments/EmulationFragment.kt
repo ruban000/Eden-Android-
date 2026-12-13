@@ -1700,8 +1700,11 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
 
                     if (BooleanSetting.SHOW_APP_RAM_USAGE.getBoolean(needsGlobal)) {
                         if (sb.isNotEmpty()) sb.append(" | ")
-                        val appRamUsage =
-                            File("/proc/self/statm").readLines()[0].split(' ')[1].toLong() * 4096 / 1000000
+                        // PSS apportions shared pages instead of counting every shared page
+                        // in full, giving a more useful estimate of this process's RAM footprint.
+                        val memoryInfo = android.os.Debug.MemoryInfo()
+                        android.os.Debug.getMemoryInfo(memoryInfo)
+                        val appRamUsage = memoryInfo.totalPss / 1024
                         sb.append(getString(R.string.process_ram, appRamUsage))
                     }
 
