@@ -1707,10 +1707,18 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
                         val appRamUsage = memoryInfo.totalPss / 1024
                         val nativeRamUsage = memoryInfo.nativePss / 1024
                         val javaRamUsage = memoryInfo.dalvikPss / 1024
-                        val otherRamUsage = memoryInfo.otherPss / 1024
+                        val memoryStats = memoryInfo.memoryStats
+                        fun pssCategory(name: String): Long =
+                            (memoryStats["summary.$name"]?.toLongOrNull() ?: 0L) / 1024
+                        val graphicsRamUsage = pssCategory("graphics")
+                        val privateOtherRamUsage = pssCategory("private-other")
+                        val codeRamUsage = pssCategory("code")
+                        val stackRamUsage = pssCategory("stack")
                         sb.append(
                             "PSS: ${appRamUsage} MB (Native: ${nativeRamUsage}, " +
-                                "Java: ${javaRamUsage}, Other: ${otherRamUsage})"
+                                "Java: ${javaRamUsage}, Graphics: ${graphicsRamUsage}, " +
+                                "Private: ${privateOtherRamUsage}, Code: ${codeRamUsage}, " +
+                                "Stack: ${stackRamUsage})"
                         )
                     }
 
