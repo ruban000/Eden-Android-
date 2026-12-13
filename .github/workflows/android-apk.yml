@@ -79,7 +79,7 @@ jobs:
       - name: Install Android SDK, NDK and CMake
         shell: bash
         run: |
-          yes | sdkmanager --licenses >/dev/null
+          sdkmanager --licenses </dev/null || true
           sdkmanager \
             "platform-tools" \
             "platforms;android-36" \
