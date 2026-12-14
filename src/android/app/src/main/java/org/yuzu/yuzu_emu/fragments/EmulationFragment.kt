@@ -1714,11 +1714,32 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
                         val privateOtherRamUsage = pssCategory("private-other")
                         val codeRamUsage = pssCategory("code")
                         val stackRamUsage = pssCategory("stack")
+
+                        // smaps_rollup separates anonymous, file-backed and shared-memory PSS.
+                        // This helps identify whether large Private-other usage comes from
+                        // anonymous allocations or mapped guest-memory backing.
+                        val smapsPss = mutableMapOf<String, Long>()
+                        runCatching {
+                            File("/proc/self/smaps_rollup").forEachLine { line ->
+                                val parts = line.trim().split(Regex("\\s+"))
+                                if (parts.size >= 3 && parts[2] == "kB") {
+                                    when (parts[0].removeSuffix(":")) {
+                                        "Pss_Anon" -> smapsPss["Anon"] = parts[1].toLong()
+                                        "Pss_File" -> smapsPss["File"] = parts[1].toLong()
+                                        "Pss_Shmem" -> smapsPss["Shmem"] = parts[1].toLong()
+                                    }
+                                }
+                            }
+                        }
+                        val anonPss = smapsPss["Anon"] ?: 0L
+                        val filePss = smapsPss["File"] ?: 0L
+                        val shmemPss = smapsPss["Shmem"] ?: 0L
                         sb.append(
                             "PSS: ${appRamUsage} MB (Native: ${nativeRamUsage}, " +
                                 "Java: ${javaRamUsage}, Graphics: ${graphicsRamUsage}, " +
-                                "Private: ${privateOtherRamUsage}, Code: ${codeRamUsage}, " +
-                                "Stack: ${stackRamUsage})"
+                                "Private: ${privateOtherRamUsage}, Anon: ${anonPss / 1024}, " +
+                                "File: ${filePss / 1024}, Shmem: ${shmemPss / 1024}, " +
+                                "Code: ${codeRamUsage}, Stack: ${stackRamUsage})"
                         )
                     }
 
