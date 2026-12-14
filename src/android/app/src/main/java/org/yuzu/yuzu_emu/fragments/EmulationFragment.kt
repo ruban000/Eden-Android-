@@ -123,6 +123,7 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
 
     private var perfStatsUpdater: (() -> Unit)? = null
     private var socUpdater: (() -> Unit)? = null
+    private var lastMemoryLogElapsedMs = 0L
 
     val handler = Handler(Looper.getMainLooper())
 
@@ -1741,6 +1742,20 @@ class EmulationFragment : Fragment(), SurfaceHolder.Callback {
                                 "File: ${filePss / 1024}, Shmem: ${shmemPss / 1024}, " +
                                 "Code: ${codeRamUsage}, Stack: ${stackRamUsage})"
                         )
+
+                        // Keep a low-frequency record in eden_log.txt for memory-pressure analysis.
+                        // The overlay refreshes frequently; logging every 10 seconds avoids log spam.
+                        val nowElapsedMs = SystemClock.elapsedRealtime()
+                        if (nowElapsedMs - lastMemoryLogElapsedMs >= 10_000L) {
+                            lastMemoryLogElapsedMs = nowElapsedMs
+                            Log.info(
+                                "[AndroidMemory] PSS=${appRamUsage}MB Native=${nativeRamUsage}MB " +
+                                    "Java=${javaRamUsage}MB Graphics=${graphicsRamUsage}MB " +
+                                    "PrivateOther=${privateOtherRamUsage}MB Anon=${anonPss / 1024}MB " +
+                                    "File=${filePss / 1024}MB Shmem=${shmemPss / 1024}MB " +
+                                    "Code=${codeRamUsage}MB Stack=${stackRamUsage}MB"
+                            )
+                        }
                     }
 
                     if (BooleanSetting.SHOW_SYSTEM_RAM_USAGE.getBoolean(needsGlobal)) {
