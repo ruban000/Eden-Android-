@@ -88,7 +88,16 @@ jobs:
             "cmake;3.31.6"
 
       - name: Install native build tools
+        shell: bash
         run: |
+          # The hosted Ubuntu image may contain a Microsoft package source that
+          # intermittently returns HTTP 403. It is unrelated to this Android build.
+          # Disable only that optional source before refreshing Ubuntu package indexes.
+          for source in /etc/apt/sources.list.d/*microsoft*.list /etc/apt/sources.list.d/*microsoft*.sources; do
+            if [[ -f "$source" ]]; then
+              sudo mv "$source" "${source}.disabled"
+            fi
+          done
           sudo apt-get update
           sudo apt-get install -y sccache glslang-tools
           sccache --version
